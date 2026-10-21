@@ -1,0 +1,31 @@
+[project]
+name = "ailabor"
+version = "0.1.0"
+description = "Keeping Pace with AI: data pipelines, econometrics and the flagship model"
+requires-python = ">=3.11"
+dependencies = [
+  # data
+  "pandas>=2.2", "pyarrow>=16", "polars>=1.0", "duckdb>=1.0", "requests>=2.32",
+  "pyyaml>=6", "python-dotenv>=1.0", "ipumspy>=0.5", "openpyxl>=3.1",
+  # numerics and model
+  "numpy>=1.26", "scipy>=1.13",
+  # econometrics (capabilities verified in tests/estimators; see docs/econometrics_standards.md)
+  "statsmodels>=0.14", "linearmodels>=6.0", "pyfixest>=0.30", "arch>=7.0",
+  "differences>=0.2", "lifelines>=0.29", "ruptures>=1.1",
+  # R bridge
+  "rpy2>=3.5",
+  # text / exposure classification
+  "anthropic>=0.40", "sentence-transformers>=3.0",
+  # outputs
+  "matplotlib>=3.9",
+]
+
+[project.optional-dependencies]
+fast = ["jax>=0.4"]
+dev = ["pytest>=8", "pytest-xdist>=3", "ruff>=0.6", "ipykernel>=6"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

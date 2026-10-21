@@ -1,0 +1,4 @@
+raw: data/raw
+external: data/external
+interim: data/interim
+processed: data/processed

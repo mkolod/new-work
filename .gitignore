@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+renv/library/
+data/raw/*
+data/interim/*
+data/processed/*
+data/external/licensed/*
+!data/**/.gitkeep
+logs/
+*.aux
+*.log
+*.out
+*.toc
+.ipynb_checkpoints/

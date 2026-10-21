@@ -1,0 +1,6 @@
+# Exposure measures fixed before 2022 (augmentation vs automation). Record source, version and file hash.
+primary: {name: eloundou_gpts_are_gpts, version: null, sha256: null}
+alternatives:
+  - {name: felten_aioe, version: null, sha256: null}
+  - {name: webb_patents, version: null, sha256: null}
+  - {name: llm_rubric_pre2022, model: null, prompt_hash: null, human_validation_sample: null}
