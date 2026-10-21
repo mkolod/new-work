@@ -8,12 +8,15 @@ dependencies = [
   "pandas>=2.2", "pyarrow>=16", "polars>=1.0", "duckdb>=1.0", "requests>=2.32",
   "pyyaml>=6", "python-dotenv>=1.0", "ipumspy>=0.5", "openpyxl>=3.1",
   # numerics and model
-  "numpy>=1.26", "scipy>=1.13",
+  "numpy>=1.26,<2.4",  # <2.4: pydynpd
+  "scipy>=1.13",
   # econometrics (capabilities verified in tests/estimators; see docs/econometrics_standards.md)
   "statsmodels>=0.14", "linearmodels>=6.0", "pyfixest>=0.30", "arch>=7.0",
   "differences>=0.2", "lifelines>=0.29", "ruptures>=1.1",
+  # young ports, cross-checked against R before results are relied on
+  "moderndid", "diff-diff", "svy", "pydynpd", "ivmodels", "wildboottest",
   # R bridge
-  "rpy2>=3.5",
+  "rpy2>=3.6",  # R 4.6 from CRAN apt; rpy2 3.5.x only works with R <= 4.3
   # text / exposure classification
   "anthropic>=0.40", "sentence-transformers>=3.0",
   # outputs
