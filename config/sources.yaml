@@ -1,0 +1,97 @@
+# Source registry. One entry per source: where it lives, how it is pinned, licence and terms.
+# docs/data_sources.md is the human-readable version; data/provenance.jsonl logs each pull.
+# redistribute: may derived data be published with the paper? (yes / attribution / ask / no)
+sources:
+  zhu_panel:
+    paper: p1
+    component: p_tok
+    description: Zhu (2026) hedonic LLM price panel, model x effort x provider x month, incl. tokens per task
+    url: https://zenodo.org/api/records/22693256/files/price-of-intelligence-v1.0.1.zip/content
+    landing: https://doi.org/10.5281/zenodo.22177190
+    version: v1.0.1 (md5 a57d458c7a6899271f29a76be4bf93d8)
+    coverage: 2024-02 to 2026-08, frozen
+    licence: CC BY 4.0 (data), MIT (code)
+    redistribute: attribution
+
+  epoch_prices:
+    paper: p1
+    component: p_tok
+    description: Epoch AI LLM inference price trends, cheapest model clearing benchmark thresholds
+    urls:
+      lowest_price_models_data.csv: https://epoch.ai/data/charts/llm-inference-price-trends/lowest_price_models_data.csv
+      other_models_data.csv: https://epoch.ai/data/charts/llm-inference-price-trends/other_models_data.csv
+    landing: https://epoch.ai/data-insights/llm-inference-price-trends
+    version: unversioned; page updated 2025-11-20 (release dates 2021-11 to 2025-02)
+    licence: CC BY 4.0
+    redistribute: attribution
+
+  litellm_prices:
+    paper: p1
+    component: p_tok
+    description: LiteLLM model price registry; monthly snapshots from git history (last commit per month)
+    repo: BerriAI/litellm
+    path: model_prices_and_context_window.json
+    version: pinned by commit sha per snapshot
+    coverage: 2023-09 onward
+    licence: MIT (outside enterprise/)
+    redistribute: attribution
+    caveat: crowd-maintained; commit date is when the file changed, not when a price changed; known typos (validate against vendor pages)
+
+  openrouter_models:
+    paper: p1
+    component: p_tok
+    description: OpenRouter public models endpoint, current marketplace prices per model (no key)
+    url: https://openrouter.ai/api/v1/models
+    version: current snapshot, dated by pull
+    licence: none stated; terms https://openrouter.ai/terms (s7 bars scraping the Site; s12 Materials)
+    redistribute: ask
+    caveat: marketplace, not first-party; analysis use only until terms are clarified
+
+  vendor_pricing:
+    paper: p1
+    component: p_tok
+    description: First-party list-price pages (ground truth for validating registries)
+    urls:
+      anthropic.md: https://platform.claude.com/docs/en/about-claude/pricing.md
+      openai.md: https://platform.openai.com/docs/pricing.md
+      google.md: https://ai.google.dev/gemini-api/docs/pricing.md.txt
+      deepseek.html: https://api-docs.deepseek.com/quick_start/pricing
+    version: current snapshot, dated by pull; history via Wayback CDX (not yet ingested)
+    licence: vendor copyright; facts (prices) cited, pages not redistributed
+    redistribute: no
+
+  aei_api:
+    paper: p1
+    component: n_tok, s, h_v
+    description: Anthropic Economic Index 1P API files; per O*NET task relative token and cost indices, task success, human time
+    repo: huggingface.co/datasets/Anthropic/EconomicIndex
+    revision: 4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6
+    files:
+      - release_2025_09_15/data/intermediate/aei_raw_1p_api_2025-08-04_to_2025-08-11.csv
+      - release_2026_01_15/data/intermediate/aei_raw_1p_api_2025-11-13_to_2025-11-20.csv
+      - release_2026_03_24/data/aei_raw_1p_api_2026-02-05_to_2026-02-12.csv
+    licence: CC BY (data), MIT (code)
+    redistribute: attribution
+    caveat: token figures are relative indices (1.0 = average), API traffic only, one-week samples; success is self-graded by Claude; 2026-06-26 release dropped token and success fields
+
+  metr_horizons:
+    paper: p1
+    component: s, n_tok
+    description: METR time horizons (model p50/p80), per-task results, and per-run tokens and success
+    urls:
+      benchmark_results_1_1.yaml: https://metr.org/assets/benchmark_results_1_1.yaml
+      task_results_1_1.yaml: https://metr.org/assets/task_results_1_1.yaml
+      runs.jsonl: https://raw.githubusercontent.com/METR/eval-analysis-public/52cb829c7a2efb2d659285c4b1768d191d97f8d2/reports/time-horizon-1-1/data/raw/runs.jsonl
+    version: TH 1.1; repo commit 52cb829 (2026-03-06); YAMLs unversioned, dated by pull
+    licence: none found (no LICENSE in repo or on metr.org)
+    redistribute: ask
+    caveat: software/ML tasks only, no O*NET link; generation_cost mostly 0; runs.jsonl lags the YAML
+
+  epoch_benchmarks:
+    paper: p1
+    component: s, n_tok
+    description: Epoch AI Benchmarking Hub, all benchmark CSVs (internal runs and mirrored external leaderboards incl. METR, GDPval, ARC, cost and tokens per task where reported)
+    url: https://epoch.ai/data/benchmark_data.zip
+    version: regenerated daily, dated by pull
+    licence: CC BY 4.0
+    redistribute: attribution
