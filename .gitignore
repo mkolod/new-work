@@ -19,3 +19,6 @@ logs/
 *.out
 *.toc
 .ipynb_checkpoints/
+
+# Manual downloads dropped in the repo root before they are filed under data/raw
+/*.zip

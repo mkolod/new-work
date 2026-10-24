@@ -118,6 +118,16 @@ sources:
     redistribute: ask
     caveat: pre-2022 by construction; the repo's 2023 "Generative AI" / language-modeling files are post-treatment and not ingested
 
+  bmr_sml:
+    paper: p3
+    component: exposure
+    description: Brynjolfsson, Mitchell & Rock (2018, AEA P&P 108:43-47) Suitability for Machine Learning; crowd ratings (CrowdFlower, 7-10 raters) of 2,069 O*NET DWAs on a 23-question rubric, plus the authors' processing script
+    manual: downloaded by the user from openICPSR (login required), https://doi.org/10.3886/E114436V1, file 114436-V1.zip
+    version: openICPSR E114436 V1; ratings on O*NET 22.0 content (task IDs, text and DWA links match 22.0 exactly; 21.x misses 9 of 2,069)
+    licence: data CC BY 4.0 (c) 2018 American Economic Association, code BSD-3 (LICENSE.txt in the package)
+    redistribute: attribution; say the scores are rebuilt and modified
+    caveat: pre-2022 by construction (rated 2016-17); the package has DWA ratings only, occupation scores are rebuilt by ailabor.build.exposure following cfProcessor_AEAPnP.py
+
   eloundou_gpts:
     paper: p3
     component: exposure
@@ -180,10 +190,11 @@ sources:
   onet_db:
     paper: p3
     component: exposure check
-    description: O*NET database text releases 26.1 (Nov 2021, last before 2022) and 27.2 (Feb 2023, the release Eloundou et al. rated); used to check how much of the rated task text predates 2022
+    description: O*NET database text releases 22.0 (Oct 2017, the release whose tasks, DWAs and importance ratings match the BMR SML ratings exactly), 26.1 (Nov 2021, last before 2022) and 27.2 (Feb 2023, the release Eloundou et al. rated); 26.1/27.2 check how much of the rated task text predates 2022
     urls:
+      db_22_0_text.zip: https://www.onetcenter.org/dl_files/database/db_22_0_text.zip
       db_26_1_text.zip: https://www.onetcenter.org/dl_files/database/db_26_1_text.zip
       db_27_2_text.zip: https://www.onetcenter.org/dl_files/database/db_27_2_text.zip
-    version: releases 26.1 and 27.2
+    version: releases 22.0, 26.1 and 27.2
     licence: CC BY 4.0 (https://www.onetcenter.org/license_db.html)
     redistribute: attribution

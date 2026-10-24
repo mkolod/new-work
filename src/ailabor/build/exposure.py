@@ -8,6 +8,11 @@ Measures (raw files and terms in config/sources.yaml):
   task labels (full_labelset.tsv) over all rated tasks, and over only the tasks whose text is
   word-for-word in O*NET 26.1 (Nov 2021). Compare the two with each other, not with the published
   scores: the task-file recomputation matches occ_level.csv closely (r ~ 0.997) but not exactly.
+- sml, sml_sd: Brynjolfsson, Mitchell & Rock (2018) Suitability for Machine Learning, rebuilt from
+  their DWA crowd ratings as cfProcessor_AEAPnP.py does, on O*NET 22.0 (Oct 2017), whose tasks and
+  DWA links the ratings match exactly. sml is the mean of the 20 rubric items (1-5, higher = more
+  suitable); sml_sd is the script's within-occupation dispersion, sqrt of the mean over items of the
+  importance-weighted variance across tasks. Rated 2016-17, so fixed before 2022 by construction.
 - ad_task_{abstract,routine,manual}, ad_rti: Autor & Dorn (2013) task content by occ1990dd, a
   non-AI routine-task benchmark. RTI = ln(routine) - ln(manual) - ln(abstract).
 
@@ -153,6 +158,57 @@ def task_scores(labels: pd.DataFrame, keep: pd.Series, prefix: str) -> pd.DataFr
     return t.groupby("soc", as_index=False).mean()
 
 
+SML_ITEMS = ["q3", "q5", "q6", "q7", "q8", "q9", "q10", "q11", "q12", "q13", "q14", "q19", "q20",
+             "q21", "q22", "q23", "q1", "q2", "q4", "qD"]  # SML block, then measurability block
+
+
+def sml_dwa(ratings: pd.DataFrame, physical: pd.DataFrame) -> pd.DataFrame:
+    """BMR DWA-level item scores from rater-level answers (cfProcessor_AEAPnP.py lines 86-101).
+
+    Keeps raters with understand > 2; drops rows whose q1-q21 answers have zero variance (one answer
+    throughout; not applied to the two physical questions); takes the median per item and DWA;
+    reverses q22-q23 (6 - median, so 5 = not physical); qD = max of the medians of q15-q18.
+    """
+    q = [f"q{i}" for i in range(1, 22)]
+    r = ratings[ratings.understand > 2]
+    r = r[r[q].var(axis=1) != 0]  # NaN variance (one answer or none) is kept, as in the script
+    med = r.groupby("dwa_id")[q].median()
+    ph = physical[physical.understand > 2].groupby("dwa_id")[["q22", "q23"]].median()
+    med["qD"] = med[["q15", "q16", "q17", "q18"]].max(axis=1)
+    return med.join(6.0 - ph, how="inner").reset_index()
+
+
+def sml_onet(dwa: pd.DataFrame, tasks_to_dwas: pd.DataFrame,
+             task_ratings: pd.DataFrame) -> pd.DataFrame:
+    """O*NET-SOC sml and sml_sd from DWA item scores (script lines 104-165).
+
+    Task item score = mean over its rated DWAs; occupation item score = importance-weighted mean
+    over its tasks (IM ratings, weights summing to 1 within occupation; tasks with no DWA link or no
+    rated DWA are left out, so their weight goes to the rest). sml = mean of the 20 items; sml_vm =
+    mean over items of the weighted variance across tasks (sml_sd = its square root).
+    """
+    items = list(SML_ITEMS)
+    t = (tasks_to_dwas[["Task ID", "DWA ID"]].merge(dwa, left_on="DWA ID", right_on="dwa_id")
+         .groupby("Task ID")[items].mean())
+    im = task_ratings[task_ratings["Scale ID"] == "IM"][["O*NET-SOC Code", "Task ID", "Data Value"]]
+    d = im.merge(t.dropna(how="all").reset_index(), on="Task ID")
+    d["w"] = d["Data Value"] / d.groupby("O*NET-SOC Code")["Data Value"].transform("sum")
+    g = d.groupby("O*NET-SOC Code")
+    mean = pd.DataFrame({c: g.apply(lambda x, c=c: (x[c] * x.w).sum(), include_groups=False)
+                         for c in items})
+    dev = d[items] - mean.loc[d["O*NET-SOC Code"]].values
+    var = (dev ** 2).mul(d.w, axis=0).groupby(d["O*NET-SOC Code"]).sum()
+    return pd.DataFrame({"sml": mean.mean(axis=1), "sml_vm": var.mean(axis=1),
+                         "sml_n_tasks": g.size()}).reset_index()
+
+
+def sml_soc(onet: pd.DataFrame) -> pd.DataFrame:
+    """O*NET-SOC -> 6-digit SOC (unweighted means, script line 195); sml_sd = sqrt(mean sml_vm)."""
+    d = onet.assign(soc=onet["O*NET-SOC Code"].str[:7]).groupby("soc", as_index=False)[
+        ["sml", "sml_vm"]].mean()
+    return d.assign(sml_sd=np.sqrt(d.sml_vm)).drop(columns="sml_vm")
+
+
 def rti(abstract, routine, manual):
     """Autor-Dorn routine task intensity; missing where a component is not positive."""
     a, r, m = (pd.Series(x, dtype=float) for x in (abstract, routine, manual))
@@ -200,6 +256,22 @@ def main() -> None:
         sc = task_scores(labels, keep, name)
         task_occ.append(to_occ2010(sc, [(p18, c18), (p10, c10)], w, cells, name))
 
+    sml_dir = io.latest_pull("bmr_sml")
+    sml_zip, onet22_f = sml_dir / "114436-V1.zip", io.latest_pull("onet_db") / "db_22_0_text.zip"
+    with zipfile.ZipFile(sml_zip) as z:
+        ratings = pd.read_csv(z.open("cf_report_DWAS_input.csv"))
+        physical = pd.read_csv(z.open("cf_report_DWAS_physical_input.csv"))
+    with zipfile.ZipFile(onet22_f) as z:
+        t2d = pd.read_csv(z.open("db_22_0_text/Tasks to DWAs.txt"), sep="\t")
+        tr = pd.read_csv(z.open("db_22_0_text/Task Ratings.txt"), sep="\t")
+    dwa = sml_dwa(ratings, physical)
+    sml_on = sml_onet(dwa, t2d, tr)
+    task_pct = (t2d.merge(dwa, left_on="DWA ID", right_on="dwa_id").groupby("Task ID")[SML_ITEMS]
+                .mean().mean(axis=1).quantile([0.5, 0.75, 0.9]).round(3).tolist())
+    print(f"SML: {len(dwa):,} DWAs rated, {len(sml_on):,} O*NET-SOC codes; task-level 50/75/90th "
+          f"percentiles {task_pct} (script's hard-coded cutoffs 3.45 / 3.675 / 3.85)")
+    sml_occ = to_occ2010(sml_soc(sml_on), [(p10, c10), (p18, c18)], w, cells, "sml")
+
     ad_dir = io.latest_pull("autor_dorn_tasks")
     with zipfile.ZipFile(ad_dir / "occ1990dd_task_alm.zip") as z:
         tasks = pd.read_stata(_io.BytesIO(z.read("occ1990dd_task_alm.dta")))
@@ -214,16 +286,17 @@ def main() -> None:
         ad_n_occ1990dd=("occ1990dd", "nunique")).reset_index()
 
     exp = (pd.DataFrame({"occ2010": sorted(set(occ_seen.occ2010) | set(aioe_occ.occ2010)
-                                            | set(elo_occ.occ2010) | set(ad.occ2010))})
+                                            | set(elo_occ.occ2010) | set(sml_occ.occ2010)
+                                            | set(ad.occ2010))})
            .merge(aioe_occ, on="occ2010", how="left").merge(elo_occ, on="occ2010", how="left")
-           .merge(ad, on="occ2010", how="left")
+           .merge(sml_occ, on="occ2010", how="left").merge(ad, on="occ2010", how="left")
            .merge(task_occ[0], on="occ2010", how="left").merge(task_occ[1], on="occ2010", how="left"))
     exp["occ2010"] = exp.occ2010.astype(int)
     out = interim / "exposure_occ2010.parquet"
-    io.write_parquet(exp, out, [aioe_f, elo_f, fl_f, onet_f, oews_f,
+    io.write_parquet(exp, out, [aioe_f, elo_f, fl_f, onet_f, oews_f, sml_zip, onet22_f,
                                 ad_dir / "occ1990dd_task_alm.zip", ad_dir / "occ2010_occ1990dd.zip"])
 
-    for col in ("aioe", "eloundou_human_beta", "ad_rti"):
+    for col in ("aioe", "eloundou_human_beta", "sml", "ad_rti"):
         have = set(exp.loc[exp[col].notna(), "occ2010"])
         print(f"{col}: {len(have & cells)} of {len(cells)} CPS OCC2010 codes scored; missing: "
               f"{sorted(cells - have)}")
@@ -231,7 +304,10 @@ def main() -> None:
              "eloundou_human_beta"]].corr(method="spearman").round(3)
     print(f"Spearman on OCC2010, human beta: all vs pre-2022 tasks "
           f"{r.iloc[0, 1]}, task-file vs published {r.iloc[0, 2]}")
-    for p in ("aioe", "eloundou"):
+    r = exp[["sml", "aioe", "eloundou_human_beta", "eloundou_gpt4_beta", "ad_rti"]].corr(
+        method="spearman").round(2)
+    print(f"Spearman on OCC2010, sml vs: {r.loc['sml'].drop('sml').to_dict()}")
+    for p in ("aioe", "eloundou", "sml"):
         print(f"{p} route counts: {exp[f'{p}_route'].value_counts().to_dict()}")
     print(f"wrote {out}")
 
