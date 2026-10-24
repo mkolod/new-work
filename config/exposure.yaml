@@ -1,6 +1,14 @@
 # Exposure measures fixed before 2022 (augmentation vs automation). Record source, version and file hash.
-primary: {name: eloundou_gpts_are_gpts, version: null, sha256: null}
+# Raw files and hashes: data/provenance.jsonl; registry entries in config/sources.yaml; built on OCC2010
+# by ailabor.build.exposure. Open decision: Eloundou et al. were rated in 2023 (humans + early GPT-4),
+# which may not meet "fixed before 2022" (CLAUDE.md); not resolved here, see docs/data_sources.md.
+primary: {name: eloundou_gpts_are_gpts, version: "GPTs-are-GPTs@0471612 data/occ_level.csv",
+          sha256: 40c74f53de40aec91c0017d80690cbba915f83a8bb414bcf2f884692f1749acb}
 alternatives:
-  - {name: felten_aioe, version: null, sha256: null}
-  - {name: webb_patents, version: null, sha256: null}
+  - {name: felten_aioe, version: "AIOE@adca5fc AIOE_DataAppendix.xlsx", sha256: c123b4c64840aff3568ae6c97256678719b88a74d45b6362dbefb5af34667b95}
+  - {name: webb_patents, version: null, sha256: null}   # data behind an email sign-up; not ingested
   - {name: llm_rubric_pre2022, model: null, prompt_hash: null, human_validation_sample: null}
+# Non-AI benchmark, not a candidate treatment.
+benchmarks:
+  - {name: autor_dorn_rti, version: "ddorn.net B1 occ1990dd_task_alm + A8 occ2010_occ1990dd",
+     sha256: {occ1990dd_task_alm.zip: c713c17655865655b5d8cf499b775af421b1ef63c6c4c5720110ccf9dd84c24f, occ2010_occ1990dd.zip: 454cf8d712e2266ff656a50b106194241aedff98c31045c14d33c89f4751084b}}

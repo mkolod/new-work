@@ -95,3 +95,72 @@ sources:
     version: regenerated daily, dated by pull
     licence: CC BY 4.0
     redistribute: attribution
+
+  # --- Paper 3: displaced workers, exposure measures fixed before 2022, occupation crosswalks ------
+  ipums_cps_dws:
+    paper: p3
+    component: dws
+    description: IPUMS CPS January basic monthly + Displaced Worker Supplement, 2018-2026 (one API extract)
+    spec: config/samples.yaml (dws_extract)
+    version: extract number in data/raw/ipums_cps_dws/<date>/extract.json; DDI codebook alongside
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: no
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+
+  felten_aioe:
+    paper: p3
+    component: exposure
+    description: Felten, Raj & Seamans (2021, SMJ) AI Occupational Exposure, 774 SOC 2010 occupations
+    urls:
+      AIOE_DataAppendix.xlsx: https://raw.githubusercontent.com/AIOE-Data/AIOE/adca5fc2cd0e9a659ff05278b7fa7a53f4f324c1/AIOE_DataAppendix.xlsx
+    version: repo commit adca5fc (2024-06-03); scores from 2020-vintage O*NET abilities and EFF 2010-2015 AI progress metrics
+    licence: none stated; README asks to cite SMJ 42(12):2195-2217
+    redistribute: ask
+    caveat: pre-2022 by construction; the repo's 2023 "Generative AI" / language-modeling files are post-treatment and not ingested
+
+  eloundou_gpts:
+    paper: p3
+    component: exposure
+    description: Eloundou, Manning, Mishkin & Rock (2024, Science) GPTs are GPTs; occupation and task exposure (alpha, beta, gamma), human and GPT-4 ratings
+    urls:
+      occ_level.csv: https://raw.githubusercontent.com/openai/GPTs-are-GPTs/0471612fef3cc22b74fb884d27bff9dbd3770582/data/occ_level.csv
+      full_labelset.tsv: https://raw.githubusercontent.com/openai/GPTs-are-GPTs/0471612fef3cc22b74fb884d27bff9dbd3770582/data/full_labelset.tsv
+    version: repo commit 0471612 (2025-10-04); O*NET 27.2 tasks (O*NET-SOC 2019)
+    licence: MIT
+    redistribute: attribution
+    caveat: ratings made in 2023 by humans and an early GPT-4, after ChatGPT; whether it satisfies "fixed before 2022" is an open decision (see docs/data_sources.md)
+
+  oews_2021_national:
+    paper: p3
+    component: weights
+    description: BLS OEWS May 2021 national employment by SOC 2018 occupation (pre-ChatGPT employment weights for crosswalk aggregation)
+    urls:
+      national_May2021_dl.csv: https://raw.githubusercontent.com/openai/GPTs-are-GPTs/0471612fef3cc22b74fb884d27bff9dbd3770582/data/national_May2021_dl.csv
+    version: May 2021 estimates; copy in the GPTs-are-GPTs repo at commit 0471612
+    licence: US government work (public domain)
+    redistribute: yes
+    caveat: third-party copy because bls.gov refuses scripted downloads (HTTP 403); verify once against https://www.bls.gov/oes/special-requests/oesm21nat.zip by browser
+
+  autor_dorn_tasks:
+    paper: p3
+    component: exposure (non-AI benchmark)
+    description: Autor & Dorn (2013, AER) occupation task content (abstract, routine, manual) by occ1990dd, and Census 2010 occ -> occ1990dd crosswalk
+    urls:
+      occ1990dd_task_alm.zip: https://www.ddorn.net/data/occ1990dd_task_alm.zip
+      occ2010_occ1990dd.zip: https://www.ddorn.net/data/occ2010_occ1990dd.zip
+    version: files B1 and A8 on ddorn.net (Stata, dated 2012)
+    licence: none stated; cite Autor & Dorn (2013) for B1 and Autor (2015, JEP) for the A8 crosswalk
+    redistribute: ask
+    caveat: DOT 1977 task content; routine-task intensity is a pre-AI benchmark, not an AI exposure measure
+
+  occ_crosswalks:
+    paper: p3
+    component: crosswalk
+    description: Census occupation code lists and crosswalks (SOC 2010/2018 <-> Census 2010/2018 codes) and IPUMS OCC2010 crosswalks
+    urls:
+      census_2018_occ_codes_and_crosswalk.xlsx: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/2018-occupation-code-list-and-crosswalk.xlsx
+      ipums_cps_2020-on-occ2010-xwalk.xlsx: https://cps.ipums.org/cps/resources/occupation_and_industry/occ2010/cps_2020-on-occ2010-xwalk.xlsx
+      ipums_2010-collapsed-in-2012.xlsx: https://cps.ipums.org/cps/resources/occupation_and_industry/occ2010/2010-collapsed-in-2012.xlsx
+    version: Census list of 2019-09-26; IPUMS files dated by pull
+    licence: Census, US government work; IPUMS documentation (cite IPUMS)
+    redistribute: attribution

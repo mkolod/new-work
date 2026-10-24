@@ -87,20 +87,27 @@ def fetch(source: str, url: str, filename: str, *, date: str | None = None,
     with open(tmp, "wb") as f:
         f.writelines(resp.iter_content(1 << 20))
     os.replace(tmp, dest)
+    record_pull(source, url, dest, log=log, etag=resp.headers.get("ETag"),
+                last_modified=resp.headers.get("Last-Modified"))
+    return dest
+
+
+def record_pull(source: str, url: str, path: Path, *, log: Path | None = None, **extra) -> dict:
+    """Append one provenance record for a raw file obtained by any route (download, API extract)."""
+    log = log or PROVENANCE_LOG
     record = {
         "source": source,
         "url": url,
-        "file": _rel(dest),
+        "file": _rel(path),
         "pulled": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
-        "bytes": dest.stat().st_size,
-        "sha256": sha256_file(dest),
-        "etag": resp.headers.get("ETag"),
-        "last_modified": resp.headers.get("Last-Modified"),
+        "bytes": path.stat().st_size,
+        "sha256": sha256_file(path),
+        **extra,
     }
     log.parent.mkdir(parents=True, exist_ok=True)
     with open(log, "a") as f:
         f.write(json.dumps(record) + "\n")
-    return dest
+    return record
 
 
 def latest_pull(source: str, raw_dir: Path | None = None) -> Path:
