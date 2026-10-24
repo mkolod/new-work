@@ -22,7 +22,7 @@ unavailable:
 # Top-codes per wave: values >= these are flagged *_topcoded. Source: observed mass at the maximum in
 # the extract, matching the Census record layouts unless noted.
 topcodes:
-  DWWEEKL: {2018: 2884.61, 2020: 2884.61, 2022: 2884.61, 2026: 5280.00}   # 2026 per IPUMS notes; Census lists 11317.25
+  DWWEEKL: {2018: 2884.61, 2020: 2884.61, 2022: 2884.61, 2026: 5280.00}   # 2026 per IPUMS notes (Census lists 11317.25; data max is 5280.00)
   DWWEEKC: {2018: 2884.61, 2020: 2884.61, 2022: 2884.61, 2024: 6675.12, 2026: 6675.12}
   DWWAGEL: {2024: 59.76, 2026: 59.76}
   DWWAGEC: {2024: 78.74, 2026: 89.53}                                     # 2026 observed; Census lists 78.74
