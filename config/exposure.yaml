@@ -7,7 +7,8 @@ primary: {name: eloundou_gpts_are_gpts, version: "GPTs-are-GPTs@0471612 data/occ
           sha256: 40c74f53de40aec91c0017d80690cbba915f83a8bb414bcf2f884692f1749acb}
 alternatives:
   - {name: felten_aioe, version: "AIOE@adca5fc AIOE_DataAppendix.xlsx", sha256: c123b4c64840aff3568ae6c97256678719b88a74d45b6362dbefb5af34667b95}
-  - {name: webb_patents, version: null, sha256: null}   # to ingest after the author's email sign-up
+  - {name: webb_patents, version: "Notion data page v0.2 (occ1990dd percentiles) and v0.1 (O*NET-SOC raw)",
+     sha256: {exposure_by_occ1990dd_lswt2010.csv: c5652fd3f862948cb77d87f38aa8296137c51e028992ab54e57246a066e0a779, final_df_out.dta: c0e3c2ab5c595c5e2fffd2943a379b14255f9609af96dee1536073d7f64c33cc}}
   - {name: bmr_sml, version: "openICPSR E114436 V1 114436-V1.zip, rebuilt on O*NET 22.0",
      sha256: 39a2ab0593a92b3a15fcb109b3b0fe3b2332fdf1685359aa06f2a8bf2e33da8a}
   - {name: llm_rubric_pre2022, model: null, prompt_hash: null, human_validation_sample: null}
