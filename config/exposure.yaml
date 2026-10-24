@@ -8,7 +8,8 @@ primary: {name: eloundou_gpts_are_gpts, version: "GPTs-are-GPTs@0471612 data/occ
 alternatives:
   - {name: felten_aioe, version: "AIOE@adca5fc AIOE_DataAppendix.xlsx", sha256: c123b4c64840aff3568ae6c97256678719b88a74d45b6362dbefb5af34667b95}
   - {name: webb_patents, version: null, sha256: null}   # to ingest after the author's email sign-up
-  - {name: bmr_sml, version: null, sha256: null}        # to ingest after the author's openICPSR sign-up
+  - {name: bmr_sml, version: "openICPSR E114436 V1 114436-V1.zip, rebuilt on O*NET 22.0",
+     sha256: 39a2ab0593a92b3a15fcb109b3b0fe3b2332fdf1685359aa06f2a8bf2e33da8a}
   - {name: llm_rubric_pre2022, model: null, prompt_hash: null, human_validation_sample: null}
 # Non-AI benchmark, not a candidate treatment.
 benchmarks:
