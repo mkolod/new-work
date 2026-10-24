@@ -1,0 +1,189 @@
+# Source registry. One entry per source: where it lives, how it is pinned, licence and terms.
+# docs/data_sources.md is the human-readable version; data/provenance.jsonl logs each pull.
+# redistribute: may derived data be published with the paper? (yes / attribution / ask / no)
+sources:
+  zhu_panel:
+    paper: p1
+    component: p_tok
+    description: Zhu (2026) hedonic LLM price panel, model x effort x provider x month, incl. tokens per task
+    url: https://zenodo.org/api/records/22693256/files/price-of-intelligence-v1.0.1.zip/content
+    landing: https://doi.org/10.5281/zenodo.22177190
+    version: v1.0.1 (md5 a57d458c7a6899271f29a76be4bf93d8)
+    coverage: 2024-02 to 2026-08, frozen
+    licence: CC BY 4.0 (data), MIT (code)
+    redistribute: attribution
+
+  epoch_prices:
+    paper: p1
+    component: p_tok
+    description: Epoch AI LLM inference price trends, cheapest model clearing benchmark thresholds
+    urls:
+      lowest_price_models_data.csv: https://epoch.ai/data/charts/llm-inference-price-trends/lowest_price_models_data.csv
+      other_models_data.csv: https://epoch.ai/data/charts/llm-inference-price-trends/other_models_data.csv
+    landing: https://epoch.ai/data-insights/llm-inference-price-trends
+    version: unversioned; page updated 2025-11-20 (release dates 2021-11 to 2025-02)
+    licence: CC BY 4.0
+    redistribute: attribution
+
+  litellm_prices:
+    paper: p1
+    component: p_tok
+    description: LiteLLM model price registry; monthly snapshots from git history (last commit per month)
+    repo: BerriAI/litellm
+    path: model_prices_and_context_window.json
+    version: pinned by commit sha per snapshot
+    coverage: 2023-09 onward
+    licence: MIT (outside enterprise/)
+    redistribute: attribution
+    caveat: crowd-maintained; commit date is when the file changed, not when a price changed; known typos (validate against vendor pages)
+
+  openrouter_models:
+    paper: p1
+    component: p_tok
+    description: OpenRouter public models endpoint, current marketplace prices per model (no key)
+    url: https://openrouter.ai/api/v1/models
+    version: current snapshot, dated by pull
+    licence: none stated; terms https://openrouter.ai/terms (s7 bars scraping the Site; s12 Materials)
+    redistribute: ask
+    caveat: marketplace, not first-party; analysis use only until terms are clarified
+
+  vendor_pricing:
+    paper: p1
+    component: p_tok
+    description: First-party list-price pages (ground truth for validating registries)
+    urls:
+      anthropic.md: https://platform.claude.com/docs/en/about-claude/pricing.md
+      openai.md: https://platform.openai.com/docs/pricing.md
+      google.md: https://ai.google.dev/gemini-api/docs/pricing.md.txt
+      deepseek.html: https://api-docs.deepseek.com/quick_start/pricing
+    version: current snapshot, dated by pull; history via Wayback CDX (not yet ingested)
+    licence: vendor copyright; facts (prices) cited, pages not redistributed
+    redistribute: no
+
+  aei_api:
+    paper: p1
+    component: n_tok, s, h_v
+    description: Anthropic Economic Index 1P API files; per O*NET task relative token and cost indices, task success, human time
+    repo: huggingface.co/datasets/Anthropic/EconomicIndex
+    revision: 4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6
+    files:
+      - release_2025_09_15/data/intermediate/aei_raw_1p_api_2025-08-04_to_2025-08-11.csv
+      - release_2026_01_15/data/intermediate/aei_raw_1p_api_2025-11-13_to_2025-11-20.csv
+      - release_2026_03_24/data/aei_raw_1p_api_2026-02-05_to_2026-02-12.csv
+    licence: CC BY (data), MIT (code)
+    redistribute: attribution
+    caveat: token figures are relative indices (1.0 = average), API traffic only, one-week samples; success is self-graded by Claude; 2026-06-26 release dropped token and success fields
+
+  metr_horizons:
+    paper: p1
+    component: s, n_tok
+    description: METR time horizons (model p50/p80), per-task results, and per-run tokens and success
+    urls:
+      benchmark_results_1_1.yaml: https://metr.org/assets/benchmark_results_1_1.yaml
+      task_results_1_1.yaml: https://metr.org/assets/task_results_1_1.yaml
+      runs.jsonl: https://raw.githubusercontent.com/METR/eval-analysis-public/52cb829c7a2efb2d659285c4b1768d191d97f8d2/reports/time-horizon-1-1/data/raw/runs.jsonl
+    version: TH 1.1; repo commit 52cb829 (2026-03-06); YAMLs unversioned, dated by pull
+    licence: none found (no LICENSE in repo or on metr.org)
+    redistribute: ask
+    caveat: software/ML tasks only, no O*NET link; generation_cost mostly 0; runs.jsonl lags the YAML
+
+  epoch_benchmarks:
+    paper: p1
+    component: s, n_tok
+    description: Epoch AI Benchmarking Hub, all benchmark CSVs (internal runs and mirrored external leaderboards incl. METR, GDPval, ARC, cost and tokens per task where reported)
+    url: https://epoch.ai/data/benchmark_data.zip
+    version: regenerated daily, dated by pull
+    licence: CC BY 4.0
+    redistribute: attribution
+
+  # --- Paper 3: displaced workers, exposure measures fixed before 2022, occupation crosswalks ------
+  ipums_cps_dws:
+    paper: p3
+    component: dws
+    description: IPUMS CPS January basic monthly + Displaced Worker Supplement, 2018-2026 (one API extract)
+    spec: config/samples.yaml (dws_extract)
+    version: extract number in data/raw/ipums_cps_dws/<date>/extract.json; DDI codebook alongside
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: no
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+
+  felten_aioe:
+    paper: p3
+    component: exposure
+    description: Felten, Raj & Seamans (2021, SMJ) AI Occupational Exposure, 774 SOC 2010 occupations
+    urls:
+      AIOE_DataAppendix.xlsx: https://raw.githubusercontent.com/AIOE-Data/AIOE/adca5fc2cd0e9a659ff05278b7fa7a53f4f324c1/AIOE_DataAppendix.xlsx
+    version: repo commit adca5fc (2024-06-03); scores from 2020-vintage O*NET abilities and EFF 2010-2015 AI progress metrics
+    licence: none stated; README asks to cite SMJ 42(12):2195-2217
+    redistribute: ask
+    caveat: pre-2022 by construction; the repo's 2023 "Generative AI" / language-modeling files are post-treatment and not ingested
+
+  eloundou_gpts:
+    paper: p3
+    component: exposure
+    description: Eloundou, Manning, Mishkin & Rock (2024, Science) GPTs are GPTs; occupation and task exposure (alpha, beta, gamma), human and GPT-4 ratings
+    urls:
+      occ_level.csv: https://raw.githubusercontent.com/openai/GPTs-are-GPTs/0471612fef3cc22b74fb884d27bff9dbd3770582/data/occ_level.csv
+      full_labelset.tsv: https://raw.githubusercontent.com/openai/GPTs-are-GPTs/0471612fef3cc22b74fb884d27bff9dbd3770582/data/full_labelset.tsv
+    version: repo commit 0471612 (2025-10-04); O*NET 27.2 tasks (O*NET-SOC 2019)
+    licence: MIT
+    redistribute: attribution
+    caveat: ratings made in 2023 by humans and an early GPT-4, after ChatGPT; whether it satisfies "fixed before 2022" is an open decision (see docs/data_sources.md)
+
+  oews_2021_national:
+    paper: p3
+    component: weights
+    description: BLS OEWS May 2021 national employment by SOC 2018 occupation (pre-ChatGPT employment weights for crosswalk aggregation)
+    urls:
+      national_May2021_dl.csv: https://raw.githubusercontent.com/openai/GPTs-are-GPTs/0471612fef3cc22b74fb884d27bff9dbd3770582/data/national_May2021_dl.csv
+    version: May 2021 estimates; copy in the GPTs-are-GPTs repo at commit 0471612
+    licence: US government work (public domain)
+    redistribute: yes
+    caveat: third-party copy because bls.gov refuses scripted downloads (HTTP 403); verify once against https://www.bls.gov/oes/special-requests/oesm21nat.zip by browser
+
+  autor_dorn_tasks:
+    paper: p3
+    component: exposure (non-AI benchmark)
+    description: Autor & Dorn (2013, AER) occupation task content (abstract, routine, manual) by occ1990dd, and Census 2010 occ -> occ1990dd crosswalk
+    urls:
+      occ1990dd_task_alm.zip: https://www.ddorn.net/data/occ1990dd_task_alm.zip
+      occ2010_occ1990dd.zip: https://www.ddorn.net/data/occ2010_occ1990dd.zip
+    version: files B1 and A8 on ddorn.net (Stata, dated 2012)
+    licence: none stated; cite Autor & Dorn (2013) for B1 and Autor (2015, JEP) for the A8 crosswalk
+    redistribute: ask
+    caveat: DOT 1977 task content; routine-task intensity is a pre-AI benchmark, not an AI exposure measure
+
+  occ_crosswalks:
+    paper: p3
+    component: crosswalk
+    description: Census occupation code lists and crosswalks (SOC 2010/2018 <-> Census 2010/2018 codes) and IPUMS OCC2010 crosswalks
+    urls:
+      census_2018_occ_codes_and_crosswalk.xlsx: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/2018-occupation-code-list-and-crosswalk.xlsx
+      ipums_cps_2020-on-occ2010-xwalk.xlsx: https://cps.ipums.org/cps/resources/occupation_and_industry/occ2010/cps_2020-on-occ2010-xwalk.xlsx
+      ipums_2010-collapsed-in-2012.xlsx: https://cps.ipums.org/cps/resources/occupation_and_industry/occ2010/2010-collapsed-in-2012.xlsx
+    version: Census list of 2019-09-26; IPUMS files dated by pull
+    licence: Census, US government work; IPUMS documentation (cite IPUMS)
+    redistribute: attribution
+
+  census_cps_jan2024_supp:
+    paper: p3
+    component: dws
+    description: Census Bureau CPS January 2024 public-use file with the Displaced Worker Supplement (fixed width) and its technical documentation; source of lost-job weekly earnings (PRSLWKLY), which the IPUMS Jan 2024 file lacks
+    urls:
+      jan24pub.dat.gz: https://www2.census.gov/programs-surveys/cps/datasets/2024/supp/jan24pub.dat.gz
+      cpsjan24.pdf: https://www2.census.gov/programs-surveys/cps/techdocs/cpsjan24.pdf
+    version: January 2024 public-use release; 126,802 records of 1,222 characters
+    licence: US government work (public domain)
+    redistribute: yes
+    caveat: linked to IPUMS records on HRHHID, HRHHID2 and line number; record positions from cpsjan24.pdf
+
+  onet_db:
+    paper: p3
+    component: exposure check
+    description: O*NET database text releases 26.1 (Nov 2021, last before 2022) and 27.2 (Feb 2023, the release Eloundou et al. rated); used to check how much of the rated task text predates 2022
+    urls:
+      db_26_1_text.zip: https://www.onetcenter.org/dl_files/database/db_26_1_text.zip
+      db_27_2_text.zip: https://www.onetcenter.org/dl_files/database/db_27_2_text.zip
+    version: releases 26.1 and 27.2
+    licence: CC BY 4.0 (https://www.onetcenter.org/license_db.html)
+    redistribute: attribution

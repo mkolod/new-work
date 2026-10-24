@@ -2,3 +2,21 @@
 # Note: Jan 2022 wave is dominated by COVID-era layoffs; Jan 2024 covers losses in 2021-23 (code year of loss).
 dws_waves: [2018, 2020, 2022, 2024, 2026]
 cps_monthly: {start: "2015-01", end: "latest"}
+
+# One IPUMS extract: the full January basic CPS of each DWS wave (cps<YYYY>_01s), so the current-job
+# OCC -> OCC2010 mapping can be read off the same files and applied to the lost job's DWOCC.
+# Variable availability checked on cps.ipums.org (2026-10-24): every DW variable is in all five waves
+# except DWWEEKL (absent in 2024). EARNWEEK ends Apr 2023, so EARNWEEK2 is used.
+dws_extract:
+  collection: cps
+  samples: [cps2018_01s, cps2020_01s, cps2022_01s, cps2024_01s, cps2026_01s]
+  variables:
+    # displaced worker supplement (full DW group)
+    [DWSTAT, DWRESP, DWLOSTJOB, DWREAS, DWLASTWRK, DWRECALL, DWNOTICE, DWCLASS, DWIND, DWIND1990,
+     DWOCC, DWOCC1990, DWUNION, DWHI, DWYEARS, DWFULLTIME, DWWAGEL, DWWEEKL, DWBEN, DWEXBEN, DWMOVE,
+     DWWKSUN, DWJOBSINCE, DWHINOW, DWWEEKC, DWWAGEC, DWHRSWKC, DWBASICFLAG, DWSUPPWT,
+    # basic monthly CPS
+     CPSIDP, MISH, WTFINL, EARNWT, AGE, SEX, RACE, HISPAN, EDUC, MARST, EMPSTAT, LABFORCE, CLASSWKR,
+     OCC, OCC2010, IND, IND1990, UHRSWORKT, EARNWEEK2, STATEFIP, METRO,
+    # Census record identifiers, to link the Census public-use supplement file (Jan 2024 DWWEEKL)
+     HRHHID, HRHHID2, LINENO]
