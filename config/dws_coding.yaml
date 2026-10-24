@@ -14,8 +14,8 @@ special_from:
   DWJOBSINCE: 95      # 95 had job, no number; 96-98 non-response; 99 NIU
   EARNWEEK2: 999999.99
 
-# Lost-job weekly earnings are not in the IPUMS Jan 2024 file (every value is 0.00); set to missing.
-# The Census public-use file carries them (PRSLWKLY); recovering them is an open item.
+# Lost-job weekly earnings are not in the IPUMS Jan 2024 file (every value is 0.00): set to missing
+# here, then filled from the Census public-use file (PRSLWKLY) by ailabor.build.panels.patch_dwweekl.
 unavailable:
   DWWEEKL: [2024]
 

@@ -1,12 +1,14 @@
 # Exposure measures fixed before 2022 (augmentation vs automation). Record source, version and file hash.
 # Raw files and hashes: data/provenance.jsonl; registry entries in config/sources.yaml; built on OCC2010
-# by ailabor.build.exposure. Open decision: Eloundou et al. were rated in 2023 (humans + early GPT-4),
-# which may not meet "fixed before 2022" (CLAUDE.md); not resolved here, see docs/data_sources.md.
+# by ailabor.build.exposure. "Fixed before 2022" = built from pre-2022 task content, never updated with
+# post-2022 outcomes (docs/decisions.md, 2026-10-24): Eloundou et al. (rated 2023) stay primary, frozen
+# at the hash below; AIOE is reported alongside; elotask_pre2022_* uses only tasks unchanged since 26.1.
 primary: {name: eloundou_gpts_are_gpts, version: "GPTs-are-GPTs@0471612 data/occ_level.csv",
           sha256: 40c74f53de40aec91c0017d80690cbba915f83a8bb414bcf2f884692f1749acb}
 alternatives:
   - {name: felten_aioe, version: "AIOE@adca5fc AIOE_DataAppendix.xlsx", sha256: c123b4c64840aff3568ae6c97256678719b88a74d45b6362dbefb5af34667b95}
-  - {name: webb_patents, version: null, sha256: null}   # data behind an email sign-up; not ingested
+  - {name: webb_patents, version: null, sha256: null}   # to ingest after the author's email sign-up
+  - {name: bmr_sml, version: null, sha256: null}        # to ingest after the author's openICPSR sign-up
   - {name: llm_rubric_pre2022, model: null, prompt_hash: null, human_validation_sample: null}
 # Non-AI benchmark, not a candidate treatment.
 benchmarks:

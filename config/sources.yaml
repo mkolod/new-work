@@ -164,3 +164,26 @@ sources:
     version: Census list of 2019-09-26; IPUMS files dated by pull
     licence: Census, US government work; IPUMS documentation (cite IPUMS)
     redistribute: attribution
+
+  census_cps_jan2024_supp:
+    paper: p3
+    component: dws
+    description: Census Bureau CPS January 2024 public-use file with the Displaced Worker Supplement (fixed width) and its technical documentation; source of lost-job weekly earnings (PRSLWKLY), which the IPUMS Jan 2024 file lacks
+    urls:
+      jan24pub.dat.gz: https://www2.census.gov/programs-surveys/cps/datasets/2024/supp/jan24pub.dat.gz
+      cpsjan24.pdf: https://www2.census.gov/programs-surveys/cps/techdocs/cpsjan24.pdf
+    version: January 2024 public-use release; 126,802 records of 1,222 characters
+    licence: US government work (public domain)
+    redistribute: yes
+    caveat: linked to IPUMS records on HRHHID, HRHHID2 and line number; record positions from cpsjan24.pdf
+
+  onet_db:
+    paper: p3
+    component: exposure check
+    description: O*NET database text releases 26.1 (Nov 2021, last before 2022) and 27.2 (Feb 2023, the release Eloundou et al. rated); used to check how much of the rated task text predates 2022
+    urls:
+      db_26_1_text.zip: https://www.onetcenter.org/dl_files/database/db_26_1_text.zip
+      db_27_2_text.zip: https://www.onetcenter.org/dl_files/database/db_27_2_text.zip
+    version: releases 26.1 and 27.2
+    licence: CC BY 4.0 (https://www.onetcenter.org/license_db.html)
+    redistribute: attribution

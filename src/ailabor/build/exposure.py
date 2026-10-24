@@ -3,7 +3,11 @@
 Measures (raw files and terms in config/sources.yaml):
 - aioe: Felten, Raj & Seamans (2021) AI Occupational Exposure, SOC 2010. Built before 2022.
 - eloundou_{gpt4,human}_{alpha,beta,gamma}: Eloundou et al. (2024) occupation scores, O*NET-SOC 2019.
-  Rated in 2023; whether that meets "fixed before 2022" is an open decision (docs/data_sources.md).
+  Rated in 2023 on O*NET 27.2 task text; kept as primary under docs/decisions.md (2026-10-24).
+- elotask_{all,pre2022}_{gpt4,human}_{alpha,beta,gamma}: the same rubric recomputed from Eloundou's
+  task labels (full_labelset.tsv) over all rated tasks, and over only the tasks whose text is
+  word-for-word in O*NET 26.1 (Nov 2021). Compare the two with each other, not with the published
+  scores: the task-file recomputation matches occ_level.csv closely (r ~ 0.997) but not exactly.
 - ad_task_{abstract,routine,manual}, ad_rti: Autor & Dorn (2013) task content by occ1990dd, a
   non-AI routine-task benchmark. RTI = ln(routine) - ln(manual) - ln(abstract).
 
@@ -120,6 +124,35 @@ def eloundou_soc(occ_level: pd.DataFrame) -> pd.DataFrame:
     return d.groupby("soc", as_index=False)[list(ren.values())].mean()
 
 
+def _norm(text) -> str:
+    return " ".join(str(text).split()).lower()
+
+
+def unchanged_since(labels: pd.DataFrame, statements: pd.DataFrame) -> pd.Series:
+    """True where a rated task's ID exists in an older O*NET release with the same text."""
+    old = dict(zip(statements["Task ID"], statements["Task"].map(_norm), strict=True))
+    return pd.Series([old.get(t) == _norm(x) for t, x in zip(labels["Task ID"], labels["Task"],
+                                                             strict=True)], index=labels.index)
+
+
+def task_scores(labels: pd.DataFrame, keep: pd.Series, prefix: str) -> pd.DataFrame:
+    """Eloundou rubric from task labels (E0/E1/E2) -> 6-digit SOC scores over the kept tasks.
+
+    alpha = share E1, beta = share E1 + half share E2, gamma = share E1 or E2; averaged over tasks
+    within O*NET-SOC, then over O*NET-SOC codes within SOC (as eloundou_soc does).
+    """
+    d = labels[keep]
+    out = {}
+    for rater, col in (("gpt4", "gpt4_exposure"), ("human", "human_exposure_agg")):
+        e1, e2 = (d[col] == "E1").astype(float), (d[col] == "E2").astype(float)
+        out |= {f"{prefix}_{rater}_alpha": e1, f"{prefix}_{rater}_beta": e1 + 0.5 * e2,
+                f"{prefix}_{rater}_gamma": e1 + e2}
+    t = pd.DataFrame(out).assign(onet=d["O*NET-SOC Code"].values)
+    t = t.groupby("onet").mean()
+    t["soc"] = t.index.str[:7]
+    return t.groupby("soc", as_index=False).mean()
+
+
 def rti(abstract, routine, manual):
     """Autor-Dorn routine task intensity; missing where a component is not positive."""
     a, r, m = (pd.Series(x, dtype=float) for x in (abstract, routine, manual))
@@ -153,6 +186,20 @@ def main() -> None:
     elo = eloundou_soc(pd.read_csv(elo_f))
     elo_occ = to_occ2010(elo, [(p18, c18), (p10, c10)], w, cells, "eloundou")
 
+    # Task-text vintage check: recompute over all rated tasks and over tasks unchanged since 26.1.
+    fl_f = io.latest_pull("eloundou_gpts") / "full_labelset.tsv"
+    onet_f = io.latest_pull("onet_db") / "db_26_1_text.zip"
+    labels = pd.read_csv(fl_f, sep="\t", index_col=0)
+    with zipfile.ZipFile(onet_f) as z:
+        t26 = pd.read_csv(z.open("db_26_1_text/Task Statements.txt"), sep="\t")
+    same = unchanged_since(labels, t26)
+    print(f"Eloundou tasks with identical text in O*NET 26.1: {same.mean():.1%} of {len(same):,}")
+    task_occ = []
+    for name, keep in (("elotask_all", pd.Series(True, index=labels.index)),
+                       ("elotask_pre2022", same)):
+        sc = task_scores(labels, keep, name)
+        task_occ.append(to_occ2010(sc, [(p18, c18), (p10, c10)], w, cells, name))
+
     ad_dir = io.latest_pull("autor_dorn_tasks")
     with zipfile.ZipFile(ad_dir / "occ1990dd_task_alm.zip") as z:
         tasks = pd.read_stata(_io.BytesIO(z.read("occ1990dd_task_alm.dta")))
@@ -169,16 +216,21 @@ def main() -> None:
     exp = (pd.DataFrame({"occ2010": sorted(set(occ_seen.occ2010) | set(aioe_occ.occ2010)
                                             | set(elo_occ.occ2010) | set(ad.occ2010))})
            .merge(aioe_occ, on="occ2010", how="left").merge(elo_occ, on="occ2010", how="left")
-           .merge(ad, on="occ2010", how="left"))
+           .merge(ad, on="occ2010", how="left")
+           .merge(task_occ[0], on="occ2010", how="left").merge(task_occ[1], on="occ2010", how="left"))
     exp["occ2010"] = exp.occ2010.astype(int)
     out = interim / "exposure_occ2010.parquet"
-    io.write_parquet(exp, out, [aioe_f, elo_f, oews_f, ad_dir / "occ1990dd_task_alm.zip",
-                                ad_dir / "occ2010_occ1990dd.zip"])
+    io.write_parquet(exp, out, [aioe_f, elo_f, fl_f, onet_f, oews_f,
+                                ad_dir / "occ1990dd_task_alm.zip", ad_dir / "occ2010_occ1990dd.zip"])
 
     for col in ("aioe", "eloundou_human_beta", "ad_rti"):
         have = set(exp.loc[exp[col].notna(), "occ2010"])
         print(f"{col}: {len(have & cells)} of {len(cells)} CPS OCC2010 codes scored; missing: "
               f"{sorted(cells - have)}")
+    r = exp[["elotask_all_human_beta", "elotask_pre2022_human_beta",
+             "eloundou_human_beta"]].corr(method="spearman").round(3)
+    print(f"Spearman on OCC2010, human beta: all vs pre-2022 tasks "
+          f"{r.iloc[0, 1]}, task-file vs published {r.iloc[0, 2]}")
     for p in ("aioe", "eloundou"):
         print(f"{p} route counts: {exp[f'{p}_route'].value_counts().to_dict()}")
     print(f"wrote {out}")
