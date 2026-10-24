@@ -13,6 +13,10 @@ Measures (raw files and terms in config/sources.yaml):
   DWA links the ratings match exactly. sml is the mean of the 20 rubric items (1-5, higher = more
   suitable); sml_sd is the script's within-occupation dispersion, sqrt of the mean over items of the
   importance-weighted variance across tasks. Rated 2016-17, so fixed before 2022 by construction.
+- webb_pct_{ai,software,robot}: Webb (2019) patent-based exposure percentiles (data page v0.2,
+  occ1990dd), to OCC2010 through the Autor-Dorn census -> occ1990dd crosswalk, weighted by Webb's
+  ACS 2010 labour-supply weights. webb_{ai,software,robot}: the v0.1 raw scores (O*NET-SOC 2010),
+  through the SOC route like the other measures. Patents to 2019, so fixed before 2022.
 - ad_task_{abstract,routine,manual}, ad_rti: Autor & Dorn (2013) task content by occ1990dd, a
   non-AI routine-task benchmark. RTI = ln(routine) - ln(manual) - ln(abstract).
 
@@ -209,6 +213,33 @@ def sml_soc(onet: pd.DataFrame) -> pd.DataFrame:
     return d.assign(sml_sd=np.sqrt(d.sml_vm)).drop(columns="sml_vm")
 
 
+def webb_occ1990dd_to_occ2010(v2: pd.DataFrame, xw: pd.DataFrame,
+                              census_to_occ2010: pd.DataFrame) -> pd.DataFrame:
+    """Webb v0.2 occ1990dd percentiles -> OCC2010, weighted by lswt2010 over distinct occ1990dd.
+
+    xw: Autor-Dorn census 2010 code (occ) -> occ1990dd. Each occ1990dd counts once per cell even if
+    several of the cell's census codes map to it.
+    """
+    cols = ["pct_ai", "pct_software", "pct_robot"]
+    d = (xw.assign(census=xw.occ.astype(str).str.zfill(4))
+         .merge(census_to_occ2010[["census", "occ2010"]], on="census")[["occ2010", "occ1990dd"]]
+         .drop_duplicates().merge(v2[["occ1990dd", "lswt2010", *cols]], on="occ1990dd"))
+
+    def cell(g: pd.DataFrame) -> pd.Series:
+        out = {f"webb_{c}": np.average(g[c].dropna(), weights=g.lswt2010[g[c].notna()])
+               if g[c].notna().any() else np.nan for c in cols}
+        return pd.Series(out | {"webb_n_occ1990dd": g.occ1990dd.nunique()})
+
+    return d.groupby("occ2010").apply(cell, include_groups=False).reset_index()
+
+
+def webb_soc(v1: pd.DataFrame) -> pd.DataFrame:
+    """Webb v0.1 O*NET-SOC raw scores -> 6-digit SOC means (unweighted, as eloundou_soc)."""
+    ren = {f"{k}_score": f"webb_{k}" for k in ("ai", "software", "robot")}
+    d = v1.rename(columns=ren).assign(soc=v1.onetsoccode.str[:7])
+    return d.groupby("soc", as_index=False)[list(ren.values())].mean()
+
+
 def rti(abstract, routine, manual):
     """Autor-Dorn routine task intensity; missing where a component is not positive."""
     a, r, m = (pd.Series(x, dtype=float) for x in (abstract, routine, manual))
@@ -285,18 +316,28 @@ def main() -> None:
         ad_task_manual=("task_manual", "mean"), ad_rti=("ad_rti", "mean"),
         ad_n_occ1990dd=("occ1990dd", "nunique")).reset_index()
 
+    webb_dir = io.latest_pull("webb_patents")
+    v2 = pd.read_csv(webb_dir / "exposure_by_occ1990dd_lswt2010.csv")
+    v1 = pd.read_stata(webb_dir / "final_df_out.dta")
+    webb2 = webb_occ1990dd_to_occ2010(v2, xw, c10)
+    webb1 = to_occ2010(webb_soc(v1), [(p10, c10), (p18, c18)], w, cells, "webb")
+    webb = webb1.merge(webb2, on="occ2010", how="outer")
+
     exp = (pd.DataFrame({"occ2010": sorted(set(occ_seen.occ2010) | set(aioe_occ.occ2010)
                                             | set(elo_occ.occ2010) | set(sml_occ.occ2010)
-                                            | set(ad.occ2010))})
+                                            | set(webb.occ2010) | set(ad.occ2010))})
            .merge(aioe_occ, on="occ2010", how="left").merge(elo_occ, on="occ2010", how="left")
-           .merge(sml_occ, on="occ2010", how="left").merge(ad, on="occ2010", how="left")
+           .merge(sml_occ, on="occ2010", how="left").merge(webb, on="occ2010", how="left")
+           .merge(ad, on="occ2010", how="left")
            .merge(task_occ[0], on="occ2010", how="left").merge(task_occ[1], on="occ2010", how="left"))
     exp["occ2010"] = exp.occ2010.astype(int)
     out = interim / "exposure_occ2010.parquet"
     io.write_parquet(exp, out, [aioe_f, elo_f, fl_f, onet_f, oews_f, sml_zip, onet22_f,
+                                webb_dir / "exposure_by_occ1990dd_lswt2010.csv",
+                                webb_dir / "final_df_out.dta",
                                 ad_dir / "occ1990dd_task_alm.zip", ad_dir / "occ2010_occ1990dd.zip"])
 
-    for col in ("aioe", "eloundou_human_beta", "sml", "ad_rti"):
+    for col in ("aioe", "eloundou_human_beta", "sml", "webb_ai", "webb_pct_ai", "ad_rti"):
         have = set(exp.loc[exp[col].notna(), "occ2010"])
         print(f"{col}: {len(have & cells)} of {len(cells)} CPS OCC2010 codes scored; missing: "
               f"{sorted(cells - have)}")
@@ -307,7 +348,14 @@ def main() -> None:
     r = exp[["sml", "aioe", "eloundou_human_beta", "eloundou_gpt4_beta", "ad_rti"]].corr(
         method="spearman").round(2)
     print(f"Spearman on OCC2010, sml vs: {r.loc['sml'].drop('sml').to_dict()}")
-    for p in ("aioe", "eloundou", "sml"):
+    r = exp[["webb_pct_ai", "webb_ai", "webb_pct_software", "webb_software", "webb_pct_robot",
+             "webb_robot"]].corr(method="spearman").round(2)
+    print(f"Spearman on OCC2010, Webb v0.2 vs v0.1: ai {r.iloc[0, 1]}, software {r.iloc[2, 3]}, "
+          f"robot {r.iloc[4, 5]}")
+    r = exp[["webb_pct_ai", "aioe", "eloundou_human_beta", "sml", "ad_rti"]].corr(
+        method="spearman").round(2)
+    print(f"Spearman on OCC2010, webb_pct_ai vs: {r.loc['webb_pct_ai'].drop('webb_pct_ai').to_dict()}")
+    for p in ("aioe", "eloundou", "sml", "webb"):
         print(f"{p} route counts: {exp[f'{p}_route'].value_counts().to_dict()}")
     print(f"wrote {out}")
 
