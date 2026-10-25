@@ -67,6 +67,8 @@ def clean_dws(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     df = df.copy()
     for var, cut in cfg["special_from"].items():
         if var in df:
+            # Keep the raw special code (e.g. 999 NIU vs 997 don't know) before masking.
+            df[f"{var}_special"] = df[var].where(df[var] >= cut).astype("Float64")
             df[var] = df[var].astype("Float64").mask(df[var] >= cut)
     for var, years in cfg.get("unavailable", {}).items():
         if var in df:

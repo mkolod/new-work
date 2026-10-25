@@ -191,6 +191,16 @@ sources:
     licence: Census, US government work; IPUMS documentation (cite IPUMS)
     redistribute: attribution
 
+  fred_cpi:
+    paper: p3
+    component: deflator
+    description: CPI-U, all items, US city average, not seasonally adjusted (FRED CPIAUCNS), monthly; deflates lost-job and current weekly earnings in the DWS (pre-registration section 4.2)
+    urls:
+      CPIAUCNS.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS
+    version: FRED download on the pull date (values can be revised; pinned by hash)
+    licence: BLS data, public domain; FRED terms ask to cite the source
+    redistribute: yes
+
   census_cps_jan2024_supp:
     paper: p3
     component: dws
