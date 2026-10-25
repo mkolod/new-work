@@ -766,21 +766,72 @@ def fl_A(theta: float, m: int, h: np.ndarray) -> np.ndarray:
     return -2 * theta + (1 + 2 * (m - 1) * theta / m + theta**2) * (h + h**2 / m)
 
 
-def fl_forecast(series: pd.Series, horizons, theta: float, quantiles) -> dict:
-    """Section 8 [B14, B15]. Headline forecast (B14, B15): mu and K from the m adjacent differences
-    (mu with theta = 0,
-    as Farmer-Lafond do), median ln c_{T+h} = ln c_T + mu h, and quantiles from
-    (E / (K sqrt(A*/(1+theta^2)))) ~ t(m-1) (their eqs. 15-16). h counts months after the last
-    observed month."""
+def ma1_mle(d: np.ndarray, bounds: tuple = (-0.95, 0.95)) -> dict:
+    """Section 8 (headline theta, decided 2026-10-25): exact Gaussian maximum likelihood of the
+    MA(1) with mean, d_t = mu + v_t + theta v_{t-1}, on the adjacent monthly differences of ln c.
+    theta is profiled (mu by GLS, sigma^2 concentrated out) over a grid and refined by a bounded
+    scalar search, restricted to `bounds` (inside the invertible region; the MA(1) MLE piles up at
+    |theta| = 1 in short samples). Validated against statsmodels ARIMA(0,0,1) in tests/estimators.
+    Differences across a gap month are not formed (section 6.1); the differences that exist are
+    treated as one sequence."""
+    from scipy import optimize
+    d = np.asarray(d, float)
+    m = len(d)
+    one = np.ones(m)
+
+    def nll(th: float) -> float:
+        Om = np.eye(m) * (1 + th**2) + np.eye(m, k=1) * th + np.eye(m, k=-1) * th
+        L = np.linalg.cholesky(Om)
+        z1, zd = np.linalg.solve(L, one), np.linalg.solve(L, d)
+        mu = (z1 @ zd) / (z1 @ z1)
+        e = zd - mu * z1
+        return 0.5 * m * np.log(e @ e / m) + np.log(np.diag(L)).sum()
+
+    grid = np.linspace(bounds[0], bounds[1], 191)
+    vals = np.array([nll(x) for x in grid])
+    i = int(np.argmin(vals))
+    lo, hi = grid[max(i - 1, 0)], grid[min(i + 1, len(grid) - 1)]
+    if hi > lo:
+        r = optimize.minimize_scalar(nll, bounds=(lo, hi), method="bounded",
+                                     options={"xatol": 1e-6})
+        th = float(r.x) if r.fun <= vals[i] else float(grid[i])
+    else:
+        th = float(grid[i])
+    return {"theta": th, "m": m, "at_bound": bool(min(abs(th - bounds[0]),
+                                                      abs(th - bounds[1])) < 1e-3)}
+
+
+def fl_theta(series_or_d, fc: dict) -> dict:
+    """Section 8: the headline theta. fc['fl_theta'] == 'estimated': ma1_mle on the series' own
+    monthly differences (bounds fc['fl_theta_bounds']); a number: that fixed value."""
+    if isinstance(series_or_d, pd.Series):
+        t, y = logt(series_or_d)
+        _, d = adjacent_diffs(t, y)
+    else:
+        d = np.asarray(series_or_d, float)
+    if fc["fl_theta"] != "estimated":
+        return {"theta": float(fc["fl_theta"]), "source": "fixed"}
+    return {**ma1_mle(d, tuple(fc["fl_theta_bounds"])), "source": "estimated (MA(1) MLE)"}
+
+
+def fl_forecast(series: pd.Series, horizons, theta: float, quantiles, lead: int = 0) -> dict:
+    """Section 8 [B14; theta decided 2026-10-25]. Farmer-Lafond forecast: mu and K from the m
+    adjacent differences (mu with theta = 0, as Farmer-Lafond do), median ln c at H = lead + h
+    months after the last observed month = ln c_T + mu H, quantiles from
+    (E / (K sqrt(A*(H)/(1+theta^2)))) ~ t(m-1) (their eqs. 15-16). h counts months after the
+    forecast origin, the C1 data cut-off; lead is the number of months from the last observed
+    month to the cut-off (0 if the series ends at the cut-off)."""
     t, y = logt(series)
     _, d = adjacent_diffs(t, y)
     m = len(d)
     mu, K = d.mean(), d.std(ddof=1)
     h = np.asarray(list(horizons), float)
-    scale = K * np.sqrt(fl_A(theta, m, h) / (1 + theta**2))
-    q = {f"q{round(p * 100):02d}": (y[-1] + mu * h + stats.t.ppf(p, m - 1) * scale).tolist()
+    H = h + lead
+    scale = K * np.sqrt(fl_A(theta, m, H) / (1 + theta**2))
+    q = {f"q{round(p * 100):02d}": (y[-1] + mu * H + stats.t.ppf(p, m - 1) * scale).tolist()
          for p in quantiles}
-    return {"horizons": h.astype(int).tolist(), "theta": theta, "m": m, "mu": float(mu),
+    return {"horizons": h.astype(int).tolist(), "lead_from_last_obs": int(lead),
+            "theta": theta, "m": m, "mu": float(mu),
             "K": float(K), "ln_c_last": float(y[-1]), "scale": scale.tolist(), "ln_quantiles": q,
             "g_implied": float(-12 * mu)}
 
@@ -858,7 +909,7 @@ def rolling_origin(series: pd.Series, cfg: dict, rng: np.random.Generator,
     """Section 8, pseudo-out-of-sample evaluation. Pseudo-out-of-sample: fit on the first m
     observations (m = 12 .. T-1), forecast every
     held-out month. Rows: origin, horizon (months), model, error (actual - median), hit50/80/90.
-    Models: M1, M4 (Farmer-Lafond, fixed theta), M3 (only if use_m3_break: the sup-F on the full
+    Models: M1, M4 (Farmer-Lafond, theta as the headline: estimated on each window), M3 (only if use_m3_break: the sup-F on the full
     series rejected; the break date is re-estimated on each window by the kink sup-F), and the
     equal-weight mixture."""
     t, y = logt(series)
@@ -871,8 +922,9 @@ def rolling_origin(series: pd.Series, cfg: dict, rng: np.random.Generator,
         tt, yy = t[:m], y[:m]
         h = t[m:] - tt[-1]
         actual = y[m:]
+        th = fl_theta(adjacent_diffs(tt, yy)[1], fc)["theta"]
         draws = {"M1": m1_draws(tt, yy, h, n_draws, rng, inf),
-                 "M4": fl_draws(tt, yy, h, fc["fl_theta"], n_draws, rng)}
+                 "M4": fl_draws(tt, yy, h, th, n_draws, rng)}
         if use_m3_break and m >= 10:
             F = supf_stats(tt, yy, inf["trimming"])[0]
             i = list(break_grid(m, inf["trimming"]))[int(np.argmax(F))]
