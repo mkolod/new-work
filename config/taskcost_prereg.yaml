@@ -1,0 +1,190 @@
+# Reference models, family bands and thresholds referenced by preregistration/p1_task_cost.md
+# (decisions B1-B19, the o1 tier co-primary) and p1_historical_comparison.md (C1-C6).
+# Frozen with the tag prereg-p1-v1.
+tag: prereg-p1-v1
+
+# Section 4.1. Tier bars are the Zhu theta of these models (theta_model_id in zhu_model_crosswalk).
+tiers:
+  T1: {theta_model_id: gpt-4-0314, role: co-primary}
+  T2: {theta_model_id: gpt-4o-2024-05-13, role: secondary}
+  T3: {theta_model_id: o1-2024-12-17_high, role: co-primary}
+  T4: {theta_model_id: gpt-5-2025-08-07_high, role: secondary}
+co_primary: [T1, T3]
+min_months: 12            # section 2: fewer months -> the tier's verdicts are inconclusive by construction
+
+# Section 3 / 4.4: prices. Primary: Zhu panel, first-party channel, observed rows only (no
+# interpolation, no carrying forward); effort variants are separate models.
+prices:
+  blend: price_blend_3to1          # USD per Mtok, 3:1 input:output (section 1)
+  blend_robustness: [price_blend_1to1, price_blend_10to1]   # robustness 1
+  primary_channel: first_party
+  # Two first-party rows for one model, effort and month (different sources): keep the first in
+  # this order. Vendor pages (Wayback) are the first-party list price; Artificial Analysis last.
+  source_priority: [wayback, manual, artificial_analysis]
+  cpi_series: CPIAUCNS             # FRED CPI-U NSA
+  cpi_base_month: "2026-08"        # real prices in USD of this month (a constant; rates unaffected)
+  few_models_flag: 5               # months with <= 5 eligible models are flagged (robustness 9)
+
+# Panel model (model_id, reasoning_effort) -> theta. Crosswalk rows with match tier 1-3; when one
+# panel key has several theta rows: same effort first, then (for panel effort "default") the theta
+# with no stated effort, then the better match tier, then the higher similarity.
+theta_join:
+  match_tiers: ["1", "2", "3"]
+  default_effort_theta: [null, unknown, none]
+
+# Section 4.2: families = bands of AEI human-only time (mean, 2026-02 release), in hours [B4].
+families:
+  aei_release: "2026-02-05"
+  aei_release_robustness: ["2025-08-04", "2025-11-13"]   # robustness 6
+  time_variable: onet_task_human_only_time_mean          # hours
+  with_ai_time_variable: onet_task_human_with_ai_time_mean
+  token_variable: completion_tokens_index                # r_f: usage-weighted mean
+  usage_variable: onet_task_pct                          # weights [B5]
+  bands_hours: [0, 0.25, 1, 4, .inf]
+  labels: [lt15m, 15m_1h, 1h_4h, gt4h]
+
+# Section 4.3: success [B6].
+success:
+  floor: 0.1
+  floor_robustness: [0.05, 0.0]          # robustness 8
+  p80_shift: 1.3862943611198906          # ln 4: the logistic whose 50% point is the p80 horizon (robustness 7)
+  # METR agent -> Zhu theta_model_id, for the theta -> (alpha, beta) regression. PROPOSED by the
+  # implementer from names and release dates (no values read); the author confirms before the
+  # freeze. Effort-suffixed theta ids use "_unknown" (effort not stated) where METR states none.
+  metr_theta_map:
+    "GPT-4 0314": gpt-4-0314
+    "GPT-4 1106 (Inspect)": gpt-4-1106-preview
+    "GPT-4 Turbo (Inspect)": gpt-4-turbo-2024-04-09
+    "GPT-4o (Inspect)": gpt-4o-2024-05-13
+    "Claude 3 Opus (Inspect)": claude-3-opus-20240229
+    "Claude 3.5 Sonnet (Old) (Inspect)": claude-3-5-sonnet-20240620
+    "Claude 3.5 Sonnet (New) (Inspect)": claude-3-5-sonnet-20241022
+    "Claude 3.7 Sonnet (Inspect)": claude-3-7-sonnet-20250219_unknown
+    "o1-preview": o1-preview-2024-09-12
+    "o1 (Inspect)": o1-2024-12-17_unknown
+    "o3 (Inspect)": o3-2025-04-16_unknown
+    "Claude 4 Opus (Inspect)": claude-opus-4-20250514_unknown
+    "Claude 4.1 Opus (Inspect)": claude-opus-4-1-20250805_unknown
+    "GPT-5 (Inspect)": gpt-5-2025-08-07_unknown
+    "GPT-5.1-Codex-Max (Inspect)": gpt-5.1-codex-max
+    "Gemini 3 Pro": gemini-3-pro-preview
+    "Claude Opus 4.5 (Inspect)": claude-opus-4-5-20251101_unknown
+    "GPT-5.2": gpt-5.2-2025-12-11_unknown
+    "Claude Opus 4.6 (Inspect)": claude-opus-4-6_unknown
+    "GPT-5.3-Codex": gpt-5.3-codex
+    "Gemini 3.1 Pro": gemini-3.1-pro-preview
+    "GPT-5.4": gpt-5.4-2026-03-05_unknown
+    "Claude Mythos Preview (early)": claude-mythos-preview-early
+
+# Sections 2, 6, 7: inference and decision rules.
+inference:
+  ci_level: 0.90
+  alpha: 0.05                      # Holm-adjusted p < alpha
+  delta_g: 0.2                     # log points per year [B10]
+  delta_kappa: 0.25                # log points per year, per year [B11]
+  nw_bandwidth_coef: 1.3           # S = 1.3 sqrt(T); fixed-b critical values at b = S / T
+  ewc_nu_coef: 0.4                 # nu = 0.4 T^(2/3), t(nu) critical values
+  fixedb_sim: {T: 1000, reps: 40000, seed: 20261025}
+  trimming: 0.15                   # sup-F (M3)
+  known_breaks: ["2024-09", "2025-01"]   # o1-preview; DeepSeek R1
+  bootstrap_B: 999                 # pipeline bootstrap [B12]; also sup-F bootstrap p
+  seed: 20261025
+holm_family: [H1_T1, H1_T3, H2_T1, H2_T3, H4, H5_T1, H5_T3]
+secondary_fdr: 0.10                # Benjamini-Hochberg within each secondary set
+
+# Section 8: forecasts.
+forecast:
+  horizons: [24, 36]
+  # Farmer & Lafond (2016, Research Policy 45:647; arXiv 1502.05274 v3): IMA(1,1) with drift,
+  # forecast y_T + mu_hat h, normalised error ~ t(m-1) with variance factor A*/(1 + theta^2),
+  # A* = -2 theta + (1 + 2 (m-1) theta / m + theta^2)(h + h^2 / m)   (their eqs. 13, 15, 16).
+  # Their global theta: theta_m = 0.63 ("matched" to the forecast errors; used for their
+  # distributional forecasts, section 6) and theta_w = 0.25 (weighted mean of per-technology
+  # estimates). Both read in the arXiv text, p. 12-13. Estimated on ANNUAL series.
+  fl_theta: 0.63
+  fl_theta_alt: 0.25
+  quantiles: [0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95]
+  coverage_levels: [0.50, 0.80, 0.90]
+  rolling_min_window: 12
+  mixture_draws: 4000
+
+# Section 10 and p1_historical_comparison.md. Rates in log points per year, from
+# docs/research_notes/historical_price_declines.md ([V-primary] rows only).
+historical:
+  group_A:            # primary; fastest published window per technology sets g_max, median g_med
+    computing_nordhaus:
+      long_run: {g: 0.191, period: "1850-2006"}
+      windows: [{g: 0.451, period: "1945-55"}, {g: 0.425, period: "1955-65"},
+                {g: 0.363, period: "1965-75"}, {g: 0.216, period: "1975-85"},
+                {g: 0.743, period: "1985-95"}, {g: 0.608, period: "1995-2006"}]
+      start: 1951
+    lighting_nordhaus:
+      long_run: {g: 0.042, period: "1800-1992"}
+      windows: [{g: 0.042, period: "1800-1992"}]   # no sub-periods published (C3)
+      start: 1883
+    li_ion_service:
+      long_run: {g: 0.186, period: "1992-2016"}
+      windows: [{g: 0.186, period: "1992-2016"}]
+      start: 1991
+    dram_matched_model:
+      long_run: {g: 0.453, period: "1974-99 (calc: length-weighted mean of the Dataquest windows)"}
+      windows: [{g: 0.607, period: "1974-80"}, {g: 0.570, period: "1980-85"},
+                {g: 0.284, period: "1985-90"}, {g: 0.191, period: "1990-95"},
+                {g: 0.623, period: "1995-99"}, {g: 0.342, period: "1999-2005 BoK"},
+                {g: 0.477, period: "2005-11 BoK"}, {g: -0.023, period: "2011-16 BoK"}]
+      start: 1970
+  group_B:            # secondary [C2]; same-length windows computed from data/raw/nhgri_seq_costs
+    nhgri_genome: {source: nhgri_seq_costs, column: "Cost per Genome", start: 2005}
+  group_C:            # secondary
+    transistor_flamm: {long_run: {g: 0.184, period: "2002-14 Intel"},
+                       windows: [{g: 0.36, period: "upper end of 0.22-0.36"}]}
+    pv_module: {long_run: {g: 0.105, period: "since 1980"},
+                windows: [{g: 0.268, period: "2010-16 IRENA"}, {g: 0.163, period: "2010-20 system"}]}
+    farmer_lafond_drifts: {long_run: {g: 0.50, period: "transistor"},
+                           windows: [{g: 0.84, period: "DNA sequencing"}, {g: 0.58, period: "HDD"},
+                                     {g: 0.50, period: "transistor"}, {g: 0.45, period: "DRAM"},
+                                     {g: 0.36, period: "laser diode"}, {g: 0.10, period: "PV"}]}
+  ai_start: 2020      # C5: GPT-3 API
+  stage_years: 10
+
+# Section 9, robustness checks 14-18 (author, 2026-10-25; branch p1-benchmark-robustness).
+robustness:
+  gaming_resistant:          # check 14: private or refreshed benchmarks from the Epoch Hub
+    min_shared: 2
+    benchmarks:              # table in data/interim/p1/epoch_benchmarks -> score column
+      live_bench_external: {column: global_average}
+      frontiermath_tiers_1_3_v2: {column: mean_score}
+      frontiermath_tier_4_v2: {column: mean_score}
+      arc_agi_2_external: {column: score}
+      metr_time_horizons_external: {column: time_horizon, transform: log2}
+      simplebench_external: {column: score_avg_5}
+  revealed_use: {share: 0.95}        # check 15 (OpenRouter volume; not ingested)
+  aei_success:                       # check 16
+    release: "2026-02-05"
+    release_checks: ["2025-08-04", "2025-11-13"]
+    # theta of the model whose traffic the AEI release mostly reflects. PROPOSED (the AEI 1P API
+    # release of 2026-02 does not say which Claude model); the author confirms before the freeze.
+    reference_theta_model_id: claude-sonnet-4-5-20250929
+  lab_origin:                        # check 17: panel provider spellings -> group
+    min_months: 12
+    providers:
+      us_frontier: [openai, anthropic, google, meta, xai]
+      china: [deepseek, alibaba, alibaba_qwen, moonshotai, kimi, minimax, zai, bytedance_seed,
+              baidu, stepfun, longcat, tencent, 01-ai, kwaikat]
+      reseller: [azure, aws, databricks, artificial_analysis]   # lab from the model name
+    name_patterns:                   # resellers only; first match wins, otherwise "other"
+      "^(openai[/_])?(gpt|o1|o3|o4|chatgpt)": us_frontier
+      "claude": us_frontier
+      "gemini|gemma": us_frontier
+      "llama": us_frontier
+      "grok": us_frontier
+      "deepseek|qwen|kimi|moonshot|minimax|glm|doubao|seed|ernie|step-|longcat|hunyuan|yi-|kat-": china
+  retry:                             # check 18
+    rhos: [0.3, 0.6]
+    K: 5
+
+# H6 (secondary, outside the Holm family): do retries behave like independent draws?
+h6:
+  delta: 0.1                 # change in rho_r per sd of theta (H6a); per sd of log task time (H6b)
+  bootstrap_B: 999
+  min_runs_per_pair: 2
