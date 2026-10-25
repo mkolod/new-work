@@ -12,8 +12,10 @@ Inference (section 6.1, B9):
       EWC with nu = 0.4 T^(2/3) and t(nu) critical values; Andrews (1991) bandwidth as a check.
   (4) Delta ln c_t = -g/12 + e_t: mean of adjacent differences, Newey-West with S = 1.3 sqrt(m)
       and fixed-b critical values for the mean.
-  The interval behind every verdict is the union of the 90% intervals from (3) and (4); the
-  matching p-value is the larger of the two (the union excludes a value only if both reject it).
+  The interval behind every verdict is the union of the 90% intervals from (3) and (4). The
+  matching p-value (union_p) is the larger of the two when the two estimates have the same sign
+  and 1 when they differ, so p < alpha exactly when the union (1 - alpha) interval excludes 0 on
+  one side: both tests reject in the same direction.
 """
 from __future__ import annotations
 
@@ -258,6 +260,18 @@ def fixedb_p(kind: str, b: float, tstat: float) -> float:
 
 # --- rate estimators (section 6.1) ---------------------------------------------------------------
 
+def union_p(est_a: float, p_a: float, est_b: float, p_b: float) -> float:
+    """Section 2 / 6.1 [B9]: p-value consistent with the union interval. Two-sided p of a
+    symmetric test is twice the one-sided p in the direction of the estimate; the union excludes
+    0 only if both tests reject in the same direction, so p = max(p_a, p_b) when the estimates
+    share a sign and 1 when they do not."""
+    if not (np.isfinite(p_a) and np.isfinite(p_b)):
+        return np.nan
+    if np.sign(est_a) != np.sign(est_b):
+        return 1.0
+    return float(max(p_a, p_b))
+
+
 def hac_reg(t: np.ndarray, y: np.ndarray, kind: str, coef: float, cfg_inf: dict,
             level: float = 0.90) -> dict:
     """Section 6.1, eqs. (3)-(6). OLS of y on design(kind, t); the tested coefficient times `coef`
@@ -316,7 +330,7 @@ def rate(series: pd.Series, cfg_inf: dict, level: float = 0.90) -> dict:
     out.update({"g4": r4["est"], "se4": r4["se"], "b4": r4["b"], "cv4": r4["cv"], "ci4": r4["ci"],
                 "p4": r4["p"], "m": len(d)})
     out["ci_union"] = (min(r3["ci"][0], r4["ci"][0]), max(r3["ci"][1], r4["ci"][1]))
-    out["p_union"] = max(r3["p"], r4["p"])
+    out["p_union"] = union_p(r3["est"], r3["p"], r4["est"], r4["p"])
     return out
 
 
@@ -334,7 +348,7 @@ def rubin(point: dict, draws: list[dict], cfg_inf: dict, level: float = 0.90,
     """Section 6.2: V = mean of the draws' HAC variances + (1 + 1/B) x between-draw variance, for
     each of (3) and (4); critical values as in section 6.1; union interval and p as in rate()."""
     out = {}
-    cis, ps = [], []
+    cis, ps, ests = [], [], []
     for est_k, se_k, b_k, kind in keys:
         e = np.array([d.get(est_k, np.nan) for d in draws], float)
         v = np.array([d.get(se_k, np.nan) for d in draws], float) ** 2
@@ -349,10 +363,11 @@ def rubin(point: dict, draws: list[dict], cfg_inf: dict, level: float = 0.90,
         cv = fixedb_cv(kind, point[b_k], level)
         cis.append((est - cv * se, est + cv * se))
         ps.append(fixedb_p(kind, point[b_k], est / se))
+        ests.append(est)
         out[est_k] = {"se_rubin": se, "share_between": float((1 + 1 / B) * vb / V),
                       "ci": cis[-1], "p": ps[-1], "draws": int(B), "mean_draws": float(e[ok].mean())}
     out["ci_union"] = (min(c[0] for c in cis), max(c[1] for c in cis))
-    out["p_union"] = max(ps)
+    out["p_union"] = union_p(ests[0], ps[0], ests[1], ps[1])
     return out
 
 
@@ -401,14 +416,16 @@ LABELS = {"rate": ("decline detected", "rise detected", "no change of practical 
 
 def decide(est: float, ci: tuple, p_adj: float, delta: float, kind: str = "rate",
            alpha: float = 0.05) -> str:
-    """Section 2 (H1, H2, H4) and section 7 (H5). For H5 the p-value is the larger of those
-    from (5) and (6), so 'p_adj < alpha' means both reject. Positive est = decline (g), per-task
-    falling faster (Gamma), or accelerating (kappa)."""
+    """Section 2 (H1, H2, H4) and section 7 (H5), under the union rule [B9]. A change is
+    detected only if the adjusted p < alpha AND the union interval excludes 0; its sign is the
+    side of 0 the union interval lies on (so both estimates agree in sign; union_p gives p = 1
+    when they do not). Positive = decline (g), per-task falling faster (Gamma), or accelerating
+    (kappa)."""
     pos, neg, flat = LABELS[kind]
     if not np.isfinite(est) or not np.isfinite(ci[0]):
         return "inconclusive"
-    if np.isfinite(p_adj) and p_adj < alpha:
-        return pos if est > 0 else neg
+    if np.isfinite(p_adj) and p_adj < alpha and (ci[0] > 0 or ci[1] < 0):
+        return pos if ci[0] > 0 else neg
     if -delta < ci[0] and ci[1] < delta:
         return flat
     return "inconclusive"
@@ -419,7 +436,7 @@ def decide(est: float, ci: tuple, p_adj: float, delta: float, kind: str = "rate"
 def kappa(series: pd.Series, cfg_inf: dict, level: float = 0.90) -> dict:
     """Section 7, eqs. (5) and (6) [B11]. kappa, the change in the decline rate per year: (5)
     quadratic, kappa = -2 b2 (tau in
-    years); (6) Delta ln c on tau, kappa = -12 delta. Union interval, p = max of the two."""
+    years); (6) Delta ln c on tau, kappa = -12 delta. Union interval, p = union_p of the two."""
     t, y = logt(series)
     if len(y) < 6:
         return {"kappa5": np.nan, "kappa6": np.nan, "ci_union": (np.nan, np.nan), "p": np.nan}
@@ -433,7 +450,7 @@ def kappa(series: pd.Series, cfg_inf: dict, level: float = 0.90) -> dict:
     r6 = hac_reg(tau, d, "trend", -12.0, cfg_inf, level)
     out.update({"kappa6": r6["est"], "se6": r6["se"], "b6": r6["b"], "ci6": r6["ci"], "p6": r6["p"],
                 "ci_union": (min(r5["ci"][0], r6["ci"][0]), max(r5["ci"][1], r6["ci"][1])),
-                "p": max(r5["p"], r6["p"])})
+                "p": union_p(r5["est"], r5["p"], r6["est"], r6["p"])})
     return out
 
 
