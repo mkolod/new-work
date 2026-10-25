@@ -1,0 +1,48 @@
+# Codes and cut-offs referenced by preregistration/p3_worker_race.md. Frozen with the tag prereg-p3-v1.
+sample:
+  dwstat: 1
+  age: [20, 64]
+  dwclass: [1, 2, 3]            # government, private for-profit, private non-profit
+  pre_years: [2015, 2016, 2017, 2018, 2019]
+  post_years: [2023, 2024, 2025]
+  covid_years: [2020, 2021]      # robustness 1
+  ambiguous_years: [2022]        # robustness 2 (assigned to pre)
+  post_from: 2023
+exposure:
+  primary: exp_eloundou_human_beta
+  weight: exp_occ2010_emp_oews2021  # OEWS May 2021 employment by OCC2010 cell
+  same_rubric: [exp_eloundou_gpt4_beta, exp_eloundou_human_alpha, exp_eloundou_gpt4_alpha,
+                exp_eloundou_human_gamma, exp_eloundou_gpt4_gamma, exp_elotask_pre2022_human_beta]
+  other_onet: [exp_aioe]
+  independent: [exp_sml, exp_webb_pct_ai, exp_webb_ai]
+  placebo: [exp_webb_pct_robot, exp_ad_rti, exp_aioe]
+  oriv_pair: [exp_eloundou_human_beta, exp_sml]
+outcomes:
+  delta: {employed: 0.03, rho: 0.03, weeks: 2.0}  # smallest effects of interest per sd of exposure
+  weeks_cap: 52
+  earnings_cap_nominal: 2884.61
+  fulltime_hours: 35
+  employed_empstat: [10, 12]
+# DWIND1990 (1990 Census industry codes) -> major sector for sector x loss-year fixed effects.
+industry_groups:   # [low, high] inclusive
+  agriculture: [10, 32]
+  mining: [40, 50]
+  construction: [60, 60]
+  manufacturing_nondurable: [100, 222]
+  manufacturing_durable: [230, 392]
+  transport_communications_utilities: [400, 472]
+  wholesale: [500, 571]
+  retail: [580, 691]
+  finance_insurance_real_estate: [700, 712]
+  business_repair_services: [721, 760]
+  personal_services: [761, 791]
+  entertainment: [800, 810]
+  professional_services: [812, 893]
+  public_administration: [900, 932]
+# Codes outside these ranges (999 unknown, 940-960 military) form one "unknown_or_other" group.
+tech_industries_dwind1990: [440, 441, 442, 732]  # communications; computer and data processing services
+covariate_bins:
+  age: [20, 25, 30, 35, 40, 45, 50, 55, 60, 65]
+  tenure: [0, 3, 6, 11, 100]
+heterogeneity:
+  age: [20, 35, 55, 65]

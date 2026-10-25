@@ -124,6 +124,15 @@ def to_occ2010(scores: pd.DataFrame, routes: list[tuple[pd.DataFrame, pd.DataFra
     return pd.concat(parts, ignore_index=True)
 
 
+def occ2010_employment(weights: pd.Series, patterns: pd.DataFrame,
+                       census_to_occ2010: pd.DataFrame) -> pd.Series:
+    """OEWS employment summed to OCC2010 cells (SOC 2018 codes via the Census 2018 patterns)."""
+    socs = pd.DataFrame({"soc": weights.index, "emp": weights.values}).dropna()
+    d = (socs.merge(match_soc(socs.soc, patterns)[["soc", "census"]], on="soc")
+         .merge(census_to_occ2010[["census", "occ2010"]], on="census"))
+    return d.groupby("occ2010").emp.sum().rename("occ2010_emp_oews2021")
+
+
 def eloundou_soc(occ_level: pd.DataFrame) -> pd.DataFrame:
     """O*NET-SOC occupation scores -> 6-digit SOC means, renamed eloundou_{gpt4,human}_{a,b,g}."""
     ren = {f"dv_rating_{k}": f"eloundou_gpt4_{k}" for k in ("alpha", "beta", "gamma")}
@@ -331,6 +340,8 @@ def main() -> None:
            .merge(ad, on="occ2010", how="left")
            .merge(task_occ[0], on="occ2010", how="left").merge(task_occ[1], on="occ2010", how="left"))
     exp["occ2010"] = exp.occ2010.astype(int)
+    # Cell employment, for standardizing exposure outside any estimation sample (p3 pre-registration).
+    exp = exp.merge(occ2010_employment(w, p18, c18).reset_index(), on="occ2010", how="left")
     out = interim / "exposure_occ2010.parquet"
     io.write_parquet(exp, out, [aioe_f, elo_f, fl_f, onet_f, oews_f, sml_zip, onet22_f,
                                 webb_dir / "exposure_by_occ1990dd_lswt2010.csv",
