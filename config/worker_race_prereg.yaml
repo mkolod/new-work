@@ -18,7 +18,10 @@ exposure:
   placebo: [exp_webb_pct_robot, exp_ad_rti, exp_aioe]
   oriv_pair: [exp_eloundou_human_beta, exp_sml]
 outcomes:
-  delta: {employed: 0.03, rho: 0.03, weeks: 2.0}  # smallest effects of interest per sd of exposure
+  delta: {employed: 0.03, rho: 0.03, long_spell: 0.03}  # smallest effects of interest per sd of exposure
+  long_spell_weeks: 26          # long spell = not re-employed, or re-employed after more than 26 weeks
+  long_spell_min_years_since: 2 # loss at least two calendar years before the survey (>= 13 months observed)
+  dwwksun_niu: 999              # IPUMS code: not asked (has not worked since the loss)
   weeks_cap: 52
   earnings_cap_nominal: 2884.61
   fulltime_hours: 35
