@@ -72,6 +72,7 @@ FETCHERS = {
     "metr_horizons": fetch_urls,
     "epoch_benchmarks": fetch_single,
     "nhgri_seq_costs": fetch_urls,
+    "owid_farmer_lafond": fetch_urls,
 }
 
 
