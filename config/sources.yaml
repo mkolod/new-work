@@ -106,6 +106,22 @@ sources:
     licence: US government work (NIH), public domain; cite NHGRI Genome Sequencing Program
     redistribute: yes
 
+  # --- Paper 8: financing of the frontier -------------------------------------------------------
+  fred_ice_bofa_oas:
+    paper: p8
+    component: credit spreads
+    description: ICE BofA US corporate option-adjusted spreads (all grades, AAA, AA, A, BBB, high yield), daily, from FRED; pinned early because FRED now keeps only about three years of this history (docs/revisit_policy.md, R3)
+    urls:
+      BAMLC0A0CM.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A0CM
+      BAMLC0A1CAAA.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A1CAAA
+      BAMLC0A2CAA.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A2CAA
+      BAMLC0A3CA.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A3CA
+      BAMLC0A4CBBB.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A4CBBB
+      BAMLH0A0HYM2.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2
+    version: FRED download on the pull date (history window limited by ICE's licence to FRED; pinned by hash)
+    licence: ICE Data Indices, LLC; FRED notes copyright and permitted use for personal or internal purposes; cite "ICE BofA ... retrieved from FRED"
+    redistribute: ask
+
   # --- Paper 3: displaced workers, exposure measures fixed before 2022, occupation crosswalks ------
   ipums_cps_dws:
     paper: p3
