@@ -98,52 +98,136 @@ def _score_weights(X: np.ndarray, c: int) -> np.ndarray:
 
 
 FIXEDB_CACHE = "data/interim/p1/fixedb_null.npz"   # derived, deterministic (seeded); see warm()
+# Tracked record of the cache's content hash and simulation settings, frozen with the tag and
+# checked by the real-data runner (p1_run.check_frozen), so the cache cannot change unseen.
+FIXEDB_RECORD = "config/p1_fixedb_null.yaml"
+FIXEDB_N = (5, 80)            # series lengths cached: b = 1.3 / sqrt(n), n = 5..80
+
+
+@lru_cache(maxsize=1)
+def fixedb_settings() -> tuple[int, int, int]:
+    """Section 6.1: (T, reps, seed) of the fixed-b null simulation, read from
+    config/p1_prereg.yaml (inference.fixedb_sim), so the frozen config governs them."""
+    import yaml
+
+    from ailabor.utils import io
+    c = yaml.safe_load((io.ROOT / "config" / "p1_prereg.yaml").read_text())["inference"]
+    f = c["fixedb_sim"]
+    return int(f["T"]), int(f["reps"]), int(f["seed"])
+
+
+def _params_key() -> str:
+    T, reps, seed = fixedb_settings()
+    return f"params|T={T}|reps={reps}|seed={seed}"
 
 
 @lru_cache(maxsize=1)
 def _disk_cache() -> dict:
+    """The on-disk cache, used only if it was built with the configured settings."""
     from ailabor.utils import io
     f = io.ROOT / FIXEDB_CACHE
     if not f.exists():
         return {}
     with np.load(f) as z:
-        return {k: z[k] for k in z.files}
+        d = {k: z[k] for k in z.files}
+    if _params_key() not in d:
+        return {}
+    return {k: v for k, v in d.items() if not k.startswith("params|")}
 
 
 def _key(kind: str, b: float) -> str:
     return f"{kind}|{b:.6f}"
 
 
-def warm(n_max: int = 80, n_jobs: int = 12) -> None:
-    """Section 6.1: precompute fixedb_null for every design and series length 5..n_max
-    (b = 1.3 / sqrt(n)) and save it to FIXEDB_CACHE, so Monte Carlo workers do not each recompute
-    it. Identical to computing on demand (same seed)."""
+def cache_jobs() -> list[tuple[str, float]]:
+    return [(k, round(1.3 / np.sqrt(n), 6)) for k in ("mean", "trend", "quad")
+            for n in range(FIXEDB_N[0], FIXEDB_N[1] + 1)]
+
+
+def cache_digest(d: dict) -> str:
+    """sha256 of the cache's content (sorted keys, float64 bytes); independent of the zip
+    container, whose timestamps change on every write."""
+    import hashlib
+    h = hashlib.sha256()
+    for k in sorted(d):
+        h.update(k.encode())
+        h.update(np.ascontiguousarray(d[k], dtype="<f8").tobytes())
+    return h.hexdigest()
+
+
+def _simulate_cache(n_jobs: int = 12) -> dict:
     from joblib import Parallel, delayed
+    jobs = cache_jobs()
+    res = Parallel(n_jobs=min(n_jobs, 12))(delayed(_fixedb_sim)(k, b) for k, b in jobs)
+    return {_key(k, b): r for (k, b), r in zip(jobs, res, strict=True)}
+
+
+def warm(n_jobs: int = 12, record: bool = True) -> str:
+    """Section 6.1: precompute fixedb_null for every design and series length n = 5..80
+    (b = 1.3 / sqrt(n)) with the configured settings, save it to FIXEDB_CACHE and (record=True)
+    write its content hash to the tracked FIXEDB_RECORD. Identical to computing on demand (same
+    seed). Returns the digest."""
+    import yaml
 
     from ailabor.utils import io
-    jobs = [(k, round(1.3 / np.sqrt(n), 6)) for k in ("mean", "trend", "quad")
-            for n in range(5, n_max + 1)]
-    res = Parallel(n_jobs=min(n_jobs, 12))(delayed(_fixedb_sim)(k, b) for k, b in jobs)
+    d = _simulate_cache(n_jobs)
     (io.ROOT / FIXEDB_CACHE).parent.mkdir(parents=True, exist_ok=True)
-    np.savez(io.ROOT / FIXEDB_CACHE, **{_key(k, b): r for (k, b), r in zip(jobs, res,
-                                                                              strict=True)})
+    np.savez(io.ROOT / FIXEDB_CACHE, **d, **{_params_key(): np.zeros(1)})
     _disk_cache.cache_clear()
+    dig = cache_digest(d)
+    if record:
+        T, reps, seed = fixedb_settings()
+        (io.ROOT / FIXEDB_RECORD).write_text(
+            "# Content sha256 of data/interim/p1/fixedb_null.npz (fixed-b null distributions,\n"
+            "# preregistration/p1_task_cost.md section 6.1), written by\n"
+            "# `python -m ailabor.analysis.p1_rates`. Frozen with the tag; the real-data runner\n"
+            "# refuses to run if the cache's content differs (p1_run.check_frozen).\n"
+            + yaml.safe_dump({"sha256": dig, "T": T, "reps": reps, "seed": seed,
+                              "n": list(FIXEDB_N), "designs": ["mean", "trend", "quad"]},
+                             sort_keys=False))
+    return dig
+
+
+def verify_cache(rebuild: bool = True, n_jobs: int = 12) -> str:
+    """Section 0, step 5: the cache's content hash must equal the tracked record and its settings
+    the config. A missing cache is rebuilt deterministically (rebuild=True) and then checked.
+    Raises RuntimeError on any mismatch; returns the digest."""
+    import yaml
+
+    from ailabor.utils import io
+    rec = yaml.safe_load((io.ROOT / FIXEDB_RECORD).read_text())
+    T, reps, seed = fixedb_settings()
+    if (rec["T"], rec["reps"], rec["seed"]) != (T, reps, seed) or tuple(rec["n"]) != FIXEDB_N:
+        raise RuntimeError(f"{FIXEDB_RECORD} settings differ from config inference.fixedb_sim")
+    d = _disk_cache()
+    if not d:
+        if not rebuild:
+            raise RuntimeError(f"{FIXEDB_CACHE} missing or built with other settings")
+        warm(n_jobs, record=False)
+        d = _disk_cache()
+    dig = cache_digest(d)
+    if dig != rec["sha256"]:
+        raise RuntimeError(f"{FIXEDB_CACHE} content differs from {FIXEDB_RECORD}")
+    return dig
 
 
 @lru_cache(maxsize=256)
 def fixedb_null(kind: str, b: float) -> np.ndarray:
     """Section 6.1: sorted |t| under the fixed-b null (see _fixedb_sim), from the on-disk cache
-    when present."""
+    when present (and built with the configured settings)."""
     hit = _disk_cache().get(_key(kind, b))
     return hit if hit is not None else _fixedb_sim(kind, b)
 
 
-def _fixedb_sim(kind: str, b: float, T: int = 1000, reps: int = 40000,
-                seed: int = 20261025) -> np.ndarray:
+def _fixedb_sim(kind: str, b: float, T: int | None = None, reps: int | None = None,
+                seed: int | None = None) -> np.ndarray:
     """Section 6.1 (fixed-b critical values, Kiefer-Vogelsang 2005). Sorted |t| under the fixed-b
     null: Bartlett NW t-statistic for the tested coefficient of
     `design(kind)` at bandwidth S = b T, with iid N(0,1) errors and T large (the fixed-b limit is
-    the same for any error process satisfying an FCLT). Used for critical values and p-values."""
+    the same for any error process satisfying an FCLT). Used for critical values and p-values.
+    T, reps and seed default to config inference.fixedb_sim."""
+    T0, reps0, seed0 = fixedb_settings()
+    T, reps, seed = T or T0, reps or reps0, seed or seed0
     rng = np.random.default_rng(seed)
     t = np.arange(T, dtype=float)
     X, c = design(kind, t)
