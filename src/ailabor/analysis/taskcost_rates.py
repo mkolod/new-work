@@ -801,21 +801,34 @@ def ma1_mle(d: np.ndarray, bounds: tuple = (-0.95, 0.95)) -> dict:
                                                       abs(th - bounds[1])) < 1e-3)}
 
 
-def fl_theta(series_or_d, fc: dict) -> dict:
-    """Section 8: the headline theta. fc['fl_theta'] == 'estimated': ma1_mle on the series' own
-    monthly differences (bounds fc['fl_theta_bounds']); a number: that fixed value."""
+def resolve_theta(series_or_d, setting, bounds=(-0.95, 0.95)) -> dict:
+    """Section 8: one theta setting made concrete. setting == 'estimated': ma1_mle on the
+    series' own monthly differences (inside bounds); a number: that fixed value."""
+    if setting != "estimated":
+        return {"theta": float(setting), "source": "fixed"}
     if isinstance(series_or_d, pd.Series):
         t, y = logt(series_or_d)
         _, d = adjacent_diffs(t, y)
     else:
         d = np.asarray(series_or_d, float)
-    if fc["fl_theta"] != "estimated":
-        return {"theta": float(fc["fl_theta"]), "source": "fixed"}
-    return {**ma1_mle(d, tuple(fc["fl_theta_bounds"])), "source": "estimated (MA(1) MLE)"}
+    return {**ma1_mle(d, tuple(bounds)), "source": "estimated (MA(1) MLE)"}
+
+
+def fl_theta(series_or_d, fc: dict) -> dict:
+    """Section 8: the headline theta, fc['fl_theta'] (D11: fixed at Farmer-Lafond's 0.63;
+    'estimated' is also accepted)."""
+    return resolve_theta(series_or_d, fc["fl_theta"], fc.get("fl_theta_bounds", (-0.95, 0.95)))
+
+
+def theta_sensitivity(series_or_d, fc: dict) -> dict:
+    """Section 8: the sensitivity theta settings (D11: estimated, 0.25), keyed by their label
+    ('estimated' or the number as written in the config)."""
+    b = fc.get("fl_theta_bounds", (-0.95, 0.95))
+    return {str(x): resolve_theta(series_or_d, x, b) for x in fc.get("fl_theta_sensitivity", [])}
 
 
 def fl_forecast(series: pd.Series, horizons, theta: float, quantiles, lead: int = 0) -> dict:
-    """Section 8 [B14; theta decided 2026-10-25]. Farmer-Lafond forecast: mu and K from the m
+    """Section 8 [B14; theta D11]. Farmer-Lafond forecast: mu and K from the m
     adjacent differences (mu with theta = 0, as Farmer-Lafond do), median ln c at H = lead + h
     months after the last observed month = ln c_T + mu H, quantiles from
     (E / (K sqrt(A*(H)/(1+theta^2)))) ~ t(m-1) (their eqs. 15-16). h counts months after the
@@ -905,13 +918,16 @@ def interval_hit(draws_or_q, actual: np.ndarray, level: float) -> np.ndarray:
 
 
 def rolling_origin(series: pd.Series, cfg: dict, rng: np.random.Generator,
-                   use_m3_break: bool = False, n_draws: int = 1000) -> pd.DataFrame:
+                   use_m3_break: bool = False, n_draws: int = 1000,
+                   theta_sens: bool = False) -> pd.DataFrame:
     """Section 8, pseudo-out-of-sample evaluation. Pseudo-out-of-sample: fit on the first m
     observations (m = 12 .. T-1), forecast every
     held-out month. Rows: origin, horizon (months), model, error (actual - median), hit50/80/90.
-    Models: M1, M4 (Farmer-Lafond, theta as the headline: estimated on each window), M3 (only if use_m3_break: the sup-F on the full
-    series rejected; the break date is re-estimated on each window by the kink sup-F), and the
-    equal-weight mixture."""
+    Models: M1, M4 (Farmer-Lafond, theta as the headline, fixed at 0.63 by D11), M3 (only if
+    use_m3_break: the sup-F on the full series rejected; the break date is re-estimated on each
+    window by the kink sup-F), and the equal-weight mixture of these. With theta_sens, also
+    "M4[theta=<label>]" for each sensitivity setting (an estimated theta is re-estimated on each
+    window); these are not in the mixture."""
     t, y = logt(series)
     T = len(y)
     fc = cfg["forecast"]
@@ -922,7 +938,8 @@ def rolling_origin(series: pd.Series, cfg: dict, rng: np.random.Generator,
         tt, yy = t[:m], y[:m]
         h = t[m:] - tt[-1]
         actual = y[m:]
-        th = fl_theta(adjacent_diffs(tt, yy)[1], fc)["theta"]
+        dd = adjacent_diffs(tt, yy)[1]
+        th = fl_theta(dd, fc)["theta"]
         draws = {"M1": m1_draws(tt, yy, h, n_draws, rng, inf),
                  "M4": fl_draws(tt, yy, h, th, n_draws, rng)}
         if use_m3_break and m >= 10:
@@ -932,6 +949,9 @@ def rolling_origin(series: pd.Series, cfg: dict, rng: np.random.Generator,
             if d3 is not None:
                 draws["M3"] = d3
         draws["mixture"] = np.vstack(list(draws.values()))
+        if theta_sens:   # M4 under each sensitivity theta; outside the mixture
+            for lab, ts in theta_sensitivity(dd, fc).items():
+                draws[f"M4[theta={lab}]"] = fl_draws(tt, yy, h, ts["theta"], n_draws, rng)
         for name, D in draws.items():
             med = np.median(D, axis=0)
             hits = {f"hit{int(lv * 100)}": interval_hit(D, actual, lv) for lv in levels}

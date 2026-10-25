@@ -117,13 +117,14 @@ forecast:
   # Their global theta: theta_m = 0.63 ("matched" to the forecast errors; used for their
   # distributional forecasts, section 6) and theta_w = 0.25 (weighted mean of per-technology
   # estimates). Both read in the arXiv text, p. 12-13. Estimated on ANNUAL series.
-  # Author's decision 2026-10-25 (docs/decisions.md D6), amending B15: the headline theta is
-  # ESTIMATED on our own monthly series (exact Gaussian MLE of the MA(1) on the adjacent
-  # differences, inside the bounds below); forecasts with Farmer-Lafond's 0.63 and 0.25 are
-  # reported as sensitivity.
-  fl_theta: estimated
+  # Author's decision 2026-10-25 (docs/decisions.md D11, superseding D6's headline choice,
+  # amending B15): the headline theta is FIXED at Farmer-Lafond's pooled 0.63 (single short
+  # series are too short to estimate theta; with theta estimated the simulated 90% intervals
+  # under-covered). Sensitivity: theta ESTIMATED on our own monthly series (exact Gaussian MLE of
+  # the MA(1) on the adjacent differences, inside the bounds below) and theta = 0.25.
+  fl_theta: 0.63
   fl_theta_bounds: [-0.95, 0.95]
-  fl_theta_sensitivity: [0.63, 0.25]
+  fl_theta_sensitivity: [estimated, 0.25]
   quantiles: [0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95]
   coverage_levels: [0.50, 0.80, 0.90]
   rolling_min_window: 12
