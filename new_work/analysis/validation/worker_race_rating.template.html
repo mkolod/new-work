@@ -1,0 +1,254 @@
+<title>Exposure Rating</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a reading column with the task as the hero; rubric beside it on wide screens, folded above it on phones; a 150-cell map at the foot. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1c2230; --muted: #5d6677; --line: #dde1e8;
+  --accent: #2f4fb5; --accent-ink: #ffffff;
+  --e0: #6b7280; --e1: #b4532a; --e2: #8a6d1c; --e3: #2f7a6b;
+  --e0-soft: #eceef1; --e1-soft: #f7e6de; --e2-soft: #f4ecd6; --e3-soft: #dcefe9;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151c; --panel: #1a1f29; --ink: #e6e9ef; --muted: #9aa3b4; --line: #2b3240;
+  --accent: #8fa6f0; --accent-ink: #12151c;
+  --e0: #a3aab8; --e1: #f0a07c; --e2: #dcc06a; --e3: #7fd0bd;
+  --e0-soft: #262b36; --e1-soft: #3a2820; --e2-soft: #352f1c; --e3-soft: #1d3530; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12151c; --panel: #1a1f29; --ink: #e6e9ef; --muted: #9aa3b4; --line: #2b3240;
+  --accent: #8fa6f0; --accent-ink: #12151c;
+  --e0: #a3aab8; --e1: #f0a07c; --e2: #dcc06a; --e3: #7fd0bd;
+  --e0-soft: #262b36; --e1-soft: #3a2820; --e2-soft: #352f1c; --e3-soft: #1d3530; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 20px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.6rem; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); font-size: 0.9rem; margin: 2px 0 0; max-width: 62ch; }
+.status { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.status b { color: var(--ink); }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); } .rubric { order: -1; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: grid; gap: 16px; min-width: 0; }
+.eyebrow { font-family: var(--mono); font-size: 0.78rem; letter-spacing: .04em; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+.occ { font-size: 0.82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.task { font-family: var(--display); font-size: 1.45rem; line-height: 1.35; margin: 0; text-wrap: pretty; }
+.choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 560px) { .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.choice { font: inherit; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 8px; padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; }
+.choice .k { font-family: var(--mono); font-weight: 600; font-size: 1rem; }
+.choice .d { font-size: 0.8rem; color: var(--muted); }
+.choice:hover { border-color: var(--accent); }
+.choice:focus-visible, .nav button:focus-visible, .cell:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choice[data-l="E0"].on { background: var(--e0-soft); border-color: var(--e0); }
+.choice[data-l="E1"].on { background: var(--e1-soft); border-color: var(--e1); }
+.choice[data-l="E2"].on { background: var(--e2-soft); border-color: var(--e2); }
+.choice[data-l="E3"].on { background: var(--e3-soft); border-color: var(--e3); }
+.choice[data-l="E0"] .k { color: var(--e0); } .choice[data-l="E1"] .k { color: var(--e1); }
+.choice[data-l="E2"] .k { color: var(--e2); } .choice[data-l="E3"] .k { color: var(--e3); }
+.row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.unsure { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; color: var(--muted); }
+.nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.nav button { font: inherit; font-size: 0.88rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.nav button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.note { font-size: 0.85rem; color: var(--muted); margin: 0; }
+.note.warn { color: var(--e1); }
+.rubric { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; font-size: 0.86rem; min-width: 0; }
+.rubric summary { cursor: pointer; font-weight: 600; }
+.rubric h3 { font-size: 0.9rem; margin: 14px 0 4px; }
+.rubric p, .rubric li { margin: 4px 0; color: var(--ink); }
+.rubric ul { padding-left: 18px; margin: 4px 0; }
+.rubric .src { color: var(--muted); font-size: 0.78rem; margin-top: 12px; }
+.rubric .ours { border-left: 3px solid var(--accent); padding-left: 10px; margin: 10px 0; }
+.mapwrap { display: grid; gap: 8px; }
+.map { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 4px; }
+.cell { font: 600 0.62rem/1 var(--mono); height: 26px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; padding: 0; }
+.cell.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cell[data-l="E0"] { background: var(--e0-soft); color: var(--e0); border-color: var(--e0); }
+.cell[data-l="E1"] { background: var(--e1-soft); color: var(--e1); border-color: var(--e1); }
+.cell[data-l="E2"] { background: var(--e2-soft); color: var(--e2); border-color: var(--e2); }
+.cell[data-l="E3"] { background: var(--e3-soft); color: var(--e3); border-color: var(--e3); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Exposure Rating</h1>
+      <p class="sub">Paper 3 validation subsample: 150 O*NET tasks from 75 occupations. Rate each task with the rubric. No existing labels or scores are shown.</p>
+    </div>
+    <div class="status" id="status">Loading…</div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+
+  <div class="main">
+    <section class="card" aria-live="polite">
+      <div class="eyebrow"><span id="pos">Item –</span><span id="itemid"></span></div>
+      <div class="occ" id="occ"></div>
+      <p class="task" id="task"></p>
+      <div class="choices" role="group" aria-label="Exposure label">
+        <button class="choice" data-l="E0" id="c0"><span class="k">E0</span><span class="d">No exposure · key 0</span></button>
+        <button class="choice" data-l="E1" id="c1"><span class="k">E1</span><span class="d">Direct exposure · key 1</span></button>
+        <button class="choice" data-l="E2" id="c2"><span class="k">E2</span><span class="d">LLM-powered apps · key 2</span></button>
+        <button class="choice" data-l="E3" id="c3"><span class="k">E3</span><span class="d">With image capabilities · key 3</span></button>
+      </div>
+      <div class="row">
+        <label class="unsure"><input type="checkbox" id="unsure"> Unsure about this one (key U)</label>
+        <div class="nav">
+          <button id="prev">← Previous</button>
+          <button id="next">Next →</button>
+          <button id="nextOpen" class="primary">Next unrated</button>
+        </div>
+      </div>
+      <p class="note" id="save">Choosing a label saves it and moves to the next unrated task.</p>
+    </section>
+
+    <aside class="rubric">
+      <details id="rub" open>
+        <summary>Rubric (Eloundou et al., arXiv v5, Appendix A.1)</summary>
+        <div class="ours"><p><strong>Rate the model as described here</strong>: OpenAI's most powerful model as of the paper (GPT-4, 2023), with about 2,000 words of input and no facts newer than a year. Not today's models.</p></div>
+        <p>Consider the most powerful OpenAI large language model (LLM). This model can complete many tasks that can be formulated as having text input and text output where the context for the input can be captured in 2000 words. The model also cannot draw up-to-date facts (those from &lt;1 year ago) unless they are captured in the input.</p>
+        <p>Assume you are a worker with an average level of expertise in your role trying to complete the given task. You have access to the LLM as well as any other existing software or computer hardware tools mentioned in the task. You also have access to any commonly available technical tools accessible via a laptop (e.g. a microphone, speakers, etc.). You do not have access to any other physical tools or materials.</p>
+        <h3>E0 – No exposure</h3>
+        <p>Label tasks E0 if direct access to the LLM through an interface like ChatGPT or the OpenAI playground cannot reduce the time it takes to complete this task with equivalent quality by half or more.</p>
+        <p>If a task requires a high degree of human interaction (for example, in person demonstrations) then it should be classified as E0.</p>
+        <h3>E1 – Direct exposure</h3>
+        <p>Label tasks E1 if direct access to the LLM through an interface like ChatGPT or the OpenAI playground alone can reduce the time it takes to complete the task with equivalent quality by at least half. This includes tasks that can be reduced to:</p>
+        <ul><li>Writing and transforming text and code according to complex instructions,</li><li>Providing edits to existing text or code following specifications,</li><li>Writing code that can help perform a task that used to be done by hand,</li><li>Translating text between languages,</li><li>Summarizing medium-length documents,</li><li>Providing feedback on documents,</li><li>Answering questions about a document, or</li><li>Generating questions a user might want to ask about a document.</li></ul>
+        <h3>E2 – Exposure by LLM-powered applications</h3>
+        <p>Label tasks E2 if having access to the LLM alone may not reduce the time it takes to complete the task by at least half, but it is easy to imagine additional software that could be developed on top of the LLM that would reduce the time it takes to complete the task by half. This software may include capabilities such as:</p>
+        <ul><li>Summarizing documents longer than 2000 words and answering questions about those documents</li><li>Retrieving up-to-date facts from the Internet and using those facts in combination with the LLM capabilities</li><li>Searching over an organization's existing knowledge, data, or documents and retreiving information</li></ul>
+        <p>Examples of software built on top of the LLM that may help complete worker activities include:</p>
+        <ul><li>Software built for a home goods company that quickly processes and summarizes their up-to-date internal data in customized ways to inform product or marketing decisions</li><li>Software that is able to suggest live responses for customer service agents speaking to customers in their company's customer service interface</li><li>Software built for legal purposes that can quickly aggregate and summarize all previous cases in a particular legal area and write legal research memos tailored to the law firm's needs</li><li>Software specifically designed for teachers that allows them to input a grading rubric and upload the text files of all student essays and have the software output a letter grade for each essay</li><li>Software that retrieves up-to-date facts from the internet and uses the capabilities of the LLM to output news summaries in different languages</li></ul>
+        <h3>E3 – Exposure given image capabilities</h3>
+        <p>Suppose you had access to both the LLM and a system that could view, caption, and create images. This system cannot take video media as inputs. This system cannot accurately retrieve very detailed information from image inputs, such as measurements of dimensions within an image. Label tasks as E3 if there is a significant reduction in the time it takes to complete the task given access to a LLM and these image capabilities:</p>
+        <ul><li>Reading text from PDFs,</li><li>Scanning images, or</li><li>Creating or editing digital images according to instructions.</li></ul>
+        <h3>Equivalent quality</h3>
+        <p>Equivalent quality means that a third party, typically the recipient of the output, would not notice or care about LLM assistance. (§3.3, footnote a)</p>
+        <h3>Annotation examples</h3>
+        <p><em>Inspectors, Testers, Sorters, Samplers, and Weighers</em>: Adjust, clean, or repair products or processing equipment to correct defects found during inspections. <strong>E0</strong>. The model does not have access to any kind of physicality, and more than half of the task (adjusting, cleaning and repairing equipment) described requires hands or other embodiment.</p>
+        <p><em>Computer and Information Research Scientists</em>: Apply theoretical expertise and innovation to create or apply new technology, such as adapting principles for applying computers to new uses. <strong>E1</strong>. The model can learn theoretical expertise during training as part of its general knowledge base, and the principles to adapt can be captured in the text input to the model.</p>
+        <p><em>Allergists and Immunologists</em>: Prescribe medication such as antihistamines, antibiotics, and nasal, oral, topical, or inhaled glucocorticosteroids. <strong>E2</strong>. The model can provide guesses for different diagnoses and write prescriptions and case notes. However, it still requires a human in the loop using their judgment and knowledge to make the final decision.</p>
+        <p class="src">Rubric text: Eloundou, Manning, Mishkin &amp; Rock, "GPTs are GPTs", arXiv 2303.10130 v5, Appendix A.1 and §3.3, CC BY-SA 4.0. E3 is combined with E2 in the analysis, as in the paper. The boxed instruction is ours.</p>
+      </details>
+    </aside>
+  </div>
+
+  <section class="mapwrap">
+    <div class="legend"><span>All items (click to jump):</span><span>E0</span><span>E1</span><span>E2</span><span>E3</span><span>blank = not rated</span></div>
+    <div class="map" id="map"></div>
+  </section>
+</div>
+
+<script>
+const ITEMS = __ITEMS__;
+const LABELS = ["E0", "E1", "E2", "E3"];
+let ratings = {};          // item -> {label, unsure}
+let cur = 0;
+let db = null, store = null, writing = Promise.resolve();
+const $ = (id) => document.getElementById(id);
+
+function nextOpen(from) {
+  for (let k = 1; k <= ITEMS.length; k++) {
+    const j = (from + k) % ITEMS.length;
+    if (!ratings[ITEMS[j].item]) return j;
+  }
+  return from;
+}
+
+function render() {
+  const it = ITEMS[cur], r = ratings[it.item];
+  $("pos").textContent = `Item ${cur + 1} of ${ITEMS.length}`;
+  $("itemid").textContent = it.item;
+  $("occ").textContent = it.occupation;
+  $("task").textContent = it.task;
+  LABELS.forEach((l, i) => $("c" + i).classList.toggle("on", !!r && r.label === l));
+  $("unsure").checked = !!(r && r.unsure);
+  const n = Object.keys(ratings).length;
+  $("status").innerHTML = `<b>${n}</b> of ${ITEMS.length} rated`;
+  $("bar").style.width = (100 * n / ITEMS.length) + "%";
+  document.querySelectorAll(".cell").forEach((c, i) => {
+    const rr = ratings[ITEMS[i].item];
+    if (rr) c.dataset.l = rr.label; else delete c.dataset.l;
+    c.classList.toggle("cur", i === cur);
+  });
+}
+
+function buildMap() {
+  const m = $("map");
+  ITEMS.forEach((it, i) => {
+    const b = document.createElement("button");
+    b.className = "cell"; b.id = "cell-" + it.item; b.textContent = String(i + 1);
+    b.title = it.item; b.setAttribute("aria-label", `Item ${i + 1}`);
+    b.addEventListener("click", () => { cur = i; render(); });
+    m.appendChild(b);
+  });
+}
+
+function save(item, body) {
+  ratings[item] = body;
+  if (store) {
+    writing = writing.then(() => store.doc(item).set({ ...body, at: new Date().toISOString() }))
+      .then(() => { $("save").textContent = "Saved."; $("save").className = "note"; })
+      .catch((e) => { $("save").textContent = "Not saved: " + (e && e.message ? e.message : "store refused the write") + ". Try again."; $("save").className = "note warn"; });
+  } else {
+    try { localStorage.setItem("p3-ratings", JSON.stringify(ratings)); } catch (e) {}
+  }
+}
+
+function choose(label) {
+  const it = ITEMS[cur];
+  save(it.item, { label, unsure: $("unsure").checked });
+  cur = nextOpen(cur);
+  render();
+}
+
+LABELS.forEach((l, i) => $("c" + i).addEventListener("click", () => choose(l)));
+$("unsure").addEventListener("change", () => {
+  const it = ITEMS[cur], r = ratings[it.item];
+  if (r) save(it.item, { label: r.label, unsure: $("unsure").checked });
+});
+$("prev").addEventListener("click", () => { cur = (cur - 1 + ITEMS.length) % ITEMS.length; render(); });
+$("next").addEventListener("click", () => { cur = (cur + 1) % ITEMS.length; render(); });
+$("nextOpen").addEventListener("click", () => { cur = nextOpen(cur); render(); });
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" && e.target.type !== "checkbox") return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (["0", "1", "2", "3"].includes(e.key)) { choose(LABELS[+e.key]); e.preventDefault(); }
+  else if (e.key === "u" || e.key === "U") { $("unsure").click(); }
+  else if (e.key === "ArrowRight") { $("next").click(); }
+  else if (e.key === "ArrowLeft") { $("prev").click(); }
+});
+if (window.matchMedia("(max-width: 860px)").matches) $("rub").open = false;
+
+buildMap();
+try { ratings = JSON.parse(localStorage.getItem("p3-ratings") || "{}"); } catch (e) { ratings = {}; }
+cur = nextOpen(ITEMS.length - 1);
+render();
+
+(async () => {
+  db = window.claude ? await window.claude.use("db") : null;
+  if (!db) {
+    $("save").textContent = "Ratings are kept only in this browser: the shared store is not available here, so Claude cannot read them. Open the page signed in to claude.ai.";
+    $("save").className = "note warn";
+    return;
+  }
+  store = db.collection("ratings");
+  let first = true;
+  store.onSnapshot((snap) => {
+    const r = {};
+    snap.docs.forEach((d) => { const v = d.data(); if (v && v.label) r[d.id] = { label: v.label, unsure: !!v.unsure }; });
+    ratings = r;
+    if (first) { cur = nextOpen(ITEMS.length - 1); first = false; }
+    render();
+  }, (e) => { $("save").textContent = "Lost the connection to the store; reload the page."; $("save").className = "note warn"; });
+})();
+</script>
