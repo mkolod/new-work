@@ -903,6 +903,19 @@ def historical_benchmarks(hist: dict) -> dict:
             "g_med": float(np.median(list(A.values())))}
 
 
+def historical_long_run(hist: dict, nhgri_data=None) -> dict:
+    """Section 10 (C3): each benchmark technology's long-run average rate, reported beside the
+    fastest-window comparison and never tested. Groups A and C from the config table; group B
+    (NHGRI) as the log-linear slope over the whole series, nominal and real."""
+    out = {grp: {k: v["long_run"] for k, v in hist[grp].items()}
+           for grp in ("group_A", "group_C")}
+    if nhgri_data is not None:
+        nh = nhgri_windows(nhgri_data[0], nhgri_data[1], 1.0)
+        out["group_B"] = {"nhgri_genome": {lab: {"g": v["long_run_g"]} for lab, v in nh.items()}}
+    out["note"] = "long-run averages are reported, not tested (section 10, C3)"
+    return out
+
+
 def compare_history(ci: tuple, est: float, g_max: float, g_med: float) -> dict:
     """Section 10 / H3 (C4). C4: faster than any benchmark if the lower bound > g_max; slower than
     the typical fast
