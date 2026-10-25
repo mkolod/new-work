@@ -27,20 +27,24 @@ from scipy import stats
 
 
 def month_index(idx) -> np.ndarray:
-    """Month labels "YYYY-MM" -> integer month numbers (year * 12 + month - 1)."""
+    """Section 6.1: month labels -> integer month numbers (year * 12 + month - 1). Month labels
+    "YYYY-MM" -> integer month numbers (year * 12 + month - 1)."""
     p = pd.PeriodIndex(pd.Index(idx).astype(str), freq="M")
     return (p.year * 12 + p.month - 1).to_numpy()
 
 
 def logt(series: pd.Series) -> tuple[np.ndarray, np.ndarray]:
-    """(t, ln c) with t in months since the first observed month; NaN and non-positive dropped."""
+    """Section 6.1: (t, ln c), t in months since the first observed month; missing months stay
+    missing. (t, ln c) with t in months since the first observed month; NaN and non-positive
+    dropped."""
     s = series[(series > 0) & series.notna()].sort_index()
     m = month_index(s.index)
     return (m - m[0]).astype(float), np.log(s.to_numpy(float))
 
 
 def adjacent_diffs(t: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """First differences of adjacent months only; returns (t of the later month, Delta y)."""
+    """Section 6.1, eq. (4): differences of adjacent months only. First differences of adjacent
+    months only; returns (t of the later month, Delta y)."""
     ok = np.diff(t) == 1
     return t[1:][ok], np.diff(y)[ok]
 
@@ -48,7 +52,8 @@ def adjacent_diffs(t: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray
 # --- long-run variance and fixed-b ---------------------------------------------------------------
 
 def bartlett_lrv(z: np.ndarray, S: float) -> np.ndarray:
-    """Bartlett long-run variance of z along the last axis, weights 1 - j/S for j < S, with
+    """Section 6.1, eq. (3). Bartlett long-run variance of z along the last axis, weights 1 - j/S
+    for j < S, with
     autocovariances divided by T (Kiefer-Vogelsang convention). z is not demeaned (OLS scores
     already sum to zero)."""
     z = np.atleast_2d(z)
@@ -62,7 +67,8 @@ def bartlett_lrv(z: np.ndarray, S: float) -> np.ndarray:
 
 
 def ewc_lrv(z: np.ndarray, B: int) -> np.ndarray:
-    """Equal-weighted cosine LRV (Lazarus-Lewis-Stock-Watson 2018): mean of B squared cosine
+    """Section 6.1 (EWC alongside eq. 3). Equal-weighted cosine LRV (Lazarus-Lewis-Stock-Watson
+    2018): mean of B squared cosine
     projections sqrt(2/T) sum_t z_t cos(pi j (t - 1/2) / T)."""
     z = np.atleast_2d(z)
     T = z.shape[-1]
@@ -72,7 +78,8 @@ def ewc_lrv(z: np.ndarray, B: int) -> np.ndarray:
 
 
 def design(kind: str, t: np.ndarray) -> tuple[np.ndarray, int]:
-    """Regressors and the index of the tested coefficient. mean: (4); trend: (3) and (6);
+    """Sections 6.1 and 7, eqs. (3)-(6). Regressors and the index of the tested coefficient. mean:
+    (4); trend: (3) and (6);
     quad: (5) with tau = (t - mean t) / 12."""
     one = np.ones_like(t, dtype=float)
     if kind == "mean":
@@ -90,10 +97,51 @@ def _score_weights(X: np.ndarray, c: int) -> np.ndarray:
     return np.linalg.solve(X.T @ X, X.T)[c]
 
 
+FIXEDB_CACHE = "data/interim/p1/fixedb_null.npz"   # derived, deterministic (seeded); see warm()
+
+
+@lru_cache(maxsize=1)
+def _disk_cache() -> dict:
+    from ailabor.utils import io
+    f = io.ROOT / FIXEDB_CACHE
+    if not f.exists():
+        return {}
+    with np.load(f) as z:
+        return {k: z[k] for k in z.files}
+
+
+def _key(kind: str, b: float) -> str:
+    return f"{kind}|{b:.6f}"
+
+
+def warm(n_max: int = 80, n_jobs: int = 12) -> None:
+    """Section 6.1: precompute fixedb_null for every design and series length 5..n_max
+    (b = 1.3 / sqrt(n)) and save it to FIXEDB_CACHE, so Monte Carlo workers do not each recompute
+    it. Identical to computing on demand (same seed)."""
+    from joblib import Parallel, delayed
+
+    from ailabor.utils import io
+    jobs = [(k, round(1.3 / np.sqrt(n), 6)) for k in ("mean", "trend", "quad")
+            for n in range(5, n_max + 1)]
+    res = Parallel(n_jobs=min(n_jobs, 12))(delayed(_fixedb_sim)(k, b) for k, b in jobs)
+    (io.ROOT / FIXEDB_CACHE).parent.mkdir(parents=True, exist_ok=True)
+    np.savez(io.ROOT / FIXEDB_CACHE, **{_key(k, b): r for (k, b), r in zip(jobs, res,
+                                                                              strict=True)})
+    _disk_cache.cache_clear()
+
+
 @lru_cache(maxsize=256)
-def fixedb_null(kind: str, b: float, T: int = 1000, reps: int = 40000,
+def fixedb_null(kind: str, b: float) -> np.ndarray:
+    """Section 6.1: sorted |t| under the fixed-b null (see _fixedb_sim), from the on-disk cache
+    when present."""
+    hit = _disk_cache().get(_key(kind, b))
+    return hit if hit is not None else _fixedb_sim(kind, b)
+
+
+def _fixedb_sim(kind: str, b: float, T: int = 1000, reps: int = 40000,
                 seed: int = 20261025) -> np.ndarray:
-    """Sorted |t| under the fixed-b null: Bartlett NW t-statistic for the tested coefficient of
+    """Section 6.1 (fixed-b critical values, Kiefer-Vogelsang 2005). Sorted |t| under the fixed-b
+    null: Bartlett NW t-statistic for the tested coefficient of
     `design(kind)` at bandwidth S = b T, with iid N(0,1) errors and T large (the fixed-b limit is
     the same for any error process satisfying an FCLT). Used for critical values and p-values."""
     rng = np.random.default_rng(seed)
@@ -111,12 +159,14 @@ def fixedb_null(kind: str, b: float, T: int = 1000, reps: int = 40000,
 
 
 def fixedb_cv(kind: str, b: float, level: float = 0.90) -> float:
-    """Two-sided critical value: the level quantile of |t|."""
+    """Section 6.1: fixed-b two-sided critical value, the level quantile of |t|. Two-sided critical
+    value: the level quantile of |t|."""
     null = fixedb_null(kind, round(b, 6))
     return float(np.quantile(null, level))
 
 
 def fixedb_p(kind: str, b: float, tstat: float) -> float:
+    """Section 6.1: fixed-b p-value, the simulated tail share of |t|."""
     null = fixedb_null(kind, round(b, 6))
     k = len(null) - np.searchsorted(null, abs(tstat), side="left")
     return float((k + 1) / (len(null) + 1))
@@ -126,7 +176,8 @@ def fixedb_p(kind: str, b: float, tstat: float) -> float:
 
 def hac_reg(t: np.ndarray, y: np.ndarray, kind: str, coef: float, cfg_inf: dict,
             level: float = 0.90) -> dict:
-    """OLS of y on design(kind, t); the tested coefficient times `coef` is the estimand (e.g.
+    """Section 6.1, eqs. (3)-(6). OLS of y on design(kind, t); the tested coefficient times `coef`
+    is the estimand (e.g.
     -12 for g). Returns NW fixed-b, EWC and Andrews-bandwidth inference for it."""
     n = len(y)
     X, c = design(kind, t)
@@ -160,7 +211,8 @@ def hac_reg(t: np.ndarray, y: np.ndarray, kind: str, coef: float, cfg_inf: dict,
 
 
 def rate(series: pd.Series, cfg_inf: dict, level: float = 0.90) -> dict:
-    """g from (3) and (4), their intervals, the union interval and its p-value (B9)."""
+    """Section 6.1, eqs. (3) and (4) [B9]. g from (3) and (4), their intervals, the union interval
+    and its p-value (B9)."""
     t, y = logt(series)
     out = {"T": len(y), "first": str(series.dropna().index.min()) if len(y) else None,
            "last": str(series.dropna().index.max()) if len(y) else None}
@@ -185,7 +237,8 @@ def rate(series: pd.Series, cfg_inf: dict, level: float = 0.90) -> dict:
 
 
 def endpoint_rate(series: pd.Series) -> float:
-    """Robustness 12: from the mean ln c of the first and last three observed months."""
+    """Section 9, robustness 12. Robustness 12: from the mean ln c of the first and last three
+    observed months."""
     t, y = logt(series)
     if len(y) < 6:
         return np.nan
@@ -222,7 +275,8 @@ def rubin(point: dict, draws: list[dict], cfg_inf: dict, level: float = 0.90,
 # --- decision rules (sections 2 and 7) -----------------------------------------------------------
 
 def holm(p: np.ndarray) -> np.ndarray:
-    """Holm step-down adjusted p-values (NaN entries stay NaN and do not count)."""
+    """Section 2 [B16]: Holm step-down adjusted p-values (NaN entries stay NaN and do not count).
+    Holm step-down adjusted p-values (NaN entries stay NaN and do not count)."""
     p = np.asarray(p, float)
     out = np.full_like(p, np.nan)
     ok = np.isfinite(p)
@@ -237,7 +291,8 @@ def holm(p: np.ndarray) -> np.ndarray:
 
 
 def bh(p: np.ndarray) -> np.ndarray:
-    """Benjamini-Hochberg q-values (NaN entries stay NaN)."""
+    """Section 9: Benjamini-Hochberg q-values for the secondary sets (NaN entries stay NaN).
+    Benjamini-Hochberg q-values (NaN entries stay NaN)."""
     p = np.asarray(p, float)
     out = np.full_like(p, np.nan)
     ok = np.isfinite(p)
@@ -278,7 +333,8 @@ def decide(est: float, ci: tuple, p_adj: float, delta: float, kind: str = "rate"
 # --- trend shape (section 7) ---------------------------------------------------------------------
 
 def kappa(series: pd.Series, cfg_inf: dict, level: float = 0.90) -> dict:
-    """kappa, the change in the decline rate per year: (5) quadratic, kappa = -2 b2 (tau in
+    """Section 7, eqs. (5) and (6) [B11]. kappa, the change in the decline rate per year: (5)
+    quadratic, kappa = -2 b2 (tau in
     years); (6) Delta ln c on tau, kappa = -12 delta. Union interval, p = max of the two."""
     t, y = logt(series)
     if len(y) < 6:
@@ -306,14 +362,16 @@ def _ssr_rows(Y: np.ndarray, X: np.ndarray) -> np.ndarray:
 
 
 def break_grid(n: int, trim: float) -> range:
-    """Candidate break positions: the last observation of the first segment, i = h-1 .. n-h-1
+    """Section 7 (M3), 15% trimming. Candidate break positions: the last observation of the first
+    segment, i = h-1 .. n-h-1
     with h = floor(trim n) (strucchange's Fstats convention, from = trim)."""
     h = int(np.floor(trim * n))
     return range(h - 1, n - h - 1 + 1) if h >= 2 else range(1, n - 2)
 
 
 def supf_stats(t: np.ndarray, Y: np.ndarray, trim: float, kind: str = "kink") -> np.ndarray:
-    """F statistics (rows of Y x candidate breaks). kink: a continuous change in slope,
+    """Section 7 (M3). F statistics (rows of Y x candidate breaks). kink: a continuous change in
+    slope,
     y = a + b t + c (t - t_i)_+, F = (SSR0 - SSR1) / (SSR1 / (n - 3)) (one restriction).
     full: intercept and slope change (strucchange Fstats on y ~ t), F = (SSR0 - SSR1) /
     (SSR1 / (n - 4)), not divided by the number of restrictions (strucchange's scaling)."""
@@ -336,7 +394,8 @@ def supf_stats(t: np.ndarray, Y: np.ndarray, trim: float, kind: str = "kink") ->
 
 
 def supf_test(series: pd.Series, trim: float, B: int, rng: np.random.Generator) -> dict:
-    """Andrews sup-F for a slope change at an unknown date (continuous kink), with a bootstrap
+    """Section 7 (M3). Andrews sup-F for a slope change at an unknown date (continuous kink), with a
+    bootstrap
     p-value under M1: AR(1)-sieve resampling of the M1 residuals (innovations recentred)."""
     t, y = logt(series)
     n = len(y)
@@ -368,7 +427,8 @@ def supf_test(series: pd.Series, trim: float, B: int, rng: np.random.Generator) 
 
 
 def chow_known(series: pd.Series, date: str) -> dict:
-    """Chow tests at a known month: slope kink (F(1, n-3)) and intercept+slope (F(2, n-4))."""
+    """Sections 6.3 and 7: Chow tests at a known month (2024-09, 2025-01). Chow tests at a known
+    month: slope kink (F(1, n-3)) and intercept+slope (F(2, n-4))."""
     s = series[(series > 0) & series.notna()].sort_index()
     t, y = logt(s)
     n = len(y)
@@ -391,6 +451,7 @@ def chow_known(series: pd.Series, date: str) -> dict:
 
 
 def cusum(series: pd.Series) -> dict:
+    """Section 7: OLS-residual CUSUM test of M1 (statsmodels breaks_cusumolsresid)."""
     from statsmodels.stats.diagnostic import breaks_cusumolsresid
     t, y = logt(series)
     X = np.column_stack([np.ones(len(t)), t])
@@ -407,7 +468,8 @@ NG_PERRON_CV5 = {"MZa": -17.3, "MZt": -2.91}
 
 
 def ng_perron(y: np.ndarray, kmax: int | None = None) -> dict:
-    """Ng-Perron MZa and MZt with GLS detrending (linear trend, c = -13.5) and the modified AIC
+    """Section 6.3. Ng-Perron MZa and MZt with GLS detrending (linear trend, c = -13.5) and the
+    modified AIC
     lag choice."""
     n = len(y)
     kmax = kmax if kmax is not None else int(np.floor(12 * (n / 100) ** 0.25))
@@ -441,7 +503,8 @@ def ng_perron(y: np.ndarray, kmax: int | None = None) -> dict:
 
 def perron_known_break(y: np.ndarray, t: np.ndarray, i: int, lags: int = 1,
                        reps: int = 4000, seed: int = 1) -> dict:
-    """Perron (1989) model C ADF test with a known break after observation i (level and slope
+    """Section 6.3. Perron (1989) model C ADF test with a known break after observation i (level and
+    slope
     shift, one-time dummy). The 5% critical value is simulated for this n, break fraction and
     lag order under a driftless random walk (no published table needed)."""
     def tstat(yy):
@@ -519,7 +582,7 @@ def perron_yabu(series: pd.Series) -> dict:
 
 
 def unit_roots(series: pd.Series) -> dict:
-    """ADF and DF-GLS (arch, constant and trend, AIC lags), KPSS (constant and trend),
+    """Section 6.3. ADF and DF-GLS (arch, constant and trend, AIC lags), KPSS (constant and trend),
     Ng-Perron MZ (own code). With about 20 points non-rejection is uninformative (ES)."""
     from arch.unitroot import ADF, DFGLS, KPSS
     _t, y = logt(series)
@@ -542,6 +605,7 @@ def unit_roots(series: pd.Series) -> dict:
 
 
 def breusch_godfrey(series: pd.Series, nlags: int = 2) -> dict:
+    """Section 6.3: Breusch-Godfrey LM test on the residuals of eq. (3)."""
     import statsmodels.api as sm
     from statsmodels.stats.diagnostic import acorr_breusch_godfrey
     t, y = logt(series)
@@ -553,13 +617,15 @@ def breusch_godfrey(series: pd.Series, nlags: int = 2) -> dict:
 # --- forecasts (section 8) -----------------------------------------------------------------------
 
 def fl_A(theta: float, m: int, h: np.ndarray) -> np.ndarray:
-    """Farmer-Lafond (2016) eq. 13: A* = -2 theta + (1 + 2 (m-1) theta / m + theta^2)(h + h^2/m)."""
+    """Section 8 [B14]. Farmer-Lafond (2016) eq. 13: A* = -2 theta + (1 + 2 (m-1) theta / m +
+    theta^2)(h + h^2/m)."""
     h = np.asarray(h, float)
     return -2 * theta + (1 + 2 * (m - 1) * theta / m + theta**2) * (h + h**2 / m)
 
 
 def fl_forecast(series: pd.Series, horizons, theta: float, quantiles) -> dict:
-    """Headline forecast (B14, B15): mu and K from the m adjacent differences (mu with theta = 0,
+    """Section 8 [B14, B15]. Headline forecast (B14, B15): mu and K from the m adjacent differences
+    (mu with theta = 0,
     as Farmer-Lafond do), median ln c_{T+h} = ln c_T + mu h, and quantiles from
     (E / (K sqrt(A*/(1+theta^2)))) ~ t(m-1) (their eqs. 15-16). h counts months after the last
     observed month."""
@@ -578,7 +644,8 @@ def fl_forecast(series: pd.Series, horizons, theta: float, quantiles) -> dict:
 
 def fl_draws(t: np.ndarray, y: np.ndarray, h: np.ndarray, theta: float, n: int,
              rng: np.random.Generator) -> np.ndarray:
-    """Draws from the Farmer-Lafond predictive distribution of ln c_{T+h} (n x len(h))."""
+    """Section 8, M4 in the mixture. Draws from the Farmer-Lafond predictive distribution of ln
+    c_{T+h} (n x len(h))."""
     _, d = adjacent_diffs(t, y)
     m = len(d)
     scale = d.std(ddof=1) * np.sqrt(fl_A(theta, m, h) / (1 + theta**2))
@@ -587,7 +654,8 @@ def fl_draws(t: np.ndarray, y: np.ndarray, h: np.ndarray, theta: float, n: int,
 
 def m1_draws(t: np.ndarray, y: np.ndarray, h: np.ndarray, n: int, rng: np.random.Generator,
              cfg_inf: dict) -> np.ndarray:
-    """M1 predictive draws by parametric bootstrap: (a, b) from N(beta_hat, V_NW) plus an AR(1)
+    """Section 8, M1 in the mixture. M1 predictive draws by parametric bootstrap: (a, b) from
+    N(beta_hat, V_NW) plus an AR(1)
     error continued from the last residual (innovation variance from the residuals)."""
     X = np.column_stack([np.ones(len(t)), t])
     beta = np.linalg.lstsq(X, y, rcond=None)[0]
@@ -617,30 +685,35 @@ def m1_draws(t: np.ndarray, y: np.ndarray, h: np.ndarray, n: int, rng: np.random
 
 def m3_draws(t: np.ndarray, y: np.ndarray, h: np.ndarray, break_t: float, n: int,
              rng: np.random.Generator, cfg_inf: dict) -> np.ndarray:
-    """M3: the post-break slope extrapolated; M1 machinery applied to the post-break segment
+    """Section 8, M3 in the mixture. M3: the post-break slope extrapolated; M1 machinery applied to
+    the post-break segment
     (level continuous at the break)."""
     keep = t >= break_t
     return m1_draws(t[keep], y[keep], h, n, rng, cfg_inf) if keep.sum() >= 5 else None
 
 
 def quad_scenario(t: np.ndarray, y: np.ndarray, h: np.ndarray) -> list:
-    """M2 as a scenario only (never in the mixture): the fitted quadratic extrapolated."""
+    """Section 8. M2 as a scenario only (never in the mixture): the fitted quadratic
+    extrapolated."""
     b = np.polyfit(t, y, 2)
     return np.polyval(b, t[-1] + h).tolist()
 
 
 def summarize_draws(D: np.ndarray, quantiles) -> dict:
+    """Section 8: quantiles of predictive draws (ln c), by horizon."""
     return {f"q{round(p * 100):02d}": np.quantile(D, p, axis=0).tolist() for p in quantiles}
 
 
 def interval_hit(draws_or_q, actual: np.ndarray, level: float) -> np.ndarray:
+    """Section 8: whether the actual value lies in the central `level` interval of the draws."""
     lo, hi = np.quantile(draws_or_q, [0.5 - level / 2, 0.5 + level / 2], axis=0)
     return (lo <= actual) & (actual <= hi)
 
 
 def rolling_origin(series: pd.Series, cfg: dict, rng: np.random.Generator,
                    use_m3_break: bool = False, n_draws: int = 1000) -> pd.DataFrame:
-    """Pseudo-out-of-sample: fit on the first m observations (m = 12 .. T-1), forecast every
+    """Section 8, pseudo-out-of-sample evaluation. Pseudo-out-of-sample: fit on the first m
+    observations (m = 12 .. T-1), forecast every
     held-out month. Rows: origin, horizon (months), model, error (actual - median), hit50/80/90.
     Models: M1, M4 (Farmer-Lafond, fixed theta), M3 (only if use_m3_break: the sup-F on the full
     series rejected; the break date is re-estimated on each window by the kink sup-F), and the
@@ -675,6 +748,7 @@ def rolling_origin(series: pd.Series, cfg: dict, rng: np.random.Generator,
 
 
 def rolling_summary(r: pd.DataFrame) -> list[dict]:
+    """Section 8: mean error, MAE and interval coverage by model and horizon."""
     if r.empty:
         return []
     g = r.groupby(["model", "horizon"])
@@ -687,7 +761,8 @@ def rolling_summary(r: pd.DataFrame) -> list[dict]:
 # --- historical comparison (section 10, C1-C6) ---------------------------------------------------
 
 def nhgri_windows(cost: pd.Series, cpi: pd.Series | None, years: float) -> dict:
-    """Fastest log-linear decline over all windows of the given length (years), by regression of
+    """Section 10, group B (C2, C3). Fastest log-linear decline over all windows of the given length
+    (years), by regression of
     ln cost on time in years over the observations inside each window (C3); real (CPI-U) and
     nominal. cost and cpi are indexed by Timestamp."""
     out = {}
@@ -719,7 +794,8 @@ def _cpi_at(cpi: pd.Series, idx: pd.DatetimeIndex) -> np.ndarray:
 
 
 def historical_benchmarks(hist: dict) -> dict:
-    """g_max (largest group A fastest-window rate) and g_med (median across group A technologies of
+    """Section 10, group A (C4). g_max (largest group A fastest-window rate) and g_med (median
+    across group A technologies of
     each technology's fastest published window), from the config table."""
     A = {k: max(w["g"] for w in v["windows"]) for k, v in hist["group_A"].items()}
     return {"by_technology": A, "g_max": float(max(A.values())),
@@ -727,7 +803,8 @@ def historical_benchmarks(hist: dict) -> dict:
 
 
 def compare_history(ci: tuple, est: float, g_max: float, g_med: float) -> dict:
-    """C4: faster than any benchmark if the lower bound > g_max; slower than the typical fast
+    """Section 10 / H3 (C4). C4: faster than any benchmark if the lower bound > g_max; slower than
+    the typical fast
     episode if the upper bound < g_med; otherwise within the historical range."""
     if not np.isfinite(ci[0]):
         v = "inconclusive"
@@ -741,7 +818,8 @@ def compare_history(ci: tuple, est: float, g_max: float, g_med: float) -> dict:
 
 
 def stage_of_life(hist: dict, years: int) -> dict:
-    """C5: benchmark windows starting within `years` of commercial sale (start year parsed from
+    """Section 10, stage of life (C5). C5: benchmark windows starting within `years` of commercial
+    sale (start year parsed from
     the period label)."""
     out = {}
     for k, v in hist["group_A"].items():
@@ -757,3 +835,7 @@ def _start_year(period: str) -> int | None:
     import re
     m = re.match(r"\s*(\d{4})", period)
     return int(m.group(1)) if m else None
+
+
+if __name__ == "__main__":
+    warm()
