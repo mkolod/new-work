@@ -106,6 +106,18 @@ sources:
     licence: US government work (NIH), public domain; cite NHGRI Genome Sequencing Program
     redistribute: yes
 
+  owid_farmer_lafond:
+    paper: p1
+    component: historical benchmark
+    description: Our World in Data copy of the Farmer & Lafond (2016, Research Policy 45(3):647-665) cost series for 66 technologies, from the Santa Fe Performance Curve Database (PCDB), with OWID's "minor processing"; group C of the historical comparison (preregistration/p1_historical_comparison.md), replacing the PCDB itself, whose registration page returned 404 on 2026-10-25 (docs/decisions.md)
+    urls:
+      costs-of-66-different-technologies-over-time.csv: https://ourworldindata.org/grapher/costs-of-66-different-technologies-over-time.csv?v=1&csvType=full&useColumnShortNames=false
+      costs-of-66-different-technologies-over-time.metadata.json: https://ourworldindata.org/grapher/costs-of-66-different-technologies-over-time.metadata.json?v=1&csvType=full&useColumnShortNames=false
+    version: OWID grapher download, unversioned; dated by pull and pinned by hash
+    licence: OWID's processing CC BY 4.0; the underlying PCDB data keep their original terms, which are not stated
+    redistribute: ask
+    caveat: third-party copy; analysis use only until the Santa Fe Institute or the authors confirm the PCDB terms (docs/permissions.md)
+
   # --- Paper 8: financing of the frontier -------------------------------------------------------
   fred_ice_bofa_oas:
     paper: p8
