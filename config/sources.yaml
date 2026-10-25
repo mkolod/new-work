@@ -191,6 +191,16 @@ sources:
     licence: Census, US government work; IPUMS documentation (cite IPUMS)
     redistribute: attribution
 
+  semenova_leebounds:
+    paper: p3
+    component: selection bounds code
+    description: Semenova (2025) generalized Lee bounds, R scripts (github.com/vsemenova/leebounds), used by R/p3_leebounds.R for the conditional-earnings bounds (econometrics_standards.md, selection)
+    urls:
+      leebounds.zip: https://codeload.github.com/vsemenova/leebounds/zip/8c7959547e02efff5b65026f97026db97fe80ba6
+    version: commit 8c79595
+    licence: none stated in the repository
+    redistribute: no (downloaded at run time into data/raw, never committed; analysis only, decided by the author 2026-10-24)
+
   fred_cpi:
     paper: p3
     component: deflator
