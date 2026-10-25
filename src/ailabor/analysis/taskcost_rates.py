@@ -629,57 +629,99 @@ def perron_known_break(y: np.ndarray, t: np.ndarray, i: int, lags: int = 1,
             "p": float((1 + (sims <= stat).sum()) / (reps + 1)), "break_index": int(i)}
 
 
-@lru_cache(maxsize=64)
-def _mu_table(T: int, reps: int = 2000, seed: int = 11) -> tuple[np.ndarray, np.ndarray]:
-    """Median of the OLS AR(1) coefficient of OLS-detrended AR(1) series of length T, on a grid
-    of true alpha (Andrews 1993 median-unbiased estimation, by simulation)."""
-    rng = np.random.default_rng(seed)
-    grid = np.linspace(-0.5, 1.0, 61)
-    t = np.arange(T, dtype=float)
-    X = np.column_stack([np.ones(T), t])
-    M = np.eye(T) - X @ np.linalg.pinv(X)
-    med = []
-    for a in grid:
-        e = rng.standard_normal((reps, T))
-        u = np.empty_like(e)
-        u[:, 0] = e[:, 0] / np.sqrt(max(1 - a * a, 1e-3)) if a < 1 else e[:, 0]
-        for k in range(1, T):
-            u[:, k] = a * u[:, k - 1] + e[:, k]
-        r = u @ M
-        med.append(np.median((r[:, 1:] * r[:, :-1]).sum(1) / (r[:, :-1] ** 2).sum(1)))
-    return grid, np.maximum.accumulate(np.array(med))
+# Roy-Fuller (2001) bias correction as used by Perron, Shintani & Yabu (2017, Oxford Bull. Econ.
+# Stat. 79:822, eq. 11; accepted manuscript read 2026-10-25), the OLS-based version of the
+# correction Perron & Yabu (2009) apply. Constants from that source: a = 10; r = pd + 1 + 2n
+# (estimated trend parameters: pd = 1, n = 0 here, so r = 2); truncation to 1 when
+# |alpha_M - 1| <= d T^(-1/2) with d = 1. tau_pct is a percentile of the limiting distribution of
+# the unit-root t-ratio under alpha = 1: tau_.50 ("median-unbiased") and tau_.85 ("upper-biased",
+# the value with 85% of the mass above it), which the source tabulates only for models with
+# Fourier terms. For a linear trend without them the values below were computed by simulation
+# (T = 2000, 100,000 replications); the same code reproduces the source's Table 1 entry for pd = 1,
+# k = 1 (-3.09, -3.83) to two decimals, and gives the Dickey-Fuller median -2.18.
+RF_A = 10.0
+RF_TAU = {"median_unbiased": -2.18, "upper_biased": -2.95}
+
+
+def roy_fuller_C(tau: float, T: int, tau_pct: float, r: int = 2, a: float = RF_A) -> float:
+    """C(tau) of PSY (2017) eq. 11 with p_T = 0 (see roy_fuller_alpha). When sqrt(c1) < a
+    (T < a^2 / (1 + r), about 33 here) the source's third interval is empty and its second and
+    fourth overlap on (-a, -sqrt(c1)]; the second (written first) takes precedence there. The
+    choice matters only for tau below about -8, where the correction is small."""
+    c1 = (1 + r) * T
+    c2 = ((1 + r) * T - tau_pct**2 * (1 + T)) / (tau_pct * (a + tau_pct) * (1 + T))
+    if tau > tau_pct:
+        return -tau
+    if tau > -a:
+        return tau / T - (1 + r) / (tau + c2 * (tau + a))
+    if tau > -np.sqrt(c1):
+        return tau / T - (1 + r) / tau
+    return 0.0
+
+
+def roy_fuller_alpha(u: np.ndarray, tau_pct: float, r: int = 2, a: float = RF_A) -> dict:
+    """Section 6.1 (robust trend test). Roy-Fuller bias-corrected AR(1) coefficient of the
+    OLS-detrended series u (PSY 2017 eq. 11 with p_T = 0): alpha_M = alpha + C(tau) se(alpha),
+    tau = (alpha - 1) / se(alpha) from OLS of u_t on u_{t-1}, and
+      C = -tau                                         if tau > tau_pct
+      C = tau / T - (1 + r) / (tau + c2 (tau + a))     if -a < tau <= tau_pct
+      C = tau / T - (1 + r) / tau                      if -sqrt(c1) < tau <= -a
+      C = 0                                            if tau <= -sqrt(c1)
+    with c1 = (1 + r) T and c2 = [(1 + r) T - tau_pct^2 (1 + T)] / [tau_pct (a + tau_pct)(1 + T)]
+    (C is continuous at tau_pct and at -a). Then the super-efficient alpha_MS = alpha_M if
+    |alpha_M - 1| > T^(-1/2), else 1 (capped at 1)."""
+    T = len(u)
+    x, z = u[:-1], u[1:]
+    alpha = float(x @ z / (x @ x))
+    e = z - alpha * x
+    se = float(np.sqrt((e @ e) / (len(z) - 1) / (x @ x)))
+    tau = (alpha - 1) / se
+    alpha_m = alpha + roy_fuller_C(tau, T, tau_pct, r, a) * se
+    alpha_ms = 1.0 if abs(alpha_m - 1) <= T ** -0.5 else min(alpha_m, 1.0)
+    return {"alpha_ols": alpha, "se": se, "tau": float(tau), "alpha_rf": float(alpha_m),
+            "alpha_used": float(alpha_ms)}
+
+
+def _py_fgls(t: np.ndarray, y: np.ndarray, alpha: float) -> tuple[float, float]:
+    """Prais-Winsten FGLS of y on [1, t] with AR(1) coefficient alpha (first differences when
+    alpha = 1); returns (slope, se) with the residual variance averaged over the residuals (PSY
+    2017, omega^2 with p_T = 0)."""
+    X = np.column_stack([np.ones(len(y)), t])
+    if alpha >= 1.0:
+        dy, dt = np.diff(y), np.diff(t)
+        b = float((dt @ dy) / (dt @ dt))
+        e = dy - b * dt
+        return b, float(np.sqrt((e @ e) / len(e) / (dt @ dt)))
+    w = np.sqrt(1 - alpha**2)
+    yq = np.r_[w * y[0], y[1:] - alpha * y[:-1]]
+    Xq = np.vstack([w * X[0], X[1:] - alpha * X[:-1]])
+    b = np.linalg.lstsq(Xq, yq, rcond=None)[0]
+    e = yq - Xq @ b
+    V = (e @ e) / len(e) * np.linalg.inv(Xq.T @ Xq)
+    return float(b[1]), float(np.sqrt(V[1, 1]))
 
 
 def perron_yabu(series: pd.Series) -> dict:
-    """Section 6.1: robust trend test in the spirit of Perron-Yabu (2009). AR(1) coefficient of
-    the OLS-detrended series, bias-corrected to its median-unbiased value (Andrews 1993, by
-    simulation; PY use the Roy-Fuller correction, not implemented), set to 1 within T^-1/2 of 1
-    (super-efficient), then feasible quasi-GLS on [1, t] and a normal t-test for the trend.
-    Size is checked on simulation in tests/estimators."""
+    """Section 6.1: Perron-Yabu (2009) robust trend test with the Roy-Fuller correction as in
+    Perron, Shintani & Yabu (2017): OLS detrending on [1, t]; Roy-Fuller corrected AR(1)
+    coefficient of the residuals, truncated to 1 within T^(-1/2) of 1 (super-efficient);
+    Prais-Winsten FGLS; normal critical values for the trend t-ratio (chi-square(1) limit of the
+    Wald test under I(0) and I(1) noise). Reported: the upper-biased version (tau_.85, the
+    source's recommendation) and, beside it, the median-unbiased one (tau_.50). AR(1) noise only
+    (p_T = 0; no lag augmentation at T of about 21). Size on simulation in tests/estimators."""
     t, y = logt(series)
     n = len(y)
     X = np.column_stack([np.ones(n), t])
     u = y - X @ np.linalg.lstsq(X, y, rcond=None)[0]
-    alpha = float(np.dot(u[1:], u[:-1]) / np.dot(u[:-1], u[:-1]))
-    grid, med = _mu_table(n)
-    alpha_mu = float(np.interp(alpha, med, grid)) if alpha < med[-1] else 1.0
-    alpha_s = 1.0 if abs(alpha_mu - 1) <= n ** -0.5 else min(alpha_mu, 1.0)
-    yq = np.r_[y[0], y[1:] - alpha_s * y[:-1]]
-    Xq = np.vstack([X[0], X[1:] - alpha_s * X[:-1]])
-    if alpha_s == 1.0:  # first differences: the trend slope is the mean difference
-        yq, Xq = yq[1:], Xq[1:, 1:]
-        k = 0
-    else:
-        k = 1
-    b = np.linalg.lstsq(Xq, yq, rcond=None)[0]
-    e = yq - Xq @ b
-    s2 = e @ e / (len(yq) - Xq.shape[1])
-    V = s2 * np.linalg.inv(Xq.T @ Xq)
-    g = -12 * b[k]
-    se = 12 * np.sqrt(V[k, k])
-    return {"g": float(g), "se": float(se), "t": float(g / se),
-            "p": float(2 * stats.norm.sf(abs(g / se))), "alpha_ols": alpha,
-            "alpha_median_unbiased": alpha_mu, "alpha_used": alpha_s}
+    out = {}
+    for name, tp in RF_TAU.items():
+        rf = roy_fuller_alpha(u, tp)
+        b, se = _py_fgls(t, y, rf["alpha_used"])
+        g, seg = -12 * b, 12 * se
+        out[name] = {"g": g, "se": seg, "t": g / seg, "p": float(2 * stats.norm.sf(abs(g / seg))),
+                     **rf}
+    return {**out["upper_biased"], "version": "upper-biased (tau_.85)",
+            "median_unbiased": out["median_unbiased"]}
 
 
 def unit_roots(series: pd.Series) -> dict:
