@@ -75,6 +75,11 @@ h1 { font-family: var(--display); font-weight: 600; font-size: 1.6rem; margin: 0
 .cell[data-l="E1"] { background: var(--e1-soft); color: var(--e1); border-color: var(--e1); }
 .cell[data-l="E2"] { background: var(--e2-soft); color: var(--e2); border-color: var(--e2); }
 .cell[data-l="E3"] { background: var(--e3-soft); color: var(--e3); border-color: var(--e3); }
+.howto { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: grid; gap: 6px; font-size: 0.92rem; }
+.howto p, .howto ul { margin: 0; max-width: 90ch; }
+.howto ul { padding-left: 18px; display: grid; gap: 3px; }
+.howto b { font-family: var(--mono); margin-right: 6px; }
+.howto .t0 { color: var(--e0); } .howto .t1 { color: var(--e1); } .howto .t2 { color: var(--e2); } .howto .t3 { color: var(--e3); }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
 </style>
@@ -88,6 +93,16 @@ h1 { font-family: var(--display); font-weight: 600; font-size: 1.6rem; margin: 0
     <div class="status" id="status">Loading…</div>
   </header>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <section class="howto">
+    <p><strong>For each task, ask:</strong> if an average worker in this job had ChatGPT as it was in 2023, could they do this task in half the time or less, with the same quality?</p>
+    <ul>
+      <li><b class="t0">E0</b> No. Physical, hands-on or in-person work (e.g. welding electrical connections).</li>
+      <li><b class="t1">E1</b> Yes, with the chatbot alone: writing, editing, summarizing, translating, answering questions about a document, writing code.</li>
+      <li><b class="t2">E2</b> Not with the chatbot alone, but plausibly with software built on it, such as search over company records or current information (e.g. prescribing medication: AI drafts, a human decides).</li>
+      <li><b class="t3">E3</b> Yes, if it could also read or create images. Use rarely; it counts as E2.</li>
+    </ul>
+    <p class="note">There is no right answer to find: give your own judgment, and tick Unsure when it is a toss-up. The full rubric is beside the task.</p>
+  </section>
 
   <div class="main">
     <section class="card" aria-live="polite">
