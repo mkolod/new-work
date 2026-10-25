@@ -25,6 +25,22 @@ prices:
   cpi_base_month: "2026-08"        # real prices in USD of this month (a constant; rates unaffected)
   few_models_flag: 5               # months with <= 5 eligible models are flagged (robustness 9)
 
+# Robustness 2 and the software series (section 9; author's decision 2026-10-25, D10): LiteLLM
+# registry prices. First-party channels = the labs' own APIs as LiteLLM labels them; when one model
+# is priced by several, the first in this list wins. Crosswalk from ids only: the LiteLLM key with
+# its "provider/" prefix removed, lower-cased, equals the Zhu theta id with its effort suffix
+# removed, lower-cased; the price then applies to every effort variant of that model (per-token
+# prices do not depend on effort). Blends: (w in + out) / (w + 1) for w = 3, 1, 10 (input:output).
+litellm:
+  first_party_providers: [openai, text-completion-openai, anthropic, gemini,
+                          vertex_ai-language-models, palm, xai, mistral, codestral, deepseek,
+                          cohere, cohere_chat, moonshot, dashscope, qwen_ai_platform, minimax, zai,
+                          volcengine, tencent, ai21, amazon_nova, meta, perplexity, xiaomi_mimo]
+  modes: [chat, responses, completion]
+  input_field: input_cost_per_token
+  output_field: output_cost_per_token
+  splice_min_overlap: 3      # robustness 2b: overlap months needed for the bridge (ES: no splice without one)
+
 # Panel model (model_id, reasoning_effort) -> theta. Crosswalk rows with match tier 1-3; when one
 # panel key has several theta rows: same effort first, then (for panel effort "default") the theta
 # with no stated effort, then the better match tier, then the higher similarity.
@@ -101,8 +117,13 @@ forecast:
   # Their global theta: theta_m = 0.63 ("matched" to the forecast errors; used for their
   # distributional forecasts, section 6) and theta_w = 0.25 (weighted mean of per-technology
   # estimates). Both read in the arXiv text, p. 12-13. Estimated on ANNUAL series.
-  fl_theta: 0.63
-  fl_theta_alt: 0.25
+  # Author's decision 2026-10-25 (docs/decisions.md D6), amending B15: the headline theta is
+  # ESTIMATED on our own monthly series (exact Gaussian MLE of the MA(1) on the adjacent
+  # differences, inside the bounds below); forecasts with Farmer-Lafond's 0.63 and 0.25 are
+  # reported as sensitivity.
+  fl_theta: estimated
+  fl_theta_bounds: [-0.95, 0.95]
+  fl_theta_sensitivity: [0.63, 0.25]
   quantiles: [0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95]
   coverage_levels: [0.50, 0.80, 0.90]
   rolling_min_window: 12

@@ -12,8 +12,10 @@ Inference (section 6.1, B9):
       EWC with nu = 0.4 T^(2/3) and t(nu) critical values; Andrews (1991) bandwidth as a check.
   (4) Delta ln c_t = -g/12 + e_t: mean of adjacent differences, Newey-West with S = 1.3 sqrt(m)
       and fixed-b critical values for the mean.
-  The interval behind every verdict is the union of the 90% intervals from (3) and (4); the
-  matching p-value is the larger of the two (the union excludes a value only if both reject it).
+  The interval behind every verdict is the union of the 90% intervals from (3) and (4). The
+  matching p-value (union_p) is the larger of the two when the two estimates have the same sign
+  and 1 when they differ, so p < alpha exactly when the union (1 - alpha) interval excludes 0 on
+  one side: both tests reject in the same direction.
 """
 from __future__ import annotations
 
@@ -98,52 +100,136 @@ def _score_weights(X: np.ndarray, c: int) -> np.ndarray:
 
 
 FIXEDB_CACHE = "data/interim/p1/fixedb_null.npz"   # derived, deterministic (seeded); see warm()
+# Tracked record of the cache's content hash and simulation settings, frozen with the tag and
+# checked by the real-data runner (p1_run.check_frozen), so the cache cannot change unseen.
+FIXEDB_RECORD = "config/p1_fixedb_null.yaml"
+FIXEDB_N = (5, 80)            # series lengths cached: b = 1.3 / sqrt(n), n = 5..80
+
+
+@lru_cache(maxsize=1)
+def fixedb_settings() -> tuple[int, int, int]:
+    """Section 6.1: (T, reps, seed) of the fixed-b null simulation, read from
+    config/p1_prereg.yaml (inference.fixedb_sim), so the frozen config governs them."""
+    import yaml
+
+    from ailabor.utils import io
+    c = yaml.safe_load((io.ROOT / "config" / "p1_prereg.yaml").read_text())["inference"]
+    f = c["fixedb_sim"]
+    return int(f["T"]), int(f["reps"]), int(f["seed"])
+
+
+def _params_key() -> str:
+    T, reps, seed = fixedb_settings()
+    return f"params|T={T}|reps={reps}|seed={seed}"
 
 
 @lru_cache(maxsize=1)
 def _disk_cache() -> dict:
+    """The on-disk cache, used only if it was built with the configured settings."""
     from ailabor.utils import io
     f = io.ROOT / FIXEDB_CACHE
     if not f.exists():
         return {}
     with np.load(f) as z:
-        return {k: z[k] for k in z.files}
+        d = {k: z[k] for k in z.files}
+    if _params_key() not in d:
+        return {}
+    return {k: v for k, v in d.items() if not k.startswith("params|")}
 
 
 def _key(kind: str, b: float) -> str:
     return f"{kind}|{b:.6f}"
 
 
-def warm(n_max: int = 80, n_jobs: int = 12) -> None:
-    """Section 6.1: precompute fixedb_null for every design and series length 5..n_max
-    (b = 1.3 / sqrt(n)) and save it to FIXEDB_CACHE, so Monte Carlo workers do not each recompute
-    it. Identical to computing on demand (same seed)."""
+def cache_jobs() -> list[tuple[str, float]]:
+    return [(k, round(1.3 / np.sqrt(n), 6)) for k in ("mean", "trend", "quad")
+            for n in range(FIXEDB_N[0], FIXEDB_N[1] + 1)]
+
+
+def cache_digest(d: dict) -> str:
+    """sha256 of the cache's content (sorted keys, float64 bytes); independent of the zip
+    container, whose timestamps change on every write."""
+    import hashlib
+    h = hashlib.sha256()
+    for k in sorted(d):
+        h.update(k.encode())
+        h.update(np.ascontiguousarray(d[k], dtype="<f8").tobytes())
+    return h.hexdigest()
+
+
+def _simulate_cache(n_jobs: int = 12) -> dict:
     from joblib import Parallel, delayed
+    jobs = cache_jobs()
+    res = Parallel(n_jobs=min(n_jobs, 12))(delayed(_fixedb_sim)(k, b) for k, b in jobs)
+    return {_key(k, b): r for (k, b), r in zip(jobs, res, strict=True)}
+
+
+def warm(n_jobs: int = 12, record: bool = True) -> str:
+    """Section 6.1: precompute fixedb_null for every design and series length n = 5..80
+    (b = 1.3 / sqrt(n)) with the configured settings, save it to FIXEDB_CACHE and (record=True)
+    write its content hash to the tracked FIXEDB_RECORD. Identical to computing on demand (same
+    seed). Returns the digest."""
+    import yaml
 
     from ailabor.utils import io
-    jobs = [(k, round(1.3 / np.sqrt(n), 6)) for k in ("mean", "trend", "quad")
-            for n in range(5, n_max + 1)]
-    res = Parallel(n_jobs=min(n_jobs, 12))(delayed(_fixedb_sim)(k, b) for k, b in jobs)
+    d = _simulate_cache(n_jobs)
     (io.ROOT / FIXEDB_CACHE).parent.mkdir(parents=True, exist_ok=True)
-    np.savez(io.ROOT / FIXEDB_CACHE, **{_key(k, b): r for (k, b), r in zip(jobs, res,
-                                                                              strict=True)})
+    np.savez(io.ROOT / FIXEDB_CACHE, **d, **{_params_key(): np.zeros(1)})
     _disk_cache.cache_clear()
+    dig = cache_digest(d)
+    if record:
+        T, reps, seed = fixedb_settings()
+        (io.ROOT / FIXEDB_RECORD).write_text(
+            "# Content sha256 of data/interim/p1/fixedb_null.npz (fixed-b null distributions,\n"
+            "# preregistration/p1_task_cost.md section 6.1), written by\n"
+            "# `python -m ailabor.analysis.p1_rates`. Frozen with the tag; the real-data runner\n"
+            "# refuses to run if the cache's content differs (p1_run.check_frozen).\n"
+            + yaml.safe_dump({"sha256": dig, "T": T, "reps": reps, "seed": seed,
+                              "n": list(FIXEDB_N), "designs": ["mean", "trend", "quad"]},
+                             sort_keys=False))
+    return dig
+
+
+def verify_cache(rebuild: bool = True, n_jobs: int = 12) -> str:
+    """Section 0, step 5: the cache's content hash must equal the tracked record and its settings
+    the config. A missing cache is rebuilt deterministically (rebuild=True) and then checked.
+    Raises RuntimeError on any mismatch; returns the digest."""
+    import yaml
+
+    from ailabor.utils import io
+    rec = yaml.safe_load((io.ROOT / FIXEDB_RECORD).read_text())
+    T, reps, seed = fixedb_settings()
+    if (rec["T"], rec["reps"], rec["seed"]) != (T, reps, seed) or tuple(rec["n"]) != FIXEDB_N:
+        raise RuntimeError(f"{FIXEDB_RECORD} settings differ from config inference.fixedb_sim")
+    d = _disk_cache()
+    if not d:
+        if not rebuild:
+            raise RuntimeError(f"{FIXEDB_CACHE} missing or built with other settings")
+        warm(n_jobs, record=False)
+        d = _disk_cache()
+    dig = cache_digest(d)
+    if dig != rec["sha256"]:
+        raise RuntimeError(f"{FIXEDB_CACHE} content differs from {FIXEDB_RECORD}")
+    return dig
 
 
 @lru_cache(maxsize=256)
 def fixedb_null(kind: str, b: float) -> np.ndarray:
     """Section 6.1: sorted |t| under the fixed-b null (see _fixedb_sim), from the on-disk cache
-    when present."""
+    when present (and built with the configured settings)."""
     hit = _disk_cache().get(_key(kind, b))
     return hit if hit is not None else _fixedb_sim(kind, b)
 
 
-def _fixedb_sim(kind: str, b: float, T: int = 1000, reps: int = 40000,
-                seed: int = 20261025) -> np.ndarray:
+def _fixedb_sim(kind: str, b: float, T: int | None = None, reps: int | None = None,
+                seed: int | None = None) -> np.ndarray:
     """Section 6.1 (fixed-b critical values, Kiefer-Vogelsang 2005). Sorted |t| under the fixed-b
     null: Bartlett NW t-statistic for the tested coefficient of
     `design(kind)` at bandwidth S = b T, with iid N(0,1) errors and T large (the fixed-b limit is
-    the same for any error process satisfying an FCLT). Used for critical values and p-values."""
+    the same for any error process satisfying an FCLT). Used for critical values and p-values.
+    T, reps and seed default to config inference.fixedb_sim."""
+    T0, reps0, seed0 = fixedb_settings()
+    T, reps, seed = T or T0, reps or reps0, seed or seed0
     rng = np.random.default_rng(seed)
     t = np.arange(T, dtype=float)
     X, c = design(kind, t)
@@ -173,6 +259,18 @@ def fixedb_p(kind: str, b: float, tstat: float) -> float:
 
 
 # --- rate estimators (section 6.1) ---------------------------------------------------------------
+
+def union_p(est_a: float, p_a: float, est_b: float, p_b: float) -> float:
+    """Section 2 / 6.1 [B9]: p-value consistent with the union interval. Two-sided p of a
+    symmetric test is twice the one-sided p in the direction of the estimate; the union excludes
+    0 only if both tests reject in the same direction, so p = max(p_a, p_b) when the estimates
+    share a sign and 1 when they do not."""
+    if not (np.isfinite(p_a) and np.isfinite(p_b)):
+        return np.nan
+    if np.sign(est_a) != np.sign(est_b):
+        return 1.0
+    return float(max(p_a, p_b))
+
 
 def hac_reg(t: np.ndarray, y: np.ndarray, kind: str, coef: float, cfg_inf: dict,
             level: float = 0.90) -> dict:
@@ -232,7 +330,7 @@ def rate(series: pd.Series, cfg_inf: dict, level: float = 0.90) -> dict:
     out.update({"g4": r4["est"], "se4": r4["se"], "b4": r4["b"], "cv4": r4["cv"], "ci4": r4["ci"],
                 "p4": r4["p"], "m": len(d)})
     out["ci_union"] = (min(r3["ci"][0], r4["ci"][0]), max(r3["ci"][1], r4["ci"][1]))
-    out["p_union"] = max(r3["p"], r4["p"])
+    out["p_union"] = union_p(r3["est"], r3["p"], r4["est"], r4["p"])
     return out
 
 
@@ -250,7 +348,7 @@ def rubin(point: dict, draws: list[dict], cfg_inf: dict, level: float = 0.90,
     """Section 6.2: V = mean of the draws' HAC variances + (1 + 1/B) x between-draw variance, for
     each of (3) and (4); critical values as in section 6.1; union interval and p as in rate()."""
     out = {}
-    cis, ps = [], []
+    cis, ps, ests = [], [], []
     for est_k, se_k, b_k, kind in keys:
         e = np.array([d.get(est_k, np.nan) for d in draws], float)
         v = np.array([d.get(se_k, np.nan) for d in draws], float) ** 2
@@ -265,10 +363,11 @@ def rubin(point: dict, draws: list[dict], cfg_inf: dict, level: float = 0.90,
         cv = fixedb_cv(kind, point[b_k], level)
         cis.append((est - cv * se, est + cv * se))
         ps.append(fixedb_p(kind, point[b_k], est / se))
+        ests.append(est)
         out[est_k] = {"se_rubin": se, "share_between": float((1 + 1 / B) * vb / V),
                       "ci": cis[-1], "p": ps[-1], "draws": int(B), "mean_draws": float(e[ok].mean())}
     out["ci_union"] = (min(c[0] for c in cis), max(c[1] for c in cis))
-    out["p_union"] = max(ps)
+    out["p_union"] = union_p(ests[0], ps[0], ests[1], ps[1])
     return out
 
 
@@ -317,14 +416,16 @@ LABELS = {"rate": ("decline detected", "rise detected", "no change of practical 
 
 def decide(est: float, ci: tuple, p_adj: float, delta: float, kind: str = "rate",
            alpha: float = 0.05) -> str:
-    """Section 2 (H1, H2, H4) and section 7 (H5). For H5 the p-value is the larger of those
-    from (5) and (6), so 'p_adj < alpha' means both reject. Positive est = decline (g), per-task
-    falling faster (Gamma), or accelerating (kappa)."""
+    """Section 2 (H1, H2, H4) and section 7 (H5), under the union rule [B9]. A change is
+    detected only if the adjusted p < alpha AND the union interval excludes 0; its sign is the
+    side of 0 the union interval lies on (so both estimates agree in sign; union_p gives p = 1
+    when they do not). Positive = decline (g), per-task falling faster (Gamma), or accelerating
+    (kappa)."""
     pos, neg, flat = LABELS[kind]
     if not np.isfinite(est) or not np.isfinite(ci[0]):
         return "inconclusive"
-    if np.isfinite(p_adj) and p_adj < alpha:
-        return pos if est > 0 else neg
+    if np.isfinite(p_adj) and p_adj < alpha and (ci[0] > 0 or ci[1] < 0):
+        return pos if ci[0] > 0 else neg
     if -delta < ci[0] and ci[1] < delta:
         return flat
     return "inconclusive"
@@ -335,7 +436,7 @@ def decide(est: float, ci: tuple, p_adj: float, delta: float, kind: str = "rate"
 def kappa(series: pd.Series, cfg_inf: dict, level: float = 0.90) -> dict:
     """Section 7, eqs. (5) and (6) [B11]. kappa, the change in the decline rate per year: (5)
     quadratic, kappa = -2 b2 (tau in
-    years); (6) Delta ln c on tau, kappa = -12 delta. Union interval, p = max of the two."""
+    years); (6) Delta ln c on tau, kappa = -12 delta. Union interval, p = union_p of the two."""
     t, y = logt(series)
     if len(y) < 6:
         return {"kappa5": np.nan, "kappa6": np.nan, "ci_union": (np.nan, np.nan), "p": np.nan}
@@ -349,7 +450,7 @@ def kappa(series: pd.Series, cfg_inf: dict, level: float = 0.90) -> dict:
     r6 = hac_reg(tau, d, "trend", -12.0, cfg_inf, level)
     out.update({"kappa6": r6["est"], "se6": r6["se"], "b6": r6["b"], "ci6": r6["ci"], "p6": r6["p"],
                 "ci_union": (min(r5["ci"][0], r6["ci"][0]), max(r5["ci"][1], r6["ci"][1])),
-                "p": max(r5["p"], r6["p"])})
+                "p": union_p(r5["est"], r5["p"], r6["est"], r6["p"])})
     return out
 
 
@@ -528,57 +629,99 @@ def perron_known_break(y: np.ndarray, t: np.ndarray, i: int, lags: int = 1,
             "p": float((1 + (sims <= stat).sum()) / (reps + 1)), "break_index": int(i)}
 
 
-@lru_cache(maxsize=64)
-def _mu_table(T: int, reps: int = 2000, seed: int = 11) -> tuple[np.ndarray, np.ndarray]:
-    """Median of the OLS AR(1) coefficient of OLS-detrended AR(1) series of length T, on a grid
-    of true alpha (Andrews 1993 median-unbiased estimation, by simulation)."""
-    rng = np.random.default_rng(seed)
-    grid = np.linspace(-0.5, 1.0, 61)
-    t = np.arange(T, dtype=float)
-    X = np.column_stack([np.ones(T), t])
-    M = np.eye(T) - X @ np.linalg.pinv(X)
-    med = []
-    for a in grid:
-        e = rng.standard_normal((reps, T))
-        u = np.empty_like(e)
-        u[:, 0] = e[:, 0] / np.sqrt(max(1 - a * a, 1e-3)) if a < 1 else e[:, 0]
-        for k in range(1, T):
-            u[:, k] = a * u[:, k - 1] + e[:, k]
-        r = u @ M
-        med.append(np.median((r[:, 1:] * r[:, :-1]).sum(1) / (r[:, :-1] ** 2).sum(1)))
-    return grid, np.maximum.accumulate(np.array(med))
+# Roy-Fuller (2001) bias correction as used by Perron, Shintani & Yabu (2017, Oxford Bull. Econ.
+# Stat. 79:822, eq. 11; accepted manuscript read 2026-10-25), the OLS-based version of the
+# correction Perron & Yabu (2009) apply. Constants from that source: a = 10; r = pd + 1 + 2n
+# (estimated trend parameters: pd = 1, n = 0 here, so r = 2); truncation to 1 when
+# |alpha_M - 1| <= d T^(-1/2) with d = 1. tau_pct is a percentile of the limiting distribution of
+# the unit-root t-ratio under alpha = 1: tau_.50 ("median-unbiased") and tau_.85 ("upper-biased",
+# the value with 85% of the mass above it), which the source tabulates only for models with
+# Fourier terms. For a linear trend without them the values below were computed by simulation
+# (T = 2000, 100,000 replications); the same code reproduces the source's Table 1 entry for pd = 1,
+# k = 1 (-3.09, -3.83) to two decimals, and gives the Dickey-Fuller median -2.18.
+RF_A = 10.0
+RF_TAU = {"median_unbiased": -2.18, "upper_biased": -2.95}
+
+
+def roy_fuller_C(tau: float, T: int, tau_pct: float, r: int = 2, a: float = RF_A) -> float:
+    """C(tau) of PSY (2017) eq. 11 with p_T = 0 (see roy_fuller_alpha). When sqrt(c1) < a
+    (T < a^2 / (1 + r), about 33 here) the source's third interval is empty and its second and
+    fourth overlap on (-a, -sqrt(c1)]; the second (written first) takes precedence there. The
+    choice matters only for tau below about -8, where the correction is small."""
+    c1 = (1 + r) * T
+    c2 = ((1 + r) * T - tau_pct**2 * (1 + T)) / (tau_pct * (a + tau_pct) * (1 + T))
+    if tau > tau_pct:
+        return -tau
+    if tau > -a:
+        return tau / T - (1 + r) / (tau + c2 * (tau + a))
+    if tau > -np.sqrt(c1):
+        return tau / T - (1 + r) / tau
+    return 0.0
+
+
+def roy_fuller_alpha(u: np.ndarray, tau_pct: float, r: int = 2, a: float = RF_A) -> dict:
+    """Section 6.1 (robust trend test). Roy-Fuller bias-corrected AR(1) coefficient of the
+    OLS-detrended series u (PSY 2017 eq. 11 with p_T = 0): alpha_M = alpha + C(tau) se(alpha),
+    tau = (alpha - 1) / se(alpha) from OLS of u_t on u_{t-1}, and
+      C = -tau                                         if tau > tau_pct
+      C = tau / T - (1 + r) / (tau + c2 (tau + a))     if -a < tau <= tau_pct
+      C = tau / T - (1 + r) / tau                      if -sqrt(c1) < tau <= -a
+      C = 0                                            if tau <= -sqrt(c1)
+    with c1 = (1 + r) T and c2 = [(1 + r) T - tau_pct^2 (1 + T)] / [tau_pct (a + tau_pct)(1 + T)]
+    (C is continuous at tau_pct and at -a). Then the super-efficient alpha_MS = alpha_M if
+    |alpha_M - 1| > T^(-1/2), else 1 (capped at 1)."""
+    T = len(u)
+    x, z = u[:-1], u[1:]
+    alpha = float(x @ z / (x @ x))
+    e = z - alpha * x
+    se = float(np.sqrt((e @ e) / (len(z) - 1) / (x @ x)))
+    tau = (alpha - 1) / se
+    alpha_m = alpha + roy_fuller_C(tau, T, tau_pct, r, a) * se
+    alpha_ms = 1.0 if abs(alpha_m - 1) <= T ** -0.5 else min(alpha_m, 1.0)
+    return {"alpha_ols": alpha, "se": se, "tau": float(tau), "alpha_rf": float(alpha_m),
+            "alpha_used": float(alpha_ms)}
+
+
+def _py_fgls(t: np.ndarray, y: np.ndarray, alpha: float) -> tuple[float, float]:
+    """Prais-Winsten FGLS of y on [1, t] with AR(1) coefficient alpha (first differences when
+    alpha = 1); returns (slope, se) with the residual variance averaged over the residuals (PSY
+    2017, omega^2 with p_T = 0)."""
+    X = np.column_stack([np.ones(len(y)), t])
+    if alpha >= 1.0:
+        dy, dt = np.diff(y), np.diff(t)
+        b = float((dt @ dy) / (dt @ dt))
+        e = dy - b * dt
+        return b, float(np.sqrt((e @ e) / len(e) / (dt @ dt)))
+    w = np.sqrt(1 - alpha**2)
+    yq = np.r_[w * y[0], y[1:] - alpha * y[:-1]]
+    Xq = np.vstack([w * X[0], X[1:] - alpha * X[:-1]])
+    b = np.linalg.lstsq(Xq, yq, rcond=None)[0]
+    e = yq - Xq @ b
+    V = (e @ e) / len(e) * np.linalg.inv(Xq.T @ Xq)
+    return float(b[1]), float(np.sqrt(V[1, 1]))
 
 
 def perron_yabu(series: pd.Series) -> dict:
-    """Section 6.1: robust trend test in the spirit of Perron-Yabu (2009). AR(1) coefficient of
-    the OLS-detrended series, bias-corrected to its median-unbiased value (Andrews 1993, by
-    simulation; PY use the Roy-Fuller correction, not implemented), set to 1 within T^-1/2 of 1
-    (super-efficient), then feasible quasi-GLS on [1, t] and a normal t-test for the trend.
-    Size is checked on simulation in tests/estimators."""
+    """Section 6.1: Perron-Yabu (2009) robust trend test with the Roy-Fuller correction as in
+    Perron, Shintani & Yabu (2017): OLS detrending on [1, t]; Roy-Fuller corrected AR(1)
+    coefficient of the residuals, truncated to 1 within T^(-1/2) of 1 (super-efficient);
+    Prais-Winsten FGLS; normal critical values for the trend t-ratio (chi-square(1) limit of the
+    Wald test under I(0) and I(1) noise). Reported: the upper-biased version (tau_.85, the
+    source's recommendation) and, beside it, the median-unbiased one (tau_.50). AR(1) noise only
+    (p_T = 0; no lag augmentation at T of about 21). Size on simulation in tests/estimators."""
     t, y = logt(series)
     n = len(y)
     X = np.column_stack([np.ones(n), t])
     u = y - X @ np.linalg.lstsq(X, y, rcond=None)[0]
-    alpha = float(np.dot(u[1:], u[:-1]) / np.dot(u[:-1], u[:-1]))
-    grid, med = _mu_table(n)
-    alpha_mu = float(np.interp(alpha, med, grid)) if alpha < med[-1] else 1.0
-    alpha_s = 1.0 if abs(alpha_mu - 1) <= n ** -0.5 else min(alpha_mu, 1.0)
-    yq = np.r_[y[0], y[1:] - alpha_s * y[:-1]]
-    Xq = np.vstack([X[0], X[1:] - alpha_s * X[:-1]])
-    if alpha_s == 1.0:  # first differences: the trend slope is the mean difference
-        yq, Xq = yq[1:], Xq[1:, 1:]
-        k = 0
-    else:
-        k = 1
-    b = np.linalg.lstsq(Xq, yq, rcond=None)[0]
-    e = yq - Xq @ b
-    s2 = e @ e / (len(yq) - Xq.shape[1])
-    V = s2 * np.linalg.inv(Xq.T @ Xq)
-    g = -12 * b[k]
-    se = 12 * np.sqrt(V[k, k])
-    return {"g": float(g), "se": float(se), "t": float(g / se),
-            "p": float(2 * stats.norm.sf(abs(g / se))), "alpha_ols": alpha,
-            "alpha_median_unbiased": alpha_mu, "alpha_used": alpha_s}
+    out = {}
+    for name, tp in RF_TAU.items():
+        rf = roy_fuller_alpha(u, tp)
+        b, se = _py_fgls(t, y, rf["alpha_used"])
+        g, seg = -12 * b, 12 * se
+        out[name] = {"g": g, "se": seg, "t": g / seg, "p": float(2 * stats.norm.sf(abs(g / seg))),
+                     **rf}
+    return {**out["upper_biased"], "version": "upper-biased (tau_.85)",
+            "median_unbiased": out["median_unbiased"]}
 
 
 def unit_roots(series: pd.Series) -> dict:
@@ -623,21 +766,72 @@ def fl_A(theta: float, m: int, h: np.ndarray) -> np.ndarray:
     return -2 * theta + (1 + 2 * (m - 1) * theta / m + theta**2) * (h + h**2 / m)
 
 
-def fl_forecast(series: pd.Series, horizons, theta: float, quantiles) -> dict:
-    """Section 8 [B14, B15]. Headline forecast (B14, B15): mu and K from the m adjacent differences
-    (mu with theta = 0,
-    as Farmer-Lafond do), median ln c_{T+h} = ln c_T + mu h, and quantiles from
-    (E / (K sqrt(A*/(1+theta^2)))) ~ t(m-1) (their eqs. 15-16). h counts months after the last
-    observed month."""
+def ma1_mle(d: np.ndarray, bounds: tuple = (-0.95, 0.95)) -> dict:
+    """Section 8 (headline theta, decided 2026-10-25): exact Gaussian maximum likelihood of the
+    MA(1) with mean, d_t = mu + v_t + theta v_{t-1}, on the adjacent monthly differences of ln c.
+    theta is profiled (mu by GLS, sigma^2 concentrated out) over a grid and refined by a bounded
+    scalar search, restricted to `bounds` (inside the invertible region; the MA(1) MLE piles up at
+    |theta| = 1 in short samples). Validated against statsmodels ARIMA(0,0,1) in tests/estimators.
+    Differences across a gap month are not formed (section 6.1); the differences that exist are
+    treated as one sequence."""
+    from scipy import optimize
+    d = np.asarray(d, float)
+    m = len(d)
+    one = np.ones(m)
+
+    def nll(th: float) -> float:
+        Om = np.eye(m) * (1 + th**2) + np.eye(m, k=1) * th + np.eye(m, k=-1) * th
+        L = np.linalg.cholesky(Om)
+        z1, zd = np.linalg.solve(L, one), np.linalg.solve(L, d)
+        mu = (z1 @ zd) / (z1 @ z1)
+        e = zd - mu * z1
+        return 0.5 * m * np.log(e @ e / m) + np.log(np.diag(L)).sum()
+
+    grid = np.linspace(bounds[0], bounds[1], 191)
+    vals = np.array([nll(x) for x in grid])
+    i = int(np.argmin(vals))
+    lo, hi = grid[max(i - 1, 0)], grid[min(i + 1, len(grid) - 1)]
+    if hi > lo:
+        r = optimize.minimize_scalar(nll, bounds=(lo, hi), method="bounded",
+                                     options={"xatol": 1e-6})
+        th = float(r.x) if r.fun <= vals[i] else float(grid[i])
+    else:
+        th = float(grid[i])
+    return {"theta": th, "m": m, "at_bound": bool(min(abs(th - bounds[0]),
+                                                      abs(th - bounds[1])) < 1e-3)}
+
+
+def fl_theta(series_or_d, fc: dict) -> dict:
+    """Section 8: the headline theta. fc['fl_theta'] == 'estimated': ma1_mle on the series' own
+    monthly differences (bounds fc['fl_theta_bounds']); a number: that fixed value."""
+    if isinstance(series_or_d, pd.Series):
+        t, y = logt(series_or_d)
+        _, d = adjacent_diffs(t, y)
+    else:
+        d = np.asarray(series_or_d, float)
+    if fc["fl_theta"] != "estimated":
+        return {"theta": float(fc["fl_theta"]), "source": "fixed"}
+    return {**ma1_mle(d, tuple(fc["fl_theta_bounds"])), "source": "estimated (MA(1) MLE)"}
+
+
+def fl_forecast(series: pd.Series, horizons, theta: float, quantiles, lead: int = 0) -> dict:
+    """Section 8 [B14; theta decided 2026-10-25]. Farmer-Lafond forecast: mu and K from the m
+    adjacent differences (mu with theta = 0, as Farmer-Lafond do), median ln c at H = lead + h
+    months after the last observed month = ln c_T + mu H, quantiles from
+    (E / (K sqrt(A*(H)/(1+theta^2)))) ~ t(m-1) (their eqs. 15-16). h counts months after the
+    forecast origin, the C1 data cut-off; lead is the number of months from the last observed
+    month to the cut-off (0 if the series ends at the cut-off)."""
     t, y = logt(series)
     _, d = adjacent_diffs(t, y)
     m = len(d)
     mu, K = d.mean(), d.std(ddof=1)
     h = np.asarray(list(horizons), float)
-    scale = K * np.sqrt(fl_A(theta, m, h) / (1 + theta**2))
-    q = {f"q{round(p * 100):02d}": (y[-1] + mu * h + stats.t.ppf(p, m - 1) * scale).tolist()
+    H = h + lead
+    scale = K * np.sqrt(fl_A(theta, m, H) / (1 + theta**2))
+    q = {f"q{round(p * 100):02d}": (y[-1] + mu * H + stats.t.ppf(p, m - 1) * scale).tolist()
          for p in quantiles}
-    return {"horizons": h.astype(int).tolist(), "theta": theta, "m": m, "mu": float(mu),
+    return {"horizons": h.astype(int).tolist(), "lead_from_last_obs": int(lead),
+            "theta": theta, "m": m, "mu": float(mu),
             "K": float(K), "ln_c_last": float(y[-1]), "scale": scale.tolist(), "ln_quantiles": q,
             "g_implied": float(-12 * mu)}
 
@@ -715,7 +909,7 @@ def rolling_origin(series: pd.Series, cfg: dict, rng: np.random.Generator,
     """Section 8, pseudo-out-of-sample evaluation. Pseudo-out-of-sample: fit on the first m
     observations (m = 12 .. T-1), forecast every
     held-out month. Rows: origin, horizon (months), model, error (actual - median), hit50/80/90.
-    Models: M1, M4 (Farmer-Lafond, fixed theta), M3 (only if use_m3_break: the sup-F on the full
+    Models: M1, M4 (Farmer-Lafond, theta as the headline: estimated on each window), M3 (only if use_m3_break: the sup-F on the full
     series rejected; the break date is re-estimated on each window by the kink sup-F), and the
     equal-weight mixture."""
     t, y = logt(series)
@@ -728,8 +922,9 @@ def rolling_origin(series: pd.Series, cfg: dict, rng: np.random.Generator,
         tt, yy = t[:m], y[:m]
         h = t[m:] - tt[-1]
         actual = y[m:]
+        th = fl_theta(adjacent_diffs(tt, yy)[1], fc)["theta"]
         draws = {"M1": m1_draws(tt, yy, h, n_draws, rng, inf),
-                 "M4": fl_draws(tt, yy, h, fc["fl_theta"], n_draws, rng)}
+                 "M4": fl_draws(tt, yy, h, th, n_draws, rng)}
         if use_m3_break and m >= 10:
             F = supf_stats(tt, yy, inf["trimming"])[0]
             i = list(break_grid(m, inf["trimming"]))[int(np.argmax(F))]
@@ -800,6 +995,19 @@ def historical_benchmarks(hist: dict) -> dict:
     A = {k: max(w["g"] for w in v["windows"]) for k, v in hist["group_A"].items()}
     return {"by_technology": A, "g_max": float(max(A.values())),
             "g_med": float(np.median(list(A.values())))}
+
+
+def historical_long_run(hist: dict, nhgri_data=None) -> dict:
+    """Section 10 (C3): each benchmark technology's long-run average rate, reported beside the
+    fastest-window comparison and never tested. Groups A and C from the config table; group B
+    (NHGRI) as the log-linear slope over the whole series, nominal and real."""
+    out = {grp: {k: v["long_run"] for k, v in hist[grp].items()}
+           for grp in ("group_A", "group_C")}
+    if nhgri_data is not None:
+        nh = nhgri_windows(nhgri_data[0], nhgri_data[1], 1.0)
+        out["group_B"] = {"nhgri_genome": {lab: {"g": v["long_run_g"]} for lab, v in nh.items()}}
+    out["note"] = "long-run averages are reported, not tested (section 10, C3)"
+    return out
 
 
 def compare_history(ci: tuple, est: float, g_max: float, g_med: float) -> dict:
