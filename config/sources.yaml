@@ -96,6 +96,16 @@ sources:
     licence: CC BY 4.0
     redistribute: attribution
 
+  nhgri_seq_costs:
+    paper: p1
+    component: historical benchmark
+    description: NHGRI cost per megabase and per human-sized genome, quarterly 2001-2022 (nominal USD); secondary benchmark for the historical comparison (preregistration/p1_historical_comparison.md, group B)
+    urls:
+      Sequencing_Cost_Data_Table_May2022.xls: https://www.genome.gov/sites/default/files/media/files/2023-05/Sequencing_Cost_Data_Table_May2022.xls
+    version: May 2022 update (latest on genome.gov at pull)
+    licence: US government work (NIH), public domain; cite NHGRI Genome Sequencing Program
+    redistribute: yes
+
   # --- Paper 3: displaced workers, exposure measures fixed before 2022, occupation crosswalks ------
   ipums_cps_dws:
     paper: p3

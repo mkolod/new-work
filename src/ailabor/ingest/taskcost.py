@@ -71,6 +71,7 @@ FETCHERS = {
     "aei_api": fetch_hf_files,
     "metr_horizons": fetch_urls,
     "epoch_benchmarks": fetch_single,
+    "nhgri_seq_costs": fetch_urls,
 }
 
 
