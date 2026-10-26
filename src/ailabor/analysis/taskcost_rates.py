@@ -431,7 +431,66 @@ def decide(est: float, ci: tuple, p_adj: float, delta: float, kind: str = "rate"
     return "inconclusive"
 
 
-# --- trend shape (section 7) ---------------------------------------------------------------------
+# --- reporting (section 2a; ES rules 8 and 3a, author decision 2026-10-26) -----------------------
+# Reporting fields only: nothing here enters a decision rule, an alpha, a Delta or a test.
+
+RATE_KEYS = (("g", "se3", "b3", "trend"), ("g4", "se4", "b4", "mean"))
+KAPPA_KEYS = (("kappa5", "se5", "b5", "quad"), ("kappa6", "se6", "b6", "trend"))
+
+
+def union_at(point: dict, level: float, keys=RATE_KEYS) -> tuple:
+    """Section 2a: the union interval at another level (95%), from the estimates, SEs and
+    bandwidth ratios rate() or kappa() already stored, with the same fixed-b null as the 90%
+    interval (no new simulation). (NaN, NaN) when either part is missing."""
+    cis = []
+    for est_k, se_k, b_k, kind in keys:
+        est, se, b = (point.get(k, np.nan) for k in (est_k, se_k, b_k))
+        if not all(np.isfinite(x) for x in (est, se, b)):
+            return (np.nan, np.nan)
+        cv = fixedb_cv(kind, b, level)
+        cis.append((est - cv * se, est + cv * se))
+    return (min(c[0] for c in cis), max(c[1] for c in cis))
+
+
+def margin_position(ci, delta) -> dict | None:
+    """Section 2a / ES rule 3a(4): where an interval lies relative to 0 and (-delta, +delta).
+    excludes_zero: "+" (lower bound > 0), "-" (upper bound < 0) or "none"; inside: within
+    (-delta, +delta); beyond: "+" (lower bound >= delta), "-" (upper bound <= -delta) or "none".
+    None when the interval or delta is missing."""
+    if ci is None or delta is None or not (np.isfinite(ci[0]) and np.isfinite(ci[1])):
+        return None
+    lo, hi = float(ci[0]), float(ci[1])
+    return {"excludes_zero": "+" if lo > 0 else "-" if hi < 0 else "none",
+            "inside": bool(-delta < lo and hi < delta),
+            "beyond": "+" if lo >= delta else "-" if hi <= -delta else "none"}
+
+
+def pretest_matters(a: dict, b: dict, delta) -> dict:
+    """Section 2a / ES rule 3a(4): does a pretest matter for a finding? a and b are the two
+    branches, each {"est": point estimate, "ci": (lo, hi)}. "does not matter" if the estimates
+    and both interval endpoints differ by at most delta, the sign is the same (a sign flip with
+    both estimates inside (-delta, +delta) counts as agreement and is flagged), and the interval's
+    position relative to 0 and +-delta is the same; otherwise "matters". "unclassified" when delta
+    or either branch's estimate or interval is missing."""
+    if delta is None:
+        return {"classification": "unclassified", "reason": "no margin fixed"}
+    vals = [a.get("est"), b.get("est"), *(a.get("ci") or (None, None)),
+            *(b.get("ci") or (None, None))]
+    if not all(v is not None and np.isfinite(v) for v in vals):
+        return {"classification": "unclassified", "reason": "a branch has no estimate or interval"}
+    ea, eb, la, ha, lb, hb = (float(v) for v in vals)
+    d_est, d_lo, d_hi = abs(ea - eb), abs(la - lb), abs(ha - hb)
+    flip = bool(np.sign(ea) != np.sign(eb))
+    flip_inside = bool(flip and abs(ea) < delta and abs(eb) < delta)
+    pa, pb = margin_position((la, ha), delta), margin_position((lb, hb), delta)
+    ok = (d_est <= delta and d_lo <= delta and d_hi <= delta and (not flip or flip_inside)
+          and pa == pb)
+    return {"classification": "does not matter" if ok else "matters", "delta": float(delta),
+            "diff_est": d_est, "diff_lo": d_lo, "diff_hi": d_hi, "sign_flip": flip,
+            "sign_flip_inside_margin": flip_inside, "position_a": pa, "position_b": pb}
+
+
+# --- trend shape (section 7)---------------------------------------------------------------------
 
 def kappa(series: pd.Series, cfg_inf: dict, level: float = 0.90) -> dict:
     """Section 7, eqs. (5) and (6) [B11]. kappa, the change in the decline rate per year: (5)
@@ -1030,10 +1089,13 @@ def historical_long_run(hist: dict, nhgri_data=None) -> dict:
     return out
 
 
-def compare_history(ci: tuple, est: float, g_max: float, g_med: float) -> dict:
+def compare_history(ci: tuple, est: float, g_max: float, g_med: float,
+                    ci95: tuple | None = None) -> dict:
     """Section 10 / H3 (C4). C4: faster than any benchmark if the lower bound > g_max; slower than
     the typical fast
-    episode if the upper bound < g_med; otherwise within the historical range."""
+    episode if the upper bound < g_med; otherwise within the historical range. Reporting (section
+    2a): g_AI / g_max with its 90% (and, if ci95 is given, 95%) interval; the label uses the 90%
+    interval only."""
     if not np.isfinite(ci[0]):
         v = "inconclusive"
     elif ci[0] > g_max:
@@ -1042,7 +1104,13 @@ def compare_history(ci: tuple, est: float, g_max: float, g_med: float) -> dict:
         v = "slower than the typical fast episode"
     else:
         v = "within the historical range"
-    return {"verdict": v, "g": est, "ci": ci, "ratio_to_gmax": est / g_max if g_max else np.nan}
+    out = {"verdict": v, "g": est, "ci": ci, "ratio_to_gmax": est / g_max if g_max else np.nan}
+    if g_max:
+        out["ratio_to_gmax_ci90"] = (ci[0] / g_max, ci[1] / g_max)
+        if ci95 is not None:
+            out["ci95"] = ci95
+            out["ratio_to_gmax_ci95"] = (ci95[0] / g_max, ci95[1] / g_max)
+    return out
 
 
 def stage_of_life(hist: dict, years: int) -> dict:
