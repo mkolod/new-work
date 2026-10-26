@@ -1,8 +1,9 @@
 # Every fixed value of preregistration/p11_room_to_cut.md (decisions E1-E15, 2026-10-25, and the
 # author's secondary H1 measure with run-ups above trend). Frozen with the tag prereg-p11-v1.
-# Section numbers (§) refer to the preregistration. Entries marked "AUTHOR" are values the
-# preregistration leaves open; they carry a placeholder so the dry run can execute, and are listed
-# under author_items at the end. They must be decided (and this file edited) before the freeze.
+# Section numbers (§) refer to the preregistration. Entries marked "DECIDED 2026-10-25" were open
+# author items, decided by the author before the freeze (docs/decisions.md, "author decision
+# 2026-10-25, before freeze"). Entries marked "PENDING AUTHOR APPROVAL" are not decided; they are
+# listed under author_items at the end and must be decided before the freeze.
 tag: prereg-p11-v1
 seed: 20261025
 
@@ -16,23 +17,32 @@ grid:
   loss_rate: [0.0, 0.05, 0.15]                # credit losses on AI-related debt (sensitivity)
   recovery: {flat_quarters: 4, linear_quarters: 8}   # same in every cell
   equity_over_capex_quarters: true            # drawdown applied over the reversal quarters
+  # DECIDED 2026-10-25: when R = rho2001, each draw uses its own rho2001, measured on the same
+  # element of V as its A_AI (p11_analysis.impulses).
+  rho2001_per_draw: true
 
-# §3. d2000: published 2000-02 peak-to-trough fall of a broad US index (filled before the freeze
-# from a cited source; see the reference).
-# Checked before the freeze (docs/decisions.md): no published source gives an exact real
-# broad-market fall to the October 2002 low; this is the only published real broad-index figure
-# found. Alternatives: IMF WEO April 2003, ch. II, Box 2.1 (US, annual data, real, 2000-02:
-# -30.8%); Federal Reserve Monetary Policy Report, July 2002 (Wilshire 5000, nominal, 40% below
-# its March 2000 peak as of mid-July 2002, before the trough).
+# §3. d2000. DECIDED 2026-10-25 (author decision, before freeze): computed from Shiller's public
+# monthly real S&P Composite series (config/sources.yaml shiller_ie_data; data/raw/shiller_ie_data/
+# 2026-10-25/ie_data.xls) as 1 - real price at the monthly trough after the 2000 peak / real price
+# at the 2000 peak, real price column ("Real Price", CPI-deflated monthly averages of daily closes).
+# The peak is the highest month of calendar 2000; the trough is the lowest month from the peak
+# through 2003-12 (the end of the window for the 2000-02 fall B, section 4.1). Computed by
+# ailabor.measure.p11_shock.d2000_from_shiller; tests/estimators/test_p11_shock.py recomputes it.
 d2000:
-  value: 0.50
-  index: S&P 500, CPI-deflated (monthly)
+  value: 0.4682157679424107
+  method: one_minus_real_trough_over_real_peak
+  source: shiller_ie_data
+  column: Real Price
+  peak_window: ["2000-01", "2000-12"]
+  trough_window_end: "2003-12"
+  peak: "2000-08"
+  trough: "2003-02"
+  vintage: "ie_data.xls pulled 2026-10-25 (Last-Modified 2026-10-06; last row October 2026, 'Oct price
+    is Oct 2nd close', 'Sept/Oct CPI estimated'); sha256 98a54927942e842ec07ffe73000998e793953708c345b6b27bb363e9ada8366a"
   real_or_nominal: real
-  peak: 2000
-  trough: 2003-03
-  reference: "Shiller, R. J. (2005), Irrational Exuberance, 2nd ed., Princeton University Press,
+  corroboration: "Shiller, R. J. (2005), Irrational Exuberance, 2nd ed., Princeton University Press,
     Preface to the Second Edition, p. xiii: 'By the time the S&P 500 reached bottom in March 2003
-    it had fallen by half in real inflation-corrected terms.'"
+    it had fallen by half in real inflation-corrected terms.' (page from a university excerpt)"
 
 # §3 weights. Equal weights until Paper 8 is frozen and run; Paper 8 only re-weights cells.
 weights:
@@ -81,9 +91,10 @@ imports:
     final_use_column: F02E              # private fixed investment, equipment
     carry_forward: last_table_share
     within_year: step                   # the annual share applies to all four quarters
-    # AUTHOR: how the 2017 detail benchmark combines with the summary series, and mu before 1997.
-    combine: summary_scaled_by_2017_detail     # placeholder; alternatives: summary, detail_2017_constant
-    before_first_year: hold_first_share        # placeholder for 1985-1996 (trend and 1995Q1)
+    # DECIDED 2026-10-25 (accepted as the placeholder stated): the summary series scaled by the
+    # 2017 detail benchmark; mu before 1997 holds the first table share.
+    combine: summary_scaled_by_2017_detail     # alternatives not used: summary, detail_2017_constant
+    before_first_year: hold_first_share        # for 1985-1996 (trend and 1995Q1)
   hs:
     codes_main: ["8471", "847150", "8473", "847330", "8542", "854231"]
     # GPU code alternatives (DT section 3): each is one element of V with equal weight.
@@ -93,6 +104,8 @@ imports:
       - ["847150", "847330", "854231"]
     measure: imports_general_value      # GEN_VAL_MO, summed to quarters, over equipment investment E
     first_quarter: 2010Q1               # Census API coverage; not used for the 1990s side
+    # DECIDED 2026-10-25: the HS elements use the end-use mu for the 1990s side (A.h1_block).
+    side_1990s: enduse
   enduse:
     numerator: B852RC1Q027SBEA
     denominator: B935RC1Q027SBEA
@@ -105,12 +118,24 @@ wealth:
   mpc_low: 0.015                        # midpoint of Poterba's 1-2 cents
   mpc_shown: [0.01, 0.02]
   response_quarters: 4                  # spending responds evenly over four quarters
-  # AUTHOR: one-time total m*dW spread over 4 quarters (placeholder) vs a permanent annual flow.
-  response_form: one_time_total
+  # DECIDED 2026-10-25: a permanent flow, after Di Maggio, Kermani & Majlesi (2020): each
+  # quarter's loss lowers the annual spending rate by m times the loss (phased in evenly over four
+  # quarters) for as long as wealth stays lower; in the grid the drawdown is held, so the flow is
+  # held. Note (checked 2026-10-25): DKM's MPCs are within-year responses to a year's capital gain
+  # (NBER WP 24262, eq. 4, p. 11); their footnote 21 (p. 15) treats a price gain as a one-time
+  # shock. The permanent-flow reading is the author's decision, recorded in docs/decisions.md.
+  response_form: permanent_flow
+  response_form_sensitivity: one_time_total   # one-time total m dW spread over four quarters
   dimaggio_gradient:                    # sensitivity, needs the DFA source entry (E3)
-    bottom_50: 0.23
-    top_30: 0.03
-    middle_20: null                     # AUTHOR: not stated in the preregistration
+    # Di Maggio, Kermani & Majlesi (2020), J. Finance 75(6): 3175-3219, doi 10.1111/jofi.12968;
+    # read in NBER WP 24262 (revised May 2020), Table III (IV, "Portfolio Return" row), p. 33.
+    # Groups are percentiles of financial wealth: 5-50, 50-70, 70-90, 90-95, 95-100.
+    bottom_50: 0.233                    # 5th-50th percentile, col. (1), SE 0.026 ("23 cents")
+    middle_20: 0.068                    # 50th-70th percentile, col. (2), SE 0.008
+    top_30: 0.03                        # text summary ("about 3 cents", p. 14) of cols. (3)-(5):
+    top_30_by_group: {p70_90: 0.037, p90_95: 0.027, p95_100: 0.028}   # SEs 0.005, 0.007, 0.007
+    reference_version: "NBER WP 24262 (Jan 2018, revised May 2020); journal version not read
+      [journal pages and table numbers unverified]"
   foreign_holders_excluded: true
 
 # §4.3 and §9. JST local projections. Definitions and specification checked against Jordà,
@@ -146,8 +171,13 @@ jst:
     controls: [gdppc_growth, invpc_growth, cpi_inflation, short_rate, long_rate, ca_gdp]
     control_lags: [0, 1]                # "the value at the peak and one lag"
     lag_augmentation: 1                 # one extra lag of every control (MOPM 2021)
-    # AUTHOR: the contrast that enters the credit term and the test (see author_items).
-    contrast: gamma_hi_minus_gamma_lo   # placeholder; alternative: including_delta
+    # DECIDED 2026-10-25: the primary tested contrast is (delta + gHi) - gLo, the high-credit
+    # equity-bubble path including the credit main effect against the low-credit path; its SE is
+    # from the full clustered covariance and the wild cluster bootstrap imposes the null on this
+    # combination. gHi - gLo is reported as secondary. The same high and low paths enter the credit
+    # term (high = delta + gHi, low = gLo).
+    contrast: including_delta
+    contrast_secondary: gamma_hi_minus_gamma_lo
   inference:
     cluster: country                    # JST: "clustered by country"
     wild_bootstrap: {reps: 999, weights: rademacher, tests: restricted, intervals: unrestricted_t}
@@ -167,6 +197,7 @@ room:
   tools_pp: [0.0, 3.0]                  # Bernanke (2020) shadow-rate equivalence
   pi_star: 2.0
   neutral_definition: rstar_plus_pistar_minus_elb
+  needed_cut: net_of_noshock            # DECIDED 2026-10-25; gross reported
   benchmarks: {reifschneider_avg_cut: 5.5, cycle_2001_cut: 5.5, cut_2009_15_quarters: 28}
 
 # §5.2. Taylor-type rules.
@@ -177,7 +208,16 @@ rules:
   rstar: [hlw_one_sided, hlw_two_sided] # equally weighted cases; SEP longer-run median - 2 as alternative
   rstar_alternative: sep_longer_run_median_minus_2
   model_free_multiplier: 1.0
-  primary: {phi_y: 1.0, inertia: 0.85}  # AUTHOR: placeholder (= the FRB/US inertial rule)
+  # DECIDED 2026-10-25: C is net of the no-shock path of the policy rate (C - C_noshock), because
+  # i0 is not the neutral rate; gross C and C_noshock are reported. Applies to every family.
+  # DECIDED 2026-10-25: phi_y 1.0, lambda 0.85 carries the rules-family verdict; the other
+  # variants are reported. Checked: this is, symbol for symbol, the "Inertial rule" of the Board's
+  # page "Policy Rules and How Policymakers Use Them" (last update 2018-03-08):
+  # R = 0.85 R(-1) + 0.15 [r_LR + pi + 0.5 (pi - pi*) + (y - y_P)], i.e. the balanced-approach rule
+  # with 0.85 smoothing. It is not the Monetary Policy Report's balanced-approach rule, which has no
+  # smoothing and is written with the unemployment gap, 2 (u_LR - u) (MPR July 2026, Box 4, Table A,
+  # pp. 42-43); no MPR checked (2017-2026) lists an inertial rule. Same as FRB/US y_rffintay.
+  primary: {phi_y: 1.0, inertia: 0.85}
 
 # §5.3. FRB/US.
 frbus:
@@ -214,9 +254,45 @@ frbus:
   # the target if every other right-hand-side variable stayed at baseline.
   addfactor: ex_ante
   credit_fit: least_squares_annual_mean_gap_years_1_5
-  # AUTHOR: mapping from the loss rate to the corporate-spread add-factor (bp per pp of loss).
-  spread_bp_per_pp_loss: 0.0            # placeholder (0 makes the loss dimension inert)
+  # PENDING AUTHOR APPROVAL: mapping from the loss rate to the corporate-spread add-factor. Until
+  # it is approved the value stays 0, which makes the loss dimension inert. Proposal (not decided)
+  # in spread_mapping_proposal below; the fallback is to drop the loss dimension (author approval).
+  spread_bp_per_pp_loss: 0.0
+  spread_mapping_proposal:
+    status: pending author approval
+    finding: "No published empirical estimate of corporate spreads (or the Gilchrist-Zakrajsek
+      excess bond premium) on credit losses was found (checked: Gilchrist & Zakrajsek 2012; Elton,
+      Gruber, Agrawal & Mann 2001; Krishnamurthy & Muir NBER w23850; He & Krishnamurthy NBER w19885)."
+    option_a_losses_actuarial:
+      reference: "Curdia & Woodford (2010), JMCB 42(s1): 3-35; read in NBER WP 15289 (2009), sec. 1.4,
+        p. 21: with linear defaults the spread omega_t equals the default (loss) rate chi_t, one for one"
+      arithmetic: "spread (pp a year) = s x L / T: L the loss rate (% of the AI-debt stock), T the
+        years over which it is realised, s the AI-debt share of the debt behind the BBB spread;
+        e.g. L = 15, T = 3, s = 0.1 gives 0.5 pp = 50 bp. s and T are not in the grid and would need
+        values; Elton et al. (2001, WP pp. 24-25) find expected default losses explain little of
+        spread changes, so this is a lower bound"
+    option_b_equity_drawdown:
+      reference: "Collin-Dufresne, Goldstein & Martin (2001), J. Finance 56(6): 2177-2207, Table III,
+        Panel I, BBB column: S&P 500 return coefficient -0.014 (t = -21.22), monthly spread changes,
+        1988-97 (read in the authors' preprint, p. 29; journal pages unverified); text: 'A return of
+        one percent for the S&P 500 is associated with a credit spread decrease of about 1.6 basis
+        points'"
+      arithmetic: "1.4 bp of BBB spread per pp of equity decline: drawdown 20/40/50% -> 28/56/70 bp
+        (32/64/80 bp adding the firm's own equity return, -0.002). This maps the drawdown, not the
+        loss rate, so it would replace the loss dimension's role rather than size it"
+    nk_counterpart:
+      reference: "Curdia & Woodford NBER WP 15289, eqs. (1.15), (1.19), (1.22), pp. 13-17: the spread
+        enters the IS curve through the average rate i_avg = i_d + pi_b omega, pi_b = 0.5 (p. 18)"
+      arithmetic: "a spread shock of x bp enters the NK IS curve like a policy-rate rise of 0.5 x bp
+        (dropping the Omega terms); the NK model has no spread input yet"
   recentre: constant_shift_to_i0        # rffmin = floor - (i0 - rff_base(start))
+  # DECIDED 2026-10-25 (accepted as the placeholder stated): r* draws do not enter FRB/US, whose
+  # baseline is re-centred at i0; the sensitivity runs use point inputs.
+  rstar_draws: not_used
+  # DECIDED 2026-10-25: the credit/demand impulse is sized once, here (no-bound runs, primary rule,
+  # VAR expectations), and the identical impulse path enters the NK model and every sensitivity;
+  # there is no separate NK sizing.
+  credit_sizing: once_in_frbus_primary
 
 # §5.4 [E9]. Small NK model, Gali (2015, ch. 3) calibration; annualised rates and inflation.
 nk:
@@ -230,9 +306,15 @@ nk:
   theta: 0.75
   phi_pi: 1.5
   phi_y_annualised: 0.5                 # Gali's 0.5/4 on quarterly rates
-  # AUTHOR: interest-rate smoothing (Gali ch. 3 has none; the preregistration asks for an inertial rule).
-  inertia: 0.85                         # placeholder = FRB/US y_rffintay(3)
-  okun: -0.5                            # AUTHOR: u gap per pp of output gap (placeholder)
+  # DECIDED 2026-10-25: smoothing 0.85 (= FRB/US y_rffintay(3)); no smoothing is a sensitivity.
+  inertia: 0.85
+  inertia_sensitivity: 0.0
+  # DECIDED 2026-10-25: Okun -0.5 (u gap per pp of output gap). Checked against Ball, Leigh &
+  # Loungani (2017), JMCB 49(7): 1413-1441, read in NBER WP 18668 (2013): their US gap-version
+  # estimate is -0.41 (SE 0.024; Table 1, annual 1948-2011, HP 100, p. 24), -0.45 for 1980-2011
+  # (Table 5, p. 28), -0.494 quarterly with two lags (Table 2, p. 25); text: "a coefficient of -0.4
+  # or -0.5" (p. 2). -0.5 is at the top of their range, not their baseline point estimate.
+  okun: -0.5
   horizon_quarters: 60
   pf_horizon: 200
   tol: 1.0e-10
@@ -244,18 +326,42 @@ h3:
   benchmark_quarters: 28
   benchmark_window: [2009Q1, 2015Q4]
   benchmark_series: {gdp: GDPC1, potential: GDPPOT, u: UNRATE, nairu: NROU}
-  # AUTHOR: the cumulative gaps are summed over the spell at the bound (as the 2009-15 benchmark is).
+  # DECIDED 2026-10-25: the cumulative gaps are summed over the spell at the bound (as the 2009-15
+  # benchmark is); the full horizon is reported beside them (no verdict).
   gap_window: spell
+  gap_window_reported: horizon
 
 # §7. H4 and fiscal.
 h4:
   deanchor_gaps_pp: [0.0, 0.5, 1.0]
-  cemp_gain: null                       # AUTHOR: Carvalho et al. (2023) gain, read before the freeze
-  cemp_gain_placeholder: 0.02
+  # DECIDED 2026-10-25: the endogenous gain-switching rule of Carvalho, Eusepi, Moench & Preston,
+  # "Anchored Inflation Expectations", AEJ: Macroeconomics 15(1): 1-47 (2023), doi
+  # 10.1257/mac.20200080. The AEJ text was not accessible; read: CAMA WP 25/2020 (March 2020),
+  # eqs. 12, 14-16, pp. 9-12, Table 1 p. 16, and CEPR DP13900 v3 (April 2021), eqs. 12-15,
+  # pp. 10-11, Table 1 p. 17 (same numbers), and the AEJ online appendix (January 2022), p. 5.
+  # Rule: k_t = k_{t-1} + 1 (decreasing gain) if |(1 - gamma)(Gamma - 1) pibar_{t-1}| <=
+  # theta_bar sigma_eta, else k_t = 1/gbar (constant gain); gain 1/k_t. Posterior means (Table 1).
+  # Applied to the gap of long-run expectations from target (NK ell; FRB/US ptr - pitarg), with
+  # the models' error picxfe(-1) - ptr(-1) (as before); threshold p11_policy.cemp_threshold.
+  learning:
+    rule: cemp
+    gbar: 0.145                         # constant gain, posterior mean (mode 0.125)
+    theta_bar: 0.029                    # threshold, posterior mean (mode 0.020)
+    gamma: 0.128                        # weight on lagged inflation, posterior mean
+    Gamma: 0.891                        # posterior mean
+    sigma_eps: 0.084                    # posterior mean
+    sigma_mu: 0.359                     # posterior mean
+    scale_to_annual: 4                  # their pibar is quarterly; threshold on ell is annualised
+    # implied threshold on |ell|: 4 x 0.029 x 0.3687 / (0.872 x 0.109) = 0.450 pp (annualised)
+    g0: gbar                            # gain before the start (no fixed k0 published; CAMA p. 33)
+  gain_sensitivity: [0.02, 0.145]       # constant gains (DECIDED 2026-10-25: sensitivities)
   term_premium_bp: [0, 35, 73]
   fiscal_space_73bp: [half, withdrawn_after_4]
-  cum_gap_window: horizon               # AUTHOR: log ratio of cumulative output loss over the horizon
-  verdict_scenario:                     # AUTHOR: which scenario carries the H4a / H4b verdict
+  # DECIDED 2026-10-25 (accepted as the placeholders stated): the log ratio of the cumulative
+  # output loss over the horizon; H4a verdict at starting gap 1.0; H4b at +73 bp with half
+  # stimulus against the full 1 pp stimulus.
+  cum_gap_window: horizon
+  verdict_scenario:
     h4a: {gap_pp: 1.0}
     h4b: {tp_bp: 73, fiscal: half, stimulus_pp: 1.0}
 fiscal:
@@ -277,15 +383,26 @@ looks:
   L: 3
   schedule: ["2027 BEA annual update", "2028 BEA annual update", "2029 BEA annual update"]
 
+# §4.3: DECIDED 2026-10-25 (accepted as the placeholder stated): the credit path is held at its
+# year-5 value after year 5 (p11_shock.credit_path).
+credit_after_year5: hold
+
 author_items:
-  - d2000 = 0.50 (Shiller 2005): confirm a rounded figure ('by half') with a March 2003 trough is acceptable; check the page in print
-  - imports.io.combine and imports.io.before_first_year
-  - wealth.response_form and wealth.dimaggio_gradient.middle_20
-  - frbus.spread_bp_per_pp_loss (and its NK counterpart)
-  - nk.inertia and nk.okun
-  - h3.gap_window
-  - h4.cemp_gain, h4.cum_gap_window, h4.verdict_scenario
-  - jst.lp.contrast (gHi - gLo, or including the credit main effect delta)
-  - rules.primary (which rule variant carries the rules family verdict)
-  - rules family has no feedback from rates to output, so H3 gaps and H4 are not applicable to it
-  - C includes the no-shock path of the policy rate (C_noshock reported)
+  pending:
+    - frbus.spread_bp_per_pp_loss and its NK counterpart (proposal in frbus.spread_mapping_proposal;
+      fallback - drop the loss dimension, which needs author approval)
+  decided_2026_10_25:
+    - d2000 from Shiller's monthly real S&P Composite (0.468, peak 2000-08, trough 2003-02)
+    - check 5 symmetry criterion at one tenth of the unit shock
+    - credit impulse sized once in FRB/US, identical path in the NK model
+    - jst.lp.contrast (delta + gHi) - gLo primary, gHi - gLo secondary
+    - wealth.response_form permanent_flow (one-time total a sensitivity); dimaggio middle_20 0.068
+    - nk.inertia 0.85 (no smoothing a sensitivity) and nk.okun -0.5
+    - h3.gap_window spell (full horizon reported)
+    - h4.learning CEMP switching rule (constant gains 0.02, 0.145 sensitivities)
+    - rules.primary phi_y 1.0, lambda 0.85 (other variants reported)
+    - room.needed_cut net of C_noshock (gross reported)
+    - imports.io.combine and before_first_year; h4.cum_gap_window and verdict_scenario;
+      frbus.rstar_draws; credit_after_year5; imports.hs.side_1990s; grid.rho2001_per_draw;
+      section 12 at 12 cores
+    - rules family has no feedback from rates to output, so H3 gaps and H4 are not applicable to it
