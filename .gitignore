@@ -22,3 +22,8 @@ logs/
 
 # Manual downloads dropped in the repo root before they are filed under data/raw
 /*.zip
+
+# Paper 11 FRB/US: separate venv and downloaded model files (setup/p11_frbus.sh)
+.venv-frbus/
+models/frbus/*
+!models/frbus/requirements.txt

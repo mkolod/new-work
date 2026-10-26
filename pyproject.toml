@@ -44,6 +44,8 @@ dependencies = [
 
 [project.optional-dependencies]
 fast = ["jax>=0.4"]
+# Paper 11 NK model: econpizza (solver) and pydsge (cross-check); FRB/US lives in .venv-frbus
+p11 = ["econpizza==0.6.10", "pydsge==0.2.6", "jax>=0.4"]
 dev = ["pytest>=8", "pytest-xdist>=3", "ruff>=0.6", "ipykernel>=6"]
 
 [tool.ruff]
