@@ -160,6 +160,24 @@ wealth:
       [journal pages and table numbers unverified]"
   foreign_holders_excluded: true
 
+# §4.2 and §4.4. Z.1 lines and denominators. DECIDED 2026-10-26 (author decision, after tag v1 and
+# before tag v2, no outcome seen): §4.2 fixes the lines "in the config at ingestion"; this block is
+# that step (docs/decisions.md, "2026-10-26: Paper 11, real-data loaders before tag v2"). Z.1
+# (households and nonprofits) is the headline W0; the DFA (households only) serves the Di Maggio
+# gradient sensitivity only. Ratios, not percent (p11_shock.wealth_path, total_2000_02).
+z1:
+  source: fed_z1                        # config/sources.yaml; Z.1 release of 2026-09-11
+  file: csv/S1M_e_b.csv                 # table S1M.e.b
+  series: LM153064475.Q                 # line 15: households and nonprofit organizations; directly
+                                        # and indirectly held corporate equities; asset (millions,
+                                        # end of period, market value, NSA)
+  W0_quarter: 2026Q2                    # the last quarter before the freeze
+  W0_denominator: {series: GDP, quarter: 2026Q2, form: saar}     # nominal GDP SAAR, same quarter
+  loss2000:
+    start: 2000Q1                       # loss = W(2000Q1) - min W over the trough window
+    trough_window: [2000Q1, 2003Q4]
+    denominator: {series: GDP, quarter: 2000Q1, form: saar}
+
 # §4.3 and §9. JST local projections. Definitions and specification checked against Jordà,
 # Schularick & Taylor (2015), "Leveraged bubbles", J. Monetary Econ. 76(S): S1-S20 (NBER WP 21486;
 # page numbers of the WP) before the freeze; docs/decisions.md "checked before freeze".
@@ -182,6 +200,12 @@ jst:
     overvaluation_sd: 1.0               # sd of the detrended log real price, by country
     correction_log: 0.15                # p_{t+3} - p_t < -0.15 log points, from any episode year
     correction_window_years: 3
+    # DECIDED 2026-10-26 (author decision, after tag v1 and before tag v2, no outcome seen): each
+    # contiguous run of observed prices is HP-filtered and coded on its own, never across a gap;
+    # runs shorter than min_run_years are not coded (no bubble coding, counted in the results).
+    # Countries with no equity price observation (R6: Canada, Ireland) are excluded from the JST
+    # panel and recorded (p11_jst.countries_without_prices); the panel then has 16 countries.
+    min_run_years: 10
     link_to_peak: overlaps_preceding_expansion   # JST p. 13
   credit:                               # JST pp. 17, 21; measure as JST (2013)
     measure: bank_loans_to_gdp_change_per_year_over_preceding_expansion
