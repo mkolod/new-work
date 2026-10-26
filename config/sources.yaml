@@ -296,3 +296,89 @@ sources:
     licence: public domain ("Unless otherwise indicated, information on Board's website is in the public domain and may be copied and distributed without permission. Please cite to the Board as the source", https://www.federalreserve.gov/disclaimer.htm, checked 2026-10-26); free, no account
     redistribute: attribution
     use: equity-holding shares by wealth group in the last quarter before the freeze, computed by the frozen code after the freeze (only file names, column names and group labels were read before the freeze)
+
+  # Paper 11 after the freeze (tag prereg-p11-v1): the section 15 series read by the real-data
+  # loaders (ailabor.analysis.p11_load, frozen under prereg-p11-v2). Pulled 2026-10-26.
+  bea_release_schedule:
+    paper: p11
+    component: data cut-off (preregistration section 0.1, step 4)
+    description: BEA full-year release schedule page; evidence for the cut-off, the last BEA third estimate published before the tag (GDP third estimate, 2nd quarter 2026, published 2026-09-30)
+    urls:
+      schedule_full.html: https://www.bea.gov/news/schedule/full
+    version: page as served on the pull date
+    licence: US government work (public domain)
+    redistribute: yes
+  fred_p11_bea:
+    paper: p11
+    component: H1 E, S, Y, end-use imports, computer investment (section 4.1); H3 benchmark real GDP (section 6)
+    description: BEA NIPA series via FRED/ALFRED as published on 2026-09-30, the GDP third estimate for 2026Q2 (the data cut-off); current dollars, billions SAAR (GDPC1 chained 2017 dollars)
+    fred_ids: [Y034RC1Q027SBEA, B985RC1Q027SBEA, GDP, B852RC1Q027SBEA, B935RC1Q027SBEA, GDPC1]
+    realtime: "2026-09-30"
+    version: ALFRED vintage 2026-09-30 (realtime_start = realtime_end); one JSON per series
+    licence: BEA data, US government work (public domain); FRED asks to cite the source
+    redistribute: yes
+  fred_p11_other:
+    paper: p11
+    component: i0 and its upper-limit sensitivity (section 5.1); H3 benchmark potential GDP, unemployment and its noncyclical rate (section 6)
+    description: Federal funds target range upper and lower limits (Board), CBO potential GDP and noncyclical rate of unemployment, BLS unemployment rate, via FRED/ALFRED as published on 2026-10-25, the last day before the tag
+    fred_ids: [DFEDTARU, DFEDTARL, GDPPOT, NROU, UNRATE]
+    realtime: "2026-10-25"
+    version: ALFRED vintage 2026-10-25 (realtime_start = realtime_end); one JSON per series
+    licence: Federal Reserve Board, CBO and BLS data, US government works (public domain); FRED asks to cite the source
+    redistribute: yes
+  bea_p11_structures:
+    paper: p11
+    component: data-centre (LA001282) and power and communication (W003RC) structures, H1 secondary (section 4.1)
+    description: BEA NIPA underlying detail Table 5.4.5U, private fixed investment in structures by type, quarterly, millions of dollars SAAR (the only quarterly table with LA001282; Table 5.4.5 is annual only in the API)
+    bea_tables:
+      - {dataset: NIUnderlyingDetail, table: U50405, frequency: Q}
+    version: BEA API on the pull date; the table note reads "LastRevised September 30, 2026" (the cut-off release); BEA labels underlying detail less reliable than the published tables
+    licence: US government work (public domain); cite BEA
+    redistribute: yes
+  bea_io_import:
+    paper: p11
+    component: import content mu, primary variant (section 4.1, E7)
+    description: BEA input-output use tables before redefinitions at producer prices (summary 1997-2023, detail 2017 benchmark; in AllTablesIO.zip) and the import matrices before redefinitions (summary 1997-2023, detail 2017), the imported part of each use-table cell
+    urls:
+      AllTablesIO.zip: https://apps.bea.gov/industry/iTables%20Static%20Files/AllTablesIO.zip
+      ImportMatrices_Before_Redefinitions_SUM_1997-2023.xlsx: https://apps.bea.gov/industry/xls/io-annual/ImportMatrices_Before_Redefinitions_SUM_1997-2023.xlsx
+      ImportMatrices_Before_Redefinitions_DET_2017.xlsx: https://apps.bea.gov/industry/xls/io-annual/ImportMatrices_Before_Redefinitions_DET_2017.xlsx
+    version: static files (AllTablesIO.zip and the summary import matrices Last-Modified 2024-09-26; detail import matrix 2024-05-23); pinned by sha256. The BEA API InputOutput dataset serves only ten requirements, supply and use tables, no import matrices (checked 2026-10-26)
+    licence: US government work (public domain); cite BEA
+    redistribute: yes
+  census_hs_p11:
+    paper: p11
+    component: import content mu, HS variant (section 4.1, E7)
+    description: Census monthly general imports (GEN_VAL_MO, dollars, not seasonally adjusted), total for all countries, for the HS codes of config/p11_prereg.yaml imports.hs.codes_main
+    hs_codes: {"8471": HS4, "847150": HS6, "8473": HS4, "847330": HS6, "8542": HS4, "854231": HS6}
+    first_month: 2010-01
+    version: Census API on the pull date (2010-01 to the latest month); one JSON per code
+    licence: US government work (public domain)
+    redistribute: yes
+  jst_macrohistory:
+    paper: p11
+    component: local projections, credit channel (sections 4.3, 9)
+    description: Jordà-Schularick-Taylor Macrohistory Database, release R6, 18 countries, annual 1870-2020
+    urls:
+      JSTdatasetR6.xlsx: https://www.macrohistory.net/app/download/9834512569/JSTdatasetR6.xlsx
+    version: R6 (sha256 prefix c1bb91fe56ea50d4, config jst.sha256_prefix; Last-Modified 2024-07-10)
+    licence: CC BY-NC-SA 4.0; cite Jordà, Schularick and Taylor (2017)
+    redistribute: attribution (non-commercial, share-alike)
+  nyfed_hlw:
+    paper: p11
+    component: r* for the rules and the neutral room (sections 5.1, 5.2)
+    description: Holston-Laubach-Williams (2023 model) estimates of the natural rate of interest, current estimates workbook, New York Fed
+    urls:
+      Holston_Laubach_Williams_current_estimates.xlsx: https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx
+    version: the last vintage published before the tag (release of 2026-08-28; next 2026-11-27); pinned by sha256
+    licence: New York Fed Terms of Use (reuse with the copyright notice and source; no endorsement implied); cite Holston, Laubach and Williams (2023)
+    redistribute: attribution
+  fed_z1:
+    paper: p11
+    component: W0 and the 2000-02 household equity loss (sections 4.2, 4.4)
+    description: Financial Accounts of the United States (Z.1), release of 2026-09-11 (data through 2026Q2), all tables as CSV
+    urls:
+      z1_csv_files.zip: https://www.federalreserve.gov/releases/z1/20260911/z1_csv_files.zip
+    version: Z.1 release 2026-09-11, the last before the tag (next December 2026); pinned by sha256
+    licence: public domain (federalreserve.gov/disclaimer.htm); cite the Board
+    redistribute: attribution
