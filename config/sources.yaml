@@ -272,3 +272,15 @@ sources:
     version: releases 22.0, 26.1 and 27.2
     licence: CC BY 4.0 (https://www.onetcenter.org/license_db.html)
     redistribute: attribution
+
+  shiller_ie_data:
+    paper: p11
+    component: d2000 (grid value, preregistration section 3)
+    description: Robert J. Shiller's monthly US stock market data since 1871 (S&P Composite price as monthly averages of daily closes, dividends, earnings, CPI-U, real price), the data of Irrational Exuberance as updated; file ie_data.xls
+    urls:
+      ie_data.xls: https://img1.wsimg.com/blobby/go/e5e77e0b-59d1-44d9-ab25-4763ac982e53/downloads/1449043e-a1ed-4e2e-8e9c-7b9a2a064493/ie_data.xls?ver=1791297298731
+    landing: https://shillerdata.com/
+    version: updated monthly by Shiller; pinned by the pull date and sha256 in data/provenance.jsonl (the download link carries a ver= parameter that changes with updates; take the current link from the landing page for a new pull)
+    licence: none stated on shillerdata.com (checked 2026-10-25); free download, no account; the price series is built from S&P index levels (S&P Dow Jones Indices)
+    redistribute: ask
+    use: d2000 = 1 - real price at the monthly trough after the 2000 peak / real price at the 2000 peak (real price column), computed by ailabor.measure.p11_shock.d2000_from_shiller
