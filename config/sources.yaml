@@ -284,3 +284,15 @@ sources:
     licence: none stated on shillerdata.com (checked 2026-10-25); free download, no account; the price series is built from S&P index levels (S&P Dow Jones Indices)
     redistribute: ask
     use: d2000 = 1 - real price at the monthly trough after the 2000 peak / real price at the 2000 peak (real price column), computed by ailabor.measure.p11_shock.d2000_from_shiller
+
+  fed_dfa:
+    paper: p11
+    component: Di Maggio wealth-gradient sensitivity (equity-holding shares by wealth group, preregistration section 4.2, E3)
+    description: Federal Reserve Board, Distributional Financial Accounts (DFA), quarterly levels of household assets and liabilities by wealth percentile group (bottom 50%, 50th-90th, 90th-99th, top 1% and its split), consistent with the Financial Accounts (Z.1); zip of csv files
+    urls:
+      dfa.zip: https://www.federalreserve.gov/releases/z1/dataviz/download/zips/dfa.zip
+    landing: https://www.federalreserve.gov/releases/z1/dataviz/dfa/index.html
+    version: current release, dated by the pull; pinned by sha256 in data/provenance.jsonl
+    licence: public domain ("Unless otherwise indicated, information on Board's website is in the public domain and may be copied and distributed without permission. Please cite to the Board as the source", https://www.federalreserve.gov/disclaimer.htm, checked 2026-10-26); free, no account
+    redistribute: attribution
+    use: equity-holding shares by wealth group in the last quarter before the freeze, computed by the frozen code after the freeze (only file names, column names and group labels were read before the freeze)
