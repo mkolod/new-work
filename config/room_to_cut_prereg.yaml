@@ -200,6 +200,12 @@ jst:
     overvaluation_sd: 1.0               # sd of the detrended log real price, by country
     correction_log: 0.15                # p_{t+3} - p_t < -0.15 log points, from any episode year
     correction_window_years: 3
+    # DECIDED 2026-10-26 (author decision, after tag v1 and before tag v2, no outcome seen): each
+    # contiguous run of observed prices is HP-filtered and coded on its own, never across a gap;
+    # runs shorter than min_run_years are not coded (no bubble coding, counted in the results).
+    # Countries with no equity price observation (R6: Canada, Ireland) are excluded from the JST
+    # panel and recorded (p11_jst.countries_without_prices); the panel then has 16 countries.
+    min_run_years: 10
     link_to_peak: overlaps_preceding_expansion   # JST p. 13
   credit:                               # JST pp. 17, 21; measure as JST (2013)
     measure: bank_loans_to_gdp_change_per_year_over_preceding_expansion
