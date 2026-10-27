@@ -581,9 +581,40 @@ def supf_test(series: pd.Series, trim: float, B: int, rng: np.random.Generator) 
     X1 = np.column_stack([X0, np.clip(t - t[i], 0, None)])
     b1 = np.linalg.lstsq(X1, y, rcond=None)[0]
     return {"supF": float(F.max()), "p_boot": float((1 + (Fb >= F.max()).sum()) / (B + 1)),
+            "rho_ar1_resid": rho, "T": n,
             "break_index": int(i), "break_t": float(t[i]),
             "g_before": float(-12 * b1[1]), "g_after": float(-12 * (b1[1] + b1[2])),
             "F_full_sup": float(supf_stats(t, y, trim, "full")[0].max())}
+
+
+def supf_size_at(grid: pd.DataFrame, rho: float, T: int) -> dict:
+    """Section 2a (author decision 2026-10-26): the K5 dry run's empirical size of the sup-F at 5%
+    (rows with size_label "none" of dryrun/supf_grid.csv) at the series' residual AR(1) persistence
+    rho and length T. Reported two ways, both mechanical: the nearest grid cell, and bilinear
+    interpolation in (rho, T) inside the grid, with rho and T clamped to the grid's range (a
+    clamped value is flagged). A reporting field only: it changes neither the test nor its alpha."""
+    g = grid[grid.size_label == "none"]
+    tab = g.pivot_table(index="rho", columns="T", values="reject05")
+    rs, ts = tab.index.to_numpy(float), tab.columns.to_numpy(float)
+    r = float(np.clip(rho, rs.min(), rs.max()))
+    tt = float(np.clip(T, ts.min(), ts.max()))
+    i_r, i_t = int(np.argmin(np.abs(rs - r))), int(np.argmin(np.abs(ts - tt)))
+    j = min(np.searchsorted(rs, r, side="right"), len(rs) - 1)
+    k = min(np.searchsorted(ts, tt, side="right"), len(ts) - 1)
+    r0, r1 = rs[max(j - 1, 0)], rs[j]
+    t0, t1 = ts[max(k - 1, 0)], ts[k]
+    wr = 0.0 if r1 == r0 else (r - r0) / (r1 - r0)
+    wt = 0.0 if t1 == t0 else (tt - t0) / (t1 - t0)
+    v = tab.to_numpy()
+    a, b = v[max(j - 1, 0)], v[j]
+    lo = (1 - wt) * a[max(k - 1, 0)] + wt * a[k]
+    hi = (1 - wt) * b[max(k - 1, 0)] + wt * b[k]
+    return {"rho_resid": float(rho), "T": int(T), "nominal": 0.05,
+            "size_nearest": float(v[i_r, i_t]), "nearest_cell": {"rho": float(rs[i_r]),
+                                                                 "T": int(ts[i_t])},
+            "size_interpolated": float((1 - wr) * lo + wr * hi),
+            "clamped": bool(r != rho or tt != T),
+            "source": "K5 dry-run grid, papers/p1_task_cost/analysis/dryrun/supf_grid.csv"}
 
 
 def chow_known(series: pd.Series, date: str) -> dict:
