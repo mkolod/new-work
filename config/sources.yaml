@@ -382,3 +382,125 @@ sources:
     version: Z.1 release 2026-09-11, the last before the tag (next December 2026); pinned by sha256
     licence: public domain (federalreserve.gov/disclaimer.htm); cite the Board
     redistribute: attribution
+
+  # Paper 12 (preregistration/p12_timing.md, sections 3 and 9): pulled once before the tag
+  # prereg-p12-v1 for the layout test of the real-data loaders (section 0.1, step 4; author
+  # approval of the pull is part of the approval of the text, 2026-10-26). Pull date 2026-10-26;
+  # FRED/ALFRED cut-off (real-time date) 2026-10-26. Loaders: ailabor.analysis.p12_load.
+  # JST R6 (jst_macrohistory) and the Z.1 release of 2026-09-11 (fed_z1) are the Paper 11 pulls
+  # of 2026-10-26, reused unchanged.
+  nber_chronology:
+    paper: p12
+    component: tau_R and the at-risk sets (section 3.1)
+    description: NBER US business-cycle chronology (monthly and quarterly peaks and troughs; the Business Cycle Dating Committee spreadsheet and the JSON of monthly dates) and the committee's announcements page (dates of the announcements of each peak and trough since 1979)
+    urls:
+      BCDC_spreadsheet_for_website.xlsx: https://www.nber.org/sites/default/files/2023-03/BCDC_spreadsheet_for_website.xlsx
+      business_cycle_dates.json: https://data.nber.org/cycles/business_cycle_dates.json
+      announcements.html: https://www.nber.org/research/business-cycle-dating/business-cycle-dating-committee-announcements
+      chronology.html: https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions
+    landing: https://www.nber.org/research/business-cycle-dating
+    version: current on the pull date (last turning point April 2020 trough, announced 2021-07-19); pinned by sha256
+    licence: '"Permission to copy is granted, provided attribution of source is given." (NBER)'
+    redistribute: attribution
+  fred_p12_spread:
+    paper: p12
+    component: term spread S (section 3.2, P4)
+    description: 10-year Treasury constant maturity (GS10, monthly from 1953-04) and 3-month Treasury bill, secondary market, discount basis (TB3MS, monthly from 1934-01), via FRED/ALFRED as published on the cut-off date; not revised
+    fred_ids: [GS10, TB3MS]
+    realtime: "2026-10-26"
+    version: ALFRED vintage 2026-10-26 (realtime_start = realtime_end); one JSON per series
+    licence: Federal Reserve Board H.15 data, US government work; FRED terms (cite the source; API notice "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.")
+    redistribute: attribution
+  alfred_p12_unrate:
+    paper: p12
+    component: Sahm gap U (section 3.2, P6) and the atom A0 (section 4.6)
+    description: civilian unemployment rate (UNRATE, BLS, monthly, SA), every ALFRED vintage from the first (1960-03-15) to the cut-off, as real-time periods (output_type 1, paged), and the list of vintage dates
+    fred_ids: [UNRATE]
+    realtime_start: "1776-07-04"
+    realtime_end: "2026-10-26"
+    version: all vintages with realtime_start <= 2026-10-26; JSON pages UNRATE_p<k>.json and UNRATE_vintagedates.json
+    licence: BLS data, US government work; FRED terms as above
+    redistribute: attribution
+  alfred_p12_gdp_release:
+    paper: p12
+    component: origin dates d_t (sections 1, 5.1; T12)
+    description: GDP (BEA, quarterly) initial releases (ALFRED output_type 4, the first published value of each quarter with its release date) and the list of GDP vintage dates; only the dates are used (the advance-release day of each quarter since the first GDP vintage, 1991-12-04)
+    fred_ids: [GDP]
+    realtime_start: "1776-07-04"
+    realtime_end: "2026-10-26"
+    version: ALFRED, real-time window to 2026-10-26; GDP_initial.json and GDP_vintagedates.json
+    licence: BEA data, US government work; FRED terms as above
+    redistribute: yes
+  fed_ebp:
+    paper: p12
+    component: excess bond premium E (section 3.2, P5)
+    description: Federal Reserve Board, GZ credit spread, excess bond premium and implied recession probability, monthly from 1973-01 (Favara, Gilchrist, Lewis and Zakrajsek 2016, FEDS Notes), file ebp_csv.csv; revised monthly
+    urls:
+      ebp_csv.csv: https://www.federalreserve.gov/econres/notes/feds-notes/ebp_csv.csv
+    landing: https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html
+    version: file current on the pull date (not vintaged by the Board; each pull archived by sha256)
+    licence: public domain ("Unless otherwise indicated, information on Board's website is in the public domain", federalreserve.gov/disclaimer.htm); cite the Board and Favara et al. (2016)
+    redistribute: attribution
+  french_p12:
+    paper: p12
+    component: AI portfolio (Chips + Hardw + Softw), tau_B and the crash hazard B1, the run-up R_AI (sections 3.3, 4.4, 4.7)
+    description: Ken French Data Library, 49 Industry Portfolios (monthly value-weighted returns with dividends, number of firms, average firm size, in one CSV), Fama/French 3 Factors (monthly Mkt-RF and RF), and the SIC definitions of the 49 industries (Siccodes49.txt)
+    urls:
+      49_Industry_Portfolios_CSV.zip: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_CSV.zip
+      F-F_Research_Data_Factors_CSV.zip: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip
+      Siccodes49.zip: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Siccodes49.zip
+    landing: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html
+    version: files current on the pull date; not vintaged (the library reconstructs the full history each month; built from CRSP); pinned by sha256
+    licence: none stated; "Copyright ... Eugene F. Fama and Kenneth R. French"; CRSP underneath (terms not checked)
+    redistribute: ask
+  philly_rtdsm_ruc:
+    paper: p12
+    component: Sahm gap before the first ALFRED UNRATE vintage (section 3.2)
+    description: Philadelphia Fed Real-Time Data Set for Macroeconomists, civilian unemployment rate (RUC), quarterly vintages from 1965Q4, monthly observations (rucQvMd.xlsx)
+    urls:
+      rucQvMd.xlsx: https://www.philadelphiafed.org/-/media/frbp/assets/surveys-and-data/real-time-data/data-files/xlsx/rucqvmd.xlsx
+    landing: https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ruc
+    version: file current on the pull date; pinned by sha256
+    licence: '"Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia."; no terms-of-use page found (checked 2026-10-26)'
+    redistribute: ask
+  philly_spf_prob:
+    paper: p12
+    component: SPF benchmark (section 3.5, T8; no score)
+    description: Philadelphia Fed Survey of Professional Forecasters, mean probability forecasts (prob.xlsx), including the probability of a decline in real GDP in the current and the next four quarters (RECESS1-RECESS5)
+    urls:
+      prob.xlsx: https://www.philadelphiafed.org/-/media/frbp/assets/surveys-and-data/survey-of-professional-forecasters/historical-data/prob.xlsx
+    landing: https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters
+    version: file current on the pull date; pinned by sha256
+    licence: '"Copyright 2026. All rights reserved. Federal Reserve Bank of Philadelphia."; no terms-of-use page found'
+    redistribute: ask
+  bea_p12_investment:
+    paper: p12
+    component: US investment share for the B2 US state (section 3.4, P13) and the GDP denominator of US loans/GDP (section 4.8)
+    description: BEA NIPA Table 1.1.5 (GDP, line 1; gross private domestic investment, line 7) and Table 3.9.5 (government gross investment, line 3), annual, current dollars, from 1929
+    bea_tables:
+      - {dataset: NIPA, table: T10105, frequency: A}
+      - {dataset: NIPA, table: T30905, frequency: A}
+    version: BEA API on the pull date (current vintage)
+    licence: US government work (public domain); cite BEA
+    redistribute: yes
+  nyfed_yc_prob:
+    paper: p12
+    component: NY Fed yield-curve recession probability, benchmark beside the curve (section 3.5, T8; different estimand, no score)
+    description: New York Fed, "The Yield Curve as a Leading Indicator", probability of a US recession twelve months ahead from the term spread (10-year CMT minus 3-month bill, bond-equivalent), monthly (allmonth.xls)
+    urls:
+      allmonth.xls: https://www.newyorkfed.org/medialibrary/media/research/capital_markets/allmonth.xls
+    landing: https://www.newyorkfed.org/research/capital_markets/ycfaq
+    version: file current on the pull date; pinned by sha256
+    licence: New York Fed Terms of Use (use, copy and distribute with the credit line; modifications labelled)
+    redistribute: attribution
+  minneapolis_mpd:
+    paper: p12
+    component: market-based probabilities beside the tau_B curve (section 3.5, T8; risk-neutral, no score)
+    description: Minneapolis Fed market-based probabilities (option-implied distributions of asset prices, including equity indices), statistics file and data dictionary
+    urls:
+      mpd_stats.csv: https://www.minneapolisfed.org/-/media/files/banking/mpd/mpd_stats.csv
+      mpd_data_dictionary.csv: https://www.minneapolisfed.org/-/media/files/banking/mpd/mpd_data_dictionary.csv
+    landing: https://www.minneapolisfed.org/banking/current-and-historical-market-based-probabilities
+    version: files current on the pull date; pinned by sha256
+    licence: disclaimer "may be used for research and informational purposes only"; quotes from Bloomberg (third party)
+    redistribute: "no"
