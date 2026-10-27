@@ -493,6 +493,18 @@ sources:
     version: file current on the pull date; pinned by sha256
     licence: New York Fed Terms of Use (use, copy and distribute with the credit line; modifications labelled)
     redistribute: attribution
+  fed_z1_meta:
+    paper: p12
+    component: B2 US state, real-time availability of the Z.1 (section 4.8; author decision 2026-10-27 on O3 timing) and the Z.1 code and table changes behind the O3 mapping
+    description: Federal Reserve Board, Financial Accounts of the United States (Z.1) release-dates page (every release since 1996-09-12 with the quarter of data it carries), the list of series-code changes and the old-to-new table mapping of the current release
+    urls:
+      release-dates.htm: https://www.federalreserve.gov/releases/z1/release-dates.htm
+      z1_code_changes.txt: https://www.federalreserve.gov/releases/z1/current/z1_code_changes.txt
+      z1_table_mapping.csv: https://www.federalreserve.gov/releases/z1/current/z1_table_mapping.csv
+    landing: https://www.federalreserve.gov/releases/z1/default.htm
+    version: files current on the pull date (current release 2026-09-11); pinned by sha256
+    licence: public domain (federalreserve.gov/disclaimer.htm); cite the Board
+    redistribute: attribution
   minneapolis_mpd:
     paper: p12
     component: market-based probabilities beside the tau_B curve (section 3.5, T8; risk-neutral, no score)
