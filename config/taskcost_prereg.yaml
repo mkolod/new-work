@@ -97,7 +97,10 @@ inference:
   ci_level: 0.90
   alpha: 0.05                      # Holm-adjusted p < alpha
   delta_g: 0.2                     # log points per year [B10]
-  delta_kappa: 0.25                # log points per year, per year [B11]
+  # K1 (author decision 2026-10-26, before the freeze; replaces B11's 0.25): Delta_kappa =
+  # Delta_g / W, the change in the decline rate per year that moves the rate by Delta_g across
+  # the B8 window (2024-12 to 2026-08: 20 monthly steps, W = 20/12 = 1.67 years); 0.2 / 1.67 = 0.12.
+  delta_kappa: 0.12                # log points per year, per year
   nw_bandwidth_coef: 1.3           # S = 1.3 sqrt(T); fixed-b critical values at b = S / T
   ewc_nu_coef: 0.4                 # nu = 0.4 T^(2/3), t(nu) critical values
   fixedb_sim: {T: 1000, reps: 40000, seed: 20261025}
@@ -107,6 +110,50 @@ inference:
   seed: 20261025
 holm_family: [H1_T1, H1_T3, H2_T1, H2_T3, H4, H5_T1, H5_T3]
 secondary_fdr: 0.10                # Benjamini-Hochberg within each secondary set
+
+# Section 2a: reporting under the 2026-10-26 standard (author decision; ES rules 8 and 3a).
+# Reporting fields only: no decision rule, alpha, Delta or test changes. Every confirmatory row
+# carries its 90% and 95% union intervals, raw and Holm p, Delta with its source, the interval's
+# position relative to 0 and +-Delta, and the design power from the dry run (section 13), never
+# power computed from the observed estimate. The label stays as computed by section 2 and 7.
+reporting:
+  ci_levels: [0.90, 0.95]
+  margin_sources:
+    delta_g: "B10: about the slowest primary historical benchmark (Li-ion per unit of service,
+      0.186 log points a year) and twice Zhu's matched-model rate (0.10)"
+    delta_kappa: "K1 (author decision 2026-10-26): Delta_g / W with W = 20/12 years, the B8
+      window; 0.2 / 1.67 = 0.12 (replaces B11's 0.25)"
+    h6_delta: "K2 (author decision 2026-10-26): cost anchor through check 18, the rho_r change
+      (0.18) that moves cost per completed task by Delta_g at s = 0.5, rho_r = 0.5, K = 5, over the
+      simulated regressor range: 0.045 per sd of theta (H6a), 0.052 per sd of log task time (H6b)"
+  # K3 (author decision 2026-10-26): the margin for the forecast mixtures with and without M3 is
+  # Delta_g x h / 12 in ln c at horizon h (0.4 at 24 months, 0.6 at 36), the log-cost gap a rate
+  # difference of Delta_g produces over h months.
+  forecast_delta: delta_g_h_over_12
+  design_power:            # section 13 and dryrun/README.md; simulated series only
+    rate_T1: "decline detected in 3-11% of samples at a true rate of about 0.45, 26-41% at about
+      0.95, 76-90% at about 2.25 (T = 21-38); power at Delta_g = 0.2 is below the 3-11% measured at 0.45;
+      no change of practical size unreachable; size 0-0.8% at a true rate of 0"
+    rate_T3: "decline detected in 0-1% of samples at a true rate of about 0.56, 5-10% at about
+      1.06, 31-33% at about 1.56, 79-82% at about 2.86 (T = 21-38); power at Delta_g = 0.2 is
+      below the 0-1% measured at 0.56"
+    rate_frontier: "the frontier series was not simulated separately in the dry run; no design power on record"
+    gap: "gap detected in at most 1% of samples at any simulated gap; no gap of practical size
+      unreachable"
+    kappa: "kappa detected in 0.1-4% of samples; H5 rejected in about 0.003% with permuted
+      month labels"
+    h6: "power 21% at a true slope of -0.09 per sd of theta; the margin is now 0.045 (K2), so the
+      design power at the margin is below 21%; 90% bootstrap interval covered in 98% of
+      replications"
+    history: "faster than any benchmark needs an AI rate above about 1.6 (T1) or 1.9 (T3) log
+      points a year"
+  pretests:                # section 2a, ES rule 3a(2): weaknesses stated with every report
+    supF: "Andrews sup-F for one slope change, bootstrap p under M1, 15% trimming, T about 21.
+      Size and power from the K5 dry-run grid (dryrun/supf_grid.csv; section 2a and
+      dryrun/README.md). Inference conditional on its outcome has pretest bias (Elliott-Stock
+      1994; Cavanagh-Elliott-Stock 1995; Leeb-Poetscher 2005)"
+    min_months: "data-sufficiency gate: fewer than 12 months makes the tier's labels
+      inconclusive by construction; the estimate and interval do not depend on it"
 
 # Section 8: forecasts.
 forecast:
@@ -207,6 +254,16 @@ robustness:
 
 # H6 (secondary, outside the Holm family): do retries behave like independent draws?
 h6:
-  delta: 0.1                 # change in rho_r per sd of theta (H6a); per sd of log task time (H6b)
+  # K2 (author decision 2026-10-26, before the freeze; replaces 0.1): margins anchored on cost.
+  # The change in rho_r that moves check 18's cost per completed task (K = 5) by Delta_g = 0.2
+  # log points at s_ref = 0.5 (METR's p50 horizon) and rho_ref = 0.5 (mean rho_r of the dry-run
+  # METR agents) is 0.18 (ln F(0.5, 0.68) - ln F(0.5, 0.50) = 0.2; 0.19 downward), spread over the
+  # regressor's range in sd units in the dry-run simulation: theta 4.0 sd (3.9-4.2, seeds 1-3),
+  # log task time sqrt(12) = 3.46 sd (uniform). Design and simulated inputs only, no real data.
+  delta:
+    H6a: 0.045               # rho_r per sd of theta (0.18 / 4.0); also the release-date check
+    H6b: 0.052               # rho_r per sd of log task time (0.18 / 3.46)
+  anchor: {s_ref: 0.5, rho_ref: 0.5, K: 5, delta_rho_for_delta_g: 0.18, theta_range_sd: 4.0,
+           log_time_range_sd: 3.46}
   bootstrap_B: 999
   min_runs_per_pair: 2
