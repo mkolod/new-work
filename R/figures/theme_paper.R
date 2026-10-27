@@ -305,7 +305,7 @@ ail_write_png <- function(p, path, width, height, px, mode) {
 # raster_dpi, text and axes stay vector) if one layer has > max_marks marks, or the vector PDF
 # exceeds max_pdf_bytes, or poppler renders it at 150 dpi in more than max_render_s seconds.
 ail_save <- function(build, name, dir, width = AIL_WIDTH_IN, height = AIL_HEIGHT_IN,
-                     png_px = AIL_PNG_PX, max_marks = 20000, max_pdf_bytes = 1e6,
+                     png_px = AIL_PNG_PX, max_marks = 30000, max_pdf_bytes = 1e6,
                      max_render_s = 0.5, raster_dpi = 600, min_text_pt = AIL_MIN_TEXT_PT) {
   if (inherits(build, "ggplot")) {
     stop("ail_save() needs a builder function(mode) so the dark variant can re-mix its shades")
