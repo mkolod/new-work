@@ -918,11 +918,9 @@ def fl_draws(t: np.ndarray, y: np.ndarray, h: np.ndarray, theta: float, n: int,
     return y[-1] + d.mean() * h + rng.standard_t(m - 1, (n, 1)) * scale
 
 
-def m1_draws(t: np.ndarray, y: np.ndarray, h: np.ndarray, n: int, rng: np.random.Generator,
-             cfg_inf: dict) -> np.ndarray:
-    """Section 8, M1 in the mixture. M1 predictive draws by parametric bootstrap: (a, b) from
-    N(beta_hat, V_NW) plus an AR(1)
-    error continued from the last residual (innovation variance from the residuals)."""
+def nw_beta_cov(t: np.ndarray, y: np.ndarray, cfg_inf: dict) -> tuple:
+    """Section 8: OLS of y on (1, t) with its Newey-West covariance (Bartlett, S = 1.3 sqrt(n)),
+    the covariance from which M1 and M3 draw their coefficients. Returns (beta, V, residuals)."""
     X = np.column_stack([np.ones(len(t)), t])
     beta = np.linalg.lstsq(X, y, rcond=None)[0]
     u = y - X @ beta
@@ -934,6 +932,37 @@ def m1_draws(t: np.ndarray, y: np.ndarray, h: np.ndarray, n: int, rng: np.random
     cov = 0.5 * (bartlett_lrv(zs[0] + zs[1], S)[0] - lrv[0] - lrv[1])
     V = nobs * np.array([[lrv[0], cov], [cov, lrv[1]]])
     V = V + 1e-12 * np.eye(2)
+    return beta, V, u
+
+
+def segment_rates(t: np.ndarray, y: np.ndarray, break_t: float, cfg_inf: dict,
+                  levels=(0.90, 0.95)) -> dict:
+    """Section 2a, K4 (author decision 2026-10-26): the M3 rates before and after the break with
+    intervals from the Newey-West covariance of each segment's OLS, the covariance m3_draws
+    already uses for the post-break segment (normal critical values, as its draws). Conditional
+    on the estimated break date: the break-date uncertainty is not included. Segments share the
+    break month; a segment with fewer than 5 months gets no rate (as m3_draws)."""
+    out = {"conditional_on_break_date": True}
+    for lab, keep in (("before", t <= break_t), ("after", t >= break_t)):
+        if keep.sum() < 5:
+            out[lab] = {"n": int(keep.sum()), "g": np.nan}
+            continue
+        beta, V, _ = nw_beta_cov(t[keep], y[keep], cfg_inf)
+        g, se = -12.0 * beta[1], 12.0 * float(np.sqrt(V[1, 1]))
+        row = {"n": int(keep.sum()), "g": float(g), "se": se}
+        for lv in levels:
+            z = stats.norm.ppf(0.5 + lv / 2)
+            row[f"ci{round(lv * 100)}"] = (g - z * se, g + z * se)
+        out[lab] = row
+    return out
+
+
+def m1_draws(t: np.ndarray, y: np.ndarray, h: np.ndarray, n: int, rng: np.random.Generator,
+             cfg_inf: dict) -> np.ndarray:
+    """Section 8, M1 in the mixture. M1 predictive draws by parametric bootstrap: (a, b) from
+    N(beta_hat, V_NW) plus an AR(1)
+    error continued from the last residual (innovation variance from the residuals)."""
+    beta, V, u = nw_beta_cov(t, y, cfg_inf)
     rho = float(np.clip(np.dot(u[1:], u[:-1]) / max(np.dot(u[:-1], u[:-1]), 1e-12), -0.99, 0.99))
     sig = np.std(u[1:] - rho * u[:-1], ddof=1)
     coefs = rng.multivariate_normal(beta, V, n)

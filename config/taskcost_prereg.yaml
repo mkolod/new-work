@@ -97,7 +97,10 @@ inference:
   ci_level: 0.90
   alpha: 0.05                      # Holm-adjusted p < alpha
   delta_g: 0.2                     # log points per year [B10]
-  delta_kappa: 0.25                # log points per year, per year [B11]
+  # K1 (author decision 2026-10-26, before the freeze; replaces B11's 0.25): Delta_kappa =
+  # Delta_g / W, the change in the decline rate per year that moves the rate by Delta_g across
+  # the B8 window (2024-12 to 2026-08: 20 monthly steps, W = 20/12 = 1.67 years); 0.2 / 1.67 = 0.12.
+  delta_kappa: 0.12                # log points per year, per year
   nw_bandwidth_coef: 1.3           # S = 1.3 sqrt(T); fixed-b critical values at b = S / T
   ewc_nu_coef: 0.4                 # nu = 0.4 T^(2/3), t(nu) critical values
   fixedb_sim: {T: 1000, reps: 40000, seed: 20261025}
@@ -118,9 +121,14 @@ reporting:
   margin_sources:
     delta_g: "B10: about the slowest primary historical benchmark (Li-ion per unit of service,
       0.186 log points a year) and twice Zhu's matched-model rate (0.10)"
-    delta_kappa: "B11: no external source; open author item K1 (section 2a)"
-    h6_delta: "section 9: no external source; open author item K2 (section 2a)"
-  forecast_delta: null     # ln c at the forecast horizon; none fixed (open author item K3)
+    delta_kappa: "K1 (author decision 2026-10-26): Delta_g / W with W = 20/12 years, the B8
+      window; 0.2 / 1.67 = 0.12 (replaces B11's 0.25)"
+    h6_delta: "section 9: 0.1, no external source; a cost-anchored value is proposed under
+      h6.delta_proposed, pending author approval (K2)"
+  # K3 (author decision 2026-10-26): the margin for the forecast mixtures with and without M3 is
+  # Delta_g x h / 12 in ln c at horizon h (0.4 at 24 months, 0.6 at 36), the log-cost gap a rate
+  # difference of Delta_g produces over h months.
+  forecast_delta: delta_g_h_over_12
   design_power:            # section 13 and dryrun/README.md; simulated series only
     rate_T1: "decline detected in 3-11% of samples at a true rate of about 0.45, 26-41% at about
       0.95, 76-90% at about 2.25 (T = 21-38); power at Delta_g = 0.2 is below the 3-11% measured at 0.45;
@@ -138,9 +146,9 @@ reporting:
     history: "faster than any benchmark needs an AI rate above about 1.6 (T1) or 1.9 (T3) log
       points a year"
   pretests:                # section 2a, ES rule 3a(2): weaknesses stated with every report
-    supF: "Andrews sup-F for one slope change, bootstrap p under M1, 15% trimming, T about 21:
-      low power with so few points; size and power at this T were not measured in the dry run
-      (open author item K5); inference conditional on its outcome has pretest bias (Elliott-Stock
+    supF: "Andrews sup-F for one slope change, bootstrap p under M1, 15% trimming, T about 21.
+      Size and power from the K5 dry-run grid (dryrun/supf_grid.csv; section 2a and
+      dryrun/README.md). Inference conditional on its outcome has pretest bias (Elliott-Stock
       1994; Cavanagh-Elliott-Stock 1995; Leeb-Poetscher 2005)"
     min_months: "data-sufficiency gate: fewer than 12 months makes the tier's labels
       inconclusive by construction; the estimate and interval do not depend on it"
@@ -245,5 +253,20 @@ robustness:
 # H6 (secondary, outside the Holm family): do retries behave like independent draws?
 h6:
   delta: 0.1                 # change in rho_r per sd of theta (H6a); per sd of log task time (H6b)
+  # K2: PENDING AUTHOR APPROVAL, not used by any rule; h6.delta above stays in force until the
+  # author approves. Cost anchor (section 2a): the change in rho_r that moves check 18's cost per
+  # completed task (K = 5) by Delta_g = 0.2 log points at the reference success rate and rho_r,
+  # spread over the theta (or log task time) range of the METR agents in sd units. Reference
+  # values from the design and the dry-run simulation only (no real data).
+  delta_proposed:
+    status: pending author approval
+    s_ref: 0.5                 # METR's p50 horizon: the task length a model completes half the time
+    rho_ref: 0.5               # mean rho_r of the dry-run METR agents (p1_dryrun.simulate)
+    K: 5                       # check 18
+    delta_rho_for_delta_g: 0.18   # ln F(0.5, 0.68) - ln F(0.5, 0.50) = 0.2 (0.19 downward)
+    theta_range_sd: 4.0        # range / sd of the 23 simulated agents' theta: 3.9-4.2 (seeds 1-3)
+    log_time_range_sd: 3.46    # log task time uniform in the simulation: range / sd = sqrt(12)
+    H6a: 0.045                 # 0.18 / 4.0 per sd of theta
+    H6b: 0.052                 # 0.18 / 3.46 per sd of log task time
   bootstrap_B: 999
   min_runs_per_pair: 2
