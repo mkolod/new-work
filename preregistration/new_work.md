@@ -1,8 +1,10 @@
 # Pre-registration: Paper 2, New Work and Its Exposure
 
-**Status: Draft, not approved, not frozen.** Drafted 2026-10-28 by Claude for the author's review
-(PR). Every design choice the author still has to make is listed in appendix A as an open item
-(Q1, Q2, …), each with a proposal and alternatives; text that depends on one is marked [Q#].
+**Status: Approved text, not yet frozen.** Drafted 2026-10-28 by Claude; the author decided all
+items Q1–Q15 on 2026-10-28 (appendix A): Q1 against the proposal (H3 and H4 secondary, so the
+confirmatory family is H1 and H2), Q8 with an addition (GPU scheduling), the rest as proposed.
+Text that depends on an item is marked [Q#]. The freeze follows the layout check, the rater
+validation and the dry run (section 0.1).
 Numbers that the layout check or the dry run must supply are marked [layout] or [dry run]. Nothing
 in this document was chosen after looking at outcomes; section 0.2 lists everything that has been
 seen.
@@ -18,11 +20,14 @@ landscape_gaps.md.
 the Census public-use samples of ACS write-ins, and new O\*NET task statements) and asks three
 things: whether occupations more exposed to generative AI produce more or less new work after
 November 2022 than before (H1); whether the new work is itself less exposed to AI than the work it
-joins (H2); and how the software group, the most exposed large professional group, fared in new
-titles (H3) and in jobs and wages (H4). H1 and H2 are powered for their margins only if the
-samples are as large as the rough numbers in section 12 suggest; H3 and H4 compare one group of
-three occupations with placebo groups and, on the rough numbers, can detect only very large
-changes. **An inconclusive result is the expected outcome for H3 and H4 under a true effect of the
+joins (H2); and, as secondary analyses, how the software group, the most exposed large
+professional group, fared in new titles (H3) and in jobs and wages (H4). **H1 and H2 are the
+confirmatory family** (Holm over two). H1 and H2 are powered for their margins only if the samples
+are as large as the rough numbers in section 12 suggest. **H3 and H4 are secondary (author
+decision 2026-10-28, Q1) and have essentially no power at their margins:** they compare one group
+of three occupations with placebo groups and, on the rough numbers, can detect only changes
+several times their margins. They are reported in full, with this statement first, outside the
+Holm family; **an inconclusive result is their expected outcome even under a true effect of the
 size of their margins, and will be read as such, never as "no effect".** None of the estimates
 identifies the effect of AI alone: the 2022–23 rate shock, the tax treatment of software R&D and
 the post-COVID correction in tech hiring hit the same occupations (section 6.5).
@@ -43,7 +48,8 @@ Paper 11 lesson that real-data loaders are written before the tag.
    outcome), O\*NET update dates and domain sources per occupation (metadata), missingness counts.
    It does **not** print, match, count or classify any title or task text, does not compute any
    novelty indicator, and does not compute any OEWS, QCEW or ACS PUMS employment or wage change.
-   What was read is logged in docs/decisions.md.
+   What was read is logged in docs/decisions.md and added to section 0.2 before the freeze (Q3,
+   decided 2026-10-28).
 3. **Dry run on simulated outcomes** (section 13): all analysis code runs end to end on outcomes
    simulated on the real layout (real occupation list, real write-in counts, real exposure), with
    known effects, and on permuted exposure. Pass criteria are fixed in section 13.
@@ -93,10 +99,11 @@ Eloundou et al. rated (O\*NET 27.2, February 2023) have word-for-word the same t
 −1.1 and +1.5 pp per sd of exposure (RP §2). They concern displaced workers, not new work.
 
 **Published figures in the program notes** (program_plan.md, empirical.md, landscape_gaps.md):
-chatbots created new tasks for 8.4% of Danish workers and 12–18% of users report new AI workloads
-(Humlum–Vestergaard); most current US employment is in titles introduced after 1940 (Autor et
+chatbots created new tasks for 8.4% of Danish workers (May 2025 version only) and 12–18% of users
+report new AI workloads (Humlum–Vestergaard, retitled "Still Waters, Rapid Currents" in 2026); most current US employment is in titles introduced after 1940 (Autor et
 al.); employment of 22–25-year-olds in automation-exposed jobs about 16–19% below counterfactual
-and nearly 20% for young software developers (Canaries, as quoted in the plan); US developers a
+(19% in the August 2026 version) and nearly 20% for young software developers (Canaries, August
+2025 version, as quoted in the plan from secondary coverage); US developers a
 record 2.5 million with productivity +6.0% and output +9.3% a year in 2022–25 (BU TPRI, as quoted);
 "AI-titled jobs tripled since 2022" (empirical.md). General knowledge from training of published
 BLS software-developer totals (of the order of 1.5–2 million) is not used for any choice.
@@ -167,23 +174,31 @@ All tests are two-sided. No direction is presumed: more new work in exposed occu
 no difference are equally reportable; so are new work that is more, less or equally exposed, and a
 software group that gained, lost or held its place (HANDOFF decision 1).
 
+**Confirmatory: H1 and H2. Secondary: H3, H4a, H4b** (author decision 2026-10-28, Q1). **No-power
+statement for H3 and H4, stated before any result:** with one treated group of three occupations,
+their provisional MDEs (section 12) are about five (H3) and six to twelve (H4) times their margins,
+so an inconclusive label is expected even if the true change equals Δ. Their estimates, intervals
+and placebo distributions are reported in full; their labels are secondary labels.
+
 | | Estimand | Null | Δ (source) [Q4] | Data | How it can fail |
 |---|---|---|---|---|---|
-| H1 generation | β<sub>1</sub>, log rate ratio of new titles per sd of exposure, 2024 vs 2019 | β<sub>1</sub> = 0 | log 1.25 ≈ 0.223 (design benchmark: a quarter more or less new work per sd of exposure; no published elasticity on this scale was found, so the value is a proposal [Q4]) | ACS write-in samples | The 90% interval lies inside ±Δ: exposure did not tilt new-title creation after 2022 |
+| H1 generation | β<sub>1</sub>, log rate ratio of new titles per sd of exposure, 2024 vs 2019 | β<sub>1</sub> = 0 | log 1.25 ≈ 0.223 (design benchmark: a quarter more or less new work per sd of exposure; no published elasticity on this scale was found; decided by the author 2026-10-28 [Q4]) | ACS write-in samples | The 90% interval lies inside ±Δ: exposure did not tilt new-title creation after 2022 |
 | H2 durability | θ, exposure (beta scale 0–1) of new tasks minus existing tasks, within occupation | θ = 0 | 0.10 (design benchmark from the pre-2022 exposure distribution: half the cross-occupation sd of Eloundou human beta, 0.21; about the move from the median occupation to the 70th percentile) | O\*NET task statements, rated | The interval lies inside ±0.10: new tasks are about as exposed as the old ones (new work offers no shelter); or it lies above +0.10: new work is more exposed |
-| H3 software titles | β<sub>3</sub>, log rate ratio | β<sub>3</sub> = 0 | log 1.25 (same scale as H1) | ACS write-in samples | Interval inside ±Δ: software produced new titles at the rate its exposure predicts |
-| H4a software jobs | β<sub>4</sub><sup>emp</sup>, log points | 0 | 0.05 (≈ 85,000 jobs, ≈ $9.9 billion a year of wage bill at May 2021 levels; design benchmark proposed here without an external source; the pre-2022 trend is not computed before the freeze [Q4]) | OEWS | Interval inside ±0.05 |
-| H4b software wages | β<sub>4</sub><sup>wage</sup>, log points | 0 | 0.03 (≈ $6.0 billion a year at May 2021 levels; design benchmark proposed here without an external source: a 3% real change in pay [Q4]) | OEWS | Interval inside ±0.03 |
+| H3 software titles (secondary) | β<sub>3</sub>, log rate ratio | β<sub>3</sub> = 0 | log 1.25 (same scale as H1) | ACS write-in samples | Interval inside ±Δ: software produced new titles at the rate its exposure predicts |
+| H4a software jobs (secondary) | β<sub>4</sub><sup>emp</sup>, log points | 0 | 0.05 (≈ 85,000 jobs, ≈ $9.9 billion a year of wage bill at May 2021 levels; design benchmark without an external source, decided by the author 2026-10-28; the pre-2022 trend is not computed before the freeze [Q4]) | OEWS | Interval inside ±0.05 |
+| H4b software wages (secondary) | β<sub>4</sub><sup>wage</sup>, log points | 0 | 0.03 (≈ $6.0 billion a year at May 2021 levels; design benchmark without an external source, decided by the author 2026-10-28: a 3% real change in pay [Q4]) | OEWS | Interval inside ±0.03 |
 
 **Decision rule for each H (labels as a column, never the headline; ES rule 8).** α = 0.05,
-Holm-adjusted over the confirmatory family (section 7):
-- *Detected:* adjusted p < 0.05; reported with its sign, whichever it is.
+Holm-adjusted over the confirmatory family H1, H2 (section 7). H3, H4a and H4b get the same three
+labels as a secondary family, with Benjamini–Hochberg q-values at 10% in place of Holm, as for the
+other secondary families:
+- *Detected:* adjusted p < 0.05 (secondary: q < 0.10); reported with its sign, whichever it is.
 - *No difference of practical size:* the 90% interval lies inside (−Δ, +Δ) (two one-sided tests at
   5%).
 - *Inconclusive:* neither; reported as such, never as "no effect".
 
-Every result leads with the point estimate, its 90% and 95% intervals, the raw and Holm-adjusted
-p-values, Δ with its source, the interval's position relative to 0 and ±Δ, and the MDE and power
+Every result leads with the point estimate, its 90% and 95% intervals, the raw and adjusted
+p-values (Holm for H1–H2, BH for H3–H4), Δ with its source, the interval's position relative to 0 and ±Δ, and the MDE and power
 at Δ from the dry run.
 
 **How the paper's central claim can fail.** The program's reinstatement story needs exposed work
@@ -212,10 +227,10 @@ yet (section 0.3).
 | BLS QCEW national private, NAICS 5415, 5112/513210, 518, 54, total private, quarterly 2010Q1 to latest | Secondary S5 (industries) | QCEW open data CSV files, no login | latest at freeze | Public domain | Not pulled |
 | Census ACS 1-year PUMS 2019 and 2024 (person file, Census site, not IPUMS) | Who works in the software group and in high-exposure occupations: age, education, sex, region (S7); 80 replicate weights | census.gov FTP, no login | 2024 1-year (released 2025) | Public domain | Not pulled. IPUMS USA would need the author's IPUMS registration for that project; not used [Q10] |
 | CPI-U NSA (FRED CPIAUCNS) | Deflator | FRED | pulled for Paper 3 | Public domain | Pulled |
-| Indeed Hiring Lab `job_postings_tracker` (postings index by occupational category) | Descriptive context only, if Q7 says so | GitHub, no login | weekly refresh | CC BY 4.0 | Not pulled |
+| Indeed Hiring Lab `job_postings_tracker` (postings index by occupational category) | Descriptive context only (Q7) | GitHub, no login | weekly refresh | CC BY 4.0 | Not pulled |
 | Title-level postings (Lightcast, Revelio, LinkedIn) | Not used | — | — | Commercial licences | The plan's "new titles in postings" has no free title-level source (DI §3) [Q7] |
 | ACS full write-in text | Not used | FSRDC only (RC) | — | Restricted | Out of scope; the public-use samples replace it [Q2] |
-| LLM used as the exposure rater for new work | Section 4.4 | local open weights or an API [Q8] | pinned at the freeze | model licence [Q8] | Not chosen |
+| LLM used as the exposure rater for new work | Section 4.4 | pinned open-weight models run locally on the Spark GPU [Q8] | pinned at the freeze (weights hash) | the models' open-weight licences, recorded at the freeze | Models not yet chosen |
 
 **Permissions.** No new source lacks a licence; the existing rows for AIOE and Webb in
 docs/permissions.md are extended to Paper 2 in this PR, and the Census, BLS, O\*NET and Indeed
@@ -252,7 +267,7 @@ replication files, their licence is checked first and a row is added if none is 
   associate, trainee, I/II/III/IV, 1–4) and location or employer names where the index convention
   drops them; singularise the last word. The list is in `config/p2_prereg.yaml`; unit tests on
   synthetic titles (section 13).
-- **Reference index R(t) [Q5].** Proposed: the latest Alphabetical Index of Occupations edition
+- **Reference index R(t) [Q5, decided 2026-10-28 as proposed].** The latest Alphabetical Index of Occupations edition
   published before the sample year: 2009 sample → 2002 index; 2019 sample → 2016 index
   (September 2016); 2024 sample → December 2019 index. The 2022 index is not used for the 2024
   sample because it was updated with responses up to its 2024 file date and could contain the
@@ -277,12 +292,11 @@ replication files, their licence is checked first and a row is added if none is 
 - **Windows.** Pre: updates dated January 2016 to November 2022. Post: updates dated January 2023
   or later (through release 31.0, August 2026). Updates dated December 2022 are excluded (the
   ChatGPT release falls in that month).
-- **New task [Q9].** Proposed primary: a statement in an update whose highest similarity to any
+- **New task [Q9, decided 2026-10-28 as proposed].** Primary: a statement in an update whose highest similarity to any
   statement of the same occupation in the release immediately before the update is below a fixed
   threshold (rapidfuzz `token_set_ratio` < 80) and that is sourced from incumbents
-  (Domain Source "Incumbent"), as the plan requires. Alternative primary: O\*NET's own Emerging
-  Tasks file, category "New", incumbent-sourced (dated and tagged by O\*NET, but small: 328 rows in
-  30.3 per DI). The other is reported as robustness either way.
+  (Domain Source "Incumbent"), as the plan requires. Robustness: O\*NET's own Emerging Tasks file, category "New",
+  incumbent-sourced (dated and tagged by O\*NET, but small: 328 rows in 30.3 per DI).
 - **AI-tool statements.** Tasks that name an AI tool or AI oversight (the keyword list of 4.1
   applied to task text) are flagged; H2 excludes them (they are mechanically exposed) and reports
   them separately.
@@ -313,8 +327,12 @@ an **outcome**, never a treatment.
 - **Validation before the freeze.** On existing tasks of a random half of O\*NET occupations
   (seeded) that is **excluded from H2's sample**, agreement with Eloundou et al.'s human labels:
   Cohen's κ and raw agreement (three categories; E1 vs not), and occupation-level Spearman of the
-  beta score. Reported whatever it shows; no threshold changes the primary rater, as in Paper 3.
-  [Q8: a minimum κ below which the author would switch to human rating could be fixed now instead.]
+  beta score. Reported whatever it shows; no threshold changes the primary rater, as in Paper 3 (Q8).
+- **Models and hardware [Q8, decided 2026-10-28].** A pinned open-weight model run locally is the
+  primary rater and a second pinned open-weight model the check, each with the three prompts. The
+  rating runs on the Spark GPU, which is shared with another project, **only when the author has
+  confirmed that the GPU is free**; each run's start, end and the author's confirmation are logged
+  (logs/ and docs/decisions.md).
 - **Blinded author subsample after the freeze:** 150 items (75 new, 75 existing; seeded), rated by
   the author on the Paper 3 page (`ailabor.analysis.p3_validation`), κ against the rater reported.
 
@@ -334,8 +352,8 @@ measure from Paper 6's mandate shares λ (program_plan.md, Paper 6).
 - **Reported alongside, all in one table and one figure:** Eloundou GPT-4 beta; the pre-2022-task
   recomputation; AIOE (also the pre-generative placebo); SML and Webb AI (independent sources).
   Webb software and robot exposure and RTI as placebo treatments (as Paper 3, A8).
-- **Augmentation vs automation [Q11]:** no pre-2022 measure separates them; Paper 3 kept the split
-  exploratory (A9).
+- **Augmentation vs automation [Q11, decided 2026-10-28]:** no pre-2022 measure separates them;
+  the split is exploratory, as in Paper 3 (A9).
 
 ## 6. Estimating equations and identification
 
@@ -439,10 +457,11 @@ answers here, and the caveat is stated with every H4 result.
 - **Design-based check (H1):** the regression covers the population of occupations, so a
   randomisation p-value permuting E<sub>o</sub> across occupations (999 draws) is reported beside
   the cluster-robust one (ES: design-based uncertainty).
-- **Confirmatory family:** H1, H2, H3, H4a, H4b. **Holm** over the five raw p-values (they come
-  from different data and estimators, so Romano–Wolf's joint resampling is not available; Holm is
-  valid under any dependence).
-- **Secondary families,** each Benjamini–Hochberg at 10%: S1–S3; the exposure-measure comparison;
+- **Confirmatory family:** H1 and H2. **Holm** over the two raw p-values (they come from different
+  data and estimators, so Romano–Wolf's joint resampling is not available; Holm is valid under any
+  dependence).
+- **Secondary families,** each Benjamini–Hochberg at 10%: H3, H4a, H4b (the software family, with
+  its no-power statement, section 2); S1–S3; the exposure-measure comparison;
   S5 industries; heterogeneity.
 - **Repeated looks:** section 15.
 
@@ -504,8 +523,8 @@ the exposure term. 10. H4 with the tech-industry share control. 11. H4 using OEW
    occupations; BH family.
 9. **ν for the flagship [Q11]:** new titles per 1,000 write-ins per year, by exposure tercile and
    window, with intervals.
-10. **Exploratory only:** the augmentation/automation split (unless Q11 decides otherwise);
-    embedding-based novelty; Indeed postings indices (Q7); anything not listed here.
+10. **Exploratory only:** the augmentation/automation split (Q11); embedding-based novelty;
+    anything not listed here. Indeed postings indices are shown as descriptive context only (Q7).
 
 ## 11. Economic magnitudes and who loses
 
@@ -544,14 +563,14 @@ from assumptions stated here, not from data**, and are replaced at the dry run.
 |---|---|---|---|
 | H1 | 0.223 | about 0.15 if each sample has about 2,000 new titles; about 0.31 if 500 | Poisson variance with overdispersion 3; var(E) = 1; SE ≈ √(φ (1/K<sub>19</sub> + 1/K<sub>24</sub>)) |
 | H2 | 0.10 | about 0.07 with 300 new tasks; about 0.15 with 100 | Within-occupation sd 0.30 (Eloundou human labels, section 0.2); two comparators per new task; design effect 1.5 |
-| H3 | 0.223 | about 1.1 (a threefold change) | About 40 new software titles per sample; a single group |
-| H4a | 0.05 | about 0.3–0.6 | Placebo-group residual sd 0.10–0.20 (a guess; the dry run uses the 2013→2019 dispersion only if Q6 allows) |
-| H4b | 0.03 | about 0.15–0.3 | Same, wages less dispersed (guess) |
+| H3 (secondary) | 0.223 | about 1.1 (a threefold change) | About 40 new software titles per sample; a single group |
+| H4a (secondary) | 0.05 | about 0.3–0.6 | Placebo-group residual sd 0.10–0.20 (a guess; the dry run replaces it with the sd of the 2013→2019 residuals, read as a single number, Q6) |
+| H4b (secondary) | 0.03 | about 0.15–0.3 | Same, wages less dispersed (guess) |
 
 **Stated in advance.** H1 and H2 can reach their margins only if the samples are near the larger
 assumptions; H3 and H4 almost certainly cannot, and "inconclusive" is their expected label under
-an effect of size Δ. Their estimates and intervals are still the result. Q1 asks whether H3 and H4
-stay confirmatory.
+an effect of size Δ. Their estimates and intervals are still the result. For that reason the
+author made them secondary (Q1, 2026-10-28).
 
 ## 13. Dry run, simulation checks and tests (before the freeze)
 
@@ -586,7 +605,8 @@ task diff). Cross-checks: tests/crosscheck/test_p2_fixest.py (pyfixest `fepois` 
 randomisation runs are seconds to minutes on one core. The rater dominates: about (N<sub>new</sub>
 × 3 + validation set + 150) items × 3 prompts × 2 models; with N<sub>new</sub> = 300 and a
 validation set of 2,000 tasks, about 17,000 calls. The dry run measures seconds per call and
-records the total; GPU work is scheduled outside the author's live testing.
+records the total. Rating runs on the shared Spark GPU only after the author confirms it is free
+(Q8).
 
 ## 14. Figures (presentation only; docs/figure_style.md)
 
@@ -596,8 +616,9 @@ Python writes tidy files; R draws with `R/figures/theme_ailabor.R`; light and da
    50/90/95% bands.
 2. **Exposure of new vs existing tasks:** quantile dotplots by window, with [−Δ, Δ] shaded on the
    difference.
-3. **All confirmatory estimates** (coefficient plot): estimate, nested 90/95% intervals, ±Δ shaded,
-   label as a text column.
+3. **All H estimates** (coefficient plot): H1 and H2 in a panel headed confirmatory, H3 and H4 in a
+   panel headed secondary with the no-power statement in the caption; estimate, nested 90/95%
+   intervals, ±Δ shaded, label as a text column.
 4. **Software group:** H3 and H4 estimates against the placebo distribution (histogram of placebo
    β with the software value marked).
 5. **Software industries (S5):** quarterly log employment with the pre-2020 extrapolation and its
@@ -613,8 +634,8 @@ descriptive; a conclusion changes only if both agree.
 | Hypothesis | Trigger (inferred dates) | What is new | Planned looks L | α per look |
 |---|---|---|---|---|
 | H2, S1 | O\*NET 32.0 (about 2027-08) and 33.0 (about 2028-08) | Tasks from updates dated after the 31.0 cut-off only | 2 | 0.025 |
-| H4a, H4b | OEWS May 2028 (about 2029-04): pools November 2025 to May 2028, the first window that does not overlap May 2025 | A non-overlapping post window | 1 | 0.05 |
-| H1, H3 | A new Census public-use write-in sample, if one is published before 2030-12-31 (none is scheduled) | A new independent sample against the index edition before it | 1 | 0.05 |
+| H4a, H4b (secondary) | OEWS May 2028 (about 2029-04): pools November 2025 to May 2028, the first window that does not overlap May 2025 | A non-overlapping post window | 1 | 0.05 |
+| H1, H3 (H3 secondary) | A new Census public-use write-in sample, if one is published before 2030-12-31 (none is scheduled) | A new independent sample against the index edition before it | 1 | 0.05 |
 | S5, S7 | QCEW each year; ACS 1-year 2025 (about 2026-12 to 2027-01) and 2026 (about 2027-09) | Quarters; a year of PUMS | descriptive, no label | — |
 
 OEWS May 2026 and May 2027 overlap the May 2025 window and are not looks. **Expected tightening**,
@@ -624,8 +645,8 @@ as many new tasks as the first analysis had; for H4 a new window is an independe
 with the same MDE, so it can confirm a large effect but not firm up a small one. Further looks
 are exploratory.
 
-**R4 (open in docs/revisit_policy.md):** proposed resolved by this design: the public-use write-in
-samples replace the restricted full text; the full text is out of scope [Q2].
+**R4 (docs/revisit_policy.md): resolved** (author decision 2026-10-28, Q2): the Census public-use
+write-in samples replace the restricted full text; the full text is out of scope.
 
 ## 16. Prior art and where we expect to agree or differ
 
@@ -698,22 +719,22 @@ The automation hazard of new work over time (flagship, from Paper 1); the restri
 write-in text; title-level postings (Q7); causal effects on displaced workers (Paper 3); junior
 hiring as such (Paper 4); demand elasticities (Paper 5); legal mandates (Paper 6).
 
-## Appendix A. Open author items (Q1, Q2, …)
+## Appendix A. Author items (Q1–Q15), all decided 2026-10-28
 
-| # | Item | Proposal | Alternatives | Why it matters |
-|---|---|---|---|---|
-| Q1 | Scope of the software part | H3 and H4 confirmatory (as drafted), with the low power stated in §12 | (a) Make H3 and H4 secondary and keep a confirmatory family of H1–H2 only (Holm over two); (b) make software the whole paper and the economy-wide H1/H2 secondary | The author named the software groups; the plan's Paper 2 is economy-wide. H3/H4 are expected to be inconclusive |
-| Q2 | New-title source; RP item R4 | The Census public-use write-in samples (2009, 2019, 2024) as the primary title source; R4 resolved this way; full text out of scope | Seek FSRDC access to the full write-in text (months, an application, not free); or drop titles and lead with O\*NET tasks | RC and RP say write-in text is not public; the public-use samples are, on the Census indexes page |
-| Q3 | What the layout check may read | Column names, codes, row counts, write-ins per occupation code, O\*NET update dates and domain sources; no title or task text matched or classified | Read nothing before the freeze (MDEs then rest on assumptions only); or also read the Census documentation of the samples' design if any is found | Power and design depend on sample size and on how the samples were drawn, which the page does not say |
-| Q4 | Margins Δ | H1, H3 log 1.25; H2 0.10 beta units; H4a 0.05; H4b 0.03, with the sources in §2 | H1: log 1.5 (coarser), log 1.1 (finer); H2: 0.05 (a quarter sd) or 0.21 (one sd); H4a: 0.10; H4b: 0.05; or Autor et al.'s augmentation elasticity once checked | Fixed before any data; they set the "no difference of practical size" bar and the economic yardstick |
-| Q5 | Reference index for new titles | Latest edition before each sample: 2002 → 2009, 2016 → 2019, December 2019 → 2024 | One edition (2016) for 2019 and 2024; or the 2022 index for 2024 with the risk that it contains the 2024 titles | Gaps differ (about 7, 3 and 4.5 years); the choice changes what "new" means |
-| Q6 | H4 details | Donor placebo groups of three occupations with employment ≥ 50,000; May 2019 official estimates unless BLS MB3 estimates for May 2019 exist at national detail (then MB3, method-consistent with 2025); allow the dry run to read the dispersion (sd only) of 2013→2019 residuals to compute the MDE | Pure assumptions for the MDE; donors from SOC 15 and 17 only; no pre-trend lag control | OEWS changed method in 2021 and is not built for time series |
-| Q7 | Postings | No postings in the confirmatory design; Indeed Hiring Lab category indices as descriptive context only | Drop postings entirely; or pursue a licensed source (Lightcast/Revelio via a coauthor or WRDS) as a later extension | The plan names "new titles in postings"; no free title-level source exists |
-| Q8 | The rater | A pinned open-weight model run locally (weights hash in config) as primary, a second open-weight model as secondary; temperature 0, three prompts; no κ threshold | An API model (newer, better, but versions retire and outputs drift); the author rates all new tasks (feasible up to a few hundred); a minimum κ (e.g. 0.4) below which the author rates instead | Look-ahead: the rater knows post-2022 AI; the same rater on both sides of H2 is what keeps θ fair |
-| Q9 | Definition of a new task | Diff rule (similarity < 80 to the previous release, incumbent-sourced) primary; Emerging Tasks "New" as robustness | Emerging Tasks primary (O\*NET's own tag, but small); embeddings with a cosine threshold | Changes N<sub>new</sub> and so H2's power |
-| Q10 | ACS PUMS source | Census site directly (public, no registration) | IPUMS USA (harmonised, but needs the author's registration for IPUMS USA) | Who-loses composition (S7) |
-| Q11 | Reinstatement by exposure type (ν<sub>A</sub>, ν<sub>K</sub>) | Report ν by Eloundou exposure tercile only (S9); the augmentation/automation split exploratory, consistent with Paper 3 A9 | Use Eloundou's GPT-4 automation rubric (T0–T4, rated 2023) as a pre-specified secondary split; Webb AI vs software patents; usage-based shares (post-treatment, endogenous) | The plan wants ν by exposure type; no pre-2022 measure splits augmentation from automation |
-| Q12 | NAICS 2022 bridge for software publishers and 518 | Use QCEW's published 2022 dual-coded or bridge tables if they exist; otherwise report 5415 only as the industry series and the others pre-2022 and post-2022 separately, never spliced | Splice at the 2021/2022 boundary with a level shift dummy | ES: never splice across a definition change without a bridge |
-| Q13 | Exposure unit and weights | Eloundou human beta, standardised with OEWS May 2021 employment, as Paper 3 | Unweighted standardisation across occupations | Keeps β comparable with Paper 3 |
-| Q14 | Software R&D tax confound | State it with every H4 and S5 result; no adjustment | Add an industry R&D-intensity control (NSF BRDIS) in robustness | Cannot be separated from AI with these data |
-| Q15 | Planned looks | As in §15 (L = 2 for H2, 1 for H4, 1 for H1/H3) | No looks for H1/H3 (no scheduled sample); L = 3 for H2 (to 34.0) | Fixes the Bonferroni α now |
+| # | Item | Decision | Proposal in the draft | Alternatives | Why it matters |
+|---|---|---|---|---|---|
+| Q1 | Scope of the software part | **Decided 2026-10-28: alternative (a), not the proposal.** H3, H4a, H4b are secondary: reported in full, with the no-power statement first (section 2), outside the Holm family; the confirmatory family is H1 and H2 (Holm over two) | H3 and H4 confirmatory (as drafted), with the low power stated in §12 | (a) Make H3 and H4 secondary and keep a confirmatory family of H1–H2 only (Holm over two); (b) make software the whole paper and the economy-wide H1/H2 secondary | The author named the software groups; the plan's Paper 2 is economy-wide. H3/H4 are expected to be inconclusive |
+| Q2 | New-title source; RP item R4 | **Decided 2026-10-28: as proposed.** Public-use write-in samples; R4 resolved; release_calendar.md and revisit_policy.md corrected | The Census public-use write-in samples (2009, 2019, 2024) as the primary title source; R4 resolved this way; full text out of scope | Seek FSRDC access to the full write-in text (months, an application, not free); or drop titles and lead with O\*NET tasks | RC and RP say write-in text is not public; the public-use samples are, on the Census indexes page |
+| Q3 | What the layout check may read | **Decided 2026-10-28: as proposed.** Layout check limited to codes, row counts, write-ins per occupation and O\*NET update dates (and domain sources), logged in docs/decisions.md and listed in section 0.2 before the freeze | Column names, codes, row counts, write-ins per occupation code, O\*NET update dates and domain sources; no title or task text matched or classified | Read nothing before the freeze (MDEs then rest on assumptions only); or also read the Census documentation of the samples' design if any is found | Power and design depend on sample size and on how the samples were drawn, which the page does not say |
+| Q4 | Margins Δ | **Decided 2026-10-28: as proposed** (H1 log 1.25; H2 0.10; H3 log 1.25; H4a 0.05; H4b 0.03) | H1, H3 log 1.25; H2 0.10 beta units; H4a 0.05; H4b 0.03, with the sources in §2 | H1: log 1.5 (coarser), log 1.1 (finer); H2: 0.05 (a quarter sd) or 0.21 (one sd); H4a: 0.10; H4b: 0.05; or Autor et al.'s augmentation elasticity once checked | Fixed before any data; they set the "no difference of practical size" bar and the economic yardstick |
+| Q5 | Reference index for new titles | **Decided 2026-10-28: as proposed** (2002 → 2009, 2016 → 2019, December 2019 → 2024) | Latest edition before each sample: 2002 → 2009, 2016 → 2019, December 2019 → 2024 | One edition (2016) for 2019 and 2024; or the 2022 index for 2024 with the risk that it contains the 2024 titles | Gaps differ (about 7, 3 and 4.5 years); the choice changes what "new" means |
+| Q6 | H4 details | **Decided 2026-10-28: as proposed** | Donor placebo groups of three occupations with employment ≥ 50,000; May 2019 official estimates unless BLS MB3 estimates for May 2019 exist at national detail (then MB3, method-consistent with 2025); allow the dry run to read the dispersion (sd only) of 2013→2019 residuals to compute the MDE | Pure assumptions for the MDE; donors from SOC 15 and 17 only; no pre-trend lag control | OEWS changed method in 2021 and is not built for time series |
+| Q7 | Postings | **Decided 2026-10-28: as proposed** | No postings in the confirmatory design; Indeed Hiring Lab category indices as descriptive context only | Drop postings entirely; or pursue a licensed source (Lightcast/Revelio via a coauthor or WRDS) as a later extension | The plan names "new titles in postings"; no free title-level source exists |
+| Q8 | The rater | **Decided 2026-10-28: as proposed, with an addition:** rating runs on the Spark GPU, shared with another project, only when the author confirms the GPU is free (section 4.4) | A pinned open-weight model run locally (weights hash in config) as primary, a second open-weight model as secondary; temperature 0, three prompts; no κ threshold | An API model (newer, better, but versions retire and outputs drift); the author rates all new tasks (feasible up to a few hundred); a minimum κ (e.g. 0.4) below which the author rates instead | Look-ahead: the rater knows post-2022 AI; the same rater on both sides of H2 is what keeps θ fair |
+| Q9 | Definition of a new task | **Decided 2026-10-28: as proposed** (text diff primary; Emerging Tasks as robustness) | Diff rule (similarity < 80 to the previous release, incumbent-sourced) primary; Emerging Tasks "New" as robustness | Emerging Tasks primary (O\*NET's own tag, but small); embeddings with a cosine threshold | Changes N<sub>new</sub> and so H2's power |
+| Q10 | ACS PUMS source | **Decided 2026-10-28: as proposed** | Census site directly (public, no registration) | IPUMS USA (harmonised, but needs the author's registration for IPUMS USA) | Who-loses composition (S7) |
+| Q11 | Reinstatement by exposure type (ν<sub>A</sub>, ν<sub>K</sub>) | **Decided 2026-10-28: as proposed** | Report ν by Eloundou exposure tercile only (S9); the augmentation/automation split exploratory, consistent with Paper 3 A9 | Use Eloundou's GPT-4 automation rubric (T0–T4, rated 2023) as a pre-specified secondary split; Webb AI vs software patents; usage-based shares (post-treatment, endogenous) | The plan wants ν by exposure type; no pre-2022 measure splits augmentation from automation |
+| Q12 | NAICS 2022 bridge for software publishers and 518 | **Decided 2026-10-28: as proposed** | Use QCEW's published 2022 dual-coded or bridge tables if they exist; otherwise report 5415 only as the industry series and the others pre-2022 and post-2022 separately, never spliced | Splice at the 2021/2022 boundary with a level shift dummy | ES: never splice across a definition change without a bridge |
+| Q13 | Exposure unit and weights | **Decided 2026-10-28: as proposed** | Eloundou human beta, standardised with OEWS May 2021 employment, as Paper 3 | Unweighted standardisation across occupations | Keeps β comparable with Paper 3 |
+| Q14 | Software R&D tax confound | **Decided 2026-10-28: as proposed** | State it with every H4 and S5 result; no adjustment | Add an industry R&D-intensity control (NSF BRDIS) in robustness | Cannot be separated from AI with these data |
+| Q15 | Planned looks | **Decided 2026-10-28: as proposed** | As in §15 (L = 2 for H2, 1 for H4, 1 for H1/H3) | No looks for H1/H3 (no scheduled sample); L = 3 for H2 (to 34.0) | Fixes the Bonferroni α now |
