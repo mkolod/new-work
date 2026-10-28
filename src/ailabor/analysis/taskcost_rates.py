@@ -1179,7 +1179,7 @@ def stage_of_life(hist: dict, years: int) -> dict:
     the period label)."""
     out = {}
     for k, v in hist["group_A"].items():
-        if v.get("start") is None:   # start date [unverified]: row left out (None) until fixed
+        if v.get("start") is None:   # no verified start date: excluded by author decision (C5)
             out[k] = None
             continue
         rates = [w["g"] for w in v["windows"]
