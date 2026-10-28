@@ -202,6 +202,24 @@ historical:
                 {g: 0.623, period: "1995-99"}, {g: 0.342, period: "1999-2005 BoK"},
                 {g: 0.477, period: "2005-11 BoK"}, {g: -0.023, period: "2011-16 BoK"}]
       start: 1970
+    # Added by author decision 2026-10-28 (prior-art audit, P1H-AD1/AD2); table in
+    # preregistration/p1_historical_comparison.md Appendix 2. g = -ln(1 + pct/100).
+    mpu_hedonic_bos:          # Byrne-Oliner-Sichel FEDS 2017-005 Table 5, hedonic SPEC, early prices
+      long_run: {g: 0.580, period: "2000-13"}
+      windows: [{g: 0.545, period: "2000-04"}, {g: 0.616, period: "2004-09"},
+                {g: 0.545, period: "2009-13"}]
+      start: 1971             # Computer History Museum, Silicon Engine: Intel 4004, 1971
+    telecom_equipment_bc:     # Byrne-Corrado FEDS 2015-069 Table 3, production (NAICS 3342)
+      long_run: {g: 0.049, period: "1963-2009"}
+      long_window: {g: 0.103, period: "1985-2009"}   # reported, not used for g_max/g_med
+      windows: [{g: -0.010, period: "1963-85"}, {g: 0.081, period: "1985-95"},
+                {g: 0.134, period: "1995-2000"}, {g: 0.119, period: "2000-05"},
+                {g: 0.099, period: "2005-09"}]     # C3: fastest sub-period 0.134 (author 2026-10-28)
+      start: null             # [unverified]; excluded from stage of life by author decision (C5)
+  late_life_computing:        # P1H-AD3: reported, not tested; not group A (Coyle & Hampton 2024)
+    cpu: [{g: 0.340, period: "2000-05"}, {g: 0.387, period: "2005-10"}, {g: 0.067, period: "2010-20"}]
+    gpu: [{g: 0.642, period: "2006-10"}, {g: 0.212, period: "2010-"}]
+    combined_2010_20: {g_low: 0.075, g_high: 0.151, period: "2010-20"}
   group_B:            # secondary [C2]; same-length windows computed from data/raw/nhgri_seq_costs
     nhgri_genome: {source: nhgri_seq_costs, column: "Cost per Genome", start: 2005}
   group_C:            # secondary
