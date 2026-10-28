@@ -1179,6 +1179,9 @@ def stage_of_life(hist: dict, years: int) -> dict:
     the period label)."""
     out = {}
     for k, v in hist["group_A"].items():
+        if v.get("start") is None:   # start date [unverified]: row left out (None) until fixed
+            out[k] = None
+            continue
         rates = [w["g"] for w in v["windows"]
                  if (y0 := _start_year(w["period"])) is not None and v["start"] <= y0 <= v["start"] + years]
         out[k] = max(rates) if rates else None
