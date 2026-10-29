@@ -220,6 +220,10 @@ historical:
     cpu: [{g: 0.340, period: "2000-05"}, {g: 0.387, period: "2005-10"}, {g: 0.067, period: "2010-20"}]
     gpu: [{g: 0.642, period: "2006-10"}, {g: 0.212, period: "2010-"}]
     combined_2010_20: {g_low: 0.075, g_high: 0.151, period: "2010-20"}
+  cloud_services:             # D-1.2: reported, not tested; not group A (author decision 2026-10-28, follow-up search)
+    coyle_nguyen_aws_uk: [{g: 0.208, period: "2010Q1-2018Q3 large (calc, -83% quality-adjusted)"},
+                          {g: 0.178, period: "2010Q1-2018Q3 x.large (calc, -78% quality-adjusted)"}]
+    byrne_corrado_sichel_us: {g_low: 0.105, g_high: 0.163, period: "2009- (10-15 %/yr, Byrne-Corrado 2017 s.3.1)"}
   group_B:            # secondary [C2]; same-length windows computed from data/raw/nhgri_seq_costs
     nhgri_genome: {source: nhgri_seq_costs, column: "Cost per Genome", start: 2005}
   group_C:            # secondary
