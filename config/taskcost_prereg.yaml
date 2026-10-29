@@ -216,6 +216,24 @@ historical:
                 {g: 0.134, period: "1995-2000"}, {g: 0.119, period: "2000-05"},
                 {g: 0.099, period: "2005-09"}]     # C3: fastest sub-period 0.134 (author 2026-10-28)
       start: null             # [unverified]; excluded from stage of life by author decision (C5)
+    # Added by author decision 2026-10-28 (follow-up search, D-1.1): Byrne-Corrado FEDS 2017-015r1
+    # Table 2 research indexes, cols. (3)-(6); g = -ln(1 + pct/100). Long run 1994-2014 (calc:
+    # mean of the 1994-2004 and 2004-14 column rates). BEA's MPU line 22 (1.027) is context only.
+    storage_research_bc:      # Table 2 line 6, computer storage
+      long_run: {g: 0.490, period: "1994-2014 (calc)"}
+      windows: [{g: 0.787, period: "1994-2000"}, {g: 0.512, period: "2000-04"},
+                {g: 0.358, period: "2004-08"}, {g: 0.267, period: "2008-14"}]
+      start: 1956             # Computer History Museum, Storage Engine: IBM Model 350 disk, 1956
+    servers_research_bc:      # Table 2 line 5, computer servers
+      long_run: {g: 0.325, period: "1994-2014 (calc)"}
+      windows: [{g: 0.334, period: "1994-2000"}, {g: 0.367, period: "2000-04"},
+                {g: 0.368, period: "2004-08"}, {g: 0.259, period: "2008-14"}]
+      start: null             # [unverified]: no single commercial start; excluded from stage of life
+    pcs_research_bc:          # Table 2 line 7, personal computers
+      long_run: {g: 0.316, period: "1994-2014 (calc)"}
+      windows: [{g: 0.459, period: "1994-2000"}, {g: 0.214, period: "2000-04"},
+                {g: 0.360, period: "2004-08"}, {g: 0.212, period: "2008-14"}]
+      start: null             # [unverified]: no single commercial start; excluded from stage of life
   late_life_computing:        # P1H-AD3: reported, not tested; not group A (Coyle & Hampton 2024)
     cpu: [{g: 0.340, period: "2000-05"}, {g: 0.387, period: "2005-10"}, {g: 0.067, period: "2010-20"}]
     gpu: [{g: 0.642, period: "2006-10"}, {g: 0.212, period: "2010-"}]
