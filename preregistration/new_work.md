@@ -6,8 +6,8 @@ confirmatory family is H1 and H2), Q8 with an addition (GPU scheduling), the res
 Text that depends on an item is marked [Q#]. The freeze follows the layout check, the rater
 validation and the dry run (section 0.1).
 Decisions D-2.1 to D-2.4 of the follow-up literature search
-(docs/research_notes/prior_art_followup_search.md §10) are applied: the AI-mention flag and the
-secondary θ (4.2), the named Domain Source sample and release 31.0 (4.2), the novelty wording
+(docs/research_notes/prior_art_followup_search.md §10) are applied: the AI-mention flag, with θ excluding
+flagged statements primary and θ on all new statements secondary (4.2; approved primary kept; author decision 2026-10-28, follow-up decisions on PR #77), the named Domain Source sample and release 31.0 (4.2), the novelty wording
 (0.2, 16) and Crane and Soto for H4a (16); listed in appendix A (author decision 2026-10-28,
 follow-up search). No item is pending.
 Numbers that the layout check or the dry run must supply are marked [layout] or [dry run]. Nothing
@@ -352,18 +352,20 @@ replication files, their licence is checked first and a row is added if none is 
   contains any of these whole words or phrases: artificial intelligence, machine learning, deep
   learning, LLM, large language model, generative, GPT, ChatGPT, chatbot, neural network, natural
   language processing, computer vision, prompt engineering, data annotation, model training,
-  MLOps. This is the 4.1 title list with "prompt" narrowed to "prompt engineering" (in task text
+  MLOps. **This is the one list for AI statements in H2:** it replaces the earlier AI-tool rule
+  (the 4.1 list applied to task text) (author decision 2026-10-28, follow-up decisions on PR #77). It is the 4.1 title list with "prompt" narrowed to "prompt engineering" (in task text
   "prompt" usually means "timely") and three terms added (ChatGPT, natural language processing, computer vision). The rule is keywords only, with no
   LLM classifier, so it is deterministic. The list is stored in `config/p2_prereg.yaml` and frozen
   with the tag; flags are computed and their counts logged before any rating is read, and the list
   is never changed afterwards.
-- **θ with and without AI-mention statements.** **Primary: θ on all new statements** that meet the
-  sample rule, flagged or not, so the estimand stays the one planned. **Secondary: θ excluding
-  flagged statements:** flagged new statements are dropped with the two comparators drawn for
-  them, and any flagged comparator is dropped; nothing is redrawn. The secondary estimate separates
+- **θ with and without AI-mention statements.** **Primary: θ excluding flagged statements**, as
+  the approved text planned (statements naming AI are mechanically exposed): flagged new statements
+  are dropped with the two comparators drawn for them, and any flagged comparator is dropped;
+  nothing is redrawn. **Secondary: θ on all new statements** that meet the sample rule, flagged or
+  not (author decision 2026-10-28, follow-up decisions on PR #77). The comparison of the two separates
   new work *about* AI (Harris 2026: four-fifths of new duties in AI-using occupations are "work on
   AI itself", and a rater using the Eloundou rubric may score such statements as exposed for a
-  mechanical reason) from new work *beside* AI. It sits **outside the Holm family** of H1 and H2
+  mechanical reason) from new work *beside* AI. The secondary sits **outside the Holm family** of H1 and H2
   and outside the BH families (section 7). It is reported in full beside the primary (estimate,
   90% and 95% intervals, raw p, position relative to 0 and ±0.10, N), and it never replaces the
   primary or its label. Flagged new statements are also described on their own (count, mean rated
@@ -385,7 +387,8 @@ replication files, their licence is checked first and a row is added if none is 
 For each new task, two existing tasks of the same occupation, drawn at random (seed fixed in the
 config) from the statements of the release immediately before the update, stratified by Task Type
 (Core, Supplemental) in proportion to that release. Comparators are drawn from all existing
-statements; for the secondary θ, flagged comparators are dropped as in 4.2 (author decision
+statements; for the primary θ, flagged comparators are dropped as in 4.2; the secondary θ keeps
+them (author decision 2026-10-28, follow-up decisions on PR #77) (author decision
 2026-10-28, follow-up search).
 
 ### 4.4 Rating exposure of new work (the rater) [Q8]
@@ -478,7 +481,8 @@ technical vocabulary); the blinded author subsample and the second model bound t
 "work on AI itself", and that "Genuinely new tasks that are not about AI remain rare". If O\*NET's
 new statements follow, many name AI tools, and a rater using the Eloundou rubric may score them as
 exposed because they name the technology; that pushes θ toward 0 or above for a mechanical
-reason. The secondary θ without flagged statements (4.2) shows how much this matters. Harris also
+reason. The primary θ therefore excludes flagged statements, and the secondary θ on all new
+statements (4.2) shows how much this matters (author decision 2026-10-28, follow-up decisions on PR #77). Harris also
 finds that "Half of the new AI duties have no related task in their occupation's O\*NET list", so
 O\*NET under-records AI-related new work: θ describes new work as O\*NET records it, not all new
 work. **Comparison if θ ≈ 0:** Chen et al. (2026) find that the fall in the LLM exposure of posted
@@ -556,7 +560,7 @@ answers here, and the caveat is stated with every H4 result.
 - **Secondary families,** each Benjamini–Hochberg at 10%: H3, H4a, H4b (the software family, with
   its no-power statement, section 2); S1–S3; the exposure-measure comparison;
   S5 industries; heterogeneity.
-- **θ excluding AI-mention statements (4.2):** a secondary estimate of H2, outside the Holm family
+- **θ on all new statements, AI-mention statements included (4.2):** a secondary estimate of H2 (author decision 2026-10-28, follow-up decisions on PR #77), outside the Holm family
   and outside every BH family; no adjustment; reported in full beside the primary θ (author
   decision 2026-10-28, follow-up search).
 - **Repeated looks:** section 15.
@@ -785,7 +789,7 @@ data; the comparison table is filled after the run whatever it shows).
 |---|---|---|
 | Autor, Chin, Salomons and Seegmiller (2024) | New titles 1940–2018; augmentation innovations create new work, automation innovations erode it | *Not directly comparable* (different period, treatment from patents not LLM exposure). If generative AI acts mainly as augmentation in exposed occupations, H1 > 0 would agree with them; H1 ≤ 0 would differ, and we say which |
 | Marguerit (2025), "Augmenting or Automating Labor? The Effect of AI Development on New Work, Employment, and Wages", arXiv 2503.19159 | US 2015–2022, new job titles; augmentation AI raises new work in high-skill occupations, automation AI lowers it in low-skill ones; IV from AI development abroad | Closest on new titles and AI, but pre-ChatGPT and with an augmentation/automation split we lack (Q11). Agree if H1's heterogeneity (S8) shows more new titles in high-wage exposed occupations; we cannot test his low-skill automation channel |
-| Harris (2026), "The New Work of Generative AI", SSRN 7608062 (doi 10.2139/ssrn.7608062; read via its Crossref record, the deposit of 2026-10-22, which is the version cited; an earlier SSRN wording is unverified) | 18.6 million duty statements in US postings, 2019–2026; a duty is new if nothing in early-2019 postings is close; in the most AI-using third of occupations new duties rose from about 1 in 100 lines (2022) to nearly 5 (2026); four-fifths are about AI itself; half have no related O\*NET task | The nearest prior result for H1, from postings rather than worker reports. We expect to *agree in sign* for H1 if worker-reported titles follow postings, but our counts are of titles held, not duties advertised, and lag postings. Because four-fifths of his new duties are about AI itself, statements naming AI may be a large share of our new tasks, and a rater may score them as exposed because they name the technology, pushing θ toward 0 or above. θ on all new statements is primary; θ without AI-mention statements is the secondary estimate of 4.2 (author decision 2026-10-28, follow-up search). *Agree* if θ < 0 holds after that exclusion |
+| Harris (2026), "The New Work of Generative AI", SSRN 7608062 (doi 10.2139/ssrn.7608062; read via its Crossref record, the deposit of 2026-10-22, which is the version cited; an earlier SSRN wording is unverified) | 18.6 million duty statements in US postings, 2019–2026; a duty is new if nothing in early-2019 postings is close; in the most AI-using third of occupations new duties rose from about 1 in 100 lines (2022) to nearly 5 (2026); four-fifths are about AI itself; half have no related O\*NET task | The nearest prior result for H1, from postings rather than worker reports. We expect to *agree in sign* for H1 if worker-reported titles follow postings, but our counts are of titles held, not duties advertised, and lag postings. Because four-fifths of his new duties are about AI itself, statements naming AI may be a large share of our new tasks, and a rater may score them as exposed because they name the technology, pushing θ toward 0 or above. θ without AI-mention statements is primary, as approved, and θ on all new statements is the secondary estimate of 4.2 (author decision 2026-10-28, follow-up decisions on PR #77). *Agree* if θ < 0 holds after that exclusion |
 | Humlum and Vestergaard, NBER w33777 (revised March 2026 as "Still Waters, Rapid Currents: Early Labor Market Transformation under Generative AI"; earlier "Large Language Models, Small Labor Market Effects", BFI WP 2025-56) | Danish surveys linked to registers; the May 2025 version reports new job tasks for 8.4% of workers; the 2026 version reports 12% of users with new workloads (about 8 pp entirely new tasks) and roughly 18% of users performing new tasks where employers run chatbot initiatives (wording corrected (author decision 2026-10-28, prior-art audit)), 53–91% of new tasks tied to AI use, AI integration most common in IT support and software development | Survey shares of workers, not titles or task statements; *not comparable* in level. Their concentration of new AI-integration work in software leads us to expect H3 ≥ 0 if anything; a negative H3 would differ |
 | Acemoglu, Autor, Hazell and Restrepo (2022), *JOLE* 40(S1): S293–S340 (doi 10.1086/718327) | AI-exposed establishments post AI vacancies and cut non-AI hiring; no detectable occupation-level effect, 2010–2018 | Pre-generative; agree if our occupation-level estimates (H1, H4) are small relative to Δ |
 | Atalay, Phongthiengtham, Sotelo and Tannenbaum (2020), *AEJ: Applied* 12(2): 1–34 (doi 10.1257/app.20190070) | Task change in newspaper ads 1950–2000, much of it within titles | A caution for H1: new work can arrive inside existing titles, which title counts miss; S1 (tasks) is our partial answer |
@@ -893,7 +897,7 @@ recommended option):
 
 | # | Item | Decision | Where applied |
 |---|---|---|---|
-| D-2.1 | New task statements that mention AI, ML or LLM tools (Harris 2026) | A fixed keyword flag, frozen with the tag and applied before any rating is read; θ on all new statements primary; θ excluding flagged statements secondary, outside the Holm family, reported in full. This replaces the draft's exclusion of AI-tool statements from H2 | 0.1 step 6, 4.2, 4.3, 6.2, 7, 13, 16 |
+| D-2.1 | New task statements that mention AI, ML or LLM tools (Harris 2026) | A fixed keyword flag, frozen with the tag and applied before any rating is read; θ excluding flagged statements primary, as in the approved text; θ on all new statements secondary, outside the Holm family and all BH families, reported in full; the AI-mention list is the one list and replaces the earlier AI-tool rule (author decision 2026-10-28, follow-up decisions on PR #77) | 0.1 step 6, 4.2, 4.3, 6.2, 7, 13, 16 |
 | D-2.2 | H2 sample and release | New-task sample by named Domain Source: "Incumbent"; "Occupational Expert", "Analyst" (Task Statements from 30.1) and "AI/SME" (Emerging Tasks from 29.3) excluded and reported separately; last release fixed as 31.0; every Domain Source value tabulated by release, 2019–2026, at layout before any rating | 0.1 step 2, 4.2 |
 | D-2.3 | Novelty wording | H2 stays confirmatory and new; novelty sentence with Chen et al. (2026); Chen et al.'s flat within-occupation task mix pre-stated as the comparison if θ ≈ 0; Harris's "four-fifths" point under H2's threats; cite-only rows | 0.2, 4.1, 6.2, 16 |
 | D-2.4 | Crane and Soto for H4a | Cite-only, as the counterpart to Bessen; it is the "April 2026 Federal Reserve note on programming jobs" formerly listed as not verified | 16 |
