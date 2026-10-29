@@ -249,6 +249,17 @@ sources:
     licence: BLS data, public domain; FRED terms ask to cite the source
     redistribute: yes
 
+  census_pep_state_pop:
+    paper: p6
+    component: dryrun
+    description: Census Bureau Population Estimates Program, resident population by state (51 incl. DC), July 1 2019; used only as the state-size scale in the Paper 6 H3 dry-run simulation (a non-outcome proxy). The data API returned a "Missing Key" HTML page on 2026-10-28 (kept as pulled, unusable); the same estimates come from the public flat file below (no key, no account)
+    urls:
+      pep2019_state_pop.json: https://api.census.gov/data/2019/pep/population?get=NAME,POP&for=state:*
+      nst-est2019-alldata.csv: https://www2.census.gov/programs-surveys/popest/datasets/2010-2019/national/totals/nst-est2019-alldata.csv
+    version: PEP vintage 2019 (July 1, 2019 estimates)
+    licence: US government work (public domain)
+    redistribute: yes
+    caveat: Puerto Rico (state 72) is in the response and is dropped
   census_cps_jan2024_supp:
     paper: p3
     component: dws
