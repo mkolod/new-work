@@ -187,7 +187,7 @@ PARTS = list(SCENARIOS)
 for _p, _l in SCENARIOS.items():
     for _i, _s in enumerate(_l):
         _s["seed"] = [BASE_SEED, PARTS.index(_p), _i]      # numpy SeedSequence entropy
-REPS = {"h1": 500, "h2": 500, "h4": 500, "s5": 500}
+REPS = {"h1": 2000, "h2": 2000, "h4": 2000, "s5": 2000}   # author decision 2026-10-29 (PR #90)
 
 
 def scenario(part: str, name: str) -> dict:
@@ -439,12 +439,12 @@ def _js(x):
 
 # =========================================================================== summary
 
-CRITERIA = {   # DESIGN.md; section 13 numbers where the text gives them, proposals otherwise
+CRITERIA = {   # DESIGN.md; section 13 numbers, and those the author accepted 2026-10-29 (PR #90)
     "bias_mcse": 2.0,          # |bias| <= 2 Monte Carlo se ("within simulation error")
     "cover95": (0.93, 0.97),   # checks 1 and 3
     "size": (0.04, 0.06),      # checks 1 and 2 (randomisation tests at beta = 0)
-    "s5_cover95": (0.90, 0.98),  # check 5 (proposal)
-    "s5_agree": 0.80,          # check 5 (proposal): classification agrees with the planted truth
+    "s5_cover95": (0.90, 0.98),  # check 5
+    "s5_agree": 0.80,          # check 5: classification agrees with the planted truth
 }
 
 
@@ -494,7 +494,10 @@ def summarize_part(part: str, g: pd.DataFrame) -> dict:
                         "reject_ri": float(np.mean(g.p3_ri <= 0.05)),
                         "reject_ri_plus1": float(np.mean(g.p3_ri_plus1 <= 0.05)),
                         "nan_share": float(np.mean(~np.isfinite(g.b3))),
-                        "mean_n_separated": float(g.n_sep.mean())})
+                        "mean_n_separated": float(g.n_sep.mean()),
+                        "n_separated_min_median_max": [float(g.n_sep.min()),
+                                                       float(g.n_sep.median()),
+                                                       float(g.n_sep.max())]})
         if b1 == 0:
             sz = r["b1"]["reject_perm"]
             r["b1"].update({"size_perm": sz, "size_mcse": _mcse(sz, n),
@@ -570,7 +573,7 @@ def _shift_power(b0: np.ndarray, g: pd.DataFrame, part: str) -> dict:
 
 
 def _s5_truth(g: pd.DataFrame, brk: float) -> str:
-    """Check 5 (proposal): the classification under the planted truth, from the ES 3a(4) rule
+    """Check 5 (accepted 2026-10-29): the classification under the planted truth, from the ES 3a(4) rule
     applied to both branches centred at the planted break with their median 95% half-widths."""
     from ailabor.analysis import p2_estimators as est
     hw = {br: float(np.median((g[f"{br}_hi95"] - g[f"{br}_lo95"]) / 2)) for br in ("ts", "rw")}

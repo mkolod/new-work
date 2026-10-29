@@ -147,12 +147,13 @@ def covid_title(norm_title: str) -> bool:
 
 
 def flag_text(text: str) -> str:
-    """Section 4.2: lower case, punctuation stripped, "ai" and "ml" expanded as in 4.1."""
+    """Section 4.2 (amended 2026-10-29): lower case, punctuation stripped, "ai" expanded as in
+    4.1. "ml" is not expanded (it flagged "mL", millilitres)."""
     ab = config()["title_normaliser"]["abbreviations"]
     toks = re.sub(r"[^0-9a-z]+", " ", str(text).lower()).split()
     out = []
     for t in toks:
-        out.extend((ab[t] if t in ("ai", "ml") else t).split())
+        out.extend((ab[t] if t == "ai" else t).split())
     return " ".join(out)
 
 

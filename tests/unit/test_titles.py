@@ -39,15 +39,30 @@ def test_token_set_ratio_hand_values():
     assert f("abc", "xyz") == 0.0
 
 
-@pytest.mark.skipif(not T.HAVE_RAPIDFUZZ, reason="rapidfuzz not installed")
-def test_token_set_ratio_matches_rapidfuzz():  # pragma: no cover - needs rapidfuzz
+def test_token_set_ratio_matches_rapidfuzz():
+    """The pure-Python reference and rapidfuzz (installed 2026-10-29) agree: word strings, random
+    character strings, and processed task-like sentences."""
     from rapidfuzz import fuzz
+    assert T.HAVE_RAPIDFUZZ
     rng = np.random.default_rng(1)
-    words = ["data", "software", "engineer", "developer", "analyst", "nurse", "senior", "ai"]
-    for _ in range(500):
-        a = " ".join(rng.choice(words, rng.integers(1, 5)))
-        b = " ".join(rng.choice(words, rng.integers(1, 5)))
+    words = ["data", "software", "engineer", "developer", "analyst", "nurse", "senior", "ai",
+             "prepare", "reports", "for", "management", "budget"]
+    for _ in range(2000):
+        a = " ".join(rng.choice(words, rng.integers(0, 7)))
+        b = " ".join(rng.choice(words, rng.integers(0, 7)))
         assert T._token_set_ratio_py(a, b) == pytest.approx(fuzz.token_set_ratio(a, b))
+    for _ in range(2000):
+        a = "".join(rng.choice(list("abcd  "), rng.integers(0, 25)))
+        b = "".join(rng.choice(list("abcd  "), rng.integers(0, 25)))
+        assert T._token_set_ratio_py(a, b) == pytest.approx(fuzz.token_set_ratio(a, b))
+    pairs = [("Prepare budget reports for management.",
+              "Prepare budget reports for senior management."),
+             ("Audit vendor invoices for fraud.", "Prepare budget reports for management."),
+             ("Inspect welds with ultrasonic gauges.", "Weld metal parts.")]
+    for a, b in pairs:
+        pa, pb = T.default_process(a), T.default_process(b)
+        assert T._token_set_ratio_py(pa, pb) == pytest.approx(fuzz.token_set_ratio(pa, pb))
+        assert T.token_set_ratio(pa, pb) == pytest.approx(T._token_set_ratio_py(pa, pb))
 
 
 # --------------------------------------------------------------------------- normaliser
@@ -147,11 +162,24 @@ def test_acss_and_additions(index):
     ("Evaluate ChatGPT outputs for accuracy.", True),
     ("Apply natural language processing to records.", True),
     ("Train a neural network for defect detection.", True),
-    ("Train neural networks for defect detection.", False),          # plural: whole-word rule
-    ("Maintain ML pipelines.", True),                                # "ml" expanded
-    ("Measure mL of solution.", True),                               # documented false positive
-    ("Repair generators.", False),
+    ("Train neural networks for defect detection.", True),           # plural (amended list)
+    ("Fine-tune LLMs for customer support.", True),
+    ("Evaluate large language models for bias.", True),
+    ("Design chatbots for patient intake.", True),
+    ("Compare GPTs on coding tasks.", True),
+    ("Apply machine learning to sensor data.", True),
     ("Use generative design software.", True),
+    # negative cases
+    ("Maintain ML pipelines.", False),                               # "ml" no longer expanded
+    ("Measure 5 mL of solution.", False),                            # millilitres
+    ("Administer 10 ml doses.", False),
+    ("Repair generators.", False),
+    ("Install network cabling.", False),
+    ("Study neural pathways in patients.", False),
+    ("Train staff on model aircraft safety.", False),
+    ("Chat with clients about bots and robots.", False),
+    ("Explain the AIDS treatment plan.", False),                     # "aids" is not "ai"
+    ("Annotate data sheets.", False),
 ])
 def test_ai_mention(text, flag):
     assert T.ai_mention(text) is flag

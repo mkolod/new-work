@@ -19,7 +19,7 @@ reporting), `p2_secondary.py` (S1, S2, S4, S7, ν, heterogeneity, rater bookkeep
 summary), `config/p2_prereg.yaml` (lists and settings). Tests: `tests/unit/test_p2_titles.py`,
 `tests/unit/test_p2_dryrun.py`, `tests/estimators/test_p2_ppml_gradient.py`, `test_p2_randinf.py`,
 `test_p2_within_gap.py`, `test_p2_trend_extrap.py`, `test_p2_secondary.py`,
-`tests/crosscheck/test_p2_fixest.py`. 130 pass, 1 skipped (rapidfuzz not installed).
+`tests/crosscheck/test_p2_fixest.py`. 143 pass, none skipped (2026-10-29, core 16, after the author's decisions).
 
 ## 1. Compute rules (in code)
 
@@ -76,12 +76,12 @@ Random walk with drift 0.005, AR(1) differences (ρ = 0.3, sd 0.006). Planted le
 
 ## 3. Checks, statistics and pass criteria
 
-Numbers from section 13 where it gives them; **proposals** (marked) where it does not, for the
-author to confirm before the run. Monte Carlo standard errors (MCSE) are reported beside every rate.
+Numbers from section 13 where it gives them; where it does not, the build proposed criteria and
+the author accepted them on 2026-10-29 (PR #90; marked "accepted"). Monte Carlo standard errors (MCSE) are reported beside every rate.
 
 | Check (section 13) | Statistic | Pass criterion | Source |
 |---|---|---|---|
-| 1. H1/H3 PPML | bias of β̂<sub>1</sub>, β̂<sub>3</sub> | \|bias\| ≤ 2 MCSE of the mean | 13.1 ("within simulation error"); 2 MCSE is the proposal |
+| 1. H1/H3 PPML | bias of β̂<sub>1</sub>, β̂<sub>3</sub> | \|bias\| ≤ 2 MCSE of the mean | 13.1 ("within simulation error"); 2 MCSE accepted 2026-10-29 |
 | 1. | 95% coverage of β<sub>1</sub> (CR1 normal interval) and of β<sub>3</sub> (inverted randomisation interval) | 93–97% | 13.1 |
 | 1. | size at β = 0: H1 permutation test (999 draws), H3 placebo-set test | 4–6% | 13.1 |
 | 1. | MDE (80% power, 5%) from the mean se and from the MC sd; power at Δ from the planted scenarios | recorded | 13.1, 12 |
@@ -90,17 +90,18 @@ author to confirm before the run. Monte Carlo standard errors (MCSE) are reporte
 | 3. H2 | 95% coverage of κ·θ (CR3, t(G − 1)), primary and all-statement samples | 93–97% | 13.3 |
 | 3. | MDE in rated units and in true-label units (MDE/κ) | recorded | 13.3 |
 | 4. H4 | aggregated-unit code reproduces hand-computed group sums | exact (unit test) | 13.4 (passes) |
-| 4. | bias of β̂<sub>4</sub>; 95% coverage of the inverted interval | \|bias\| ≤ 2 MCSE; 93–97% (proposal: 13.4 gives no band) | proposal |
+| 4. | bias of β̂<sub>4</sub>; 95% coverage of the inverted interval | \|bias\| ≤ 2 MCSE; 93–97% | accepted 2026-10-29 (13.4 gives no band) |
 | 5. S5 | "does it matter" rule on constructed cases | exact (unit test) | 13.5 (passes) |
-| 5. | 95% coverage of the planted break by the branch matching the DGP | 90–98% (**proposal**) | proposal |
-| 5. | agreement of the classification with the planted truth (the rule applied to both branches centred at the planted break with their median half-widths) | ≥ 80% (**proposal**) | proposal: 13.5's "matches the planted truth" is not operational for a rule defined on sample intervals |
+| 5. | 95% coverage of the planted break by the branch matching the DGP | 90–98% | accepted 2026-10-29 |
+| 5. | agreement of the classification with the planted truth (the rule applied to both branches centred at the planted break with their median half-widths) | ≥ 80% | accepted 2026-10-29 (13.5's "matches the planted truth" made operational this way) |
 | 6. Text code | normaliser, matcher, task diff, AI-mention flag (including "prompt" as "timely") on synthetic text | exact recovery | 13.6 (passes: 60 unit cases) |
 | 7. Rater | determinism on rerun; validation of 4.4 | identical digests; statistics reported, no threshold | 13.7 (bookkeeping passes with a stand-in rater; the real rater is not built) |
 | 8. Shape check | full pipeline on the real files' shapes | runs | 13.8: needs the layout check; not run. `report` runs every estimator once on the simulated layout |
 
-**Size band and replications.** With 500 replications the MCSE of a 5% rejection rate is 0.97
-percentage points, so the 4–6% band is ±1 MCSE: an exactly sized test fails it about one time in
-three. The 93–97% coverage band is about ±2 MCSE. This is reported, not changed (question 1).
+**Size band and replications.** Replications were raised from 500 to 2,000 (author decision
+2026-10-29, PR #90; section 13.1 amended). The MCSE of a 5% rejection rate is then 0.49
+percentage points, so the 4–6% size band is about ±2 MCSE, and the 93–97% coverage band about ±4
+MCSE.
 
 ## 4. Scenarios, replications and seeds
 
@@ -109,7 +110,7 @@ SeedSequence entropy: base 20261029, part index, scenario index), one process pe
 seeds are fixed in code (H1 2, H2 3, H4 4). Δ: H1 and H3 log 1.25 = 0.2231, H2 0.10, H4a 0.05, H4b
 0.03, S5 0.05 (section 2).
 
-**H1** (36 scenarios, 500 replications each)
+**H1** (36 scenarios, 2,000 replications each)
 
 | Scenario | Seed (SeedSequence entropy) | Settings |
 |---|---|---|
@@ -150,7 +151,7 @@ seeds are fixed in code (H1 2, H2 3, H4 4). Δ: H1 and H3 log 1.25 = 0.2231, H2 
 | `h1_small_phi3_b3+1` | [20261029, 0, 34] | size=small, phi=3, beta1=0, beta3=1 |
 | `h1_small_phi3_b3-1` | [20261029, 0, 35] | size=small, phi=3, beta1=0, beta3=-1 |
 
-**H2** (42 scenarios, 500 replications each)
+**H2** (42 scenarios, 2,000 replications each)
 
 | Scenario | Seed (SeedSequence entropy) | Settings |
 |---|---|---|
@@ -197,7 +198,7 @@ seeds are fixed in code (H1 2, H2 3, H4 4). Δ: H1 and H3 log 1.25 = 0.2231, H2 
 | `h2_n100_k0.8_th+0.20` | [20261029, 1, 40] | n_new=100, kappa=0.8, theta_true=0.2 |
 | `h2_n100_k0.8_th-0.20` | [20261029, 1, 41] | n_new=100, kappa=0.8, theta_true=-0.2 |
 
-**H4** (20 scenarios, 500 replications each)
+**H4** (20 scenarios, 2,000 replications each)
 
 | Scenario | Seed (SeedSequence entropy) | Settings |
 |---|---|---|
@@ -222,7 +223,7 @@ seeds are fixed in code (H1 2, H2 3, H4 4). Δ: H1 and H3 log 1.25 = 0.2231, H2 
 | `h4_wage_sd0.1_b+2D` | [20261029, 2, 18] | outcome=wage, sd=0.1, beta4=0.06 |
 | `h4_wage_sd0.1_b-2D` | [20261029, 2, 19] | outcome=wage, sd=0.1, beta4=-0.06 |
 
-**S5** (10 scenarios, 500 replications each)
+**S5** (10 scenarios, 2,000 replications each)
 
 | Scenario | Seed (SeedSequence entropy) | Settings |
 |---|---|---|
@@ -239,8 +240,7 @@ seeds are fixed in code (H1 2, H2 3, H4 4). Δ: H1 and H3 log 1.25 = 0.2231, H2 
 
 ## 5. Choices the preregistration leaves open (made in the build; none changes a margin, estimator of record or decision rule)
 
-Each is logged in docs/decisions.md (2026-10-29) and needs the author's confirmation before the
-freeze.
+Each is logged in docs/decisions.md (2026-10-29); the author accepted them on 2026-10-29 (PR #90).
 
 1. **Fast form of the H1/H3 PPML.** With two samples, occupation-effect PPML equals a binomial logit
    of the later count on the occupation's total (Poisson–multinomial equivalence). The Monte Carlo
@@ -255,7 +255,8 @@ freeze.
    left out of the reference distribution and counted. In the large simulated layout this was
    about 460 of about 2,390 sets per replication in the timing runs (small occupations).
    Alternatives: count them as extreme (then the interval is infinite whenever more than 5% of sets
-   separate), or restrict donors by a minimum count (question 3).
+   separate), or restrict donors by a minimum count. **Accepted 2026-10-29:** left out, and the
+   count is reported per replication (column `n_sep`; min, median and max in the summary).
 4. **p-value of the placebo tests.** Section 6.3 says "the share of placebo |β<sub>3</sub>| at least
    as large"; that share is the p-value used for the label. The (1 + #)/(1 + N) version is recorded
    beside it.
@@ -276,8 +277,9 @@ freeze.
    differences over the forecast horizon plus the drift's estimation variance, normal critical
    values. The "does it matter" rule uses the 95% intervals.
 9. **Task-diff text processing:** rapidfuzz `default_process` (lower case, non-alphanumerics to
-   spaces) before token_set_ratio. rapidfuzz is not installed in the environment; a pure-Python
-   token_set_ratio with the same algorithm is used and tested on hand values (question 2).
+   spaces) before token_set_ratio. rapidfuzz 3.14.6 was added to the project on 2026-10-29
+   (author decision, PR #90; pyproject.toml, uv.lock, docs/uninstall.md) and is used; the
+   pure-Python port stays as the tested reference, and a test checks the two agree.
 10. **Comparators** are drawn per update without replacement within a Task Type stratum while it
     lasts (largest-remainder allocation of 2 × the new statements), then with replacement.
 11. **Modal label with three different labels** (no mode): the first prompt's label.
@@ -285,7 +287,7 @@ freeze.
     log of the occupation's December 2019 index titles as offset, robust se.
 13. **2009 allocation draws** are combined by Rubin's rules (mean; within plus (1 + 1/D) × between
     variance), then scaled to five years; the gate's p-value is normal.
-14. **Lists in config/p2_prereg.yaml marked DRAFT:** abbreviations beyond the seven in the text,
+14. **Lists in config/p2_prereg.yaml not given in the text** (accepted by the author 2026-10-29): abbreviations beyond the seven in the text,
     singular exceptions, the COVID keyword list, the comparator seed, and placeholders for codes
     the layout confirms.
 
@@ -356,14 +358,14 @@ replications per part in its costliest setting:
 
 | Part | Scenarios | Replications | Seconds per replication | Setup per scenario (s) | Core-hours |
 |---|---|---|---|---|---|
-| H1/H3 (large layout, φ = 3; includes 999 permutations, about 2,390 placebo fits, 50 allocation draws) | 36 | 500 | 0.311 | 0.27 | 1.56 |
-| H2 | 42 | 500 | 0.0004 | 0.00 | 0.002 |
-| H4 (2,000 placebo triples) | 20 | 500 | 0.010 | 0.70 | 0.032 |
-| S5 (fixed-b table built once per process, 0.5 s) | 10 | 500 | 0.0018 | 0.52 | 0.004 |
-| **Total** | 108 | 54,000 | | | **1.6** |
+| H1/H3 (large layout, φ = 3; includes 999 permutations, about 2,390 placebo fits, 50 allocation draws) | 36 | 2,000 | 0.317 | 0.27 | 6.35 |
+| H2 | 42 | 2,000 | 0.0004 | 0.00 | 0.009 |
+| H4 (2,000 placebo triples) | 20 | 2,000 | 0.010 | 0.70 | 0.117 |
+| S5 (fixed-b table built once per process, 0.5 s) | 10 | 2,000 | 0.0018 | 0.53 | 0.012 |
+| **Total** | 108 | 216,000 | | | **6.5** |
 
-**Projection for the full dry run:** about 1.6 core-hours; **about 16 minutes (0.27 h) wall on 6
-cores** (one process per scenario, longest first). **Peak memory:** 0.25 GB resident per process,
+**Projection for the full dry run (2,000 replications):** about 6.5 core-hours; **about 1.1 h wall
+on 6 cores** (one process per scenario, longest first). **Peak memory:** 0.25 GB resident per process,
 about 1.5 GB for six. The H1 figure assumes every H1 scenario costs as much as the large layout with
 φ = 3 (the small layout is cheaper), so it is an upper estimate. The real run on the real layout
 will differ with the number of occupations and placebo sets.
@@ -382,19 +384,16 @@ python -m ailabor.analysis.p2_dryrun summarize      # writes summary.json here
 Replications go to data/interim/p2/dryrun (not committed). `report` (one end-to-end pass, run
 once, `report_simulated.json`) and `time` were the only commands run.
 
-## 9. Questions for the author
+## 9. Author decisions on the build (2026-10-29, PR #90)
 
-1. **Size band versus replications.** 4–6% with 500 replications is ±1 MCSE; keep 500 and report the
-   MCSE, or raise replications (about 2,000 makes the band ±2 MCSE; the whole run would still be
-   about 6.4 core-hours)? Raising them changes section 13's number, so it is your call.
-2. **rapidfuzz.** The text names rapidfuzz `token_set_ratio`; it is not in the environment. Add it
-   as a dependency (needed for speed on the real files), or keep the tested pure-Python port?
-3. **Separated placebo sets** in H3 (and single occupations in S6): leave out and count (built), count
-   as extreme, or require a minimum number of new titles for donors?
-4. **AI-mention plurals.** The whole-word rule misses plurals ("neural networks", "LLMs", "chatbots",
-   "large language models") and flags "mL" (millilitres) via the "ml" expansion. The list is frozen
-   with the tag, so any change must come before the freeze.
-5. **Proposed criteria** for checks 1 (bias as 2 MCSE), 4 (coverage band) and 5 (coverage of the
-   matching branch 90–98%; agreement with the planted truth ≥ 80%, and the definition of that truth).
-6. **DRAFT lists** in config/p2_prereg.yaml (abbreviations, singular exceptions, COVID keywords, the
-   comparator seed) and the S5 pretest combination rule.
+1. Replications raised to 2,000 (section 13.1 amended; timing above).
+2. rapidfuzz added to the project; the pure-Python port stays the tested reference.
+3. Separated H3 placebo sets are left out and counted per replication.
+4. AI-mention list fixed before the freeze: plurals added (LLMs, large language models, GPTs,
+   chatbots, neural networks) and the "ml" expansion dropped (it flagged "mL"); old and new lists in
+   docs/decisions.md; section 4.2 and config/p2_prereg.yaml amended; unit tests include negative
+   cases.
+5. Proposed pass criteria accepted (section 3).
+6. The config entries not given in the text, and the S5 rule combining ADF and KPSS, accepted.
+
+No questions remain.
