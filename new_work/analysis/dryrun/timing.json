@@ -1,0 +1,47 @@
+{
+ "parts": {
+  "h1": {
+   "scenario": "h1_large_phi3_b1+0D",
+   "setup_s": 0.27,
+   "per_rep_s": 0.3114,
+   "scenarios": 36,
+   "reps": 500,
+   "core_hours": 1.56,
+   "peak_rss_gb_so_far": 0.25
+  },
+  "h2": {
+   "scenario": "h2_n300_k0.6_th+0.10",
+   "setup_s": 0.0,
+   "per_rep_s": 0.0004,
+   "scenarios": 42,
+   "reps": 500,
+   "core_hours": 0.002,
+   "peak_rss_gb_so_far": 0.25
+  },
+  "h4": {
+   "scenario": "h4_emp_sd0.1_b+0D",
+   "setup_s": 0.7,
+   "per_rep_s": 0.01,
+   "scenarios": 20,
+   "reps": 500,
+   "core_hours": 0.032,
+   "peak_rss_gb_so_far": 0.25
+  },
+  "s5": {
+   "scenario": "s5_rw_b+0D",
+   "setup_s": 0.52,
+   "per_rep_s": 0.0018,
+   "scenarios": 10,
+   "reps": 500,
+   "core_hours": 0.004,
+   "peak_rss_gb_so_far": 0.25
+  }
+ },
+ "projection": {
+  "core_hours_total": 1.6,
+  "wall_hours_6_cores": 0.27,
+  "peak_rss_gb_one_process": 0.25,
+  "peak_rss_gb_6_processes": 1.47,
+  "reps_timed": 10
+ }
+}
