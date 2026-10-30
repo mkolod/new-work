@@ -390,7 +390,8 @@ once, `report_simulated.json`) and `time` were the only commands run.
 2. rapidfuzz added to the project; the pure-Python port stays the tested reference.
 3. Separated H3 placebo sets are left out and counted per replication.
 4. AI-mention list fixed before the freeze: plurals added (LLMs, large language models, GPTs,
-   chatbots, neural networks) and the "ml" expansion dropped (it flagged "mL"); old and new lists in
+   chatbots, neural networks); "ML" flagged only as an uppercase whole word (never "mL"/"ml",
+   millilitres; a correction the same day to a first fix that dropped "ML" too); old and new lists in
    docs/decisions.md; section 4.2 and config/p2_prereg.yaml amended; unit tests include negative
    cases.
 5. Proposed pass criteria accepted (section 3).

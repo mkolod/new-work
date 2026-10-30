@@ -169,10 +169,14 @@ def test_acss_and_additions(index):
     ("Compare GPTs on coding tasks.", True),
     ("Apply machine learning to sensor data.", True),
     ("Use generative design software.", True),
+    ("Maintain ML pipelines.", True),                                # uppercase ML only
+    ("Deploy models (ML/AI) to production.", True),
+    ("Record ML-based volumes in mL.", True),                        # "ML" whole word present
     # negative cases
-    ("Maintain ML pipelines.", False),                               # "ml" no longer expanded
     ("Measure 5 mL of solution.", False),                            # millilitres
     ("Administer 10 ml doses.", False),
+    ("Fill a 5 mL syringe.", False),
+    ("Check the HTML template.", False),                             # ML inside a word
     ("Repair generators.", False),
     ("Install network cabling.", False),
     ("Study neural pathways in patients.", False),

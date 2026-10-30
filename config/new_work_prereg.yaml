@@ -69,12 +69,14 @@ ai_title_keywords: [artificial intelligence, machine learning, deep learning, ll
                     data annotation, model training, mlops]
 
 # Section 4.2, the AI-mention flag for task statements (D-2.1), as amended 2026-10-29 (author
-# decision on PR #90): plurals added; only "ai" is expanded (the "ml" expansion flagged "mL").
+# decision on PR #90): plurals added; only "ai" is expanded; "ML" is flagged only as an uppercase
+# whole word (never "mL" or "ml", millilitres).
 ai_mention_keywords: [artificial intelligence, machine learning, deep learning, llm, llms,
                       large language model, large language models, generative, gpt, gpts,
                       chatgpt, chatbot, chatbots, neural network, neural networks,
                       natural language processing, computer vision, prompt engineering,
                       data annotation, model training, mlops]
+ai_mention_case_sensitive: [ML]   # matched in the original text, case-sensitive, whole word
 
 # Section 6.5, robustness 4: "a fixed COVID keyword list" (the text gives none; accepted
 # by the author 2026-10-29).

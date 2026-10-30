@@ -158,8 +158,15 @@ def flag_text(text: str) -> str:
 
 
 def ai_mention(statement: str) -> bool:
-    """Section 4.2: the AI-mention flag (D-2.1), whole words or phrases only; deterministic."""
-    return bool(_phrase_regex(config()["ai_mention_keywords"]).search(flag_text(statement)))
+    """Section 4.2: the AI-mention flag (D-2.1), whole words or phrases only; deterministic. The
+    case-sensitive terms (only "ML", machine learning) are matched as whole words in the original
+    text, so "mL" and "ml" (millilitres) are never flagged (author decision 2026-10-29)."""
+    if _phrase_regex(config()["ai_mention_keywords"]).search(flag_text(statement)):
+        return True
+    for w in config().get("ai_mention_case_sensitive") or []:
+        if re.search(rf"(?<![0-9A-Za-z]){re.escape(w)}(?![0-9A-Za-z])", str(statement)):
+            return True
+    return False
 
 
 class TitleIndex:

@@ -352,9 +352,10 @@ replication files, their licence is checked first and a row is added if none is 
   contains any of these whole words or phrases: artificial intelligence, machine learning, deep
   learning, LLM, LLMs, large language model, large language models, generative, GPT, GPTs,
   ChatGPT, chatbot, chatbots, neural network, neural networks, natural language processing,
-  computer vision, prompt engineering, data annotation, model training, MLOps (plurals added and
-  the "ml" expansion dropped, since it flagged "mL" for millilitres; text fix before the freeze,
-  author decision 2026-10-29 on PR #90). **This is the one list for AI statements in H2:** it replaces the earlier AI-tool rule
+  computer vision, prompt engineering, data annotation, model training, MLOps; and "ML" (machine
+  learning) only as an uppercase whole word in the original text, so "mL" and "ml" (millilitres)
+  are never flagged (plurals added and the lower-case "ml" expansion replaced by the uppercase
+  rule; text fix before the freeze, author decisions 2026-10-29 on PR #90). **This is the one list for AI statements in H2:** it replaces the earlier AI-tool rule
   (the 4.1 list applied to task text) (author decision 2026-10-28, follow-up decisions on PR #77). It is the 4.1 title list with "prompt" narrowed to "prompt engineering" (in task text
   "prompt" usually means "timely") and three terms added (ChatGPT, natural language processing, computer vision). The rule is keywords only, with no
   LLM classifier, so it is deterministic. The list is stored in `config/p2_prereg.yaml` and frozen
