@@ -19,7 +19,7 @@ reporting), `p2_secondary.py` (S1, S2, S4, S7, ν, heterogeneity, rater bookkeep
 summary), `config/p2_prereg.yaml` (lists and settings). Tests: `tests/unit/test_p2_titles.py`,
 `tests/unit/test_p2_dryrun.py`, `tests/estimators/test_p2_ppml_gradient.py`, `test_p2_randinf.py`,
 `test_p2_within_gap.py`, `test_p2_trend_extrap.py`, `test_p2_secondary.py`,
-`tests/crosscheck/test_p2_fixest.py`. 143 pass, none skipped (2026-10-29, core 16, after the author's decisions).
+`tests/crosscheck/test_p2_fixest.py`. 147 pass, none skipped (2026-10-29, core 16, after the author's decisions and the rebase onto main).
 
 ## 1. Compute rules (in code)
 
