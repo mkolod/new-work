@@ -456,6 +456,16 @@ sources:
     version: file current on the pull date (not vintaged by the Board; each pull archived by sha256)
     licence: public domain ("Unless otherwise indicated, information on Board's website is in the public domain", federalreserve.gov/disclaimer.htm); cite the Board and Favara et al. (2016)
     redistribute: attribution
+  fed_ebp_wayback:
+    paper: p12
+    component: EXPLORATORY check of the EBP look-ahead (post-freeze, author decision 2026-10-30)
+    description: Internet Archive Wayback Machine captures of the Board's ebp_csv.csv (current address and the 2016 address under econresdata/), status 200, de-duplicated by payload digest, downloaded unmodified (id_ replay) and SHA-1 checked; plus the two CDX listings
+    urls:
+      cdx: https://web.archive.org/cdx/search/cdx
+      replay: https://web.archive.org/web/<timestamp>id_/<original>
+    version: 35 captures 2017-01-01 to 2026-08-15, pulled 2026-10-30 (ailabor.ingest.p12_wayback)
+    licence: Board content public domain (as fed_ebp); Internet Archive terms of use for access
+    redistribute: attribution
   french_p12:
     paper: p12
     component: AI portfolio (Chips + Hardw + Softw), tau_B and the crash hazard B1, the run-up R_AI (sections 3.3, 4.4, 4.7)
