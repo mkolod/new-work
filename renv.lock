@@ -5928,6 +5928,42 @@
       "Maintainer": "Hadley Wickham <hadley@posit.co>",
       "Repository": "CRAN"
     },
+    "momentfit": {
+      "Package": "momentfit",
+      "Version": "1.0",
+      "Source": "Repository",
+      "Priority": null,
+      "Depends": [
+        "R (>= 3.5)",
+        "sandwich"
+      ],
+      "Imports": [
+        "stats",
+        "methods",
+        "parallel"
+      ],
+      "LinkingTo": [
+        null
+      ],
+      "Suggests": [
+        "lmtest",
+        "knitr",
+        "texreg",
+        "rmarkdown",
+        "ivmodel",
+        "nloptr"
+      ],
+      "Enhances": [
+        null
+      ],
+      "License": "GPL (>= 2)",
+      "License_is_FOSS": null,
+      "License_restricts_use": null,
+      "OS_type": null,
+      "NeedsCompilation": "yes",
+      "Repository": "CRAN",
+      "Type": "source"
+    },
     "msm": {
       "Package": "msm",
       "Version": "1.8.2",
