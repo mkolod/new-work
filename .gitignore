@@ -27,3 +27,6 @@ logs/
 .venv-frbus/
 models/frbus/*
 !models/frbus/requirements.txt
+
+# Paper PDFs are rendered to ~/ai-labor-papers, never committed
+papers/*/paper/*.pdf
