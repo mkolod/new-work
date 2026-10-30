@@ -400,6 +400,10 @@ sources:
   # FRED/ALFRED cut-off (real-time date) 2026-10-26. Loaders: ailabor.analysis.p12_load.
   # JST R6 (jst_macrohistory) and the Z.1 release of 2026-09-11 (fed_z1) are the Paper 11 pulls
   # of 2026-10-26, reused unchanged.
+  # Tag-date re-pull (O4; freeze prep, 2026-10-29): every Paper 12 source below, and JST R6 and the
+  # Z.1 release (Paper 11 entries, same URLs), pulled again into data/raw/<source>/2026-10-29/ with
+  # a README per folder; FRED/ALFRED real-time date 2026-10-29. The 2026-10-26 and 2026-10-27
+  # folders are kept unchanged.
   nber_chronology:
     paper: p12
     component: tau_R and the at-risk sets (section 3.1)
@@ -418,8 +422,8 @@ sources:
     component: term spread S (section 3.2, P4)
     description: 10-year Treasury constant maturity (GS10, monthly from 1953-04) and 3-month Treasury bill, secondary market, discount basis (TB3MS, monthly from 1934-01), via FRED/ALFRED as published on the cut-off date; not revised
     fred_ids: [GS10, TB3MS]
-    realtime: "2026-10-26"
-    version: ALFRED vintage 2026-10-26 (realtime_start = realtime_end); one JSON per series
+    realtime: "2026-10-29"
+    version: ALFRED vintage 2026-10-29 (tag-date re-pull; 2026-10-26 before) (realtime_start = realtime_end); one JSON per series
     licence: Federal Reserve Board H.15 data, US government work; FRED terms (cite the source; API notice "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.")
     redistribute: attribution
   alfred_p12_unrate:
@@ -428,8 +432,8 @@ sources:
     description: civilian unemployment rate (UNRATE, BLS, monthly, SA), every ALFRED vintage from the first (1960-03-15) to the cut-off, as real-time periods (output_type 1, paged), and the list of vintage dates
     fred_ids: [UNRATE]
     realtime_start: "1776-07-04"
-    realtime_end: "2026-10-26"
-    version: all vintages with realtime_start <= 2026-10-26; JSON pages UNRATE_p<k>.json and UNRATE_vintagedates.json
+    realtime_end: "2026-10-29"
+    version: all vintages with realtime_start <= 2026-10-29 (tag-date re-pull; 2026-10-26 before); JSON pages UNRATE_p<k>.json and UNRATE_vintagedates.json
     licence: BLS data, US government work; FRED terms as above
     redistribute: attribution
   alfred_p12_gdp_release:
@@ -438,8 +442,8 @@ sources:
     description: GDP (BEA, quarterly) initial releases (ALFRED output_type 4, the first published value of each quarter with its release date) and the list of GDP vintage dates; only the dates are used (the advance-release day of each quarter since the first GDP vintage, 1991-12-04)
     fred_ids: [GDP]
     realtime_start: "1776-07-04"
-    realtime_end: "2026-10-26"
-    version: ALFRED, real-time window to 2026-10-26; GDP_initial.json and GDP_vintagedates.json
+    realtime_end: "2026-10-29"
+    version: ALFRED, real-time window to 2026-10-29 (tag-date re-pull; 2026-10-26 before); GDP_initial.json and GDP_vintagedates.json
     licence: BEA data, US government work; FRED terms as above
     redistribute: yes
   fed_ebp:
