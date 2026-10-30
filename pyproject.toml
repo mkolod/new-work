@@ -40,6 +40,7 @@ dependencies = [
   # outputs
   "matplotlib>=3.9",
   "xlrd>=2.0.2",
+  "rapidfuzz>=3.14.6",
 ]
 
 [project.optional-dependencies]

@@ -348,11 +348,14 @@ replication files, their licence is checked first and a row is added if none is 
   incumbent-sourced (dated and tagged by O\*NET, but small: 328 rows in 30.3 per DI, 338 in 31.0
   per its data dictionary).
 - **AI-mention flag (fixed at the freeze, before any rating is read).** A task statement is
-  flagged if its text, lower-cased with punctuation stripped and "ai" and "ml" expanded as in 4.1,
+  flagged if its text, lower-cased with punctuation stripped and "ai" expanded as in 4.1,
   contains any of these whole words or phrases: artificial intelligence, machine learning, deep
-  learning, LLM, large language model, generative, GPT, ChatGPT, chatbot, neural network, natural
-  language processing, computer vision, prompt engineering, data annotation, model training,
-  MLOps. **This is the one list for AI statements in H2:** it replaces the earlier AI-tool rule
+  learning, LLM, LLMs, large language model, large language models, generative, GPT, GPTs,
+  ChatGPT, chatbot, chatbots, neural network, neural networks, natural language processing,
+  computer vision, prompt engineering, data annotation, model training, MLOps; and "ML" (machine
+  learning) only as an uppercase whole word in the original text, so "mL" and "ml" (millilitres)
+  are never flagged (plurals added and the lower-case "ml" expansion replaced by the uppercase
+  rule; text fix before the freeze, author decisions 2026-10-29 on PR #90). **This is the one list for AI statements in H2:** it replaces the earlier AI-tool rule
   (the 4.1 list applied to task text) (author decision 2026-10-28, follow-up decisions on PR #77). It is the 4.1 title list with "prompt" narrowed to "prompt engineering" (in task text
   "prompt" usually means "timely") and three terms added (ChatGPT, natural language processing, computer vision). The rule is keywords only, with no
   LLM classifier, so it is deterministic. The list is stored in `config/p2_prereg.yaml` and frozen
@@ -682,7 +685,8 @@ fixed now.
 
 1. **H1/H3 PPML.** Counts simulated (negative binomial, φ ∈ {1, 3}) on the real occupation list
    and the real n<sub>o,t</sub>, with β<sub>1</sub> ∈ {0, ±Δ, ±2Δ} and β<sub>3</sub> ∈ {0, ±Δ,
-   ±1}; 500 replications. Pass: bias within simulation error; 95% interval coverage 93–97%;
+   ±1}; 2,000 replications (raised from 500 so that the 4–6% size band is about ±2 Monte Carlo
+   standard errors; author decision 2026-10-29 on PR #90). Pass: bias within simulation error; 95% interval coverage 93–97%;
    randomisation test size 4–6% at β = 0. MDE and power at Δ recorded (section 12).
 2. **H3/H4 randomisation inference.** Size 4–6% under no effect; power curve over β.
 3. **H2.** Ratings simulated with occupation clustering, rater noise (κ 0.4–0.8) and known θ ∈ {0,

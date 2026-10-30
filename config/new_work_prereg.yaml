@@ -1,0 +1,116 @@
+# Paper 2 (preregistration/p2_new_work.md): fixed lists and settings used by the analysis code.
+# Built 2026-10-29 for the dry run (section 13) on simulated data only. Lists marked "from the
+# preregistration" are copied from the approved text; the others were not given in the text and
+# were accepted by the author on 2026-10-29 (PR #90). Placeholders marked [layout] are filled at
+# the layout check, before the freeze.
+
+title_normaliser:
+  # Section 4.1, from the preregistration ("sr -> senior, mgr -> manager, eng -> engineer,
+  # dev -> developer, qa -> quality assurance, ml -> machine learning, ai -> artificial
+  # intelligence, ..."). Entries after the first seven were accepted by the author 2026-10-29 (the text ends with "...").
+  abbreviations:
+    sr: senior
+    mgr: manager
+    eng: engineer
+    dev: developer
+    qa: quality assurance
+    ml: machine learning
+    ai: artificial intelligence
+    jr: junior
+    asst: assistant
+    assoc: associate
+    admin: administrator
+    tech: technician
+    rep: representative
+    supv: supervisor
+    coord: coordinator
+    dir: director
+    exec: executive
+    mgmt: management
+    svc: service
+    svcs: services
+    acct: accountant
+  # Section 4.1, from the preregistration.
+  drop_words: [senior, junior, lead, principal, staff, associate, trainee,
+               i, ii, iii, iv, "1", "2", "3", "4"]
+  # Location or employer names "where the index convention drops them": [layout], empty until
+  # the layout check shows the index convention.
+  drop_names: []
+  # Last words that are not plurals (left unchanged by the singulariser); accepted 2026-10-29.
+  singular_exceptions: [sales, news, series, species, analysis, basis, chassis, physics,
+                        mathematics, economics, statistics, logistics, electronics, ethics,
+                        aerobics, athletics, graphics, robotics, genetics, diagnostics, status,
+                        bus, census, campus, us, gas, glass, press, class, boss, express, process,
+                        business, address, dress, stress, access, success, linguistics,
+                        operations, arts, works, affairs, relations, communications, services,
+                        systems]
+
+title_matching:
+  fuzzy_threshold: 90          # 4.1 (a): token_set_ratio >= 90 counts as a match
+  # 4.1 (d): Autor-Chin-Salomons-Seegmiller threshold 0.5 on their scale; the rapidfuzz
+  # equivalent is fixed at the layout check, before outcomes. Placeholder until then.
+  acss_threshold: null
+
+task_diff:
+  threshold: 80                # 4.2 [Q9]: new if max token_set_ratio to the previous release < 80
+  domain_source_primary: [Incumbent]
+  # 4.2: excluded from H2, reported separately (any other non-incumbent value found at layout is
+  # added before the freeze)
+  domain_source_excluded: [Occupational Expert, Analyst, AI/SME]
+  pre_window: ["2016-01", "2022-11"]
+  post_window_start: "2023-01"
+  excluded_month: "2022-12"
+  last_release: "31.0"
+
+# Section 4.1, AI-related titles (S2), from the preregistration; whole words after normalisation
+# (so "ai" and "ml" are already expanded).
+ai_title_keywords: [artificial intelligence, machine learning, deep learning, llm,
+                    large language model, prompt, generative, gpt, chatbot, neural network,
+                    data annotation, model training, mlops]
+
+# Section 4.2, the AI-mention flag for task statements (D-2.1), as amended 2026-10-29 (author
+# decision on PR #90): plurals added; only "ai" is expanded; "ML" is flagged only as an uppercase
+# whole word (never "mL" or "ml", millilitres).
+ai_mention_keywords: [artificial intelligence, machine learning, deep learning, llm, llms,
+                      large language model, large language models, generative, gpt, gpts,
+                      chatgpt, chatbot, chatbots, neural network, neural networks,
+                      natural language processing, computer vision, prompt engineering,
+                      data annotation, model training, mlops]
+ai_mention_case_sensitive: [ML]   # matched in the original text, case-sensitive, whole word
+
+# Section 6.5, robustness 4: "a fixed COVID keyword list" (the text gives none; accepted
+# by the author 2026-10-29).
+covid_keywords: [covid, covid 19, coronavirus, pandemic, contact tracer, contact tracing,
+                 vaccinator, vaccine clinic, temperature screener, temperature checker,
+                 health screener, covid tester, social distancing, quarantine]
+
+comparator:
+  per_new_task: 2              # 4.3
+  seed: 20261102               # "seed fixed in the config" (accepted 2026-10-29)
+
+margins:                       # Section 2, decided 2026-10-28 [Q4]
+  h1: 0.22314355131420976      # log 1.25
+  h2: 0.10
+  h3: 0.22314355131420976
+  h4a: 0.05
+  h4b: 0.03
+  s5_emp: 0.05
+  s5_wage: 0.03
+
+inference:
+  alpha: 0.05
+  bh_q: 0.10
+  h1_permutations: 999         # 7
+  h3_random_sets: 2000         # 6.3 [Q6]
+  h4_random_sets: 2000         # 6.4 gives no number; H3's 2,000 (accepted 2026-10-29)
+  h4_min_employment: 50000     # 6.4 [Q6]
+  rr_mbar: [1.0, 0.5, 2.0]     # 8: M-bar = 1 primary, 0.5 and 2 reported
+  allocation_draws: 50         # 8
+  s5_bandwidth_coef: 1.3       # 10.5: S = 1.3 sqrt(T)
+
+# Software and related Census codes (6.3) [layout: confirm codes]
+groups:
+  software_census: ["1010", "1021", "1022"]
+  data_scientists_census: ["1220"]
+  research_scientists_census: ["1005"]   # [layout] placeholder, not given in the text
+  software_soc: ["15-1251", "15-1252", "15-1253"]
