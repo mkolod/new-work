@@ -271,8 +271,9 @@ robustness:
   aei_success:                       # check 16
     release: "2026-02-05"
     release_checks: ["2025-08-04", "2025-11-13"]
-    # theta of the model whose traffic the AEI release mostly reflects. PROPOSED (the AEI 1P API
-    # release of 2026-02 does not say which Claude model); the author confirms before the freeze.
+    # theta of the model whose traffic the AEI release mostly reflects (the AEI 1P API release of
+    # 2026-02 does not say which Claude model). Author confirmed 2026-11-01 (PR #125 comment,
+    # check-16 decision): claude-sonnet-4-5-20250929 is the central reference model.
     reference_theta_model_id: claude-sonnet-4-5-20250929
   lab_origin:                        # check 17: panel provider spellings -> group
     min_months: 12
