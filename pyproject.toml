@@ -41,6 +41,7 @@ dependencies = [
   "matplotlib>=3.9",
   "xlrd>=2.0.2",
   "rapidfuzz>=3.14.6",
+  "sequence-jacobian==1.0.0",
 ]
 
 [project.optional-dependencies]
