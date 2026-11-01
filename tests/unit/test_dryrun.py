@@ -10,6 +10,12 @@ from ailabor.analysis import p2_dryrun as dr
 
 warnings.filterwarnings("ignore")
 
+# mc() calls the author's memory guard (mem_check) before every replication and stops below
+# MIN_MEM_GB of MemAvailable; a machine with less memory (a 16 GB CI runner) cannot run it
+needs_mem = pytest.mark.skipif(
+    dr.mem_available_gb() < dr.MIN_MEM_GB,
+    reason=f"MemAvailable below the p2 dry-run guard's {dr.MIN_MEM_GB:.0f} GB")
+
 
 def test_scenarios_and_seeds_unique():
     names = [s["name"] for p in dr.SCENARIOS.values() for s in p]
@@ -36,6 +42,7 @@ def test_guard_refuses_too_few_idle(monkeypatch):
         dr.check_compute(dr.CORE)
 
 
+@needs_mem
 @pytest.mark.parametrize("part,name", [("h1", "h1_small_phi1_b1+0D"),
                                        ("h2", "h2_n100_k0.4_th-0.20"),
                                        ("h4", "h4_wage_sd0.05_b+0D"),
@@ -50,6 +57,7 @@ def test_mc_and_summarize(tmp_path, monkeypatch, part, name):
     assert (tmp_path / "rep" / "summary.json").exists()
 
 
+@needs_mem
 def test_mc_is_reproducible(tmp_path, monkeypatch):
     import pandas as pd
     monkeypatch.setattr(dr, "LOGS", tmp_path / "logs")
