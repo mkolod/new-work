@@ -11,7 +11,7 @@ from ailabor.analysis import p2_dryrun as dr
 warnings.filterwarnings("ignore")
 
 # mc() calls the author's memory guard (mem_check) before every replication and stops below
-# MIN_MEM_GB of MemAvailable; a machine with less memory (a 16 GB CI runner) cannot run it
+# MIN_MEM_GB of MemAvailable; a machine with less memory (a GitHub-hosted runner) cannot run it
 needs_mem = pytest.mark.skipif(
     dr.mem_available_gb() < dr.MIN_MEM_GB,
     reason=f"MemAvailable below the p2 dry-run guard's {dr.MIN_MEM_GB:.0f} GB")
