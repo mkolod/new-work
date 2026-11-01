@@ -63,6 +63,30 @@ def wide_counts(df: pd.DataFrame, t0: int, t1: int) -> pd.DataFrame:
     return out
 
 
+def _binom_ll(K: np.ndarray, k1: np.ndarray, eta: np.ndarray) -> np.ndarray:
+    """Binomial-logit log likelihood (up to a constant), summed over the last axis."""
+    return np.sum(k1 * eta - K * np.logaddexp(0.0, eta), axis=-1)
+
+
+def _halve(ll, b: np.ndarray, step: np.ndarray, max_halvings: int = 50) -> np.ndarray:
+    """Step-halving safeguard for Newton on the concave binomial-logit likelihood (bug fix
+    2026-10-31, docs/decisions.md): a full Newton step is kept whenever it does not lower the
+    log likelihood (beyond rounding), so every fit that converged before follows the same
+    iterates; only steps that would lower it (undamped Newton overshooting and diverging, as for
+    a one-occupation placebo set with an extreme offset) are halved until it does not.
+    b, step: (B, p); ll maps (B, p) coefficients to (B,) log likelihoods."""
+    l0 = ll(b)
+    tol = 1e-9 * (1.0 + np.abs(l0))
+    step = step.copy()
+    for _ in range(max_halvings):
+        l1 = ll(b + step)
+        bad = ~(l1 >= l0 - tol)
+        if not bad.any():
+            break
+        step[bad] *= 0.5
+    return step
+
+
 def binom_fit(K: np.ndarray, k1: np.ndarray, off: np.ndarray, X: np.ndarray,
               tol: float = 1e-12, maxit: int = 100) -> dict:
     """Conditional (binomial-logit) form of two-sample occupation-effect PPML. K = k0 + k1 > 0,
@@ -78,6 +102,7 @@ def binom_fit(K: np.ndarray, k1: np.ndarray, off: np.ndarray, X: np.ndarray,
         g = Z.T @ (k1 - K * p)
         H = (Z * (K * p * (1 - p))[:, None]).T @ Z
         step = np.linalg.solve(H, g)
+        step = _halve(lambda bb: _binom_ll(K, k1, off + bb @ Z.T), b[None], step[None])[0]
         b = b + step
         if np.max(np.abs(step)) < tol:
             break
@@ -115,6 +140,7 @@ def binom_fit_batch(K: np.ndarray, k1: np.ndarray, off: np.ndarray, X: np.ndarra
         w = K * pr * (1 - pr)
         H = np.einsum("bgp,bg,bgq->bpq", Z, w, Z)
         step = np.linalg.solve(H, g[..., None])[..., 0]
+        step = _halve(lambda bb: _binom_ll(K, k1, off + np.einsum("bgp,bp->bg", Z, bb)), b, step)
         b = b + step
         if np.max(np.abs(step)) < tol:
             break

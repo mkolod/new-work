@@ -157,3 +157,21 @@ def test_standardise_weighted():
     z = est.standardise(e, w)
     assert np.average(z, weights=w) == pytest.approx(0, abs=1e-12)
     assert np.average(z ** 2, weights=w) == pytest.approx(1)
+
+
+def test_newton_safeguard_one_member_set_extreme_offset():
+    """Bug fix 2026-10-31 (docs/decisions.md): undamped Newton diverged (singular Hessian) for a
+    one-occupation placebo set whose offset is far from the rest, although the MLE is finite (the
+    set's fitted share equals k1 / K). With step-halving both fits reach it."""
+    from scipy.special import expit
+    rng = np.random.default_rng(0)
+    G = 50
+    K = rng.integers(5, 60, G).astype(float)
+    k1 = np.round(K * 0.5)
+    off = rng.normal(0, 0.3, G)
+    x = np.zeros(G)
+    x[0], K[0], k1[0], off[0] = 1.0, 4.0, 1.0, 3.0
+    b = est.binom_fit_batch(K, k1, off, x[:, None])[0]
+    assert abs(expit(off[0] + b[0] + b[1]) - 0.25) < 1e-10
+    one = est.binom_fit(K, k1, off, x[:, None])["coef"]
+    assert np.allclose(one, b, atol=1e-8)

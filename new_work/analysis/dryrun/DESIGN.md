@@ -1,4 +1,4 @@
-# Paper 2 dry run: design note (built and timed, not run)
+# Paper 2 dry run: design note (built and timed; full run 2026-10-31, results in RESULTS.md)
 
 Preregistration section 13 (preregistration/p2_new_work.md). Written 2026-10-29 with the code, before
 any full Monte Carlo run. **Status: BUILD and TIME only.** The full dry run has not been run; the
