@@ -63,6 +63,30 @@ def wide_counts(df: pd.DataFrame, t0: int, t1: int) -> pd.DataFrame:
     return out
 
 
+def _binom_ll(K: np.ndarray, k1: np.ndarray, eta: np.ndarray) -> np.ndarray:
+    """Binomial-logit log likelihood (up to a constant), summed over the last axis."""
+    return np.sum(k1 * eta - K * np.logaddexp(0.0, eta), axis=-1)
+
+
+def _halve(ll, b: np.ndarray, step: np.ndarray, max_halvings: int = 50) -> np.ndarray:
+    """Step-halving safeguard for Newton on the concave binomial-logit likelihood (bug fix
+    2026-10-31, docs/decisions.md): a full Newton step is kept whenever it does not lower the
+    log likelihood (beyond rounding), so every fit that converged before follows the same
+    iterates; only steps that would lower it (undamped Newton overshooting and diverging, as for
+    a one-occupation placebo set with an extreme offset) are halved until it does not.
+    b, step: (B, p); ll maps (B, p) coefficients to (B,) log likelihoods."""
+    l0 = ll(b)
+    tol = 1e-9 * (1.0 + np.abs(l0))
+    step = step.copy()
+    for _ in range(max_halvings):
+        l1 = ll(b + step)
+        bad = ~(l1 >= l0 - tol)
+        if not bad.any():
+            break
+        step[bad] *= 0.5
+    return step
+
+
 def binom_fit(K: np.ndarray, k1: np.ndarray, off: np.ndarray, X: np.ndarray,
               tol: float = 1e-12, maxit: int = 100) -> dict:
     """Conditional (binomial-logit) form of two-sample occupation-effect PPML. K = k0 + k1 > 0,
@@ -78,6 +102,7 @@ def binom_fit(K: np.ndarray, k1: np.ndarray, off: np.ndarray, X: np.ndarray,
         g = Z.T @ (k1 - K * p)
         H = (Z * (K * p * (1 - p))[:, None]).T @ Z
         step = np.linalg.solve(H, g)
+        step = _halve(lambda bb: _binom_ll(K, k1, off + bb @ Z.T), b[None], step[None])[0]
         b = b + step
         if np.max(np.abs(step)) < tol:
             break
@@ -115,6 +140,7 @@ def binom_fit_batch(K: np.ndarray, k1: np.ndarray, off: np.ndarray, X: np.ndarra
         w = K * pr * (1 - pr)
         H = np.einsum("bgp,bg,bgq->bpq", Z, w, Z)
         step = np.linalg.solve(H, g[..., None])[..., 0]
+        step = _halve(lambda bb: _binom_ll(K, k1, off + np.einsum("bgp,bp->bg", Z, bb)), b, step)
         b = b + step
         if np.max(np.abs(step)) < tol:
             break
@@ -231,6 +257,52 @@ def placebo_sets(donors: pd.DataFrame, group_col: str, target_group, size: int, 
     for _ in range(n_random):
         sets.append(tuple(sorted(rng.choice(allo, size=size, replace=False))))
     return sets
+
+
+def _matched_random_sets(ids: np.ndarray, weight: np.ndarray, lo: float, hi: float, n: int,
+                         rng: np.random.Generator, size: int = 3, max_draws: int = 2_000_000,
+                         batch: int = 20_000) -> tuple[list[tuple], int]:
+    """n random sets of `size` distinct ids whose summed weight lies in [lo, hi], uniform over the
+    qualifying sets (rejection sampling: uniform index tuples, rows with a repeated id dropped,
+    then the window). At most max_draws candidates; returns (sets, candidates drawn)."""
+    ids = np.asarray(ids)
+    weight = np.asarray(weight, float)
+    out: list[tuple] = []
+    drawn = 0
+    if len(ids) < size:
+        return out, drawn
+    while len(out) < n and drawn < max_draws:
+        m = min(batch, max_draws - drawn)
+        idx = rng.integers(0, len(ids), size=(m, size))
+        drawn += m
+        srt = np.sort(idx, axis=1)
+        distinct = np.all(np.diff(srt, axis=1) > 0, axis=1)
+        tot = weight[idx].sum(1)
+        ok = distinct & (tot >= lo) & (tot <= hi)
+        for row in idx[ok][: n - len(out)]:
+            out.append(tuple(sorted(ids[row])))
+    return out, drawn
+
+
+def placebo_sets_matched(donors: pd.DataFrame, group_col: str, target_group, size: int,
+                         n_random: int, rng: np.random.Generator, weight_col: str,
+                         target: float, ratio: float = 2.0, max_draws: int = 2_000_000
+                         ) -> tuple[list[tuple], dict]:
+    """H3 placebo sets restricted to sets of comparable count (author decision 2026-11-01, 1a;
+    DESIGN.md section 10.3): as `placebo_sets`, but a set qualifies only if the sum of its
+    members' `weight_col` (the 2019 new-title count) lies in [target / ratio, target x ratio],
+    target = the software group's own sum. Every qualifying same-major-group set, plus n_random
+    random qualifying sets of all donors (uniform over qualifying sets). Returns (sets, info)."""
+    lo, hi = target / ratio, target * ratio
+    wmap = donors.set_index("occ")[weight_col]
+    same = sorted(donors.loc[donors[group_col] == target_group, "occ"])
+    sets = [tuple(c) for c in combinations(same, size) if lo <= wmap[list(c)].sum() <= hi]
+    n_same = len(sets)
+    rnd, drawn = _matched_random_sets(donors.occ.to_numpy(), donors[weight_col].to_numpy(float),
+                                      lo, hi, n_random, rng, size, max_draws)
+    sets += rnd
+    return sets, {"n_same": n_same, "n_random": len(rnd), "candidates": drawn,
+                  "window": (lo, hi)}
 
 
 def group_ri(w: pd.DataFrame, group: str, sets: list[tuple], controls: list[str],
@@ -611,6 +683,23 @@ def donor_triples(df: pd.DataFrame, exclude: list, min_emp: float, n_sets: int,
     return [tuple(rng.choice(don, size=size, replace=False)) for _ in range(n_sets)]
 
 
+def donor_triples_matched(df: pd.DataFrame, exclude: list, min_emp: float, n_sets: int,
+                          rng: np.random.Generator, target: float, ratio: float = 2.0,
+                          size: int = 3, col: str = "emp19", max_draws: int = 2_000_000
+                          ) -> tuple[list[tuple], dict]:
+    """H4 placebo triples matched on size (author decision 2026-11-01, 2b; DESIGN.md section
+    10.5): donors as `donor_triples` (May 2019 employment >= min_emp, `exclude` left out), and a
+    triple qualifies if its summed `col` (May 2019 employment) lies in [target / ratio,
+    target x ratio], target = the group's own sum. n_sets random qualifying triples, uniform over
+    qualifying triples. Returns (triples, info)."""
+    don = df.index[(df.emp19 >= min_emp) & ~df.index.isin(exclude)].to_numpy()
+    lo, hi = target / ratio, target * ratio
+    sets, drawn = _matched_random_sets(don, df.loc[don, col].to_numpy(float), lo, hi, n_sets,
+                                       rng, size, max_draws)
+    return sets, {"n_found": len(sets), "candidates": drawn, "window": (lo, hi),
+                  "n_donors": len(don)}
+
+
 # =========================================================================== S5 (10.5)
 
 def _nw_lrv(z: np.ndarray, S: float) -> np.ndarray:
@@ -704,8 +793,8 @@ def s5_branches(y: pd.Series, delta: float, fit=("2015Q1", "2019Q4"), pre=("2010
     window's first differences; the level is extrapolated from the last fit quarter; mean
     deviation over the post quarters with variance from the long-run variance of the differences
     (Newey-West, same S rule) over the forecast horizon plus the drift's estimation variance;
-    normal critical values. Returns both branches, the pretest's pick and the ES 3a(4)
-    classification."""
+    normal critical values. Returns both branches (no headline: author decision 2026-11-01), the
+    pretest and its pick, and the ES 3a(4) classification."""
     y = y.sort_index()
     pidx = y.index
     fit_m = (pidx >= pd.Period(fit[0], "Q")) & (pidx <= pd.Period(fit[1], "Q"))
@@ -755,9 +844,9 @@ def s5_branches(y: pd.Series, delta: float, fit=("2015Q1", "2019Q4"), pre=("2010
     pt = pretest_branch(y[pre_m].to_numpy(float))
     cls = pretest_matters({"est": ts["est"], "ci": ts["ci95"]},
                           {"est": rw["est"], "ci": rw["ci95"]}, delta)
-    head = ts if pt["branch"] == "ts" else rw
-    return {"ts": ts, "rw": rw, "pretest": pt, "headline": pt["branch"],
-            "headline_est": head["est"], "matters": cls}
+    # both branches are always reported side by side; the pretest's pick is reported but is no
+    # headline (author decision 2026-11-01, 3a; DESIGN.md section 10.7)
+    return {"ts": ts, "rw": rw, "pretest": pt, "matters": cls}
 
 
 # =========================================================================== reporting
