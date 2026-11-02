@@ -583,6 +583,36 @@
       "Maintainer": "Brian Ripley <ripley@stats.ox.ac.uk>",
       "Repository": "CRAN"
     },
+    "MSwM": {
+      "Package": "MSwM",
+      "Version": "1.5",
+      "Source": "Repository",
+      "Priority": null,
+      "Depends": [
+        "methods",
+        "graphics",
+        "parallel"
+      ],
+      "Imports": [
+        "nlme"
+      ],
+      "LinkingTo": [
+        null
+      ],
+      "Suggests": [
+        null
+      ],
+      "Enhances": [
+        null
+      ],
+      "License": "GPL (>= 2.0)",
+      "License_is_FOSS": null,
+      "License_restricts_use": null,
+      "OS_type": null,
+      "NeedsCompilation": "no",
+      "Repository": "CRAN",
+      "Type": "source"
+    },
     "Matrix": {
       "Package": "Matrix",
       "Version": "1.7-6",

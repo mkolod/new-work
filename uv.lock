@@ -41,6 +41,7 @@ dependencies = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "sentence-transformers" },
+    { name = "sequence-jacobian" },
     { name = "statsmodels" },
     { name = "svy" },
     { name = "wildboottest" },
@@ -101,6 +102,7 @@ requires-dist = [
     { name = "ruptures", specifier = ">=1.1" },
     { name = "scipy", specifier = ">=1.13" },
     { name = "sentence-transformers", specifier = ">=3.0" },
+    { name = "sequence-jacobian", specifier = "==1.0.0" },
     { name = "statsmodels", specifier = ">=0.14" },
     { name = "svy" },
     { name = "wildboottest" },
@@ -4722,6 +4724,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/c4/a1/53ae87971817e2d8370f8e79b843a881be33ab339502d71c5f82ac31f7af/sentence_transformers-6.1.0.tar.gz", hash = "sha256:299025df51550dc1a38f05be27a9b0bf881c4e5e70542b3b7757d05e00aa3868", size = 576566, upload-time = "2026-09-18T10:44:24.279Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b5/6e/9115e19589c83172bd37ec793cfef7f7c719464053fa6a8882700c1f4488/sentence_transformers-6.1.0-py3-none-any.whl", hash = "sha256:eb8122f4d180f552eda26dc3d77e84e8c11dc2b1d456a406b9f24abb70ceeadd", size = 740560, upload-time = "2026-09-18T10:44:22.841Z" },
+]
+
+[[package]]
+name = "sequence-jacobian"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/96/77/0a1b6888f7534951d6c147e4243e1a610f9f2c6189c2f2eae3ee44a4d479/sequence-jacobian-1.0.0.tar.gz", hash = "sha256:28a18025b16ed94fcdde2fcbc1432c8761ea22b30b899f681b85c58b14730e6a", size = 74446, upload-time = "2022-01-10T19:01:55.959Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1f/61/f1a34de4df9f3d062a88b15e8eec278aaf246340ce71f622a98716af71d3/sequence_jacobian-1.0.0-py3-none-any.whl", hash = "sha256:40715634f6fcf8f695d79687c471bedcecacdeff94522557f5186b630f46ef01", size = 90281, upload-time = "2022-01-10T19:01:54.806Z" },
 ]
 
 [[package]]

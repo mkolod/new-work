@@ -64,9 +64,10 @@ success:
   floor: 0.1
   floor_robustness: [0.05, 0.0]          # robustness 8
   p80_shift: 1.3862943611198906          # ln 4: the logistic whose 50% point is the p80 horizon (robustness 7)
-  # METR agent -> Zhu theta_model_id, for the theta -> (alpha, beta) regression. PROPOSED by the
-  # implementer from names and release dates (no values read); the author confirms before the
-  # freeze. Effort-suffixed theta ids use "_unknown" (effort not stated) where METR states none.
+  # METR agent -> Zhu theta_model_id, for the theta -> (alpha, beta) regression. Drawn up by the
+  # implementer from names and release dates (no values read); confirmed by the author as
+  # proposed on 2026-11-01 (docs/decisions.md). Effort-suffixed theta ids use "_unknown" (effort
+  # not stated) where METR states none.
   metr_theta_map:
     "GPT-4 0314": gpt-4-0314
     "GPT-4 1106 (Inspect)": gpt-4-1106-preview
@@ -271,9 +272,14 @@ robustness:
   aei_success:                       # check 16
     release: "2026-02-05"
     release_checks: ["2025-08-04", "2025-11-13"]
-    # theta of the model whose traffic the AEI release mostly reflects. PROPOSED (the AEI 1P API
-    # release of 2026-02 does not say which Claude model); the author confirms before the freeze.
+    # theta of the model whose traffic the AEI release mostly reflects (the AEI 1P API release of
+    # 2026-02 does not say which Claude model). Author confirmed 2026-11-01 (PR #125 comment,
+    # check-16 decision): claude-sonnet-4-5-20250929 is the central reference model.
     reference_theta_model_id: claude-sonnet-4-5-20250929
+    # Sensitivity reference (author decision 2026-11-01): the newest larger-tier Claude model on
+    # sale before the AEI release's date_start (2026-02-05), i.e. Claude Opus 4.5 (released
+    # 2025-11-24). Chosen from ids and release dates only; no theta or outcome value was read.
+    sensitivity_reference_theta_model_id: claude-opus-4-5-20251101
   lab_origin:                        # check 17: panel provider spellings -> group
     min_months: 12
     providers:
