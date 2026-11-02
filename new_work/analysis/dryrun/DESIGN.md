@@ -398,3 +398,177 @@ once, `report_simulated.json`) and `time` were the only commands run.
 6. The config entries not given in the text, and the S5 rule combining ADF and KPSS, accepted.
 
 No questions remain.
+
+## 10. Author decisions on the full dry run (2026-11-01, PR #121) and the re-check rules
+
+Written 2026-11-02, **before any re-check was run**, and committed before the re-check code ran.
+Everything stays simulated: the stand-in layouts of section 2, the first run's seeds and stored
+replications (`data/interim/p2/dryrun/mc_*.parquet`). No pass criterion of section 3 changes. Results
+go to `RECHECK.md` and `recheck.json` beside RESULTS.md.
+
+The author's decisions (PR #121 comment, 2026-11-01): **1** H3: (a) donors restricted to sets of
+comparable size or count, H3 re-run; if power is still unusable, H3 becomes descriptive. **2** H4:
+(c) check the simulation's truth definition for the aggregate (Jensen term) and correct it if wrong;
+then (b) size-matched donors; if power is still unusable, (a) H4 descriptive. **3** S5: (a) always
+report both branches, no pre-test headline. **4** H1 large layout: (a) accept; the permutation test
+is the test of record; the measured CR1 coverage is reported beside the interval. **5** H1 software
+leakage: (b) H1 stays the whole-economy gradient; the software effect that shows up in it is
+disclosed; H3 is the separate test of the group.
+
+### 10.1 "Unusable power": the threshold (proposed here; needs the author's confirmation)
+
+Neither the preregistration nor this design gives a numeric threshold for "unusable" power. The only
+numbers fixed before any result are section 12's provisional MDEs, which the author had when H3 and
+H4 were made secondary (Q1, 2026-10-28) on the understanding that "inconclusive" is their expected
+label. The proposal ties "usable" to them, so the result cannot choose the threshold:
+
+> A secondary software test has **usable power** if, in each of its cells below, the power of its
+> 5% two-sided randomisation test at the provisional MDE of preregistration section 12 is **at
+> least 0.80 for both signs** (point estimate; its binomial MCSE, about 0.009 at 2,000
+> replications, is reported beside it). Otherwise its power is **unusable**.
+
+| Test | Cells (section 12's assumption) | Provisional MDE (section 12) |
+|---|---|---|
+| H3 | large layout (about 40 software titles a sample), φ = 1 and φ = 3 | 1.1 (log scale; about 4.9 Δ) |
+| H4a (employment) | residual sd 0.10; residual sd 0.20 | 0.3 (6 Δ); 0.6 (12 Δ) |
+| H4b (wages) | residual sd 0.05; residual sd 0.10 | 0.15 (5 Δ); 0.30 (10 Δ) |
+
+Power is computed as in the first run (`p2_dryrun._shift_power`, power9 `ri_curve`): from the
+β = 0 replications, by shifting the real group's estimate and its inverted interval by the effect
+while the placebo distribution stays fixed (exact for H4, whose estimate is linear in the outcome;
+for H3 the planted ±1 cells' rejection rates are shown beside it as a check). H3's small-layout cells
+are reported as stress (rule 9.5) and are not part of the rule. The rule is applied separately to
+H4a and H4b (each is its own test); if both are unusable, H4 as a whole is descriptive.
+
+**Descriptive** (the fallback) means: the estimate, its 90% and 95% randomisation intervals, the
+raw p-value and the placebo distribution are reported exactly as now, without a label and outside
+the BH family; the no-power statement of section 2 says why. The test itself is unchanged.
+
+### 10.2 Replaying the first run's draws
+
+Each re-check replays its scenario's stored stream `default_rng(seed)` (section 4) replication by
+replication, consuming it exactly as `h1_rep` or `h4_rep` did (outcome draw, then the 999
+permutations, the 2,000 random placebo sets and the 50 allocation draws for H1; the outcome and the
+2,000 donor triples for H4), so every replication sees the first run's simulated outcome. New
+random placebo sets or triples come from a separate stream per scenario, `default_rng([*seed, 1101])`,
+so the replayed stream is not disturbed. **Replay check:** for every replication the re-computed
+β̂<sub>1</sub>, β̂<sub>3</sub>, K<sub>19</sub>, K<sub>24</sub>, K<sub>soft</sub> (H1) and
+β̂<sub>4</sub>, p<sub>4</sub>, its 95% interval (H4) must equal the stored first-run values
+exactly (float equality); for the first 10 replications of each H1 scenario the original H3
+p-value, 95% interval and β̂<sub>pre</sub> are also recomputed and must match. A mismatch stops
+the re-check.
+
+### 10.3 H3 re-run with count-matched donor sets (decision 1a)
+
+- **Rule.** A placebo set qualifies if the sum of its members' 2019 new-title counts
+  k<sub>o,2019</sub> lies within a factor 2 of the software group's own 2019 count:
+  k<sub>g,2019</sub>/2 ≤ Σ k<sub>o,2019</sub> ≤ 2 k<sub>g,2019</sub>. The 2019 count is the
+  pre-period outcome: it does not depend on β<sub>3</sub> (planted on 2024 only), so the placebo
+  distribution is the same under every hypothesised β<sub>3</sub> and the interval still inverts
+  exactly (section 5 item 2). The 2024 or pooled count would move with β<sub>3</sub>.
+- **Sets.** As section 6.3 of the preregistration, restricted: every qualifying triple of donors
+  in the software group's SOC major group, plus 2,000 random qualifying triples of all donors
+  (uniform over qualifying triples by rejection sampling; at most 2,000,000 candidate draws, the
+  number found reported). Separated sets are left out and counted, as before (section 5 item 3).
+  The factor 2 is fixed here and not varied; it needs the author's confirmation with 10.1.
+- **Pass criteria (section 3, unchanged):** bias |bias| ≤ 2 MCSE over all 36 H1 scenarios (the
+  estimator of β<sub>3</sub> itself does not change, so its bias cannot change); 95% coverage of the
+  inverted interval 93–97%; size at β<sub>3</sub> = 0 4–6% (the 20 β<sub>3</sub> = 0 scenarios, of
+  which the four b1+0D scenarios are the size check of record, as in the first run). Plus the power
+  rule of 10.1 and rule 9 (power curve, labels with the 90% interval, now stored, type S/M,
+  widths).
+- **Fallback (fixed now, decision 1):** if H3's power is unusable under 10.1, H3 becomes
+  descriptive. If power is usable but size or coverage fails, the result goes to the author (no
+  automatic fallback).
+- One candidate only; no other window or matching variable is tried. If it fails, the failure is
+  reported.
+
+### 10.4 H4: is the simulation's truth right for the aggregate? (decision 2c)
+
+The first run judged β̂<sub>4</sub> against the planted member shift β<sub>4</sub>. The estimand of
+preregistration 6.4 is the aggregated unit's deviation from what *its* exposure and trend predict.
+Member i of the group g has share s<sub>i</sub> (May 2019 employment for H4a; May 2019 wage bill,
+employment × wage, for H4b, since the aggregate's mean wage is the employment-weighted mean) and
+
+```math
+\Delta y_i = m_i + \beta_4 + \sigma_i z_i,\qquad m_i = a + b\,E_i + c\,\ell_i,\qquad z_i \sim N(0,1)
+```
+
+with ℓ<sub>i</sub> the member's 2013→2019 change. The aggregate's changes and exposure are
+
+```math
+\Delta y_g = \log \sum_i s_i\, e^{\Delta y_i} = \beta_4 + \log \sum_i s_i\, e^{m_i + \sigma_i z_i},\qquad
+\ell_g = -\log \sum_i s_i\, e^{-\ell_i},\qquad E_g = \sum_i \pi_i E_i
+```
+
+(π<sub>i</sub> May 2021 employment shares). Every other unit is one occupation, for which the
+equation holds exactly, so the WLS coefficients are unbiased for (a, b, c), and
+
+```math
+\mathbb{E}\big[\hat\beta_4\big] = \mathbb{E}[\Delta y_g] - (a + b\,E_g + c\,\ell_g) = \beta_4 + J_g
+```
+
+```math
+J_g = \underbrace{\mathbb{E}\log \sum_i s_i\, e^{m_i + \sigma_i z_i} - \log \sum_i s_i\, e^{m_i}}_{\text{noise part}\ \ge\ 0}
+\; + \; \underbrace{\log \sum_i s_i\, e^{m_i} - (a + b\,E_g + c\,\ell_g)}_{\text{heterogeneity part}}
+```
+
+The noise part is non-negative by Jensen's inequality (log-sum-exp is convex in z); to second order
+it is ½(Σ p<sub>i</sub>σ<sub>i</sub>² − Σ p<sub>i</sub>²σ<sub>i</sub>²) with p<sub>i</sub> ∝
+s<sub>i</sub>e<sup>m<sub>i</sub></sup>. The heterogeneity part is zero only if the members share
+m<sub>i</sub> and ℓ<sub>i</sub>; with the layout's member lags (2013→2019 changes drawn with sd 2 ×
+the residual sd) it is not. So J<sub>g</sub> ≠ 0 and **the first run's truth was wrong for the
+estimand as written**: the target of β̂<sub>4</sub> is β<sub>4</sub> + J<sub>g</sub>. The
+planted β<sub>4</sub> still moves the aggregate by exactly β<sub>4</sub> (section 2), so
+J<sub>g</sub> is a non-AI aggregation term inside the estimand, fixed by the layout.
+
+- **Computation.** J<sub>g</sub> by 40-point Gauss–Hermite quadrature in each of the three z<sub>i</sub>
+  (64,000 nodes; deterministic, no random draws), from the layout only (`p2_sim.h4_aggregation_term`;
+  test against Monte Carlo and closed-form cases in tests/estimators). It uses no replication.
+- **Correction (reporting only, no new draws).** Every first-run H4 number that uses the truth is
+  recomputed from the stored replications with truth β<sub>4</sub> + J<sub>g</sub>: bias, 95%
+  coverage, size (rejection when the estimand is 0, by the exact shift: the stored null interval
+  excludes J<sub>g</sub>), the power curves and the rule 9 H4 rows (power, label probabilities,
+  type S/M). Interval widths and the estimates do not change. Before and after go into
+  docs/decisions.md and RECHECK.md as a reporting correction; the criteria do not change.
+- The first run's pass criteria are then applied to the corrected numbers, and the re-check of
+  10.5 uses the corrected truth.
+
+### 10.5 H4 re-run with size-matched donor triples (decision 2b)
+
+- **Rule.** A donor triple (donors as before: May 2019 employment ≥ 50,000, the group, data and
+  research scientists excluded) qualifies if its summed May 2019 employment lies within a factor 2
+  of the software group's: G/2 ≤ Σ emp<sub>o,2019</sub> ≤ 2G, G = 1,706,910 in the stand-in (the
+  three members' May 2021 sizes). Employment is the size the text names (6.4 aggregates by
+  employment), observed before the outcome window.
+- **Sets.** 2,000 random qualifying triples (uniform over qualifying triples by rejection sampling,
+  at most 2,000,000 candidate draws), as 6.4's 2,000. Exact inversion as before.
+- **Pass criteria (section 3, unchanged), with the corrected truth of 10.4:** bias ≤ 2 MCSE; 95%
+  coverage 93–97%; size 4–6% at estimand 0 (exact shift of the β<sub>4</sub> = 0 replications);
+  plus the power rule of 10.1 and rule 9.
+- **Fallback (fixed now, decision 2):** for H4a and H4b separately, if power is unusable under 10.1
+  the test becomes descriptive; if both are unusable, H4 is descriptive. If power is usable but size
+  or coverage fails, the result goes to the author.
+- One candidate only (factor 2, needs the author's confirmation with 10.1); nothing else is tried.
+
+### 10.6 Compute for the re-checks
+
+Cores 15–19 only (`taskset -c 15-19`; the in-code guard checks the run's core), at most 5
+processes, one per scenario, longest first, in tmux; stop if MemAvailable < 40 GB (the guard and
+watchdog of section 1). Estimated from the first run's logs: the H3 replay costs about one placebo
+batch per replication (about 2,000 fits, like `group_ri` before) plus the cheap replayed draws, about
+0.3 s a replication on one core, so 36 × 2,000 replications ≈ 6 core-hours ≈ 1.3 h on 5 cores; H4
+about 0.02 s a replication (≈ 0.2 core-hours); 0.3 GB a process. A probe confirms this before the
+run; a projection over 6 h wall on 5 cores stops it.
+
+### 10.7 Decisions 3–5 (no re-check needed)
+
+- **S5 (3a).** Both branches are always reported side by side; the pretest result (ADF, KPSS, the
+  branch it would pick) is reported but is not a headline. `s5_branches` no longer returns a
+  `headline`. Check 5's coverage and agreement failures are disclosed with S5's results.
+- **H1 large layout (4a).** The permutation p-value (999 draws) is H1's p-value of record for the
+  label and the Holm family; the CR1 interval is reported with the dry run's measured coverage
+  beside it (on the real layout, the re-run of the dry run there supplies it).
+- **H1 leakage (5b).** H1 keeps no group term; the paper states that a software-specific effect
+  enters β<sub>1</sub> (first run: about +0.05 to +0.065 at β<sub>3</sub> = +1) and that H3 is the
+  test of the group.
