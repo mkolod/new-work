@@ -102,3 +102,6 @@ design change was made).
 wrong truth (β<sub>4</sub> instead of the estimand β<sub>4</sub> + J<sub>g</sub>, DESIGN.md 10.4);
 the corrected numbers are in RECHECK.md section 1 and in the regenerated `summary.json` and
 `power9.json` (H4 entries only). The table above is kept as first reported.
+
+**Author decisions on the re-check (2026-11-02):** all as recommended (RECHECK.md, last section);
+no dry-run decision remains open.

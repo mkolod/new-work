@@ -579,3 +579,11 @@ Rules above unchanged. H3: power unusable (large φ 3: 0.157/0.271 at ±1.1) →
 (fallback); size and coverage also fail. H4 (corrected truth, size-matched triples): power usable
 for H4a and H4b (0.89–0.91) → no fallback; coverage 20/20; size fails in one cell (0.0615) and bias
 in one cell (2.4 MCSE), which go to the author.
+
+### 10.9 Author decisions on the re-check (2026-11-02, PR #121 comment; added after the pre-run text)
+
+All as recommended: (i) the power rule of 10.1 (power ≥ 0.80 for both signs at section 12's
+provisional MDEs) is confirmed as committed before the run; (ii) the factor-2 windows of 10.3 and
+10.5 are confirmed; (iii) H4's size cell 0.0615 (employment sd 0.2) and its one bias cell (wages sd
+0.1, β = 0, 2.4 MCSE) are accepted and disclosed; (iv) H4's estimand is kept and the aggregation
+term J<sub>g</sub> is disclosed. No author decision remains open on the Paper 2 dry run.

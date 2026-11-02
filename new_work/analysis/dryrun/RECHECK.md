@@ -126,3 +126,10 @@ H4's earlier bias was the simulation's truth, not the estimator; with size-match
 now holds coverage and is close to nominal size, with an MDE of about 5–11 Δ. H3 with count-matched
 sets works only without overdispersion; at φ = 3 its MDE is about 8Δ and its size under 1%, so under
 the pre-set rule it is descriptive.
+
+## Author decisions on the re-check (2026-11-02, PR #121)
+
+All four items decided as recommended: the power rule (≥ 0.80 for both signs at section 12's MDEs)
+and the factor-2 windows confirmed; H4's size cell 0.0615 and its bias cell at 2.4 MCSE accepted and
+disclosed; H4's estimand kept with J<sub>g</sub> disclosed. H3 is therefore descriptive and H4a and
+H4b keep their secondary labels (BH). Nothing remains open on the dry run.

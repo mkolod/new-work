@@ -16,7 +16,8 @@ and its placebo triples restricted to comparable size (6.4); S5 reports both bra
 pretest headline (8); H1's permutation p-value is its p-value of record, with the CR1 interval's
 dry-run coverage beside it (7); H1 stays the whole-economy gradient and the software effect that
 enters it is disclosed (6.1). The fallbacks for H3 and H4 (descriptive if power stays unusable) and
-their outcome on the re-check are in appendix A.
+their outcome on the re-check are in appendix A. The author confirmed the re-check items on
+2026-11-02; no dry-run decision is open.
 Numbers that the layout check or the dry run must supply are marked [layout] or [dry run]. Nothing
 in this document was chosen after looking at outcomes; section 0.2 lists everything that has been
 seen.
@@ -230,7 +231,7 @@ Holm-adjusted over the confirmatory family H1, H2 (section 7). H4a and H4b get t
 labels as a secondary family, with Benjamini–Hochberg q-values at 10% in place of Holm, as for the
 other secondary families. **H3 is descriptive** (fallback of the author's decision of 2026-11-01,
 triggered by the dry-run re-check of 2026-11-02 under the power rule proposed in
-dryrun/DESIGN.md 10.1, which awaits the author's confirmation; D-2.5): its estimate, 90% and 95%
+dryrun/DESIGN.md 10.1, confirmed by the author on 2026-11-02; D-2.5): its estimate, 90% and 95%
 randomisation intervals, raw p-value and placebo distribution are reported without a label and
 outside the BH family:
 - *Detected:* adjusted p < 0.05 (secondary: q < 0.10); reported with its sign, whichever it is.
@@ -535,8 +536,8 @@ group's own sampling noise, so the test had no power. Placebo sets are therefore
 whose summed 2019 new-title count lies within a factor 2 of the software group's own 2019 count
 (k<sub>g,2019</sub>/2 ≤ Σ k<sub>o,2019</sub> ≤ 2 k<sub>g,2019</sub>): every qualifying same-major-group
 set plus 2,000 random qualifying sets of all donors. The 2019 count is a pre-period outcome that
-β<sub>3</sub> cannot move, so the interval still inverts exactly. The factor 2 awaits the author's
-confirmation (dryrun/DESIGN.md 10.3). Fallback fixed before the re-check: if the power rule of
+β<sub>3</sub> cannot move, so the interval still inverts exactly. The factor 2 was confirmed by the
+author on 2026-11-02 (dryrun/DESIGN.md 10.3). Fallback fixed before the re-check: if the power rule of
 dryrun/DESIGN.md 10.1 finds H3's power unusable, H3 is reported as descriptive (appendix A, D-2.5).
 
 ### 6.4 H4: the software group's jobs and wages (OEWS)
@@ -572,12 +573,15 @@ with different trends and noisy changes. It is not caused by AI, cannot be compu
 data (it needs the members' counterfactual changes), and is stated with every H4 result; placebo
 triples carry their own aggregation terms. In the stand-in layouts it is 0.005 and 0.043
 (employment, residual sd 0.10 and 0.20) and 0.002 and 0.009 (wages); the dry run's H4 checks use
-β<sub>4</sub> + J<sub>g</sub> as the truth (a reporting correction of 2026-11-02).
+β<sub>4</sub> + J<sub>g</sub> as the truth (a reporting correction of 2026-11-02). The author kept this
+estimand on 2026-11-02, with J<sub>g</sub> disclosed.
 
 **Size-matched placebo triples (author decision 2026-11-01, D-2.6).** Placebo triples are restricted
 to triples whose summed May 2019 employment lies within a factor 2 of the software group's
-(G/2 ≤ Σ emp<sub>o,2019</sub> ≤ 2G); 2,000 random qualifying triples. The factor 2 awaits the
-author's confirmation (dryrun/DESIGN.md 10.5). Fallback fixed before the re-check: H4a and H4b are
+(G/2 ≤ Σ emp<sub>o,2019</sub> ≤ 2G); 2,000 random qualifying triples. The factor 2 was confirmed by
+the author on 2026-11-02 (dryrun/DESIGN.md 10.5). In the dry run the test's size was 0.0615 in one
+cell (employment, residual sd 0.20; band 4–6%) and its bias 2.4 Monte Carlo SEs in one of 20 cells;
+both accepted by the author on 2026-11-02 and stated with H4's results. Fallback fixed before the re-check: H4a and H4b are
 each reported as descriptive if the power rule of dryrun/DESIGN.md 10.1 finds its power unusable
 (appendix A, D-2.6).
 
@@ -978,8 +982,8 @@ in dryrun/DESIGN.md section 10; re-check results 2026-11-02 in dryrun/RECHECK.md
 
 | # | Item | Decision | Outcome of the re-check | Where applied |
 |---|---|---|---|---|
-| D-2.5 | H3's placebo-set test had power ≈ 0 at Δ | (a) placebo sets of comparable count (summed 2019 new-title count within a factor 2 of the group's), H3 re-run; fallback fixed in advance: descriptive if power stays unusable | Power at section 12's MDE 1.1: 0.97/0.92 (large, φ 1) but 0.16/0.27 (φ 3) against the 0.80 rule → **H3 descriptive**. Size 0.5–3%, coverage 0.95–1.00 also outside their bands. The 0.80 rule and the factor 2 await the author's confirmation | 2, 6.3, 7, 12 |
-| D-2.6 | H4: bias at employment sd 0.2; power ≤ 0.19 at 2Δ | (c) check the simulation's truth for the aggregate, correct it if wrong; then (b) size-matched triples (summed May 2019 employment within a factor 2); (a) descriptive if power stays unusable | Truth was wrong: the estimand is β<sub>4</sub> + J<sub>g</sub> (aggregation term, 6.4); reporting correction logged. Size-matched: coverage 20/20, power at the MDE 0.88–0.91 → **no fallback**; size 0.0615 in one cell and bias 2.4 MCSE in one cell (open, for the author) | 6.4, 12 |
+| D-2.5 | H3's placebo-set test had power ≈ 0 at Δ | (a) placebo sets of comparable count (summed 2019 new-title count within a factor 2 of the group's), H3 re-run; fallback fixed in advance: descriptive if power stays unusable | Power at section 12's MDE 1.1: 0.97/0.92 (large, φ 1) but 0.16/0.27 (φ 3) against the 0.80 rule → **H3 descriptive**. Size 0.5–3%, coverage 0.95–1.00 also outside their bands. The 0.80 rule and the factor 2 confirmed by the author 2026-11-02 | 2, 6.3, 7, 12 |
+| D-2.6 | H4: bias at employment sd 0.2; power ≤ 0.19 at 2Δ | (c) check the simulation's truth for the aggregate, correct it if wrong; then (b) size-matched triples (summed May 2019 employment within a factor 2); (a) descriptive if power stays unusable | Truth was wrong: the estimand is β<sub>4</sub> + J<sub>g</sub> (aggregation term, 6.4); reporting correction logged. Size-matched: coverage 20/20, power at the MDE 0.88–0.91 → **no fallback**; size 0.0615 in one cell and bias 2.4 MCSE in one cell, accepted and disclosed (author, 2026-11-02); estimand with J<sub>g</sub> kept | 6.4, 12 |
 | D-2.7 | S5 pretest recognised the trend-stationary process in 17–20% of replications | (a) both branches always, no pretest headline | — (reporting) | 8 |
 | D-2.8 | H1 in the large layout: CR1 coverage 0.918–0.933, permutation test conservative | (a) accept; permutation test of record; measured CR1 coverage beside the interval | — | 7 |
 | D-2.9 | H1's β<sub>1</sub> absorbs a software effect | (b) H1 stays the whole-economy gradient; the leakage is disclosed; H3 is the group's test | — | 6.1 |
