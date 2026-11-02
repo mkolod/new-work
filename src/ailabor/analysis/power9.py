@@ -9,7 +9,8 @@ Per confirmatory test (H1, H2; Holm over the two) and the randomisation tests (H
   by the shift method on the CR1 normal test (estimate - truth + s, se fixed), labelled an
   approximation, with the CR1 test at the planted cells beside it.
   H3, H4: exact by shifting the inverted randomisation interval (the placebo distribution does not
-  move with beta; `p2_dryrun._shift_power`'s argument).
+  move with beta; `p2_dryrun._shift_power`'s argument). H4 in estimand units, beta4 + J_g (the
+  aggregation term; reporting correction 2026-11-02, DESIGN.md 10.4).
   H2: planted theta 0, +-0.05, +-0.10, +-0.20 (0, 1/2, 1, 2 Delta); 3/2 Delta not planted.
 - 9.2 label probabilities (section 2, `p2_estimators.label`). H1 and H2 at Holm's best case
   (p) and worst case (2p); equivalence ('no difference of practical size') at 0. H3 has no stored
@@ -105,10 +106,12 @@ def h1(size: str, phi: str) -> dict:
 
 
 def ri_curve(g0: pd.DataFrame, est_col: str, lo: str, hi: str, D: float,
-             lo90: str | None = None, hi90: str | None = None) -> dict:
-    """Exact shift of the inverted randomisation interval (the placebo distribution is fixed)."""
-    b = g0[est_col].to_numpy(float)
-    L, H = g0[lo].to_numpy(float), g0[hi].to_numpy(float)
+             lo90: str | None = None, hi90: str | None = None, offset: float = 0.0) -> dict:
+    """Exact shift of the inverted randomisation interval (the placebo distribution is fixed).
+    offset: the estimand of the null replications (H4: the aggregation term J_g, DESIGN.md 10.4;
+    0 elsewhere); the grid is in estimand units, so each replication is shifted by s - offset."""
+    b = g0[est_col].to_numpy(float) - offset
+    L, H = g0[lo].to_numpy(float) - offset, g0[hi].to_numpy(float) - offset
     out = {"power": {}, "labels": {}, "type_sm": {}}
     for m in GRID:
         for sg in ((1,) if m == 0 else (1, -1)):
@@ -117,7 +120,8 @@ def ri_curve(g0: pd.DataFrame, est_col: str, lo: str, hi: str, D: float,
             key = f"{sg * m:+g}Delta"
             out["power"][key] = _rate(det)
             if lo90:
-                l9, h9 = g0[lo90].to_numpy(float) + s, g0[hi90].to_numpy(float) + s
+                l9 = g0[lo90].to_numpy(float) - offset + s
+                h9 = g0[hi90].to_numpy(float) - offset + s
                 out["labels"][key] = _shares(
                     "detected" if d else (NOD if (-D < a and c < D) else "inconclusive")
                     for d, a, c in zip(det, l9, h9, strict=True))
@@ -182,7 +186,10 @@ def main() -> None:
     for o, sds in (("emp", ("0.1", "0.2")), ("wage", ("0.05", "0.1"))):
         for sd in sds:
             g0 = _load(f"h4_{o}_sd{sd}_b+0D")
-            res["H4"][f"{o}_sd{sd}"] = ri_curve(g0, "b4", "lo95", "hi95", D_H4[o], "lo90", "hi90")
+            J = DR.h4_J(DR.scenario("h4", f"h4_{o}_sd{sd}_b+0D"))
+            res["H4"][f"{o}_sd{sd}"] = ri_curve(g0, "b4", "lo95", "hi95", D_H4[o], "lo90", "hi90",
+                                                offset=J)
+            res["H4"][f"{o}_sd{sd}"]["J_g"] = J
     for n in (300, 100):
         for k in (0.4, 0.6, 0.8):
             res["H2"][f"n{n}_k{k:g}"] = h2(n, k)
