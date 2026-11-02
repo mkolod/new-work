@@ -1,4 +1,4 @@
-# Paper 2 dry run: design note (built and timed; full run 2026-10-31, results in RESULTS.md)
+# Paper 2 dry run: design note (built and timed; full run 2026-10-31, results in RESULTS.md; re-checks 2026-11-02, RECHECK.md)
 
 Preregistration section 13 (preregistration/p2_new_work.md). Written 2026-10-29 with the code, before
 any full Monte Carlo run. **Status: BUILD and TIME only.** The full dry run has not been run; the
@@ -572,3 +572,10 @@ run; a projection over 6 h wall on 5 cores stops it.
 - **H1 leakage (5b).** H1 keeps no group term; the paper states that a software-specific effect
   enters β<sub>1</sub> (first run: about +0.05 to +0.065 at β<sub>3</sub> = +1) and that H3 is the
   test of the group.
+
+### 10.8 Outcome of the re-checks (added after the run, 2026-11-02; RECHECK.md)
+
+Rules above unchanged. H3: power unusable (large φ 3: 0.157/0.271 at ±1.1) → **H3 descriptive**
+(fallback); size and coverage also fail. H4 (corrected truth, size-matched triples): power usable
+for H4a and H4b (0.89–0.91) → no fallback; coverage 20/20; size fails in one cell (0.0615) and bias
+in one cell (2.4 MCSE), which go to the author.

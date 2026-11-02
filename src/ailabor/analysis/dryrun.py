@@ -545,7 +545,7 @@ def summarize_part(part: str, g: pd.DataFrame) -> dict:
         r["b4"].update({"cover95_ri": c, "cover95_ok": _in(c, CRITERIA["cover95"]),
                         "reject_ri": float(np.mean(g.p4 <= 0.05)),
                         "placebo_sd": float(g.plac_sd.mean())})
-        if b4 == 0:
+        if sc["beta4"] == 0:
             sz = r["b4"]["reject_ri"]
             # size at estimand 0: exact shift of the null replications (interval excludes J)
             sz = float(np.mean((g.lo95 > J) | (g.hi95 < J)))

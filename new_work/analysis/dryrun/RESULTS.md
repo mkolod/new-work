@@ -97,3 +97,8 @@ placebo-set test and H4's placebo-triple test are almost powerless at Δ and the
 rarely recognises the trend-stationary DGP at T = 66. The H4 employment bias at sd 0.2 looks like
 a Jensen term from aggregating members with noisy log changes (not investigated further: no
 design change was made).
+
+**Re-checks after the author's decisions (2026-11-02): `RECHECK.md`.** The H4 rows above used the
+wrong truth (β<sub>4</sub> instead of the estimand β<sub>4</sub> + J<sub>g</sub>, DESIGN.md 10.4);
+the corrected numbers are in RECHECK.md section 1 and in the regenerated `summary.json` and
+`power9.json` (H4 entries only). The table above is kept as first reported.
