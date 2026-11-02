@@ -55,6 +55,9 @@ line-length = 100
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "heavy: minutes of CPU or GBs of memory per test; run locally by default, deselected on CI with -m 'not heavy'",
+]
 
 [build-system]
 requires = ["hatchling"]
