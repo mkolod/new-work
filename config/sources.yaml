@@ -531,3 +531,90 @@ sources:
     version: files current on the pull date; pinned by sha256
     licence: disclaimer "may be used for research and informational purposes only"; quotes from Bloomberg (third party)
     redistribute: "no"
+  # --- Paper 8 (preregistration/p8_frontier.md, section 3.1; pulled at the layout step,
+  # author go-ahead 2026-11-02). epoch_benchmarks (above) is re-pulled into a new dated dir.
+  epoch_ai_models:
+    paper: p8
+    component: release dates and accessibility cross-check [Q2]; standalone ECI scores
+    description: Epoch AI "AI models" database (all, notable, frontier models; zip of CSVs) and the standalone eci_scores.csv
+    urls:
+      ai_models.zip: https://epoch.ai/data/ai_models.zip
+      eci_scores.csv: https://epoch.ai/data/eci_scores.csv
+    landing: https://epoch.ai/data/ai-models
+    version: regenerated daily, dated by pull; pinned by sha256
+    licence: CC BY 4.0
+    redistribute: attribution
+  lmarena_leaderboard:
+    paper: p8
+    component: section 9 robustness lag on the text-arena rating
+    description: LMArena leaderboard history, Hugging Face dataset lmarena-ai/leaderboard-dataset, text arena (full history) and dataset card
+    urls:
+      text_full.parquet: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/resolve/38eef63f8920f9e8a77d903928321ecd74ab8126/text/full-00000-of-00001.parquet
+      README.md: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/resolve/38eef63f8920f9e8a77d903928321ecd74ab8126/README.md
+    landing: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset
+    version: dataset revision 38eef63 (not gated)
+    licence: CC BY 4.0 (dataset card)
+    redistribute: attribution
+  fda_drugsatfda:
+    paper: p8
+    component: H2a (original NDA chemical type 1 and original BLA approvals, CDER)
+    description: FDA Drugs@FDA data files (zip of tab-delimited tables)
+    urls:
+      drugsatfda.zip: https://www.fda.gov/media/89850/download
+    landing: https://www.fda.gov/drugs/drug-approvals-and-databases/drugsfda-data-files
+    version: updated weekly; pinned by sha256
+    licence: US government work, public domain
+    redistribute: "yes"
+  fda_cder_nme:
+    paper: p8
+    component: H2a check (CDER's own annual NME and new BLA counts)
+    description: FDA "Compilation of CDER NME and New Biologic Approvals 1985-2025" (CSV) and its data dictionary; CDER's own compilation of its annual Novel Drug Approvals lists
+    urls:
+      cder_nme_bla_1985_2025.csv: https://www.fda.gov/media/177921/download?attachment   # FDA titles it .csv; the content is an xlsx workbook (read by content)
+      cder_nme_bla_data_dictionary.pdf: https://www.fda.gov/media/177920/download?attachment
+    landing: https://www.fda.gov/drugs/drug-approvals-and-databases/compilation-cder-new-molecular-entity-nme-drug-and-new-biologic-approvals
+    version: file current on the pull date; pinned by sha256
+    licence: US government work, public domain
+    redistribute: "yes"
+  ctgov_p8:
+    paper: p8
+    component: S3 (industry Phase 1 starts; Phase 2 and 3 durations by start cohort)
+    description: ClinicalTrials.gov API v2, interventional Phase 1-3 studies with start date from 2005-01-01, all sponsors; fields NCT id, phases, start/primary completion/completion dates with their types, overall status, lead sponsor class, study type; one JSON file per page of 1,000
+    api: https://clinicaltrials.gov/api/v2/studies
+    filter: "AREA[StudyType]INTERVENTIONAL AND (AREA[Phase]PHASE1 OR AREA[Phase]PHASE2 OR AREA[Phase]PHASE3) AND AREA[StartDate]RANGE[2005-01-01,MAX]"
+    fields: NCTId,Phase,StartDate,StartDateType,PrimaryCompletionDate,PrimaryCompletionDateType,CompletionDate,CompletionDateType,OverallStatus,LeadSponsorClass,StudyType
+    landing: https://clinicaltrials.gov/data-api/api
+    version: registry state on the pull date; pinned by sha256 per page
+    licence: NLM terms (public; attribution; terms page is script-rendered and was not confirmed at the pull, docs/permissions.md)
+    redistribute: ask
+  eia_860m:
+    paper: p8
+    component: H2b (nameplate MW by month of commercial operation)
+    description: EIA-860M Preliminary Monthly Electric Generator Inventory, September 2026 data (released 2026-10-23)
+    urls:
+      september_generator2026.xlsx: https://www.eia.gov/electricity/data/eia860m/xls/september_generator2026.xlsx
+    landing: https://www.eia.gov/electricity/data/eia860m/
+    version: September 2026 release; pinned by sha256
+    licence: US government work, public domain
+    redistribute: "yes"
+  fred_g17_p8:
+    paper: p8
+    component: H2c (G.17 capacity, NAICS 3344) and its robustness (NAICS 334)
+    description: Federal Reserve G.17 industrial capacity indexes via FRED (fredgraph CSV, no key), CAPG3344S and CAPG334S, monthly SA
+    urls:
+      CAPG3344S.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=CAPG3344S
+      CAPG334S.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=CAPG334S
+    landing: https://fred.stlouisfed.org/series/CAPG3344S
+    version: current vintage on the pull date; pinned by sha256
+    licence: Board data public domain; cite FRED
+    redistribute: attribution
+  census_c30:
+    paper: p8
+    component: S5 (manufacturing construction, computer/electronic/electrical)
+    description: Census Value of Construction Put in Place (C30), private, seasonally adjusted annual rate, monthly time series (privsatime.xlsx)
+    urls:
+      privsatime.xlsx: https://www.census.gov/construction/c30/xlsx/privsatime.xlsx
+    landing: https://www.census.gov/construction/c30/data/index.html
+    version: current release on the pull date; pinned by sha256
+    licence: US government work, public domain
+    redistribute: "yes"
