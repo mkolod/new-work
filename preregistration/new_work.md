@@ -10,6 +10,14 @@ Decisions D-2.1 to D-2.4 of the follow-up literature search
 flagged statements primary and θ on all new statements secondary (4.2; approved primary kept; author decision 2026-10-28, follow-up decisions on PR #77), the named Domain Source sample and release 31.0 (4.2), the novelty wording
 (0.2, 16) and Crane and Soto for H4a (16); listed in appendix A (author decision 2026-10-28,
 follow-up search). No item is pending.
+**Dry-run decisions (author, 2026-11-01, PR #121; appendix A, table D-2.5 to D-2.9):** H3's placebo
+sets restricted to sets of comparable count (6.3); H4's estimand stated with its aggregation term
+and its placebo triples restricted to comparable size (6.4); S5 reports both branches with no
+pretest headline (8); H1's permutation p-value is its p-value of record, with the CR1 interval's
+dry-run coverage beside it (7); H1 stays the whole-economy gradient and the software effect that
+enters it is disclosed (6.1). The fallbacks for H3 and H4 (descriptive if power stays unusable) and
+their outcome on the re-check are in appendix A. The author confirmed the re-check items on
+2026-11-02; no dry-run decision is open.
 Numbers that the layout check or the dry run must supply are marked [layout] or [dry run]. Nothing
 in this document was chosen after looking at outcomes; section 0.2 lists everything that has been
 seen.
@@ -219,9 +227,13 @@ and placebo distributions are reported in full; their labels are secondary label
 | H4b software wages (secondary) | β<sub>4</sub><sup>wage</sup>, log points | 0 | 0.03 (≈ $6.0 billion a year at May 2021 levels; design benchmark without an external source, decided by the author 2026-10-28: a 3% real change in pay [Q4]) | OEWS | Interval inside ±0.03 |
 
 **Decision rule for each H (labels as a column, never the headline; ES rule 8).** α = 0.05,
-Holm-adjusted over the confirmatory family H1, H2 (section 7). H3, H4a and H4b get the same three
+Holm-adjusted over the confirmatory family H1, H2 (section 7). H4a and H4b get the same three
 labels as a secondary family, with Benjamini–Hochberg q-values at 10% in place of Holm, as for the
-other secondary families:
+other secondary families. **H3 is descriptive** (fallback of the author's decision of 2026-11-01,
+triggered by the dry-run re-check of 2026-11-02 under the power rule proposed in
+dryrun/DESIGN.md 10.1, confirmed by the author on 2026-11-02; D-2.5): its estimate, 90% and 95%
+randomisation intervals, raw p-value and placebo distribution are reported without a label and
+outside the BH family:
 - *Detected:* adjusted p < 0.05 (secondary: q < 0.10); reported with its sign, whichever it is.
 - *No difference of practical size:* the 90% interval lies inside (−Δ, +Δ) (two one-sided tests at
   5%).
@@ -463,6 +475,12 @@ in exposure intensity, Callaway–Goodman-Bacon–Sant'Anna; no selection on gai
 levels). Level effects by exposure tercile are reported with the main estimate (ES: continuous
 intensity).
 
+**What β<sub>1</sub> includes (author decision 2026-11-01, D-2.9).** H1 has no software-group
+term: it is the whole-economy exposure gradient. A change specific to the software group, which is
+highly exposed, enters β<sub>1</sub> too. In the dry run a planted software effect β<sub>3</sub> = +1
+moved β̂<sub>1</sub> by about +0.05 to +0.065 (−0.02 to −0.03 at −1, ±0.01 at ±Δ). This is stated
+with every H1 result; H3 is the separate test of the group, and H1 is not re-estimated without it.
+
 ### 6.2 H2: durability
 
 On new and comparator tasks i of occupation o (post window only):
@@ -512,6 +530,16 @@ SOC major group plus a random 2,000 sets from all occupations [Q6], β<sub>3</su
 and the p-value is the share of placebo |β<sub>3</sub>| at least as large. Intervals by test
 inversion over a grid of β<sub>3</sub>. Cluster-robust SEs are shown but not used for the label.
 
+**Placebo sets of comparable count (author decision 2026-11-01, D-2.5).** In the dry run, sets of
+small occupations with few new titles made the placebo distribution far wider than the software
+group's own sampling noise, so the test had no power. Placebo sets are therefore restricted to sets
+whose summed 2019 new-title count lies within a factor 2 of the software group's own 2019 count
+(k<sub>g,2019</sub>/2 ≤ Σ k<sub>o,2019</sub> ≤ 2 k<sub>g,2019</sub>): every qualifying same-major-group
+set plus 2,000 random qualifying sets of all donors. The 2019 count is a pre-period outcome that
+β<sub>3</sub> cannot move, so the interval still inverts exactly. The factor 2 was confirmed by the
+author on 2026-11-02 (dryrun/DESIGN.md 10.3). Fallback fixed before the re-check: if the power rule of
+dryrun/DESIGN.md 10.1 finds H3's power unusable, H3 is reported as descriptive (appendix A, D-2.5).
+
 ### 6.4 H4: the software group's jobs and wages (OEWS)
 
 On consistent occupations o (section 3.2), non-overlapping pooled windows (May 2019 pools panels
@@ -529,6 +557,33 @@ aggregated unit. Inference by randomisation over placebo groups of donor occupat
 employment at least 50,000, aggregated in threes as the software group is [Q6]. BLS discourages
 time-series use of OEWS (FAQ F.1); non-overlapping windows and the MB3 question [Q6] are the
 answers here, and the caveat is stated with every H4 result.
+
+**The estimand includes an aggregation term (author decision 2026-11-01, D-2.6; dryrun/DESIGN.md
+10.4).** Because the group enters as one aggregated unit, β<sub>4</sub> is the aggregate's
+deviation from what the aggregate's exposure and lagged change predict. If the members' own
+changes follow the equation, the aggregate still deviates by
+
+```math
+J_g = \mathbb{E}\log \sum_i s_i\, e^{a + b E_i + c\,\ell_i + e_i} - \left(a + b\,E_g + c\,\ell_g\right)
+```
+
+(s<sub>i</sub> the members' May 2019 employment or wage-bill shares, ℓ<sub>i</sub> their lagged
+changes, ℓ<sub>g</sub> and E<sub>g</sub> the aggregate's), a Jensen term from aggregating members
+with different trends and noisy changes. It is not caused by AI, cannot be computed from the real
+data (it needs the members' counterfactual changes), and is stated with every H4 result; placebo
+triples carry their own aggregation terms. In the stand-in layouts it is 0.005 and 0.043
+(employment, residual sd 0.10 and 0.20) and 0.002 and 0.009 (wages); the dry run's H4 checks use
+β<sub>4</sub> + J<sub>g</sub> as the truth (a reporting correction of 2026-11-02). The author kept this
+estimand on 2026-11-02, with J<sub>g</sub> disclosed.
+
+**Size-matched placebo triples (author decision 2026-11-01, D-2.6).** Placebo triples are restricted
+to triples whose summed May 2019 employment lies within a factor 2 of the software group's
+(G/2 ≤ Σ emp<sub>o,2019</sub> ≤ 2G); 2,000 random qualifying triples. The factor 2 was confirmed by
+the author on 2026-11-02 (dryrun/DESIGN.md 10.5). In the dry run the test's size was 0.0615 in one
+cell (employment, residual sd 0.20; band 4–6%) and its bias 2.4 Monte Carlo SEs in one of 20 cells;
+both accepted by the author on 2026-11-02 and stated with H4's results. Fallback fixed before the re-check: H4a and H4b are
+each reported as descriptive if the power rule of dryrun/DESIGN.md 10.1 finds its power unusable
+(appendix A, D-2.6).
 
 ### 6.5 Threats common to all designs
 
@@ -554,14 +609,19 @@ answers here, and the caveat is stated with every H4 result.
 
 - **Clusters:** occupation (H1–H3 counts and tasks); SEs CR1 for PPML (CR3 is not available for
   `fepois`), CR3 for OLS (H2); R references fixest and clubSandwich.
-- **Design-based check (H1):** the regression covers the population of occupations, so a
-  randomisation p-value permuting E<sub>o</sub> across occupations (999 draws) is reported beside
-  the cluster-robust one (ES: design-based uncertainty).
+- **H1's p-value of record (author decision 2026-11-01, D-2.8):** the regression covers the
+  population of occupations, so the randomisation p-value permuting E<sub>o</sub> across
+  occupations (999 draws; ES: design-based uncertainty) is H1's p-value for the label and the Holm
+  family. The CR1 p-value is shown beside it. The CR1 90% and 95% intervals are reported with the
+  coverage the dry run measured for them on the layout (on the stand-in layout: 0.918–0.933 in the
+  large layout, 0.934–0.954 in the small one; the dry run on the real layout supplies the number
+  quoted in the paper). The permutation test was conservative in the large stand-in layout (size
+  0.025–0.038), which is accepted and stated.
 - **Confirmatory family:** H1 and H2. **Holm** over the two raw p-values (they come from different
   data and estimators, so Romano–Wolf's joint resampling is not available; Holm is valid under any
   dependence).
-- **Secondary families,** each Benjamini–Hochberg at 10%: H3, H4a, H4b (the software family, with
-  its no-power statement, section 2); S1–S3; the exposure-measure comparison;
+- **Secondary families,** each Benjamini–Hochberg at 10%: H4a, H4b (the software family, with
+  its no-power statement, section 2; H3 left it as descriptive, D-2.5); S1–S3; the exposure-measure comparison;
   S5 industries; heterogeneity.
 - **θ on all new statements, AI-mention statements included (4.2):** a secondary estimate of H2 (author decision 2026-10-28, follow-up decisions on PR #77), outside the Holm family
   and outside every BH family; no adjustment; reported in full beside the primary θ (author
@@ -584,8 +644,11 @@ answers here, and the caveat is stated with every H4 result.
   0.88 correlation caveat).
 - **Pretest that selects a model (S5 only).** For each QCEW industry series, ADF and KPSS with a
   trend on 2010Q1–2019Q4 log employment pick between a trend-stationary extrapolation and a random
-  walk with drift. Both branches are always reported; the headline is the branch the pretest picks;
-  the weaknesses (40 quarterly points, low power near unity, pretest bias) are stated; the "does
+  walk with drift. Both branches are always reported side by side, and neither is a headline
+  (author decision 2026-11-01, D-2.7): the pretest's result and the branch it would pick are
+  reported with them. In the dry run the pretest recognised the trend-stationary process in only
+  17–20% of replications, and the matching branch's 95% interval covered 78–87%; both are stated
+  with S5. The weaknesses (40 quarterly points, low power near unity, pretest bias) are stated; the "does
   the pretest matter" rule of ES 3a(4) uses S5's Δ (5% of employment).
 
 ## 9. Robustness (all reported)
@@ -672,6 +735,13 @@ from assumptions stated here, not from data**, and are replaced at the dry run.
 | H3 (secondary) | 0.223 | about 1.1 (a threefold change) | About 40 new software titles per sample; a single group |
 | H4a (secondary) | 0.05 | about 0.3–0.6 | Placebo-group residual sd 0.10–0.20 (a guess; the dry run replaces it with the sd of the 2013→2019 residuals, read as a single number, Q6) |
 | H4b (secondary) | 0.03 | about 0.15–0.3 | Same, wages less dispersed (guess) |
+
+**Dry run on the stand-in layout (2026-10-31 and the re-check of 2026-11-02, dryrun/RECHECK.md).**
+H3 with count-matched placebo sets: MDE about 3.8Δ (large layout, φ = 1) to 7.7Δ (φ = 3), above 8Δ
+in the small layout; H3 is descriptive (D-2.5). H4 with size-matched triples, truth
+β<sub>4</sub> + J<sub>g</sub>: MDE about 5.4Δ and 10.9Δ (H4a, residual sd 0.10 and 0.20) and 4.7Δ
+and 9.2Δ (H4b, sd 0.05 and 0.10). The provisional numbers in the table stay as the record; the
+real-layout dry run replaces them.
 
 **Stated in advance.** H1 and H2 can reach their margins only if the samples are near the larger
 assumptions; H3 and H4 almost certainly cannot, and "inconclusive" is their expected label under
@@ -905,3 +975,15 @@ recommended option):
 | D-2.2 | H2 sample and release | New-task sample by named Domain Source: "Incumbent"; "Occupational Expert", "Analyst" (Task Statements from 30.1) and "AI/SME" (Emerging Tasks from 29.3) excluded and reported separately; last release fixed as 31.0; every Domain Source value tabulated by release, 2019–2026, at layout before any rating | 0.1 step 2, 4.2 |
 | D-2.3 | Novelty wording | H2 stays confirmatory and new; novelty sentence with Chen et al. (2026); Chen et al.'s flat within-occupation task mix pre-stated as the comparison if θ ≈ 0; Harris's "four-fifths" point under H2's threats; cite-only rows | 0.2, 4.1, 6.2, 16 |
 | D-2.4 | Crane and Soto for H4a | Cite-only, as the counterpart to Bessen; it is the "April 2026 Federal Reserve note on programming jobs" formerly listed as not verified | 16 |
+
+**Dry-run decisions (D-2.5 to D-2.9), decided by the author 2026-11-01 on PR #121** (full dry run on
+simulated data, papers/p2_new_work/analysis/dryrun/RESULTS.md; re-check rules fixed before running
+in dryrun/DESIGN.md section 10; re-check results 2026-11-02 in dryrun/RECHECK.md):
+
+| # | Item | Decision | Outcome of the re-check | Where applied |
+|---|---|---|---|---|
+| D-2.5 | H3's placebo-set test had power ≈ 0 at Δ | (a) placebo sets of comparable count (summed 2019 new-title count within a factor 2 of the group's), H3 re-run; fallback fixed in advance: descriptive if power stays unusable | Power at section 12's MDE 1.1: 0.97/0.92 (large, φ 1) but 0.16/0.27 (φ 3) against the 0.80 rule → **H3 descriptive**. Size 0.5–3%, coverage 0.95–1.00 also outside their bands. The 0.80 rule and the factor 2 confirmed by the author 2026-11-02 | 2, 6.3, 7, 12 |
+| D-2.6 | H4: bias at employment sd 0.2; power ≤ 0.19 at 2Δ | (c) check the simulation's truth for the aggregate, correct it if wrong; then (b) size-matched triples (summed May 2019 employment within a factor 2); (a) descriptive if power stays unusable | Truth was wrong: the estimand is β<sub>4</sub> + J<sub>g</sub> (aggregation term, 6.4); reporting correction logged. Size-matched: coverage 20/20, power at the MDE 0.88–0.91 → **no fallback**; size 0.0615 in one cell and bias 2.4 MCSE in one cell, accepted and disclosed (author, 2026-11-02); estimand with J<sub>g</sub> kept | 6.4, 12 |
+| D-2.7 | S5 pretest recognised the trend-stationary process in 17–20% of replications | (a) both branches always, no pretest headline | — (reporting) | 8 |
+| D-2.8 | H1 in the large layout: CR1 coverage 0.918–0.933, permutation test conservative | (a) accept; permutation test of record; measured CR1 coverage beside the interval | — | 7 |
+| D-2.9 | H1's β<sub>1</sub> absorbs a software effect | (b) H1 stays the whole-economy gradient; the leakage is disclosed; H3 is the group's test | — | 6.1 |
