@@ -274,7 +274,7 @@ def s5_rep(sc: dict, rng: np.random.Generator, fixedb_reps: int = 20000) -> dict
     r = est.s5_branches(y, 0.05, fixedb_reps=fixedb_reps)
     return {"ts_est": r["ts"]["est"], "ts_lo95": r["ts"]["ci95"][0], "ts_hi95": r["ts"]["ci95"][1],
             "rw_est": r["rw"]["est"], "rw_lo95": r["rw"]["ci95"][0], "rw_hi95": r["rw"]["ci95"][1],
-            "branch": r["headline"], "adf_p": r["pretest"]["adf_p"],
+            "branch": r["pretest"]["branch"], "adf_p": r["pretest"]["adf_p"],
             "kpss_p": r["pretest"]["kpss_p"], "matters": r["matters"]["classification"]}
 
 
@@ -301,8 +301,16 @@ def truth(part: str, sc: dict, lay) -> dict:
                 "theta_rated_prim": sc["kappa"] * sim.h2_truth(lay, shift, True),
                 "theta_rated_all": sc["kappa"] * sim.h2_truth(lay, shift, False)}
     if part == "h4":
-        return {"b4": sc["beta4"]}
+        return {"b4": sc["beta4"], "b4_estimand": sc["beta4"] + h4_J(sc, lay)}
     return {"brk": sc["brk"]}
+
+
+def h4_J(sc: dict, lay=None) -> float:
+    """The aggregation term J_g of the H4 estimand for the scenario's layout (DESIGN.md section
+    10.4, reporting correction of 2026-11-02): the target of beta4_hat is beta4 + J_g."""
+    from ailabor.analysis import p2_sim as sim
+    lay = lay if lay is not None else layout_for("h4", sc)
+    return float(sim.h4_aggregation_term(lay, sc["outcome"])["J"])
 
 
 def run_reps(part: str, sc: dict, reps: int, rng: np.random.Generator, lay=None, tr=None,
@@ -528,17 +536,22 @@ def summarize_part(part: str, g: pd.DataFrame) -> dict:
         r["kappa_obs"] = float(g.kappa_obs.mean())
         r["theta_true"] = sc["theta_true"]
     elif part == "h4":
-        b4 = sc["beta4"]
+        # truth = the estimand beta4 + J_g (DESIGN.md 10.4; the first run used beta4 alone)
+        J = h4_J(sc)
+        b4 = sc["beta4"] + J
+        r["J_g"] = J
         r["b4"] = _bias(g.b4, b4)
         c = _cover(g.lo95, g.hi95, b4)
         r["b4"].update({"cover95_ri": c, "cover95_ok": _in(c, CRITERIA["cover95"]),
                         "reject_ri": float(np.mean(g.p4 <= 0.05)),
                         "placebo_sd": float(g.plac_sd.mean())})
-        if b4 == 0:
+        if sc["beta4"] == 0:
             sz = r["b4"]["reject_ri"]
+            # size at estimand 0: exact shift of the null replications (interval excludes J)
+            sz = float(np.mean((g.lo95 > J) | (g.hi95 < J)))
             r["b4"].update({"size_ri": sz, "size_mcse": _mcse(sz, n),
                             "size_ok": _in(sz, CRITERIA["size"]),
-                            "power_curve": _shift_power(g.b4.to_numpy(), g, "h4")})
+                            "power_curve": _shift_power(g.b4.to_numpy(), g, "h4", J)})
     else:
         brk, dgp = sc["brk"], sc["dgp"]
         c = {br: _cover(g[f"{br}_lo95"], g[f"{br}_hi95"], brk) for br in ("ts", "rw")}
@@ -555,11 +568,12 @@ def summarize_part(part: str, g: pd.DataFrame) -> dict:
     return r
 
 
-def _shift_power(b0: np.ndarray, g: pd.DataFrame, part: str) -> dict:
+def _shift_power(b0: np.ndarray, g: pd.DataFrame, part: str, offset: float = 0.0) -> dict:
     """Power of the randomisation test at beta = m x Delta from the beta = 0 replications: the
     real estimate shifts by beta and the placebo distribution does not, so the rejection rate at
     beta is the share of null replications whose interval excludes -beta (ci of est + beta
-    excludes 0 iff est's ci excludes -beta)."""
+    excludes 0 iff est's ci excludes -beta). offset: the null replications' estimand (H4: J_g),
+    so the curve is in estimand units: at estimand beta, est + beta - offset is tested."""
     if part == "h3":
         lo, hi, delta = g.lo95_3.to_numpy(), g.hi95_3.to_numpy(), D1
     else:
@@ -567,7 +581,7 @@ def _shift_power(b0: np.ndarray, g: pd.DataFrame, part: str) -> dict:
         delta = 0.05 if "emp" in g.scenario.iloc[0] else 0.03
     out = {}
     for m in (0.5, 1, 2, 3, 4, 6, 8, 12):
-        b = m * delta
+        b = m * delta - offset
         out[f"{m:g}D"] = float(np.mean((lo > -b) | (hi < -b)))
     return out
 

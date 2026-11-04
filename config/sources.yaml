@@ -541,6 +541,19 @@ sources:
     version: files current on the pull date; pinned by sha256
     licence: disclaimer "may be used for research and informational purposes only"; quotes from Bloomberg (third party)
     redistribute: "no"
+  osbap_daily:
+    paper: p8b
+    component: CDS-bond basis, bond leg (section 18.3; B25 (d), 2026-11-01)
+    description: Open Source Bond Asset Pricing public daily TRACE panel (stage 1, no volume filter), one row per CUSIP and trade date; Enhanced and 144A TRACE with FISD characteristics and QuantLib analytics (ytm, durations); licensed columns withheld
+    urls:
+      stage1_osbap_0k_volume_2025.zip: https://openbondassetpricing.com/wp-content/uploads/2025/12/stage1_osbap_0k_volume_2025.zip
+    landing: https://openbondassetpricing.com/data/
+    docs: https://github.com/Alexander-M-Dickerson/trace-data-pipeline/blob/main/stage1/DATA_DICTIONARY.md
+    version: file served on 2026-11-01 (Last-Modified 2025-12-11, 1,830,781,280 bytes, sha256 d494aa49518d14ca8709915af9c7f436bc62ba4e9e3974141c71eb635769eba0)
+    coverage: 2002-07-01 to 2025-03-31; 29,776,137 rows, 68,140 CUSIPs
+    licence: none stated for the data (pipeline code MIT); the site asks users to cite Dickerson, Robotti and Rossetti, "The Corporate Bond Factor Replication Crisis"
+    redistribute: ask
+    caveat: analysis only; derived from WRDS TRACE and FISD; ytm winsorised within date at 0.5/99.5%; bonds within one year of maturity dropped; data may change while the paper is under revision
   # Paper 12 v9 (2026-10-31): inputs of the preregistered exploratory nowcast comparison (P12-AD3;
   # papers/p12_timing/analysis/v9_exploratory_plan.md, part F), pulled after the plan was committed.
   michez_rule:

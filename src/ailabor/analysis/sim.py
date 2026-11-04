@@ -355,6 +355,41 @@ def h4_outcome(lay: H4Layout, outcome: str, beta4: float, rng: np.random.Generat
     return d[["emp13", "emp19", "emp25", "emp21", "wage13", "wage19", "wage25", "E"]]
 
 
+def h4_aggregation_term(lay: H4Layout, outcome: str, nodes: int = 40,
+                        group: list | None = None) -> dict:
+    """The aggregation (Jensen) term J_g of the H4 estimand (DESIGN.md section 10.4; author decision
+    2026-11-01, 2c). With members i of the group following dy_i = m_i + beta4 + sd_i z_i,
+    m_i = a + b E_i + c lag_i, the aggregated unit's change is log sum_i s_i exp(dy_i) (s_i: May
+    2019 employment shares for "emp", May 2019 wage-bill shares for "wage"), its lag
+    -log sum_i s_i exp(-lag_i) and its exposure the May 2021 employment-weighted mean, so
+    E[beta4_hat] = beta4 + J_g with
+        J_g = E log sum_i s_i exp(m_i + sd_i z_i) - (a + b E_g + c lag_g).
+    The expectation is by Gauss-Hermite quadrature (`nodes` per member; deterministic). Returns
+    J and its noise and heterogeneity parts."""
+    import itertools
+    g = list(lay.group if group is None else group)
+    d = lay.df.loc[g]
+    lag = (d.dlag_e if outcome == "emp" else d.dlag_w).to_numpy(float)
+    sd = (d.sd_e if outcome == "emp" else d.sd_w).to_numpy(float)
+    wt = d.emp19.to_numpy(float) if outcome == "emp" else (d.emp19 * d.wage19).to_numpy(float)
+    s = wt / wt.sum()
+    E = d.E.to_numpy(float)
+    Eg = float(np.average(E, weights=d.emp21.to_numpy(float)))
+    C = H4_COEF
+    m = C["a"] + C["b"] * E + C["c"] * lag
+    lag_g = float(-np.log(np.sum(s * np.exp(-lag))))
+    pred = C["a"] + C["b"] * Eg + C["c"] * lag_g
+    x, wq = np.polynomial.hermite_e.hermegauss(nodes)
+    wq = wq / wq.sum()
+    Z = np.array(list(itertools.product(x, repeat=len(g))))
+    W = np.prod(np.array(list(itertools.product(wq, repeat=len(g)))), axis=1)
+    e_agg = float(W @ np.log(np.exp(m[None] + Z * sd[None]) @ s))
+    mean_agg = float(np.log(np.exp(m) @ s))
+    return {"J": e_agg - pred, "noise": e_agg - mean_agg, "heterogeneity": mean_agg - pred,
+            "shares": s.tolist(), "lag_members": lag.tolist(), "sd_members": sd.tolist(),
+            "lag_g": lag_g, "E_g": Eg}
+
+
 # --------------------------------------------------------------------------- S5
 
 

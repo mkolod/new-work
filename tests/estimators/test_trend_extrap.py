@@ -52,6 +52,9 @@ def test_branches_recover_break_without_noise():
     r = est.s5_branches(y, 0.05, fixedb_reps=500)
     assert r["ts"]["est"] == pytest.approx(0.07, abs=1e-6)
     assert r["rw"]["est"] == pytest.approx(0.07, abs=1e-6)
+    # author decision 2026-11-01 (3a): both branches always, no pretest headline
+    assert "headline" not in r and "headline_est" not in r
+    assert r["pretest"]["branch"] in ("ts", "rw") and "classification" in r["matters"]
 
 
 def test_pretest_picks_branch():
