@@ -544,3 +544,111 @@ sources:
     licence: none stated for the data (pipeline code MIT); the site asks users to cite Dickerson, Robotti and Rossetti, "The Corporate Bond Factor Replication Crisis"
     redistribute: ask
     caveat: analysis only; derived from WRDS TRACE and FISD; ytm winsorised within date at 0.5/99.5%; bonds within one year of maturity dropped; data may change while the paper is under revision
+
+  # ---- Paper 3b (preregistration/p3b_job_loss.md section 3.1), pulled at the layout check 2026-11-05
+  ipums_cps_monthly:
+    paper: p3b
+    component: H1/H2 denominators; S1-S3 flows; L1-L3 outcomes
+    description: IPUMS CPS basic monthly 2015-01 to 2026-09 (140 months; October 2025 not collected), one API extract
+    spec: config/samples.yaml (p3b_cps_monthly_extract)
+    version: extract number in data/raw/ipums_cps_monthly/<date>/extract.json; DDI codebook alongside
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+
+  ipums_cps_dws_early:
+    paper: p3b
+    component: event study 2009-2014 and placebo date 2012 only (Q7)
+    description: IPUMS CPS January basic monthly + Displaced Worker Supplement, waves 2010, 2012, 2014, 2016 (one API extract)
+    spec: config/samples.yaml (p3b_dws_early_extract)
+    version: extract number in data/raw/ipums_cps_dws_early/<date>/extract.json; DDI codebook alongside
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: never the primary sample; microdata stay local
+
+  aei_claude:
+    paper: p3b
+    component: L1 (AEI Claude.ai usage share and automation share by O*NET task, six releases)
+    description: Anthropic Economic Index Claude.ai (consumer) files of the six releases 2025-02-10 to 2026-06-26, with each release's task statements and documentation
+    repo: huggingface.co/datasets/Anthropic/EconomicIndex
+    revision: 4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6
+    urls:
+      r20250210_README.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_02_10/README.md
+      r20250210_onet_task_mappings.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_02_10/onet_task_mappings.csv
+      r20250210_automation_vs_augmentation.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_02_10/automation_vs_augmentation.csv
+      r20250210_onet_task_statements.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_02_10/onet_task_statements.csv
+      r20250210_SOC_Structure.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_02_10/SOC_Structure.csv
+      r20250327_README.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_03_27/README.md
+      r20250327_task_pct_v2.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_03_27/task_pct_v2.csv
+      r20250327_automation_vs_augmentation_by_task.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_03_27/automation_vs_augmentation_by_task.csv
+      r20250327_onet_task_statements.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_03_27/onet_task_statements.csv
+      r20250915_data_documentation.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_09_15/data_documentation.md
+      r20250915_aei_raw_claude_ai_2025-08-04_to_2025-08-11.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_09_15/data/intermediate/aei_raw_claude_ai_2025-08-04_to_2025-08-11.csv
+      r20250915_onet_task_statements.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_09_15/data/intermediate/onet_task_statements.csv
+      r20260115_data_documentation.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_01_15/data_documentation.md
+      r20260115_aei_raw_claude_ai_2025-11-13_to_2025-11-20.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_01_15/data/intermediate/aei_raw_claude_ai_2025-11-13_to_2025-11-20.csv
+      r20260324_data_documentation.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_03_24/data_documentation.md
+      r20260324_aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_03_24/data/aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv
+      r20260626_data_documentation.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_06_26/data_documentation.md
+      r20260626_aei_claude_ai_2026-06-26.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_06_26/data/aei_claude_ai_2026-06-26.csv
+      README.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/README.md
+    licence: README CC BY (data), MIT (code); Hugging Face metadata lists MIT only (docs/permissions.md)
+    redistribute: attribution
+    caveat: Claude.ai consumer traffic only, one sampled period per release; mapping of conversations to O*NET tasks by Anthropic's classifier
+
+  btos_ai:
+    paper: p3b
+    component: L2 (sector share of firms using AI; November 2025 wording change)
+    description: Census Business Trends and Outlook Survey, national and sector estimates, current (National.xlsx, Sector.xlsx) and earlier-wording (_v1) files
+    urls:
+      National.xlsx: https://www.census.gov/hfp/btos/downloads/National.xlsx
+      National_v1.xlsx: https://www.census.gov/hfp/btos/downloads/National_v1.xlsx
+      Sector.xlsx: https://www.census.gov/hfp/btos/downloads/Sector.xlsx
+      Sector_v1.xlsx: https://www.census.gov/hfp/btos/downloads/Sector_v1.xlsx
+      AI_Core_Questions.xlsx: https://www.census.gov/hfp/btos/downloads/AI%20Core%20Questions.xlsx
+      AI_Question_Wording_Updates.pdf: https://www.census.gov/hfp/btos/downloads/AI%20Question%20Wording%20Updates.pdf
+    version: files served on the pull date (pinned by sha256 in data/provenance.jsonl)
+    licence: US Census Bureau, public domain
+    redistribute: "yes"
+
+  dingel_neiman:
+    paper: p3b
+    component: teleworkability row beside each primary estimate (Q16)
+    description: Dingel and Neiman (2020) teleworkable share by O*NET-SOC occupation
+    urls:
+      occupations_workathome.csv: https://raw.githubusercontent.com/jdingel/DingelNeiman-workathome/3ebab4f646ed45b01162ecd7794f00a518932c53/occ_onet_scores/output/occupations_workathome.csv
+      LICENSE: https://raw.githubusercontent.com/jdingel/DingelNeiman-workathome/3ebab4f646ed45b01162ecd7794f00a518932c53/LICENSE
+    version: commit 3ebab4f646ed45b01162ecd7794f00a518932c53 (2025-10-15)
+    licence: GPL-3.0 (repository)
+    redistribute: attribution
+
+  fred_dgs2:
+    paper: p3b
+    component: robustness 6 (sector rate sensitivity, 2015-2019 only)
+    description: 2-year Treasury constant-maturity yield, daily (FRED DGS2)
+    urls:
+      DGS2.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2
+    version: FRED download on the pull date (pinned by hash)
+    licence: Board of Governors H.15, public domain; FRED terms ask to cite the source
+    redistribute: "yes"
+
+  ipums_cps_earn2019:
+    paper: p3b
+    component: section 11 magnitudes (2019 mean annual earnings by occupation)
+    description: IPUMS CPS 2019 basic monthly, outgoing-rotation weekly earnings (one API extract)
+    spec: config/samples.yaml (p3b_cps_earn2019_extract)
+    version: extract number in data/raw/ipums_cps_earn2019/<date>/extract.json; DDI codebook alongside
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local
+
+  onet_db_p3b:
+    paper: p3b
+    component: L1 task -> occupation map for the 2026-06-26 AEI release (newer O*NET task IDs)
+    description: O*NET database text releases 30.0 and 31.0 (Task Statements by Task ID and O*NET-SOC code)
+    urls:
+      db_30_0_text.zip: https://www.onetcenter.org/dl_files/database/db_30_0_text.zip
+      db_31_0_text.zip: https://www.onetcenter.org/dl_files/database/db_31_0_text.zip
+    version: releases 30.0 and 31.0 (pinned by sha256)
+    licence: CC BY 4.0 (https://www.onetcenter.org/license_db.html)
+    redistribute: attribution
