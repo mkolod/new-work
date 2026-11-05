@@ -1,0 +1,47 @@
+# Paper 13: model settings (preregistration/p13_cge.md sections 3.1, 3.5, 3.6, 7; E30, E31,
+# E47-E49). Read by julia/p13/replication/gtap10_2014.jl. Fixed before the GTAP 10 benchmark
+# replication was run (2026-11-05); any later change is logged in docs/decisions.md.
+
+solver:                     # E47 (author 2026-11-05, conditional change to D3)
+  path_evaluation_string: never_used
+  path_free_limit: {variables: 300, nonzeros: 2000}
+  open_source_pair:
+    nlsolve: {method: mcpsolve, reformulation: fischer_burmeister, jacobian: exact_forwarddiff, ftol: 1.0e-8}
+    ipopt: {formulation: smoothed_fischer_burmeister, mu: 1.0e-8, tol: 1.0e-10}
+  agreement_rel: 1.0e-6     # PROPOSED: max relative difference between the pair on every reported solve
+  homotopy_steps: 10        # pre-listed remedy (section 4.5): the experiment applied in 10 equal steps
+
+closures:
+  sticky_real_wage: floor   # E49: the real wage cannot fall below benchmark, can rise
+  srw_kadj_capital_supply:  # E48: K = Kbar (r/P)^eps in SRW-Kadj
+    eps_central: 3          # Korinek, Jones et al. (2026)
+    eps_range_proposed: [1, 6]   # PROPOSED: KJ Table 5 low value; Moll-Rachel-Restrepo (KJ pp. 9-10, fn 13)
+  numeraire: global_factor_price_index   # E33 (M-MR): prices reported relative to it; deficits valued in it
+
+# GTAP 10 2014 benchmark replication (section 3.6), unspliced, unprojected, aggregated to the M-MR
+# 14 regions x 17 sectors. Technical replication only: no AI shock.
+replication:
+  data: data/interim/p13/gtap10_2014_agg/model_data.txt   # ailabor.build.p13_model_data
+  value_scale: 1.0e-3        # USD million -> USD billion (solver tolerances)
+  margins: [trn]
+  labor: [tech_aspros, clerks, service_shop, off_mgr_pros, ag_othlowsk]
+  capital: Capital
+  sluggish: {Land: 1.0, NatlRes: 0.001}   # |ETRE| of GTAP 10's default.prm
+  benchmark_tolerance: 1.0e-8   # E31: relative residual at the benchmark (section 3.1: checked at 1e-8)
+  # The replication closure (GTAP-standard analogue): full employment, labor and capital mobile,
+  # land and natural resources sluggish (CET), regional household with fixed expenditure shares and a
+  # global bank, CDE private demand. Also checked at the benchmark: every grid closure.
+  standard_closure: {labor: FE, capital: Kmob, final: bank, private: cde}
+  # E30: one published standard tariff experiment, chosen before the replication: the removal of
+  # all import tariffs on every bilateral route (global merchandise and services tariff
+  # elimination, tms = 0), under the standard closure; the fixed-current-account closure (the
+  # GTAPinGAMS default) is reported beside it. Reported: solve status and time per solver,
+  # agreement of the open-source pair, utility, real income, import volumes and factor prices by
+  # region. Disclosure: the same experiment was first solved on these data during code
+  # development (convergence diagnostics) before this file was written.
+  experiment: {name: global_tariff_elimination, tms: 0.0}
+  # PATH (free limit) on a small aggregation of the same real data: 2 regions (usa, rest of world)
+  # x 3 sectors (goods, transport = the margin sector, other services)
+  path_check_aggregation:
+    regions: {usa: [usa], rest: [chn, eu, jpn, kor, twn, ind, phl, mex, xasean, ssa, latam, mena, row]}
+    sectors: {goods: [agr, min, ely, uti, cns, ndr, cmp, odr], trn: [trn], services: [trd, info, fin, res, bus, edu, hlt, gov]}
