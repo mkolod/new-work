@@ -58,3 +58,32 @@ bias at employment sd 0.2, over-coverage and under-size (power 0.05–0.07 at Δ
   sets from `default_rng([*seed, 1101])`; tests `tests/estimators/test_p2_recheck_estimators.py`,
   `tests/unit/test_p2_recheck.py`. No R counterpart exists for the set selection, so no cross-check
   was added; the fits are the ones already cross-checked against fixest.
+
+## Real data: loaders, layout and runner (2026-11-05, before the freeze)
+
+- **Ingest** (`src/ailabor/ingest/p2.py`; sources `p2_*` in config/sources.yaml): ACS write-in
+  samples 2009/2019/2024, index editions 2002–2022, Census code lists and crosswalks, the 2018
+  PUMS occupation code list, ACS questionnaires, O\*NET 20.1–31.0 and the O\*NET-SOC 2010→2019
+  crosswalk, QCEW US000 2010Q1–2026Q1, ACS PUMS 2019 and 2024. OEWS: manual (bls.gov refuses
+  scripts); `python -m ailabor.ingest.p2 record-manual` logs the author's files.
+- **Layout check** (`p2_layout.py`): prints only what section 0.1 step 2 allows; output in
+  `analysis/layout/` (LAYOUT.md summarises it). Tests: `tests/unit/test_p2_prefreeze.py`
+  (synthetic files: titles and task text never appear in the output).
+- **Loaders** (`p2_load.py`): H1 unit = 2018 PUMS occupation code (full Census codes summed into
+  their combined cell, from the PUMS list's "Combines:" rows); exposure on units (Eloundou human
+  beta, OEWS May 2021 weights, Paper 3's group means; OEWS aggregates split equally over the empty
+  cells of their broad group); 2009 Census 2002 codes → 2010 (crosswalk plus "OccCodeChanges") →
+  2018 → PUMS, allocation shares from 2019 ACS PUMS employment in the run; O\*NET releases with
+  the 2010→2019 taxonomy crosswalk applied before 25.1; QCEW employment = mean of the three
+  monthly levels (a choice listed for the author); PUMS employed persons (ESR 1, 2, 4, 5). Text
+  loaders (write-ins, index titles, task statements) refuse before the prereg-p2-v1 tag.
+- **Analysis** (`p2_analysis.py`): stage 1 title counts for every rule of 4.1; stage 2 H2 items
+  (new incumbent post-window tasks outside the rater-validation half, comparators, AI-mention
+  counts logged before rating, a blinded item file); stage 3 all estimates. H4 (OEWS), S5 and S7
+  assembly is not yet written (raises), so the runner cannot complete before those steps.
+- **Shape check (13.8)** `p2_analysis.shape_check` and **real-layout precision and timing**
+  `p2_realdry.py` (simulated counts on the real layout; no outcome).
+- **Guarded runner** (`p2_run.py`): refuses without the tag, with any frozen path changed, with
+  a config hash differing from the tag's, with the preregistration hash unlogged, with any open
+  config item (`p2_analysis.config_complete`), or with a raw file not matching its provenance
+  sha256.

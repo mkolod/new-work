@@ -56,7 +56,10 @@ task_diff:
   domain_source_primary: [Incumbent]
   # 4.2: excluded from H2, reported separately (any other non-incumbent value found at layout is
   # added before the freeze)
-  domain_source_excluded: [Occupational Expert, Analyst, AI/SME]
+  # "Analyst - Transition" (Task Statements from release 25.1) was found at the layout check
+  # (2026-11-05) and added by the rule of 4.2 ("any other non-incumbent value the layout table
+  # finds")
+  domain_source_excluded: [Occupational Expert, Analyst, AI/SME, Analyst - Transition]
   pre_window: ["2016-01", "2022-11"]
   post_window_start: "2023-01"
   excluded_month: "2022-12"
@@ -108,9 +111,46 @@ inference:
   allocation_draws: 50         # 8
   s5_bandwidth_coef: 1.3       # 10.5: S = 1.3 sqrt(T)
 
-# Software and related Census codes (6.3) [layout: confirm codes]
+# Software and related codes (6.3), checked at the layout step (2026-11-05) against the 2018 ACS
+# PUMS occupation code list, the unit of the write-in samples (2019 and 2024 carry PUMS codes):
+# 1010 programmers (15-1251), 1021 developers (15-1252), 1022 QA analysts and testers (15-1253),
+# 1005 computer and information research scientists (15-1221). Data scientists (15-2051) have no
+# code of their own: PUMS 1240 "Other mathematical science occupations" combines 15-2021
+# mathematicians, 15-2041 statisticians, 15-2051 data scientists and 15-2099. The draft value
+# "1220" was operations research analysts (15-2031). 1240 is entered pending the author's
+# decision (pending.data_scientists_acs below).
 groups:
   software_census: ["1010", "1021", "1022"]
-  data_scientists_census: ["1220"]
-  research_scientists_census: ["1005"]   # [layout] placeholder, not given in the text
+  data_scientists_census: ["1240"]
+  research_scientists_census: ["1005"]
   software_soc: ["15-1251", "15-1252", "15-1253"]
+
+# Section 4.1 [Q5]: reference index R(t) for each sample, and for rule (d) the edition before R(t).
+reference_index:
+  R: {2009: "2002", 2019: "2016", 2024: "2019"}
+  before_R: {2019: "2010", 2024: "2016"}
+
+# Section 10.9: years from the reference index to the sample, for nu (new titles per 1,000
+# write-ins per year): September 2016 -> 2019 sample (mid-2019) 2.8 years; December 2019 ->
+# 2024 sample (mid-2024) 4.5 years (the dry run's value). PROPOSED at the layout step, needs the
+# author's confirmation.
+nu_years: {"2019": 2.8, "2024": 4.5}
+
+# Section 4.4 [Q8]: the rater. Models are not chosen (author decision); prompts are written when
+# they are. validation_seed draws the held-out half of O*NET occupations (fixed now).
+rater:
+  models: []
+  temperature: 0
+  prompts: 3
+  validation_seed: 20261105
+
+# Items the freeze needs from the author (p2_analysis.config_complete refuses while any remain).
+pending:
+  data_scientists_acs: "S6 on the ACS side: PUMS 1240 mixes data scientists with mathematicians and statisticians; use 1240 (disclosed) or report S6 for data scientists from OEWS only"
+  drop_names: "4.1 location or employer names 'where the index convention drops them': the index documentation states no convention; keep the list empty (proposed) or read index titles (not allowed at the layout step)"
+  oews_files: "H4, its placebo date and robustness 10-11 need the OEWS files of p2_oews_manual (bls.gov refuses scripts); their layout step and the H4 unit crosswalk follow"
+  nu_years: "confirm 2.8 and 4.5 years (10.9)"
+  sample_design: "2009 vs 2019 questionnaire change; 2019 partly autocoded; 2024 sampling undocumented in the file: disclose (0.2) or treat as a Q-item (6.5)"
+  validation_set: "4.4 rater validation on all Eloundou-rated tasks of the held-out half (about 9,600) or a seeded subsample (section 13 assumed 2,000)"
+  real_layout_dry_run: "section 13 on the real layout (about 34 core-hours for H1/H3), then section 12's numbers of record"
+  analysis_assembly: "H4 (after the OEWS layout), S5 and S7 assembly in p2_analysis.run_all; figures (14)"

@@ -18,6 +18,10 @@ dry-run coverage beside it (7); H1 stays the whole-economy gradient and the soft
 enters it is disclosed (6.1). The fallbacks for H3 and H4 (descriptive if power stays unusable) and
 their outcome on the re-check are in appendix A. The author confirmed the re-check items on
 2026-11-02; no dry-run decision is open.
+**Pre-freeze steps (2026-11-05, PR "DRAFT, do not merge: Paper 2 pre-freeze steps"):** every
+section 3 source except OEWS pulled; layout check done (0.2); real-data loaders, the guarded runner
+and its tests written; the open items for the author are listed in docs/decisions.md 2026-11-05
+and in `pending` of config/p2_prereg.yaml (the runner refuses while any is open).
 Numbers that the layout check or the dry run must supply are marked [layout] or [dry run]. Nothing
 in this document was chosen after looking at outcomes; section 0.2 lists everything that has been
 seen.
@@ -165,13 +169,39 @@ Statements and Emerging Tasks dictionaries (field names). OEWS table list (lates
 SOC; BLS "does not encourage the use of OEWS data for time-series analysis", FAQ F.1). Indeed
 Hiring Lab repository README (CC BY 4.0).
 
+**Read at the layout check (2026-11-05; section 0.1 step 2; docs/decisions.md 2026-11-05;
+papers/p2_new_work/analysis/layout/LAYOUT.md).** Only what step 2 allows, by code
+(`ailabor.analysis.p2_layout`): file, sheet and column names, row counts, missingness, codes and
+code vintages, write-ins per occupation code, O\*NET update dates per occupation and the Domain
+Source × release table; and documentation (the write-in files' Description sheets, the index
+overviews, the ACS questionnaires' occupation questions, the 2018 PUMS occupation code list, the
+PUMS data dictionaries). What it showed: the write-in samples have 9,860 (2009), 10,449 (2019) and
+10,381 (2024) rows, no weights, codes in Census 2002 codes (2009) and 2018 PUMS codes (2019, 2024;
+17 full Census codes in 2024), median 7–8 write-ins per code; 2009 "an initial sample of 10,000
+records" coded by clerical coders, 2019 "an initial random sample of 11,000 records" coded by
+clerical coders or autocoder, 2024 undocumented in the file. **Questionnaire change (4.1 threat):**
+the 2019 and 2024 occupation questions are identical; the 2009 question ("What kind of work was
+this person doing?", with other examples) differs from 2019's ("What was this person's main
+occupation?"), inside the pre-trend window only; this is stated with every H1 and H3 result. Data
+scientists (15-2051) have no PUMS code of their own (they sit in 1240 with mathematicians and
+statisticians). Index editions: 30,664 to 34,539 rows; no convention for dropping location or
+employer names is documented. O\*NET: Analyst-sourced statements are in Task Statements in every
+release from 20.1 (not only from 30.1, as 4.2 says), and a further non-incumbent value, "Analyst -
+Transition", from 25.1; AI/SME in Emerging Tasks from 29.3; 445 occupations have an update dated in
+the post window, 812 in the pre window, 273 both, none dated December 2022. QCEW: software
+publishers are 5112 to 2021Q4 and 513210 from 2022Q1 with no dual-coded quarter. ACS PUMS:
+3,239,553 (2019) and 3,422,888 (2024) person rows, 530 OCCP codes. None of this is an outcome; no
+rule below was set from it, except where the text already said the layout would supply it
+(code fields and vintages, the Domain Source exclusion rule of 4.2).
+
 ### 0.3 Not seen
 
-No ACS write-in file has been downloaded or opened. No index edition has been opened. No O\*NET task
-text from releases 28.0–31.0 and no Emerging Tasks rows, apart from the few example rows printed in
-the O\*NET data dictionaries (section 0.2), no OEWS value after May 2021 (and none before
-it except what Paper 3 used), no QCEW value, no ACS PUMS value, no postings data, no rating of any
-new task or title.
+No ACS write-in title and no index title has been read: the write-in files and index editions were
+opened only by the layout code of 0.1 step 2. No O\*NET task text from releases 28.0–31.0 and no
+Emerging Tasks text, apart from the few example rows printed in the O\*NET data dictionaries
+(section 0.2), no OEWS value after May 2021 (and none before it except what Paper 3 used; the OEWS
+files are not yet pulled), no QCEW value, no ACS PUMS value, no postings data, no rating of any
+new task or title, no new-title or new-task count.
 
 ## 1. Question, scope and estimands
 
@@ -742,6 +772,15 @@ in the small layout; H3 is descriptive (D-2.5). H4 with size-matched triples, tr
 β<sub>4</sub> + J<sub>g</sub>: MDE about 5.4Δ and 10.9Δ (H4a, residual sd 0.10 and 0.20) and 4.7Δ
 and 9.2Δ (H4b, sd 0.05 and 0.10). The provisional numbers in the table stay as the record; the
 real-layout dry run replaces them.
+
+**Real layout, provisional (2026-11-05; dryrun/precision_real_layout.json; not the dry run of
+section 13).** H1's binomial-form PPML on the real units (511 with exposure), write-in counts
+(about 10,400 per sample) and exposure, with simulated counts at the stand-in totals and no planted
+effect, 200 draws per cell: median se 0.033 (2,000 new titles a sample, φ 1), 0.056 (2,000, φ 3),
+0.067 (500, φ 1), 0.116 (500, φ 3); MDE 0.09, 0.16, 0.19 and 0.32 (0.41, 0.70, 0.84 and 1.46 Δ). The
+software group has 124 (2019) and 144 (2024) write-ins. The numbers of record come from the full
+real-layout dry run, which the author schedules; the totals of new titles stay assumptions until
+the run.
 
 **Stated in advance.** H1 and H2 can reach their margins only if the samples are near the larger
 assumptions; H3 and H4 almost certainly cannot, and "inconclusive" is their expected label under
