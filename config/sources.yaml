@@ -602,7 +602,8 @@ sources:
     component: gap filler for the projection targets (E36; Taiwan above all) and the E45 alternative-source sensitivity
     description: IMF World Economic Outlook database (latest edition), all countries
     landing: https://www.imf.org/en/Publications/WEO
-    version: not pulled
+    manual: downloaded by hand by the author on 2026-11-05 from the IMF data portal into data/raw/manual/imf_weo/ (never pulled by script), file dataset_2026-11-05T19_07_29.792383689Z_DEFAULT_INTEGRATION_IMF.RES_WEO_9.0.0.csv, 8,502,418 bytes, sha256 f06c2f17a48e8166b30ca75b33c5aa532c6b824e298c2af97966252c8639a351
+    version: October 2026 WEO, dataset IMF.RES:WEO(9.0.0), publication date 2026-10-13; 8,202 series x 1980-2031 (values after each series' LATEST_ACTUAL_ANNUAL_DATA are estimates or projections and are never used as targets)
     licence: IMF "Special Terms for Statistical Data" (https://www.imf.org/en/About/copyright-and-terms, read 2026-11-05) - reuse with attribution allowed, no alteration "of the integrity of the Data", commercial reuse needs permission, and "The IMF prohibits bulk download of information by automated technology without explicit permission"
     redistribute: ask
-    caveat: not pulled by script because of the bulk-download clause; the author may download the WEO file by hand into data/raw/manual/imf_weo/ or ask the IMF (docs/permissions.md)
+    caveat: not pulled by script because of the bulk-download clause; manual download by the author is the permitted route. The raw file is excluded from any public data snapshot (e.g. Zenodo) unless the IMF's redistribution terms are confirmed to allow it (docs/permissions.md)
