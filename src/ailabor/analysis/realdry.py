@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -165,12 +166,123 @@ def time_dryrun(reps: int = 3, seed: int = 20261105) -> dict:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["precision", "time", "time-dryrun"])
+    ap.add_argument("what", choices=["precision", "time", "time-dryrun", "mc", "summarize"])
     ap.add_argument("--reps", type=int)
+    ap.add_argument("--scenario", nargs="*")
     a = ap.parse_args(argv)
+    if a.what == "mc":
+        for nm in a.scenario:
+            if claim(nm):
+                mc_real(nm, a.reps or 2000)
+        return
+    if a.what == "summarize":
+        print(json.dumps(summarize_real(), indent=1, default=str)[:20000])
+        return
     r = (precision(a.reps or 200) if a.what == "precision" else
          time_full(a.reps or 3) if a.what == "time" else time_dryrun(a.reps or 3))
     print(json.dumps(r, indent=1))
+
+
+
+# =========================================================================== real-layout dry run
+
+def _real_paths():
+    from ailabor.utils import io
+    out = io.paths()["interim"] / "p2" / "dryrun_real"
+    rep = OUT / "real_layout"
+    return out, rep
+
+
+def real_rep(lay, sc: dict, rng: np.random.Generator, aux: np.random.Generator,
+             perms: int = 999, n_random: int = 2000, draws: int = 50, ratio: float = 2.0) -> dict:
+    """One replication of check 1 (H1) and of H3 as it now stands (count-matched placebo sets,
+    factor 2, D-2.5) on the real layout; the columns of p2_dryrun.h1_rep so that
+    p2_dryrun.summarize_part applies unchanged."""
+    out = sim.h1_outcome(lay, sc["beta1"], sc["beta3"], sc["phi"], rng)
+    o = lay.occ
+    w = sim.h1_wide(lay, out["k19"], lay.n[2019], out["k24"], lay.n[2024])
+    r1 = est.ppml_twosample(w, ["E"])
+    perm = est.permutation_p(w, "E", rng, perms)
+    r3 = est.ppml_twosample(w, ["E", "S", "DS", "RS"])
+    S = o.S.to_numpy() == 1
+    donors = o[(o.S == 0) & (o.DS == 0) & (o.RS == 0)][["occ", "major"]]
+    k19 = pd.Series(out["k19"], index=o.occ.to_numpy())
+    don = donors.assign(k19=k19.loc[donors.occ].to_numpy())
+    target = float(out["k19"][S].sum())
+    sets, info = est.placebo_sets_matched(don, "major", "15", 3, n_random, aux, "k19", target,
+                                          ratio)
+    ri = est.group_ri(w, "S", sets, ["E"], ["DS", "RS"])
+    c95 = est.ri_interval_exact(ri["est"], ri["placebo"], 0.05)
+    alloc = lay.meta.setdefault("allocator", est.Allocator(lay.xwalk, o.occ))
+    pres = []
+    for _ in range(draws):
+        al = alloc.draw(out["c09"], rng)
+        pres.append(sim.h1_wide(lay, al.k.to_numpy(), al.n.to_numpy(), out["k19"], lay.n[2019]))
+    pre = est.pretrend(pres, "E")
+    gate = est.wording_gate(pre, r1["E"]["ci95"])
+    return {"b1": r1["E"]["est"], "se1": r1["E"]["se"], "p1": r1["E"]["p"],
+            "lo95_1": r1["E"]["ci95"][0], "hi95_1": r1["E"]["ci95"][1],
+            "lo90_1": r1["E"]["ci90"][0], "hi90_1": r1["E"]["ci90"][1],
+            "p1_perm": perm["p"], "n_zero": r1["n_zero"],
+            "b1_h3": r3["E"]["est"], "b3": ri["est"], "se3_cr1": r3["S"]["se"],
+            "p3_ri": ri["p"], "p3_ri_plus1": ri["p_plus1"], "n_placebo": ri["n_placebo"],
+            "n_sep": ri.get("n_separated", 0), "lo95_3": c95[0], "hi95_3": c95[1],
+            "n_same": info["n_same"], "n_random": info["n_random"],
+            "K19": int(out["k19"].sum()), "K24": int(out["k24"].sum()),
+            "K_soft": int(out["k19"][S].sum()),
+            "b_pre": pre["est"], "se_pre": pre["se"], "p_pre": pre["p"],
+            "pre_between_sd": pre["between_sd"], "gate": gate}
+
+
+def mc_real(name: str, reps: int = 2000) -> Path:
+    """Check 1 on the real layout for one p2_dryrun H1 scenario (same planted values, criteria
+    and replication count; streams seeded from the scenario's seed plus a real-layout tag)."""
+    from ailabor.analysis import p2_dryrun as D
+    sc = D.scenario("h1", name)
+    out_dir, _ = _real_paths()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"mc_{name}.parquet"
+    rng = np.random.default_rng([*sc["seed"], 7])
+    aux = np.random.default_rng([*sc["seed"], 8])
+    lay = real_h1_layout(sc["size"])
+    rows, t0 = [], time.time()
+    for i in range(reps):
+        D.mem_check()
+        rows.append({"scenario": name, "rep": i, "b1_true": sc["beta1"], "b3_true": sc["beta3"],
+                     **real_rep(lay, sc, rng, aux)})
+        if (i + 1) % 25 == 0 or i + 1 == reps:
+            pd.DataFrame(rows).to_parquet(path)
+            D.log(f"{name}: {i + 1}/{reps} {time.time() - t0:.0f}s", "p2_realdry.log")
+    return path
+
+
+def claim(name: str) -> bool:
+    """A shared queue: a worker takes a scenario only if no other worker has (atomic lock file),
+    so workers on cores of different speed can all be given the full list."""
+    import os
+    out_dir, _ = _real_paths()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        os.close(os.open(out_dir / f"{name}.lock", os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        return True
+    except FileExistsError:
+        return False
+
+
+def summarize_real() -> dict:
+    """p2_dryrun.summarize_part for every real-layout H1 scenario; pass/fail per check-1
+    criterion; writes dryrun/real_layout/summary.json."""
+    from ailabor.analysis import p2_dryrun as D
+    out_dir, rep_dir = _real_paths()
+    res = {}
+    for sc in D.SCENARIOS["h1"]:
+        p = out_dir / f"mc_{sc['name']}.parquet"
+        if p.exists():
+            g = pd.read_parquet(p)
+            res[sc["name"]] = D.summarize_part("h1", g)
+    rep_dir.mkdir(parents=True, exist_ok=True)
+    (rep_dir / "summary.json").write_text(json.dumps(res, indent=1, default=D._js))
+    return res
 
 
 if __name__ == "__main__":

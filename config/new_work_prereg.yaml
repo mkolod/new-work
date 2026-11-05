@@ -33,8 +33,8 @@ title_normaliser:
   # Section 4.1, from the preregistration.
   drop_words: [senior, junior, lead, principal, staff, associate, trainee,
                i, ii, iii, iv, "1", "2", "3", "4"]
-  # Location or employer names "where the index convention drops them": [layout], empty until
-  # the layout check shows the index convention.
+  # Location or employer names "where the index convention drops them": the index documentation
+  # states no convention (layout check 2026-11-05); empty by author decision 2026-11-05 (b).
   drop_names: []
   # Last words that are not plurals (left unchanged by the singulariser); accepted 2026-10-29.
   singular_exceptions: [sales, news, series, species, analysis, basis, chassis, physics,
@@ -47,9 +47,10 @@ title_normaliser:
 
 title_matching:
   fuzzy_threshold: 90          # 4.1 (a): token_set_ratio >= 90 counts as a match
-  # 4.1 (d): Autor-Chin-Salomons-Seegmiller threshold 0.5 on their scale; the rapidfuzz
-  # equivalent is fixed at the layout check, before outcomes. Placeholder until then.
-  acss_threshold: null
+  # 4.1 (d): Autor-Chin-Salomons-Seegmiller accept a character fuzzy match scoring >= 0.5 on a
+  # 0-1 scale (NBER w34986); its linear equivalent on rapidfuzz's 0-100 token_set_ratio scale is 50
+  # (author decision 2026-11-05 (c); the scorers differ in kind, disclosed with the result).
+  acss_threshold: 50
 
 task_diff:
   threshold: 80                # 4.2 [Q9]: new if max token_set_ratio to the previous release < 80
@@ -117,8 +118,8 @@ inference:
 # 1005 computer and information research scientists (15-1221). Data scientists (15-2051) have no
 # code of their own: PUMS 1240 "Other mathematical science occupations" combines 15-2021
 # mathematicians, 15-2041 statisticians, 15-2051 data scientists and 15-2099. The draft value
-# "1220" was operations research analysts (15-2031). 1240 is entered pending the author's
-# decision (pending.data_scientists_acs below).
+# "1220" was operations research analysts (15-2031). 1240, disclosed as mixed, by author decision
+# 2026-11-05 (a).
 groups:
   software_census: ["1010", "1021", "1022"]
   data_scientists_census: ["1240"]
@@ -132,8 +133,7 @@ reference_index:
 
 # Section 10.9: years from the reference index to the sample, for nu (new titles per 1,000
 # write-ins per year): September 2016 -> 2019 sample (mid-2019) 2.8 years; December 2019 ->
-# 2024 sample (mid-2024) 4.5 years (the dry run's value). PROPOSED at the layout step, needs the
-# author's confirmation.
+# 2024 sample (mid-2024) 4.5 years (the dry run's value). Accepted by the author 2026-11-05 (g).
 nu_years: {"2019": 2.8, "2024": 4.5}
 
 # Section 4.4 [Q8]: the rater. Models are not chosen (author decision); prompts are written when
@@ -146,11 +146,10 @@ rater:
 
 # Items the freeze needs from the author (p2_analysis.config_complete refuses while any remain).
 pending:
-  data_scientists_acs: "S6 on the ACS side: PUMS 1240 mixes data scientists with mathematicians and statisticians; use 1240 (disclosed) or report S6 for data scientists from OEWS only"
-  drop_names: "4.1 location or employer names 'where the index convention drops them': the index documentation states no convention; keep the list empty (proposed) or read index titles (not allowed at the layout step)"
   oews_files: "H4, its placebo date and robustness 10-11 need the OEWS files of p2_oews_manual (bls.gov refuses scripts); their layout step and the H4 unit crosswalk follow"
-  nu_years: "confirm 2.8 and 4.5 years (10.9)"
-  sample_design: "2009 vs 2019 questionnaire change; 2019 partly autocoded; 2024 sampling undocumented in the file: disclose (0.2) or treat as a Q-item (6.5)"
-  validation_set: "4.4 rater validation on all Eloundou-rated tasks of the held-out half (about 9,600) or a seeded subsample (section 13 assumed 2,000)"
-  real_layout_dry_run: "section 13 on the real layout (about 34 core-hours for H1/H3), then section 12's numbers of record"
+  rater: "models and validation-set size: proposal in papers/p2_new_work/analysis/rater_proposal.md awaits the author's OK; then pin weights, write the three prompts, validate (GPU, after the author confirms it is free)"
   analysis_assembly: "H4 (after the OEWS layout), S5 and S7 assembly in p2_analysis.run_all; figures (14)"
+  h1_permutation_size: "real-layout dry run: H1's permutation test of record (D-2.8) has size 6.95-10.7% at beta1 = 0 (band 4-6%); CR1 t 5.2-9.4%; author to decide (keep and disclose, or another p-value of record)"
+# Decided by the author 2026-11-05 (docs/decisions.md): data_scientists_acs (1240, disclosed),
+# drop_names (empty), acss_threshold (50), nu_years, sample_design (disclosed as limitations,
+# design unchanged), implementation choices 1-8, the real-layout dry run (run 2026-11-05).

@@ -21,7 +21,11 @@ their outcome on the re-check are in appendix A. The author confirmed the re-che
 **Pre-freeze steps (2026-11-05, PR "DRAFT, do not merge: Paper 2 pre-freeze steps"):** every
 section 3 source except OEWS pulled; layout check done (0.2); real-data loaders, the guarded runner
 and its tests written; the open items for the author are listed in docs/decisions.md 2026-11-05
-and in `pending` of config/p2_prereg.yaml (the runner refuses while any is open).
+and in `pending` of config/p2_prereg.yaml (the runner refuses while any is open). Author
+decisions of 2026-11-05 applied (data scientists = PUMS 1240; drop_names empty; ACSS threshold
+50; 4.2 text fix; sample-design differences disclosed; implementation choices 1–8); real-layout
+dry run of check 1 done (section 12); H1's permutation size on the real layout is open for the
+author.
 Numbers that the layout check or the dry run must supply are marked [layout] or [dry run]. Nothing
 in this document was chosen after looking at outcomes; section 0.2 lists everything that has been
 seen.
@@ -186,7 +190,7 @@ occupation?"), inside the pre-trend window only; this is stated with every H1 an
 scientists (15-2051) have no PUMS code of their own (they sit in 1240 with mathematicians and
 statisticians). Index editions: 30,664 to 34,539 rows; no convention for dropping location or
 employer names is documented. O\*NET: Analyst-sourced statements are in Task Statements in every
-release from 20.1 (not only from 30.1, as 4.2 says), and a further non-incumbent value, "Analyst -
+release from 20.1 (4.2 said from 30.1; corrected 2026-11-05), and a further non-incumbent value, "Analyst -
 Transition", from 25.1; AI/SME in Emerging Tasks from 29.3; 445 occupations have an update dated in
 the post window, 812 in the pre window, 273 both, none dated December 2022. QCEW: software
 publishers are 5112 to 2021Q4 and 513210 from 2022Q1 with no dual-coded quarter. ACS PUMS:
@@ -419,8 +423,10 @@ replication files, their licence is checked first and a row is added if none is 
   used ChatGPT to propose candidate tasks that analysts and experts then validated (drone tasks for
   55 occupations, May 2025 report). H2's new-task sample is the statements whose Domain Source is
   **"Incumbent"**. Excluded from H2, and reported separately (rated in the same way):
-  "**Occupational Expert**"; "**Analyst**", which appears inside the rated Task Statements file from
-  release 30.1 (December 2025); "**AI/SME**", which appears in Emerging Tasks from release 29.3 (May
+  "**Occupational Expert**"; "**Analyst**", which appears inside the rated Task Statements file in
+  every release from 20.1 (layout check 2026-11-05; the earlier text said from 30.1, text fix by
+  author decision 2026-11-05); "**Analyst - Transition**", found at the layout check in Task
+  Statements from release 25.1; "**AI/SME**", which appears in Emerging Tasks from release 29.3 (May
   2025); any other non-incumbent value the layout table finds; and statements on the drone
   report's list. At the layout step, before any rating, every Domain Source value is tabulated by
   release, 2019–2026 (24.0 to 31.0), for Task Statements and Emerging Tasks (section 0.1, step 2)
@@ -632,7 +638,13 @@ each reported as descriptive if the power rule of dryrun/DESIGN.md 10.1 finds it
   are fixed in advance by publication date (4.1).
 - **Sample comparability.** If the 2019 and 2024 write-in samples were drawn differently (unknown
   until layout), the difference is documented and the n<sub>o,t</sub> offset absorbs size; a
-  design difference that cannot be absorbed is a Q-item before the freeze [Q3].
+  design difference that cannot be absorbed is a Q-item before the freeze [Q3]. **Layout
+  (2026-11-05) and author decision 2026-11-05 (e):** the 2009 sample answers a different
+  occupation question ("What kind of work was this person doing?") from 2019 and 2024 ("What was
+  this person's main occupation?"; identical in both); the 2019 file was coded by clerical coders
+  "or autocoder programs"; the 2024 file documents no sampling design. These are disclosed as
+  limitations with every H1 and H3 result (the questionnaire change bears on the pre-trend only);
+  the design is unchanged.
 - **Bad controls.** No post-2022 outcome enters as a control (ES).
 
 ## 7. Inference and multiple testing
@@ -781,6 +793,22 @@ effect, 200 draws per cell: median se 0.033 (2,000 new titles a sample, φ 1), 0
 software group has 124 (2019) and 144 (2024) write-ins. The numbers of record come from the full
 real-layout dry run, which the author schedules; the totals of new titles stay assumptions until
 the run.
+
+**Numbers of record: real-layout dry run (2026-11-05; dryrun/real_layout/summary.json; check 1
+of section 13, 36 H1/H3 scenarios × 2,000 replications on the real units, write-in counts,
+exposure and 2009 crosswalk, simulated counts; author go-ahead 2026-11-05).** The totals of new
+titles stay the stand-in assumptions (about 2,000 or 500 a sample). H1 MDE at 80% power (mean CR1
+se at β<sub>1</sub> = 0): **0.097 (0.43 Δ)** large, φ 1; **0.164 (0.74 Δ)** large, φ 3; **0.194
+(0.87 Δ)** small, φ 1; **0.332 (1.49 Δ)** small, φ 3. Permutation-test power at ±Δ: 1.00, 0.97,
+0.90–0.92 and 0.51. **Check 1 against its criteria:** 95% coverage of the CR1 interval in 93–97% in
+31 of 36 cells (0.906–0.925 in the others: ±2Δ in the large layout and β<sub>3</sub> = +1); bias
+within 2 Monte Carlo se in 12 of 36 (largest |bias| 0.025 at ±2Δ and 0.03–0.04 under a planted
+β<sub>3</sub> = ±1, the disclosed leakage of D-2.9); **size of the permutation test of record at
+β<sub>1</sub> = 0: 6.95–10.7% over the 20 null cells, so it FAILS the 4–6% band** (CR1 t-test
+5.2–9.4%); on the stand-in layout it was conservative (2.5–3.8%). H3 (descriptive), count-matched
+randomisation: size 0.5–4.7%, 95% coverage 0.92–1.00. The provisional numbers above are kept as the
+record of what was assumed. H2, H4 and S5 have no real-layout run yet (H2 needs the post-window
+statement count, an outcome; H4 needs OEWS); their stand-in numbers stand.
 
 **Stated in advance.** H1 and H2 can reach their margins only if the samples are near the larger
 assumptions; H3 and H4 almost certainly cannot, and "inconclusive" is their expected label under

@@ -171,7 +171,6 @@ def test_runner_refuses_on_log_diff_config_hash_and_open_items(tmp_path, monkeyp
 
 def test_config_lists_open_items_until_decided():
     items = A.config_complete()
-    assert any("acss_threshold" in i for i in items)
     assert any("rater.models" in i for i in items)
     done = {**A.cfg(), "pending": {}, "rater": {"models": ["m"]},
             "title_matching": {"acss_threshold": 50}}
@@ -193,3 +192,20 @@ def test_raw_check_refuses_unlogged_bytes(tmp_path, monkeypatch):
     f.write_text("x\n2\n")
     with pytest.raises(SystemExit, match="provenance"):
         R.check_raw(("src_x",))
+
+
+def test_real_rep_columns_feed_summarize_part():
+    """The real-layout replication returns the columns p2_dryrun.summarize_part reads (run here
+    on the stand-in layout, so no data file is needed)."""
+    import numpy as np
+
+    from ailabor.analysis import p2_dryrun as D
+    from ailabor.analysis import p2_realdry as RD
+    from ailabor.analysis import p2_sim as sim
+    lay = sim.h1_layout(2, "small", n_occ=120)
+    sc = D.scenario("h1", "h1_small_phi1_b1+0D")
+    rng, aux = np.random.default_rng(1), np.random.default_rng(2)
+    rows = [{"scenario": sc["name"], "rep": i,
+             **RD.real_rep(lay, sc, rng, aux, perms=19, n_random=30, draws=3)} for i in range(4)]
+    r = D.summarize_part("h1", pd.DataFrame(rows))
+    assert r["reps"] == 4 and "size_perm" in r["b1"] and "cover95_ri" in r["b3"]
