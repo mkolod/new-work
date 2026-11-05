@@ -631,3 +631,30 @@ sources:
     version: current release on the pull date; pinned by sha256
     licence: US government work, public domain
     redistribute: "yes"
+  # Paper 8 manual downloads (appendix D, D-M): bls.gov and emp.lbl.gov refuse scripted requests,
+  # so the author downloaded both files by browser on 2026-11-04 into data/raw/manual/. Pinned by
+  # sha256 here and in data/provenance.jsonl; loaders refuse a file whose hash differs.
+  oews_2023_national:
+    paper: p8
+    component: H1c robustness, OEWS task weights (section 9; author decision A4)
+    description: BLS OEWS May 2023 national estimates, all occupations (one member, oesm23nat/national_M2023_dl.xlsx; 1,403 rows x 32 columns)
+    manual: downloaded by the author by browser on 2026-11-04 (bls.gov returns 403 to scripted requests; the program sends no contact e-mail)
+    landing: https://www.bls.gov/oes/2023/may/oes_nat.htm
+    url: https://www.bls.gov/oes/special-requests/oesm23nat.zip
+    file: data/raw/manual/oesm23nat.zip
+    sha256: 8ce5e8277c3ba68a19f468fec9b4da21170593d5ad9693a813f1afc04c80efa2
+    version: May 2023 estimates (member dated 2024-03-14); SOC 2018
+    licence: US government work, public domain
+    redistribute: "yes"
+  lbnl_queued_up:
+    paper: p8
+    component: S4 (queue entries, GW a year; request-to-operation durations by operation year)
+    description: LBNL "Queued Up" Interconnection Queue Dataset & Summarized Data Files, data through 2025 (Rand, Cheyette, Gorman, Wiser, Seel, Kahrl, LBNL, with Talley and Zhang, Interconnection.fyi; May 2026); project-level sheet "03. Complete Queue Data", codebook "04. Data Codebook"
+    manual: downloaded by the author by browser on 2026-11-04 (emp.lbl.gov returns 403 to scripted requests)
+    landing: https://emp.lbl.gov/queues
+    file: data/raw/manual/LBNL_Ix_Queue_Data_File_thru2025.xlsx
+    sha256: 794582d3281c6a305e9615fcfec3fae9dc85be2165216d33760b677e976a08b6
+    version: through-2025 edition (May 2026); newer than the 2025 edition named in preregistration section 3.1 (same series, one more year)
+    licence: DOE-contract copyright notice (US Government retains a licence for government purposes) and no-warranty disclaimer, read from the file's Introduction sheet; no open licence for third-party reuse
+    redistribute: "no"
+    caveat: publish only aggregate counts, GW and durations by year and technology, with citation; never the project-level file (docs/permissions.md)
