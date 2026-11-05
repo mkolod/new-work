@@ -20,3 +20,51 @@ dws_extract:
      OCC, OCC2010, IND, IND1990, UHRSWORKT, EARNWEEK2, STATEFIP, METRO,
     # Census record identifiers, to link the Census public-use supplement file (Jan 2024 DWWEEKL)
      HRHHID, HRHHID2, LINENO]
+
+# Paper 3b (preregistration/p3b_job_loss.md sections 0.1 step 2 and 3.1): two further extracts,
+# pulled once at the layout check with the author's existing IPUMS account (ailabor.ingest.p3b).
+# Basic monthly CPS 2015-01 to 2026-09, the latest month IPUMS lists on 2026-11-05 (the month pinned
+# at the freeze). One sample per month: the basic file (_b) where IPUMS has one, otherwise the
+# month's supplement file (_s), which carries the full basic monthly record; March uses cps<Y>_03b.
+# October 2025 was not collected (no sample). 140 months.
+p3b_cps_monthly_extract:
+  collection: cps
+  pinned_month: "2026-09"
+  samples:
+    [cps2015_01s, cps2015_02s, cps2015_03b, cps2015_04b, cps2015_05s, cps2015_06s, cps2015_07s, cps2015_08s,
+     cps2015_09s, cps2015_10s, cps2015_11b, cps2015_12s, cps2016_01s, cps2016_02s, cps2016_03b, cps2016_04b,
+     cps2016_05b, cps2016_06s, cps2016_07b, cps2016_08s, cps2016_09s, cps2016_10s, cps2016_11s, cps2016_12s,
+     cps2017_01b, cps2017_02s, cps2017_03b, cps2017_04b, cps2017_05s, cps2017_06s, cps2017_07s, cps2017_08s,
+     cps2017_09s, cps2017_10s, cps2017_11s, cps2017_12s, cps2018_01s, cps2018_02s, cps2018_03b, cps2018_04b,
+     cps2018_05s, cps2018_06s, cps2018_07s, cps2018_08s, cps2018_09s, cps2018_10s, cps2018_11s, cps2018_12s,
+     cps2019_01s, cps2019_02s, cps2019_03b, cps2019_04b, cps2019_05s, cps2019_06s, cps2019_07s, cps2019_08s,
+     cps2019_09s, cps2019_10s, cps2019_11s, cps2019_12s, cps2020_01s, cps2020_02s, cps2020_03b, cps2020_04b,
+     cps2020_05b, cps2020_06s, cps2020_07b, cps2020_08s, cps2020_09b, cps2020_10s, cps2020_11s, cps2020_12s,
+     cps2021_01b, cps2021_02s, cps2021_03b, cps2021_04b, cps2021_05b, cps2021_06s, cps2021_07s, cps2021_08s,
+     cps2021_09s, cps2021_10s, cps2021_11s, cps2021_12s, cps2022_01s, cps2022_02s, cps2022_03b, cps2022_04s,
+     cps2022_05s, cps2022_06s, cps2022_07s, cps2022_08s, cps2022_09s, cps2022_10s, cps2022_11s, cps2022_12s,
+     cps2023_01s, cps2023_02s, cps2023_03b, cps2023_04b, cps2023_05s, cps2023_06s, cps2023_07s, cps2023_08s,
+     cps2023_09s, cps2023_10s, cps2023_11s, cps2023_12s, cps2024_01s, cps2024_02b, cps2024_03b, cps2024_04b,
+     cps2024_05b, cps2024_06s, cps2024_07s, cps2024_08s, cps2024_09s, cps2024_10s, cps2024_11s, cps2024_12s,
+     cps2025_01b, cps2025_02s, cps2025_03b, cps2025_04b, cps2025_05s, cps2025_06s, cps2025_07b, cps2025_08s,
+     cps2025_09s, cps2025_11s, cps2025_12s, cps2026_01s, cps2026_02b, cps2026_03b, cps2026_04s, cps2026_05s,
+     cps2026_06s, cps2026_07s, cps2026_08s, cps2026_09s]
+  variables: [CPSIDP, MISH, WTFINL, LNKFW1MWT, AGE, SEX, EDUC, EMPSTAT, LABFORCE, WHYUNEMP, CLASSWKR,
+              OCC, OCC2010, IND, IND1990]
+
+# January DWS waves 2010-2016 (Q7: event study and placebo date only, never the primary sample).
+p3b_dws_early_extract:
+  collection: cps
+  samples: [cps2010_01s, cps2012_01s, cps2014_01s, cps2016_01s]
+  variables:
+    [DWSTAT, DWRESP, DWLOSTJOB, DWREAS, DWLASTWRK, DWCLASS, DWIND, DWIND1990, DWOCC, DWOCC1990,
+     DWYEARS, DWSUPPWT, CPSIDP, MISH, WTFINL, AGE, SEX, EDUC, EMPSTAT, LABFORCE, CLASSWKR, OCC,
+     OCC2010, IND, IND1990]
+
+# Section 11 magnitudes: 2019 mean annual earnings of workers by occupation (CPS 2019 values,
+# outgoing rotation groups; EARNWEEK ends April 2023, so 2019 uses EARNWEEK). Twelve 2019 months.
+p3b_cps_earn2019_extract:
+  collection: cps
+  samples: [cps2019_01s, cps2019_02s, cps2019_03b, cps2019_04b, cps2019_05s, cps2019_06s, cps2019_07s,
+            cps2019_08s, cps2019_09s, cps2019_10s, cps2019_11s, cps2019_12s]
+  variables: [EARNWEEK, EARNWT, AGE, EMPSTAT, CLASSWKR, OCC2010, IND1990]
