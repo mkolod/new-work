@@ -597,6 +597,26 @@ sources:
     version: Census API on the pull date; pinned by sha256
     licence: US government work (public domain)
     redistribute: yes
+  jgea_vdm2018_p13:
+    paper: p13
+    component: literature replication of the static model (preregistration section 3.6, E50; technical only, no AI shock)
+    description: supplementary files of van der Mensbrugghe (2018), "The Standard GTAP Model in GAMS, Version 7", Journal of Global Economic Analysis 3(1), 1-83, doi 10.21642/JGEA.030101AF - the GAMS code of the standard GTAP model v7, the 10 x 10 aggregation of the GTAP 9 Data Base (2011) used for the article's section 6 (global free trade, Tables 6-10) as GTAPAgg2 HAR files, and the simulation files
+    landing: https://jgea.org/ojs/index.php/jgea/article/view/62
+    urls:
+      supplementary.zip: https://jgea.org/ojs/index.php/jgea/article/download/62/174
+    version: archive as published with the article (28 June 2018); files dated 2017-06-25 to 2018-05-24; pinned by sha256
+    licence: the article page states "licensed under a Creative Commons Attribution License" (CC BY 3.0), authors retain copyright (read 2026-11-05); the 10 x 10 database inside is an aggregation of the licensed GTAP 9 Data Base published by the journal
+    redistribute: ask
+    caveat: used only to run the published experiment with our model and compare with the article's printed tables; the GAMS code is read as documentation and never run (no GAMS); the aggregated GTAP 9 data are not redistributed (docs/permissions.md)
+  bea_it_capital_p13:
+    paper: p13
+    component: sourced proposal for the Level 2 benchmark AI-capital share phi (E53; author's OK pending) - US IT investment and capital stock denominators
+    description: BEA API, NIPA Table 5.5.5 (private fixed investment in equipment by type), Table 5.6.5 (private fixed investment in intellectual property products by type), Table 5.4.5 (private fixed investment in structures by type), and Fixed Assets Table 2.1 (current-cost net stock of private fixed assets by type), 2019-2023
+    years: [2019, 2020, 2021, 2022, 2023]
+    tables: {NIPA: [T50505, T50605, T50405], FixedAssets: [FAAt201]}
+    version: BEA API on the pull date; pinned by sha256
+    licence: US government work (public domain); cite BEA
+    redistribute: yes
   imf_weo_p13:
     paper: p13
     component: gap filler for the projection targets (E36; Taiwan above all) and the E45 alternative-source sensitivity

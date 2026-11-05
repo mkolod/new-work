@@ -45,3 +45,86 @@ replication:
   path_check_aggregation:
     regions: {usa: [usa], rest: [chn, eu, jpn, kor, twn, ind, phl, mex, xasean, ssa, latam, mena, row]}
     sectors: {goods: [agr, min, ely, uti, cns, ndr, cmp, odr], trn: [trn], services: [trd, info, fin, res, bus, edu, hlt, gov]}
+
+# Literature validation (author decision 2026-11-05, E50): a published GTAP experiment with printed
+# numbers, re-run with our explicit model and compared quantitatively. Technical replication only,
+# no AI shock. Written before the first solve of these data (2026-11-05).
+literature_replication:
+  source: jgea_vdm2018_p13        # config/sources.yaml; van der Mensbrugghe (2018), JGEA 3(1) 1-83, section 6
+  source_sha256: 5db97e31159d4659e498aad29c0791a6add3a8f2dd5c391497e9187b2dff4c8a
+  data: data/interim/p13/vdm2018_gtap9_10x10/model_data.txt      # ailabor.build.p13_literature
+  value_scale: 1.0e-3             # USD million -> USD billion
+  labor: [UnSkLab, SkLab]
+  capital: Capital
+  margins: [c_TransComm]
+  # The published experiments (gft.gms, gftCapFix.gms of the archive): every import tariff
+  # imptx(s,i,d) set to 0 (intra-regional routes included) in 10 equal steps; standard GTAP v7
+  # closure: full employment, labor and capital mobile, land sluggish (ETRE -1), natural resources
+  # sector-specific, CDE private demand with GTAP's top-level utility (phi/phiP), RORFLEX 10.
+  experiments:
+    GFT:       {final: ror,    table_column: GFT}        # savfFlag capFlex
+    GFTCapFix: {final: capfix, table_column: GFTCapFix, residual_region: NAmerica}   # savfFlag capFix
+  model: {labor: FE, capital: Kmob, private: cde, toplevel: gtap}
+  homotopy_steps: 10
+  # Pass/fail, fixed before the solve. van der Mensbrugghe reports that his GAMS code reproduces
+  # GEMPACK's GTAP v7 to 4-5 significant digits; the tables are rounded to USD 1 million and 0.01
+  # percentage points. "Replicated" means every printed cell is within:
+  tolerance:
+    ev_usd_million: {rel: 0.005, abs: 5.0}     # Table 6: |ours - printed| <= max(0.5% |printed|, USD 5 mn)
+    percent_pp: 0.015                          # Tables 7, 8, 9: |ours - printed| <= 0.015 pp
+  # Otherwise the failing cells are reported, with the structural difference that explains them if
+  # one is found; nothing in the model is tuned toward the printed numbers.
+  printed:                                     # transcribed from the article (pp. 53-55)
+    regions: [Oceania, EastAsia, SEAsia, SouthAsia, NAmerica, LatinAmer, EU_28, MENA, SSA, RestofWorld]
+    ev_usd_million:
+      GFT:       [3102, 90656, 5504, -1151, -6947, -2934, 9349, 5731, 1050, 9071]
+      GFTCapFix: [2071, 80555, 3400, -1125, 3813, -5570, 17067, 3312, 187, 6880]
+      world:     {GFT: 113431, GFTCapFix: 110591}
+    ev_percent:
+      GFT:       [0.23, 0.69, 0.29, -0.06, -0.04, -0.07, 0.06, 0.16, 0.08, 0.27]
+      GFTCapFix: [0.15, 0.62, 0.18, -0.05, 0.02, -0.14, 0.11, 0.09, 0.01, 0.21]
+      world:     {GFT: 0.18, GFTCapFix: 0.18}
+    terms_of_trade_percent:
+      GFT:       [0.42, 0.90, 0.03, -2.14, -0.17, -0.86, -0.06, -0.35, -0.78, -0.37]
+      GFTCapFix: [0.24, 0.75, -0.10, -2.13, 0.10, -1.06, 0.05, -0.49, -0.92, -0.50]
+      world:     {GFT: -0.02, GFTCapFix: -0.02}
+    net_saving_inflow_pct_gdp:
+      Base:      [-0.91, -2.66, -2.69, 9.11, 4.13, -0.46, 0.92, -7.87, -0.25, -8.40]
+      GFT:       [-0.63, -2.23, -1.98, 9.42, 3.84, -0.19, 0.60, -7.76, 0.04, -8.35]
+      GFTCapFix: [-0.91, -2.61, -2.68, 9.35, 4.12, -0.46, 0.92, -8.03, -0.26, -8.53]
+  # The same experiment on GTAP 10A 2014 aggregated to the article's concordance (Annex D): how far
+  # the data vintage moves the numbers. Descriptive, no tolerance. GTAP 10's new sectors go where
+  # their GTAP 9 parent went (afs and whs with TransComm via trd/otp; rsa with OthServices via obs;
+  # chm, bph, rpp = crp and eeq = ele with HeavyMnfc; edu, hht = osg with OthServices; oxt = omn);
+  # Tajikistan (tjk, in GTAP 9's xsu) with RestofWorld. Labor: skilled = off_mgr_pros + tech_aspros,
+  # unskilled = clerks + service_shop + ag_othlowsk (the GTAP 9 two-type mapping).
+  data_gtap10: data/interim/p13/gtap10_2014_vdm10x10/model_data.txt
+  gtap10_concordance:
+    regions:
+      Oceania: [aus, nzl, xoc]
+      EastAsia: [chn, hkg, jpn, kor, mng, twn, xea, brn]
+      SEAsia: [khm, idn, lao, mys, phl, sgp, tha, vnm, xse]
+      SouthAsia: [bgd, ind, npl, pak, lka, xsa]
+      NAmerica: [can, usa, mex, xna]
+      LatinAmer: [arg, bol, bra, chl, col, ecu, pry, per, ury, ven, xsm, cri, gtm, hnd, nic, pan, slv, xca, dom, jam, pri, tto, xcb]
+      EU_28: [aut, bel, cyp, cze, dnk, est, fin, fra, deu, grc, hun, irl, ita, lva, ltu, lux, mlt, nld, pol, prt, svk, svn, esp, swe, gbr, bgr, hrv, rou]
+      MENA: [bhr, irn, isr, jor, kwt, omn, qat, sau, tur, are, xws, egy, mar, tun, xnf]
+      SSA: [ben, bfa, cmr, civ, gha, gin, nga, sen, tgo, xwf, xcf, xac, eth, ken, mdg, mwi, mus, moz, rwa, tza, uga, zmb, zwe, xec, bwa, nam, zaf, xsc]
+      RestofWorld: [che, nor, xef, alb, blr, rus, ukr, xee, xer, kaz, kgz, tjk, xsu, arm, aze, geo, xtw]
+    sectors:
+      c_Crops: [pdr, wht, gro, v_f, osd, c_b, pfb, ocr, pcr]
+      c_MeatLstk: [ctl, oap, rmk, wol, cmt, omt]
+      c_Extraction: [oxt, frs, fsh, coa, oil, gas]
+      c_ProcFood: [vol, mil, sgr, ofd, b_t]
+      c_TextWapp: [tex, wap]
+      c_LightMnfc: [lea, lum, ppp, fmp, mvh, otn, omf]
+      c_HeavyMnfc: [p_c, chm, bph, rpp, nmm, i_s, nfm, ele, eeq, ome]
+      c_Util_Cons: [ely, gdt, wtr, cns]
+      c_TransComm: [trd, afs, otp, wtp, atp, whs, cmn]
+      c_OthService: [ofi, ins, obs, rsa, ros, osg, edu, hht, dwe]
+    factors:
+      Land: [Land]
+      UnSkLab: [clerks, service_shop, ag_othlowsk]
+      SkLab: [tech_aspros, off_mgr_pros]
+      Capital: [Capital]
+      NatRes: [NatlRes]
