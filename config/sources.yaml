@@ -754,6 +754,36 @@ sources:
     version: May 2023 estimates (member dated 2024-03-14); SOC 2018
     licence: US government work, public domain
     redistribute: "yes"
+  eia_capital_cost_2024:
+    paper: p8
+    component: section 11 H2b unit value (after the freeze, by the section 11 rule)
+    description: EIA (2024), Capital Cost and Performance Characteristics for Utility-Scale Electric Power Generating Technologies (Sargent & Lundy for EIA; the AEO2025 cost study)
+    urls:
+      capital_cost_AEO2025.pdf: https://www.eia.gov/analysis/studies/powerplants/capitalcost/pdf/capital_cost_AEO2025.pdf
+    landing: https://www.eia.gov/analysis/studies/powerplants/capitalcost/
+    version: AEO2025 study (2024); pinned by sha256
+    licence: US government work, public domain
+    redistribute: attribution
+  nrel_atb_electricity:
+    paper: p8
+    component: section 11 H2b band (after the freeze, by the section 11 rule)
+    description: NREL Annual Technology Baseline, electricity, 2023 edition (the latest edition on the OEDI data lake on 2026-11-05; atb.nrel.gov did not resolve), ATBe.parquet
+    urls:
+      ATBe_2023.parquet: https://oedi-data-lake.s3.amazonaws.com/ATB/electricity/parquet/2023/ATBe.parquet
+    landing: https://data.openei.org/submissions/5865
+    version: ATB 2023; pinned by sha256
+    licence: CC BY 4.0
+    redistribute: attribution
+  sia_bcg_2024:
+    paper: p8
+    component: section 11 H2c range end (after the freeze, by the section 11 rule)
+    description: SIA and BCG (2024), Emerging Resilience in the Semiconductor Supply Chain (May 2024), full report
+    urls:
+      Report_Emerging-Resilience-in-the-Semiconductor-Supply-Chain.pdf: https://www.semiconductors.org/wp-content/uploads/2024/05/Report_Emerging-Resilience-in-the-Semiconductor-Supply-Chain.pdf
+    landing: https://www.semiconductors.org/emerging-resilience-in-the-semiconductor-supply-chain/
+    version: May 2024; pinned by sha256
+    licence: SIA copyright; free to read; cite only ("[secondary]")
+    redistribute: "no"
   lbnl_queued_up:
     paper: p8
     component: S4 (queue entries, GW a year; request-to-operation durations by operation year)
