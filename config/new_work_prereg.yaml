@@ -140,6 +140,18 @@ groups:
 # 2019) is narrow by construction.
 h4:
   software_unit: strict
+  # Robustness (author decision 2026-11-06): the narrow software-only unit, dropping the 2010
+  # 15-1199 -> 2018 15-1253 link for this group only; the strict units' other codes are left out
+  # of that run. By May 2021 employment only 36% of the strict unit (1.71 of 4.68 million) is
+  # software occupations.
+  narrow_software:
+    "2013": ["15-1131", "15-1132", "15-1133"]
+    "2019": ["15-1251", "15-1256"]
+    "2025": ["15-1251", "15-1252", "15-1253"]
+  # S6 research scientists (15-1221): no donor triple qualifies under the 50,000 floor and the
+  # factor-2 size rule, so H4 reports the point estimate (and HC1 se) without randomisation
+  # inference (author decision 2026-11-06). The rule is unchanged for every other group.
+  no_inference_groups: [research_scientists]
 
 # Section 4.1 [Q5]: reference index R(t) for each sample, and for rule (d) the edition before R(t).
 reference_index:
@@ -169,7 +181,6 @@ rater:
 pending:
   rater: "models and validation set decided 2026-11-05; pin revisions and weight sha256, write the three prompts, validate on all held-out tasks (GPU, only after the author says the GPU is free)"
   analysis_assembly: "H4 assembled 2026-11-06 (p2_analysis.h4_all); still open: S5 (QCEW) and S7 (PUMS) assembly in p2_analysis.run_all, robustness 10 (tech-industry share control; needs a definition), figures (14)"
-  h4_small_groups: "S6 research scientists (15-1221): no donor triple fits the factor-2 size window (three donors of >= 50,000 exceed twice the group), so H4 has no randomisation inference for it; author to decide"
 # Decided by the author 2026-11-05 (docs/decisions.md): data_scientists_acs (1240, disclosed),
 # drop_names (empty), acss_threshold (50; confirmed specifically 2026-11-05), rater models and
 # validation set (2026-11-05), nu_years, sample_design (disclosed as limitations,

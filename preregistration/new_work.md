@@ -329,7 +329,14 @@ replication files, their licence is checked first and a row is added if none is 
   consistent unit (author decision 2026-11-05):** the link 2010 15-1199 → 2018 15-1253 (testers
   came partly out of "computer occupations, all other") widens it to 9 codes in May 2013, 7 in May
   2019 and 13 in May 2025 (layout/LAYOUT.md, OEWS section), disclosed with every H4 result. The
-  placebo-date unit (May 2007, 2013, 2019) is narrow by construction. For H4, all occupations are aggregated to
+  placebo-date unit (May 2007, 2013, 2019) is narrow by construction. **Disclosure:** by May 2021
+  employment (the exposure weights, not an outcome) only 36% of the strict unit is software
+  occupations (15-1251, 15-1252, 15-1253: 1.71 of 4.68 million); the rest is mainly 13-1199
+  business operations specialists, all other (1.03 million), 13-1082 project management
+  specialists (0.74 million), 11-9199 managers, all other (0.50 million) and 15-1299 computer
+  occupations, all other (0.37 million). The strict unit stays the record; the narrow
+  software-only unit is a preregistered robustness check (section 9, item 15; author decision
+  2026-11-06). For H4, all occupations are aggregated to
   the finest set that is consistent across May 2013 (2010 SOC), May 2019 (hybrid) and May 2025
   (2018 SOC); the crosswalk is built from the BLS structure files before any value is read.
 - **Exposure on each unit:** Eloundou human beta, aggregated from O\*NET-SOC to SOC and to Census
@@ -611,7 +618,13 @@ J_g = \mathbb{E}\log \sum_i s_i\, e^{a + b E_i + c\,\ell_i + e_i} - \left(a + b\
 changes, ℓ<sub>g</sub> and E<sub>g</sub> the aggregate's), a Jensen term from aggregating members
 with different trends and noisy changes. It is not caused by AI, cannot be computed from the real
 data (it needs the members' counterfactual changes), and is stated with every H4 result; placebo
-triples carry their own aggregation terms. In the stand-in layouts it is 0.005 and 0.043
+triples carry their own aggregation terms.
+
+**Research scientists (S6) have no placebo-based inference (author decision 2026-11-06).** No
+donor triple qualifies for 15-1221: three donors with May 2019 employment of at least 50,000
+always sum to more than twice the group's employment, so the factor-2 size rule below leaves no
+placebo set. Their H4 point estimate (with the HC1 se, shown) is reported without a randomisation
+p-value or interval. The rule is not changed for any other group. In the stand-in layouts it is 0.005 and 0.043
 (employment, residual sd 0.10 and 0.20) and 0.002 and 0.009 (wages); the dry run's H4 checks use
 β<sub>4</sub> + J<sub>g</sub> as the truth (a reporting correction of 2026-11-02). The author kept this
 estimand on 2026-11-02, with J<sub>g</sub> disclosed.
@@ -713,7 +726,11 @@ with Eloundou human labels for the comparator (different raters; flagged). 9. H3
 the exposure term. 10. H4 with the tech-industry share control. 11. H4 using OEWS May 2024 (pooled
 2021–24, partly pre) as the end point, labelled overlapping. 12. All alternative exposure measures
 (section 5). 13. H1 with the Autor–Chin–Salomons–Seegmiller definition of new work (4.1d). 14. The
-2022-index additions by occupation against exposure (4.1e) (author decision 2026-10-28, prior-art audit).
+2022-index additions by occupation against exposure (4.1e) (author decision 2026-10-28, prior-art audit). 15. H4 with the
+narrow software-only unit (May 2013: 15-1131, 15-1132, 15-1133; May 2019: 15-1251, 15-1256; May
+2025: 15-1251, 15-1252, 15-1253), dropping the 2010 15-1199 → 2018 15-1253 link for this group
+only; the strict unit's other codes leave this run, and the lag's measurement error is disclosed
+(author decision 2026-11-06).
 
 ## 10. Secondary and exploratory analyses
 

@@ -84,3 +84,31 @@ def test_analyse_h4_groups_triples_and_fallback(monkeypatch):
     r2 = A.analyse_h4(pan2, lay, np.random.default_rng(3), c, cpi, ("research_scientists",))
     assert r2["research_scientists"]["H4a"]["no_qualifying_triples"]
     assert np.isfinite(r2["research_scientists"]["H4a"]["est"])
+
+
+def test_narrow_software_unit_robustness(monkeypatch):
+    """Narrow unit: the strict software units are replaced by one unit of the listed codes, the
+    strict units' other codes leave the run, and analyse_h4 runs on it with simulated values."""
+    lay = _layout()
+    lay["members"][2013][1] = ["01-2013", "99-x"]          # a non-software code in the strict unit
+    lay["units"]["raw"] = lay["units"].E
+    codes = {2013: ["00-2013", "01-2013"], 2019: ["00-2019", "01-2019"], 2025: ["00-a"]}
+    ln = P.narrow_software(lay, codes, 0.3, 2e5)
+    nid = ln["groups"]["software"][0]
+    assert nid == 60 and 0 not in ln["units"].index and 1 not in ln["units"].index
+    assert ln["members"][2025][nid] == ["00-a"] and ln["narrow_dropped_codes"][2013] == ["99-x"]
+    assert ln["narrow_dropped_codes"][2025] == ["00-b", "01-2025"]
+    assert np.isfinite(ln["units"].loc[nid, "E"])
+    o = _oews(ln)
+    monkeypatch.setattr(P, "oews_national", lambda y: o[y])
+    pan = P.h4_panel(ln)
+    c = A.cfg()
+    c = {**c, "inference": {**c["inference"], "h4_random_sets": 50, "h4_min_employment": 5e4}}
+    r = A.analyse_h4(pan, ln, np.random.default_rng(5), c, {"13": 1.0, "19": 1.0, "25": 1.0})
+    assert r["software"]["units"] == [nid] and "p" in r["software"]["H4a"]
+
+
+def test_config_research_scientists_without_inference():
+    c = A.cfg()
+    assert c["h4"]["no_inference_groups"] == ["research_scientists"]
+    assert c["h4"]["narrow_software"]["2025"] == ["15-1251", "15-1252", "15-1253"]

@@ -266,13 +266,17 @@ def analyse_h4(panel: pd.DataFrame, lay: dict, rng: np.random.Generator, c: dict
     return out
 
 
-def h4_all(rng: np.random.Generator, c: dict, panel_of=None, cpi: dict | None = None) -> dict:
+def h4_all(rng: np.random.Generator, c: dict, panel_of=None, cpi: dict | None = None,
+           layout_of=None) -> dict:
     """H4 and its companions on the REAL OEWS values (run only): H4a/H4b with BH over the
     software family and labels; S6 (data and research scientists); the placebo date (8: May
     2013 -> 2019 on the May 2007 -> 2013 lag); robustness 9 (no exposure term) and 11 (May 2024 as
-    the end point, labelled overlapping). `panel_of` (default p2_load.h4_panel) and `cpi` are
+    the end point, labelled overlapping) and the narrow software-only unit (robustness, author
+    decision 2026-11-06). Research scientists: no qualifying triple (author decision 2026-11-06),
+    so the point estimate only. `panel_of` (default p2_load.h4_panel) and `cpi` are
     replaced only by the shape check, which passes simulated values."""
     panel_of = panel_of or P.h4_panel
+    layout_of = layout_of or (lambda ys, sw="strict": P.h4_layout(ys, software=sw))
     cpi = cpi if cpi is not None else P.cpi_may()
     G3 = ("software", "data_scientists", "research_scientists")
     lay = P.h4_layout((2013, 2019, 2025))
@@ -292,6 +296,11 @@ def h4_all(rng: np.random.Generator, c: dict, panel_of=None, cpi: dict | None = 
     res["r9_no_exposure"] = analyse_h4(panel, lay, rng, c, cpi, exposure=False)
     lp = P.h4_layout((2007, 2013, 2019))
     res["placebo_date"] = analyse_h4(panel_of(lp), lp, rng, c, cpi, G3)
+    ln = layout_of((2013, 2019, 2025), "narrow")
+    res["r_narrow_software_unit"] = {
+        **analyse_h4(panel_of(ln), ln, rng, c, cpi),
+        "dropped_codes": ln["narrow_dropped_codes"],
+        "label": "robustness: narrow software-only unit (strict unit is the record)"}
     l24 = P.h4_layout((2013, 2019, 2024))
     res["r11_may2024"] = {**analyse_h4(panel_of(l24), l24, rng, c, cpi),
                           "label": "overlapping (May 2024 pools 2021-24, partly pre)"}
@@ -333,6 +342,8 @@ def h4_shape_check(seed: int = SEED, n_random: int = 200) -> dict:
             "main": brief(r["main"]), "n_units": r["main"]["n_units"],
             "labels_computed": "labels" in r, "r9": brief(r["r9_no_exposure"]),
             "placebo_date": brief(r["placebo_date"]), "r11": brief(r["r11_may2024"]),
+            "r_narrow": brief(r["r_narrow_software_unit"]),
+            "narrow_dropped_codes": r["r_narrow_software_unit"]["dropped_codes"],
             "software_members": {int(k): len(v) for k, v in r["software_members"].items()}}
 
 

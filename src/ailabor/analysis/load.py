@@ -615,7 +615,8 @@ def _unit_of(units: dict, soc2018: list[str]) -> list[int]:
     return sorted(u for u, cs in m.items() if cs & set(soc2018))
 
 
-def h4_layout(years: tuple = (2013, 2019, 2025), measure: str = "eloundou_human_beta") -> dict:
+def h4_layout(years: tuple = (2013, 2019, 2025), measure: str = "eloundou_human_beta",
+              software: str = "strict") -> dict:
     """Section 6.4 / 3.2 layout of H4 on the consistent units of `years` (h4_units), units in all
     the years only: exposure E per unit (May 2021 employment-weighted mean of Eloundou human beta
     over the unit's 2018 SOC codes; a unit of residual codes only takes Paper 3's group fill, the
@@ -624,12 +625,13 @@ def h4_layout(years: tuple = (2013, 2019, 2025), measure: str = "eloundou_human_
     2021 employment, the exposure weights; not an outcome), the member codes by year, and the
     group units: the software unit (strict, author decision 2026-11-05; config h4.software_unit),
     data scientists (15-2051) and research scientists (15-1221) for S6. No OEWS value of `years`
-    is read here."""
+    is read here. software="narrow" gives the preregistered robustness layout (author decision
+    2026-11-06; `narrow_software`)."""
     from ailabor.analysis.p2_estimators import standardise
     from ailabor.analysis.p2_text import config
     g = config()["groups"]
     if config().get("h4", {}).get("software_unit", "strict") != "strict":
-        raise ValueError("only the strict software unit is implemented (author decision 2026-11-05)")
+        raise ValueError("the record is the strict software unit (author decision 2026-11-05)")
     U = h4_units(years)
     t = U["table"][U["table"].in_all_years]
     occ_level = pd.read_csv(io.latest_pull("eloundou_gpts") / "occ_level.csv")
@@ -664,10 +666,45 @@ def h4_layout(years: tuple = (2013, 2019, 2025), measure: str = "eloundou_human_
               "data_scientists": [u for u in _unit_of(U, g["data_scientists_soc"]) if u in d.index],
               "research_scientists": [u for u in _unit_of(U, g["research_scientists_soc"])
                                       if u in d.index]}
-    return {"units": d, "members": members, "groups": groups, "years": tuple(years),
-            "dropped_no_exposure": sorted(d.index[~ok]),
-            "software_members": U["software"]["members"] if U["software"] else None,
-            "n_units_all_years": int(d.shape[0])}
+    lay = {"units": d, "members": members, "groups": groups, "years": tuple(years),
+           "dropped_no_exposure": sorted(d.index[~ok]),
+           "software_members": U["software"]["members"] if U["software"] else None,
+           "n_units_all_years": int(d.shape[0])}
+    if software == "narrow":
+        codes = {int(y): v for y, v in config()["h4"]["narrow_software"].items()}
+        s18 = sorted(set(codes[max(codes)]))          # the 2018 SOC codes of the narrow unit
+        e = wts.reindex(s18).dropna()
+        sc = score.reindex(e.index).dropna()
+        lay = narrow_software(lay, {y: codes[y] for y in years},
+                              float(np.average(sc, weights=e[sc.index])), float(e.sum()))
+    return lay
+
+
+def narrow_software(lay: dict, codes: dict, raw: float, emp21: float) -> dict:
+    """H4 robustness (author decision 2026-11-06): the narrow software-only unit. The strict
+    software units are replaced by one unit made of the listed codes of each year (2013: 15-1131,
+    15-1132, 15-1133; 2019: 15-1251, 15-1256; 2025: 15-1251, 15-1252, 15-1253; config
+    h4.narrow_software), with exposure `raw` and May 2021 employment `emp21` from its 2018 SOC
+    codes; the strict units' other codes are left out of this run (not consistent over time once
+    the software codes are removed), listed in `narrow_dropped_codes`. E is re-standardised."""
+    from ailabor.analysis.p2_estimators import standardise
+    old = lay["groups"]["software"]
+    d = lay["units"].drop(index=old).copy()
+    nid = int(max(lay["units"].index)) + 1
+    d.loc[nid, ["raw", "emp21"]] = [raw, emp21]
+    ok = d.raw.notna() & (d.emp21 > 0)
+    d["E"] = np.nan
+    d.loc[ok, "E"] = standardise(d.loc[ok, "raw"].to_numpy(), d.loc[ok, "emp21"].to_numpy())
+    members, dropped = {}, {}
+    for y, mm in lay["members"].items():
+        mm = {u: c for u, c in mm.items() if u not in old}
+        mm[nid] = list(codes[y])
+        members[y] = mm
+        strict = {c for u in old for c in lay["members"][y].get(u, [])}
+        dropped[y] = sorted(strict - set(codes[y]))
+    return {**lay, "units": d, "members": members,
+            "groups": {**lay["groups"], "software": [nid]}, "narrow_dropped_codes": dropped,
+            "software_unit": "narrow"}
 
 
 def h4_panel(lay: dict) -> pd.DataFrame:
