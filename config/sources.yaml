@@ -784,6 +784,16 @@ sources:
     version: May 2024; pinned by sha256
     licence: SIA copyright; free to read; cite only ("[secondary]")
     redistribute: "no"
+  chips_awards_nist:
+    paper: p8
+    component: section 11 H2c range end (CHIPS award announcements; after the freeze, by the section 11 rule)
+    description: NIST CHIPS Program Office awards page (the Department of Commerce's list of CHIPS incentive awards, announced investment per award)
+    urls:
+      chips-program-office-awards.html: https://www.nist.gov/chips/chips-program-office-awards
+    landing: https://www.nist.gov/chips/chips-program-office-awards
+    version: page as served on the pull date; pinned by sha256
+    licence: US government work, public domain
+    redistribute: attribution
   lbnl_queued_up:
     paper: p8
     component: S4 (queue entries, GW a year; request-to-operation durations by operation year)
