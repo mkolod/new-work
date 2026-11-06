@@ -627,6 +627,15 @@ sources:
     licence: IMF "Special Terms for Statistical Data" (https://www.imf.org/en/About/copyright-and-terms, read 2026-11-05) - reuse with attribution allowed, no alteration "of the integrity of the Data", commercial reuse needs permission, and "The IMF prohibits bulk download of information by automated technology without explicit permission"
     redistribute: ask
     caveat: not pulled by script because of the bulk-download clause; manual download by the author is the permitted route. The raw file is excluded from any public data snapshot (e.g. Zenodo) unless the IMF's redistribution terms are confirmed to allow it (docs/permissions.md)
+  oews_2024_p13:
+    paper: p13
+    component: US labor-group satellite (D6; preregistration section 3.2; author decision 2026-11-06, May 2024 as preregistered)
+    description: BLS OEWS May 2024 national industry-specific (3- and 4-digit NAICS, all ownerships) and national cross-industry estimates
+    landing: https://www.bls.gov/oes/tables.htm
+    manual: manual downloads in data/raw/manual/ (bls.gov refuses scripted requests), oesm24in4.zip 32,425,931 bytes, sha256 0d76287e92de226c0a142873e41f6fe84191e588f0c562d685e12e63ad3f4f72; oesm24nat.zip 282,052 bytes, sha256 5fa368aa034ca784f0a4f67f0f1bac67072c5a07992ac3e3de92db10a2821043
+    version: May 2024 estimates (files dated 2025-03-11)
+    licence: US government work (public domain); cite BLS
+    redistribute: yes
 
   # ---- Paper 3b (preregistration/p3b_job_loss.md section 3.1), pulled at the layout check 2026-11-05
   census_popproj_p13:
