@@ -37,7 +37,8 @@ CONFIG = "config/p2_prereg.yaml"
 PREREG = "preregistration/p2_new_work.md"
 FROZEN_PATHS = ["src/ailabor/analysis/p2_analysis.py", "src/ailabor/analysis/p2_dryrun.py",
                 "src/ailabor/analysis/p2_estimators.py", "src/ailabor/analysis/p2_layout.py",
-                "src/ailabor/analysis/p2_load.py", "src/ailabor/analysis/p2_power9.py",
+                "src/ailabor/analysis/p2_load.py", "src/ailabor/analysis/p2_permdiag.py",
+                "src/ailabor/analysis/p2_power9.py",
                 "src/ailabor/analysis/p2_realdry.py", "src/ailabor/analysis/p2_recheck.py",
                 "src/ailabor/analysis/p2_run.py", "src/ailabor/analysis/p2_secondary.py",
                 "src/ailabor/analysis/p2_sim.py", "src/ailabor/analysis/p2_text.py",

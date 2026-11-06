@@ -136,20 +136,27 @@ reference_index:
 # 2024 sample (mid-2024) 4.5 years (the dry run's value). Accepted by the author 2026-11-05 (g).
 nu_years: {"2019": 2.8, "2024": 4.5}
 
-# Section 4.4 [Q8]: the rater. Models are not chosen (author decision); prompts are written when
-# they are. validation_seed draws the held-out half of O*NET occupations (fixed now).
+# Section 4.4 [Q8]: the rater. Models chosen by the author 2026-11-05 (rater_proposal.md approved):
+# Qwen3-30B-A3B-Instruct-2507 primary, Gemma 3 27B IT the check; validation on all tasks of the
+# held-out half (about 9,600 tasks, about 57,600 calls). Revisions and weight sha256 are pinned
+# when the weights are fetched; prompts are written then. validation_seed draws the held-out half
+# of O*NET occupations (fixed now). The GPU run waits until the author says the GPU is free.
 rater:
-  models: []
+  models: [Qwen3-30B-A3B-Instruct-2507, gemma-3-27b-it]
+  primary: Qwen3-30B-A3B-Instruct-2507
+  check: gemma-3-27b-it
+  validation_set: all_heldout_half
   temperature: 0
   prompts: 3
   validation_seed: 20261105
 
 # Items the freeze needs from the author (p2_analysis.config_complete refuses while any remain).
 pending:
-  oews_files: "H4, its placebo date and robustness 10-11 need the OEWS files of p2_oews_manual (bls.gov refuses scripts); their layout step and the H4 unit crosswalk follow"
-  rater: "models and validation-set size: proposal in papers/p2_new_work/analysis/rater_proposal.md awaits the author's OK; then pin weights, write the three prompts, validate (GPU, after the author confirms it is free)"
+  rater: "models and validation set decided 2026-11-05; pin revisions and weight sha256, write the three prompts, validate on all held-out tasks (GPU, only after the author says the GPU is free)"
   analysis_assembly: "H4 (after the OEWS layout), S5 and S7 assembly in p2_analysis.run_all; figures (14)"
-  h1_permutation_size: "real-layout dry run: H1's permutation test of record (D-2.8) has size 6.95-10.7% at beta1 = 0 (band 4-6%); CR1 t 5.2-9.4%; author to decide (keep and disclose, or another p-value of record)"
+  h1_permutation_size: "real-layout dry run: H1's permutation test of record (D-2.8) over-rejects (7.5-9.2% in the clean null cells); diagnosed 2026-11-05 (dryrun/PERMUTATION_DIAGNOSIS.md): recommended studentised permutation; alternatives CR2-BM, wild score bootstrap, or keep and disclose; author to decide"
+  h4_software_unit: "strict consistent H4 unit for the software group spans 9/7/13 codes (2013/2019/2025) via 2010 15-1199 -> 2018 15-1253; strict (3.2 wording) or narrow unit with disclosure; author to decide (layout/LAYOUT.md, OEWS section)"
 # Decided by the author 2026-11-05 (docs/decisions.md): data_scientists_acs (1240, disclosed),
-# drop_names (empty), acss_threshold (50), nu_years, sample_design (disclosed as limitations,
+# drop_names (empty), acss_threshold (50; confirmed specifically 2026-11-05), rater models and
+# validation set (2026-11-05), nu_years, sample_design (disclosed as limitations,
 # design unchanged), implementation choices 1-8, the real-layout dry run (run 2026-11-05).

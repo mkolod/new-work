@@ -18,6 +18,7 @@ It never prints, matches, counts or classifies any title or task text, computes 
 indicator and reads no employment, wage or count value (columns are never summarised).
 
 Run: python -m ailabor.analysis.p2_layout [--out DIR]   (all p2 pulls of record)
+     python -m ailabor.analysis.p2_layout oews             (OEWS manual files + H4 units)
      python -m ailabor.analysis.p2_layout FILE [FILE ...]
 """
 from __future__ import annotations
@@ -85,6 +86,9 @@ def header_row(raw: pd.DataFrame, look: int = 15) -> int:
 def excel_frames(path: Path) -> dict[str, tuple[int, pd.DataFrame]]:
     out = {}
     for n, raw in pd.read_excel(path, sheet_name=None, header=None, dtype=object).items():
+        if raw.empty:                       # an empty sheet (some OEWS zips have one)
+            out[n] = (0, raw)
+            continue
         h = header_row(raw)
         d = raw.iloc[h + 1:].reset_index(drop=True)
         d.columns = [str(c).strip() if pd.notna(c) else f"col{j}"
@@ -259,6 +263,8 @@ def file_layout(path: Path) -> dict:
         return pums_layout(path)
     if suf in (".xlsx", ".xls"):
         return excel_layout(path)
+    if re.match(r"oesm\d{2}(nat|in4)\.zip", name):
+        return oews_zip_layout(path)
     if suf in (".csv", ".txt"):
         return {"file": name, **frame_layout(pd.read_csv(path, dtype=str,
                                                          encoding_errors="replace"))}
@@ -300,6 +306,52 @@ def onet_domain_table(onet: list[dict]) -> pd.DataFrame:
                          aggfunc="sum", fill_value=0)
 
 
+def oews_zip_layout(path: Path) -> dict:
+    """OEWS national or industry zip (p2_oews_manual): the generic Excel layout of each member
+    (sheets, columns, header row, row and missingness counts, code lists); no value is read out."""
+    import io as _io
+    out = {"file": path.name, "kind": "oews", "members": {}}
+    with zipfile.ZipFile(path) as z:
+        for m in z.namelist():
+            if not m.lower().endswith((".xls", ".xlsx")):
+                continue
+            with z.open(m) as fh:
+                buf = _io.BytesIO(fh.read())
+            out["members"][m] = {n: {"header_row": h, **frame_layout(d)}
+                                 for n, (h, d) in excel_frames(buf).items()}
+    return out
+
+
+OEWS_MANUAL = ("oesm07nat.zip", "oesm13nat.zip", "oesm19nat.zip", "oesm24nat.zip",
+               "oesm25nat.zip", "oesm19in4.zip", "oesm25in4.zip", "oes_2019_hybrid_structure.xlsx",
+               "soc_2000_to_2010_crosswalk.xls", "soc_2010_to_2018_crosswalk.xlsx")
+
+
+def oews_run(out_dir: Path = OUT) -> dict:
+    """Layout step for the OEWS manual files (section 0.1 step 2) and the H4 unit crosswalk
+    (3.2) from the structure files and code lists: writes oews_layout.json, h4_units.csv,
+    h4_units_placebo.csv and h4_units.json. Codes only; no employment or wage value is read."""
+    from ailabor.analysis import p2_load as P
+    out_dir.mkdir(parents=True, exist_ok=True)
+    man = io.paths()["raw"] / "manual"
+    rep = {f: file_layout(man / f) for f in OEWS_MANUAL}
+    (out_dir / "oews_layout.json").write_text(json.dumps(rep, indent=1))
+    summ = {}
+    for lab, yrs in (("h4", (2013, 2019, 2025)), ("placebo", (2007, 2013, 2019))):
+        r = P.h4_units(yrs)
+        r["table"].to_csv(out_dir / ("h4_units.csv" if lab == "h4" else "h4_units_placebo.csv"),
+                          index=False)
+        summ[lab] = {k: v for k, v in r.items() if k != "table"}
+        summ[lab]["years"] = list(yrs)
+        summ[lab]["units_by_codes_in_last_year"] = {
+            int(k): int(v) for k, v in r["table"][r["table"].year == yrs[-1]].groupby("unit")
+            .size().value_counts().sort_index().items()}
+        summ[lab]["not_in_all_years"] = {
+            int(y): sorted(g.code) for y, g in r["table"][~r["table"].in_all_years].groupby("year")}
+    (out_dir / "h4_units.json").write_text(json.dumps(summ, indent=1, default=str))
+    return summ
+
+
 def report(paths: list) -> list[dict]:
     return [file_layout(Path(p)) for p in paths]
 
@@ -324,7 +376,9 @@ def main(argv=None) -> None:
     ap.add_argument("files", nargs="*")
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args(argv)
-    if a.files:
+    if a.files == ["oews"]:
+        print(json.dumps(oews_run(a.out), indent=1, default=str)[:4000])
+    elif a.files:
         print(json.dumps([file_layout(Path(p)) for p in a.files], indent=1))
     else:
         run_all(a.out)

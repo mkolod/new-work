@@ -170,8 +170,11 @@ def test_runner_refuses_on_log_diff_config_hash_and_open_items(tmp_path, monkeyp
 
 
 def test_config_lists_open_items_until_decided():
-    items = A.config_complete()
+    undecided = {**A.cfg(), "rater": {"models": []},
+                 "title_matching": {"acss_threshold": None}}
+    items = A.config_complete(undecided)
     assert any("rater.models" in i for i in items)
+    assert any("acss_threshold" in i for i in items)
     done = {**A.cfg(), "pending": {}, "rater": {"models": ["m"]},
             "title_matching": {"acss_threshold": 50}}
     assert A.config_complete(done) == []
@@ -209,3 +212,36 @@ def test_real_rep_columns_feed_summarize_part():
              **RD.real_rep(lay, sc, rng, aux, perms=19, n_random=30, draws=3)} for i in range(4)]
     r = D.summarize_part("h1", pd.DataFrame(rows))
     assert r["reps"] == 4 and "size_perm" in r["b1"] and "cover95_ri" in r["b3"]
+
+
+def test_h4_units_components_and_prefix_links(monkeypatch):
+    """Synthetic structure files: a 2010 code split into two 2018 codes forms one unit; an OES
+    hybrid code kept by OEWS after 2019 joins its hybrid rows' codes; any other code absent from
+    the structure files joins its broad group's codes."""
+    from ailabor.analysis import p2_load as P
+    pairs = {"hybrid": pd.DataFrame({"h": ["15-1251", "15-1256", "11-1011"],
+                                     "s18": ["15-1251", "15-1252", "11-1011"],
+                                     "s10": ["15-1131", "15-1132", "11-1011"]}),
+             "x1018": pd.DataFrame({"a": ["15-1131", "15-1132", "15-1132", "11-1011", "13-1021",
+                                          "13-1022"],
+                                    "b": ["15-1251", "15-1252", "15-1253", "11-1011", "13-1021",
+                                          "13-1022"]}),
+             "x0010": pd.DataFrame({"a": ["15-1021"], "b": ["15-1131"]})}
+    pairs["hybrid"] = pd.concat([pairs["hybrid"], pd.DataFrame(
+        {"h": ["15-1256", "13-1020"], "s18": ["15-1253", "13-1021"],
+         "s10": ["15-1132", "13-1021"]})], ignore_index=True)
+    codes = {2013: ["11-1011", "13-1021", "13-1022", "15-1131", "15-1132"],
+             2019: ["11-1011", "13-1020", "15-1251", "15-1256"],
+             2025: ["11-1011", "13-1020", "13-1029", "15-1251", "15-1252", "15-1253"]}
+    monkeypatch.setattr(P, "_structure_pairs", lambda: pairs)
+    monkeypatch.setattr(P, "oews_codes", lambda y: codes[y])
+    r = P.h4_units((2013, 2019, 2025))
+    t = r["table"].set_index(["year", "code"]).unit
+    assert t[(2025, "15-1252")] == t[(2025, "15-1253")] == t[(2019, "15-1256")] \
+        == t[(2013, "15-1132")]
+    assert t[(2025, "15-1251")] == t[(2013, "15-1131")] != t[(2025, "15-1252")]
+    assert r["linked_by_hybrid"] == {"2025:13-1020": ["13-1021"]}
+    assert r["linked_by_prefix"] == {"2025:13-1029": ["13-1021", "13-1022"]}
+    assert t[(2025, "13-1020")] == t[(2019, "13-1020")] == t[(2013, "13-1021")]
+    assert t[(2025, "13-1029")] == t[(2013, "13-1022")] == t[(2013, "13-1021")]
+    assert r["table"].in_all_years.all()

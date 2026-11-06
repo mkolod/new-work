@@ -102,3 +102,41 @@ browser; their layout step follows.
 - Person files psam_pusa.csv and psam_pusb.csv: 3,239,553 rows (2019, 288 columns) and 3,422,888
   rows (2024, 286 columns); OCCP 530 distinct codes in each; the 80 replicate weights PWGTP1-80
   present.
+
+## OEWS manual files and the H4 units (added 2026-11-05, after the author saved the files)
+
+Files (data/raw/manual/, sha256 in data/provenance.jsonl via `python -m ailabor.ingest.p2
+record-manual`): oesm07nat, oesm13nat, oesm19nat, oesm24nat, oesm25nat, oesm19in4, oesm25in4,
+oes_2019_hybrid_structure.xlsx, soc_2000_to_2010_crosswalk.xls, soc_2010_to_2018_crosswalk.xlsx
+(oesm23nat and oesm24in4 are also in the folder; no section names them, so they are not inputs and
+were not read). Layout: oews_layout.json (`python -m ailabor.analysis.p2_layout oews`); codes,
+columns, row and missingness counts only; no employment or wage value was read.
+
+- **National files:** one table each (May 2007 `national_May2007_dl.xls`, 823 rows, lower-case
+  columns, GROUP blank for detailed rows and "major" otherwise; May 2013 `national_M2013_dl.xls`,
+  1,394 rows, OCC_GROUP; May 2019, 1,329 rows, lower-case columns, O_GROUP; May 2024 and May 2025,
+  1,403 and 1,401 rows, O_GROUP, extra sheets UpdateTime and an empty Filler). NAICS is one code
+  (cross-industry) in the 2019/2024/2025 national files. Detailed codes: 800 (2007), 820 (2013),
+  789 (2019), 830 (2025). `oews_national` upper-cases columns, so it reads every vintage.
+- **Industry files (oesm19in4, oesm25in4):** nat3d, nat4d, nat5d_6d, natsector, national_owner
+  and the owner variants; nat4d has 250 (2019) and 247 (2025) NAICS codes.
+- **Structure files:** hybrid structure, sheet "OES2019 Hybrid", header at row 5, 868 rows: OES
+  2019 code, 2018 SOC code, OES 2018 code, 2010 SOC code on each row; SOC 2010→2018 crosswalk
+  (900 rows), SOC 2000→2010 crosswalk (860 rows).
+- **3.2's bracket confirmed:** OES 2019 code 15-1256 combines 2018 SOC 15-1252 and 15-1253.
+- **H4 units** (`p2_load.h4_units`; h4_units.csv, h4_units_placebo.csv, h4_units.json): connected
+  components of the structure-file links over the vintages used. H4 (May 2013, 2019, 2025): 778
+  units, 776 present in all three files (11-1031 and 45-3011 are missing from some files); 749
+  units are a single 2025 code. Twelve 2025 OEWS codes are OES hybrid codes rather than 2018 SOC
+  codes (13-1020, 13-2020, 21-1018, 25-2052, 25-9045, 29-2010, 31-1120, 39-7010, 47-4090, 51-2028,
+  51-2090, 53-1047) and join their hybrid rows; one 2013 code (25-3098) joins its broad group.
+  Placebo date (May 2007, 2013, 2019): 751 units, 750 in all three.
+- **Software group, finding for the author:** in the placebo set the group is clean (2007:
+  15-1021, 15-1031, 15-1032; 2013: 15-1131, 15-1132, 15-1133; 2019: 15-1251, 15-1256). In the H4
+  set the strict consistent unit is much wider, because 2018 15-1253 (testers) was carved partly
+  out of 2010 15-1199 (computer occupations, all other), which also feeds 13-1082, 15-1243, 15-1255
+  and 15-1299, and those in turn link 11-9199 and 13-1199. The software aggregate (two units) then
+  has 9 codes in 2013 (11-9199, 13-1199, 15-1131, 15-1132, 15-1133, 15-1134, 15-1141, 15-1199,
+  43-9011), 7 in 2019 and 13 in 2025. Section 3.2 says "the finest set that is consistent", which
+  this is; whether H4 uses it, or a narrower software unit with the 15-1199 → 15-1253 share
+  disclosed as measurement error in the lag, is an author decision (no value was read to inform it).

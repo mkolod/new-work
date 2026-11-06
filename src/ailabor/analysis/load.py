@@ -472,6 +472,120 @@ def oews_national(year: int) -> pd.DataFrame:
                          "emp": num(d.TOT_EMP).to_numpy(), "a_mean": num(d.A_MEAN).to_numpy()})
 
 
+# --------------------------------------------------------------------------- H4 units (3.2)
+
+OEWS_VINTAGE = {2007: "2000", 2013: "2010", 2019: "h19", 2024: "2018", 2025: "2018"}
+SOFTWARE_2018 = ("15-1251", "15-1252", "15-1253")
+_CODE_COLS = {"OCC_CODE", "O_GROUP", "OCC_GROUP", "GROUP", "AREA_TYPE"}
+
+
+def oews_codes(year: int) -> list[str]:
+    """Detailed occupation codes of OEWS national May `year`. Only the code, group and area-type
+    columns are read (no value column). Detailed = O_GROUP/OCC_GROUP 'detailed', or blank and
+    not a major code (2007)."""
+    p = _manual(f"oesm{year % 100:02d}nat.zip")
+    with zipfile.ZipFile(p) as z:
+        m = [n for n in z.namelist() if re.search(r"national.*\.(xlsx?|csv)$", n, re.IGNORECASE)
+             and "field" not in n.lower()]
+        with z.open(m[0]) as fh:
+            d = pd.read_excel(fh, dtype=str,
+                              usecols=lambda c: str(c).strip().upper() in _CODE_COLS)
+    d.columns = [str(c).strip().upper() for c in d.columns]
+    grp = next(c for c in ("O_GROUP", "OCC_GROUP", "GROUP") if c in d)
+    g = d[grp].fillna("").str.strip().str.lower()
+    d = d[(g == "detailed") | ((g == "") & ~d.OCC_CODE.str.endswith("0000"))]
+    if "AREA_TYPE" in d:
+        d = d[d.AREA_TYPE.astype(str).str.strip() == "1"]
+    return sorted(d.OCC_CODE.str.strip().unique())
+
+
+def _structure_pairs() -> dict:
+    """Code links from the BLS structure files (code columns only): the OES 2019 hybrid
+    structure (OES 2019 code, 2018 SOC, 2010 SOC on each row) and the SOC 2010 -> 2018 and
+    2000 -> 2010 crosswalks, as frames of code pairs (rows without two valid codes dropped)."""
+    fr = L.excel_frames(_manual("oes_2019_hybrid_structure.xlsx"))
+    _, hy = next(v for k, v in fr.items() if "hybrid" in k.lower())
+    hy = hy[["OES 2019 Estimates Code", "2018 SOC Code", "2010 SOC Code"]]
+    _, x1018 = next(iter(L.excel_frames(_manual("soc_2010_to_2018_crosswalk.xlsx")).values()))
+    x1018 = x1018[["2010 SOC Code", "2018 SOC Code"]]
+    _, x0010 = next(iter(L.excel_frames(_manual("soc_2000_to_2010_crosswalk.xls")).values()))
+    x0010 = x0010[["2000 SOC code", "2010 SOC code"]]
+    ok = r"^\d{2}-\d{4}$"
+
+    def clean(d):
+        d = d.astype(str).apply(lambda s: s.str.strip())
+        return d[d.apply(lambda s: s.str.match(ok)).all(axis=1)].drop_duplicates()
+    return {"hybrid": clean(hy), "x1018": clean(x1018), "x0010": clean(x0010)}
+
+
+def h4_units(years: tuple = (2013, 2019, 2025)) -> dict:
+    """Section 3.2: the finest set of occupation units consistent across the OEWS files of
+    `years` (H4: May 2013 (2010 SOC), May 2019 (hybrid), May 2025 (2018 SOC); the H4 placebo
+    date (8): May 2007 (2000 SOC), May 2013, May 2019), built from the BLS structure files and
+    the files' code lists only, before any value is read.
+
+    Nodes are (vintage, code); edges are the structure-file links (a hybrid row links its OES
+    2019 code, 2018 SOC code and 2010 SOC code pairwise; the SOC crosswalks link 2010-2018 and
+    2000-2010). A unit is a connected component over the vintages of `years`. A 2018-SOC-era
+    OEWS code that is not a 2018 SOC code but is an OES 2019 hybrid code (such as 21-1018 or
+    13-1020) is linked to that hybrid code (so to the 2018 codes its hybrid rows list); any other
+    OEWS detailed code the structure files do not list is linked to every listed code of its
+    vintage with the same first five digits (its broad group). Returns the
+    unit table (year, vintage, code, unit, in_all_years), the prefix links, the file codes left
+    unlinked, and the software unit's members by year."""
+    import networkx as nx
+    P = _structure_pairs()
+    gr = nx.Graph()
+    for a, b, c in P["hybrid"].itertuples(index=False):
+        gr.add_edge(("h19", a), ("2018", b))
+        gr.add_edge(("2018", b), ("2010", c))
+        gr.add_edge(("h19", a), ("2010", c))          # same row: kept when 2018 is not used
+    for a, b in P["x1018"].itertuples(index=False):
+        gr.add_edge(("2010", a), ("2018", b))
+    for a, b in P["x0010"].itertuples(index=False):
+        gr.add_edge(("2000", a), ("2010", b))
+    file_codes = {y: oews_codes(y) for y in years}
+    vint = {OEWS_VINTAGE[y] for y in years}
+    listed = {v: {c for (vv, c) in gr.nodes if vv == v} for v in OEWS_VINTAGE.values()}
+    by_prefix, by_hybrid = {}, {}
+    for y, cs in file_codes.items():
+        v = OEWS_VINTAGE[y]
+        for c in cs:
+            if (v, c) in gr:
+                continue
+            if v == "2018" and ("h19", c) in gr:     # an OES hybrid code kept by OEWS after 2019
+                by_hybrid[f"{y}:{c}"] = sorted(x for (vv, x) in gr[("h19", c)] if vv == "2018")
+                gr.add_edge((v, c), ("h19", c))
+                continue
+            sib = sorted(x for x in listed[v] if x[:6] == c[:6])
+            by_prefix[f"{y}:{c}"] = sib
+            gr.add_node((v, c))
+            for s in sib:
+                gr.add_edge((v, c), (v, s))
+    sub = gr.subgraph([n for n in gr.nodes if n[0] in vint])
+    comp = {}
+    for i, cc in enumerate(sorted(nx.connected_components(sub), key=lambda s: sorted(s)[0])):
+        for n in cc:
+            comp[n] = i
+    rows = []
+    for y, cs in file_codes.items():
+        v = OEWS_VINTAGE[y]
+        rows += [{"year": y, "vintage": v, "code": c, "unit": comp[(v, c)]} for c in cs]
+    t = pd.DataFrame(rows)
+    t["in_all_years"] = t.unit.map(t.groupby("unit").year.nunique()) == len(years)
+    sw = None
+    if OEWS_VINTAGE[years[-1]] == "2018" or 2019 in years:
+        su = sorted({comp[(v, c)] for v in vint for c in SOFTWARE_2018 if (v, c) in comp}
+                    | {comp[("h19", c)] for c in ("15-1256",) if ("h19", c) in comp})
+        sw = {"units": su, "members": {int(y): sorted(g.code) for y, g in
+                                       t[t.unit.isin(su)].groupby("year")}}
+    return {"table": t, "linked_by_hybrid": by_hybrid, "linked_by_prefix": by_prefix,
+            "unlinked": sorted(k for k, v in by_prefix.items() if not v), "software": sw,
+            "n_units": int(t.unit.nunique()),
+            "n_units_all_years": int(t[t.in_all_years].unit.nunique()),
+            "codes_per_year": {int(y): len(c) for y, c in file_codes.items()}}
+
+
 # --------------------------------------------------------------------------- QCEW (S5, 10.5)
 
 def qcew_series(industry: str, own: str = "5") -> pd.DataFrame:
