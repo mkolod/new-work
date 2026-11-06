@@ -325,7 +325,11 @@ replication files, their licence is checked first and a row is added if none is 
 - **OEWS:** 2018 SOC from May 2021; the 2019 hybrid structure combines some codes. The software
   group is defined as an aggregate (15-1251 + 15-1252 + 15-1253, which in the hybrid includes
   15-1256 developers and testers combined [layout: confirm in oes_2019_hybrid_structure.xlsx]), so
-  the group is comparable even where its parts are not. For H4, all occupations are aggregated to
+  the group is comparable even where its parts are not. **For H4 the group is the strict
+  consistent unit (author decision 2026-11-05):** the link 2010 15-1199 → 2018 15-1253 (testers
+  came partly out of "computer occupations, all other") widens it to 9 codes in May 2013, 7 in May
+  2019 and 13 in May 2025 (layout/LAYOUT.md, OEWS section), disclosed with every H4 result. The
+  placebo-date unit (May 2007, 2013, 2019) is narrow by construction. For H4, all occupations are aggregated to
   the finest set that is consistent across May 2013 (2010 SOC), May 2019 (hybrid) and May 2025
   (2018 SOC); the crosswalk is built from the BLS structure files before any value is read.
 - **Exposure on each unit:** Eloundou human beta, aggregated from O\*NET-SOC to SOC and to Census
@@ -651,10 +655,16 @@ each reported as descriptive if the power rule of dryrun/DESIGN.md 10.1 finds it
 
 - **Clusters:** occupation (H1–H3 counts and tasks); SEs CR1 for PPML (CR3 is not available for
   `fepois`), CR3 for OLS (H2); R references fixest and clubSandwich.
-- **H1's p-value of record (author decision 2026-11-01, D-2.8):** the regression covers the
-  population of occupations, so the randomisation p-value permuting E<sub>o</sub> across
-  occupations (999 draws; ES: design-based uncertainty) is H1's p-value for the label and the Holm
-  family. The CR1 p-value is shown beside it. The CR1 90% and 95% intervals are reported with the
+- **H1's p-value of record (author decision 2026-11-01, D-2.8; statistic changed by the author
+  on 2026-11-05, before any real outcome):** the regression covers the population of
+  occupations, so the randomisation p-value permuting E<sub>o</sub> across occupations (999
+  draws; ES: design-based uncertainty) is H1's p-value for the label and the Holm family. The
+  statistic is **studentised**: each fit's coefficient is divided by its own CR1 standard error,
+  and the observed |t| is compared with the permuted |t\*| (Janssen 1997; Chung and Romano 2013;
+  DiCiccio and Romano 2017). The raw-coefficient permutation of D-2.8 over-rejected on the real
+  layout (7.5–9.2% in the clean null cells) because the information-weighted variance of E is
+  0.81 against 1.06 unweighted (dryrun/PERMUTATION_DIAGNOSIS.md); its p-value on the same draws is
+  shown, not of record. The CR1 p-value is shown beside it. The CR1 90% and 95% intervals are reported with the
   coverage the dry run measured for them on the layout (on the stand-in layout: 0.918–0.933 in the
   large layout, 0.934–0.954 in the small one; the dry run on the real layout supplies the number
   quoted in the paper). The permutation test was conservative in the large stand-in layout (size
@@ -809,6 +819,29 @@ within 2 Monte Carlo se in 12 of 36 (largest |bias| 0.025 at ±2Δ and 0.03–0.
 randomisation: size 0.5–4.7%, 95% coverage 0.92–1.00. The provisional numbers above are kept as the
 record of what was assumed. H2, H4 and S5 have no real-layout run yet (H2 needs the post-window
 statement count, an outcome; H4 needs OEWS); their stand-in numbers stand.
+
+**Numbers of record for H1 under the studentised permutation test (2026-11-06;
+dryrun/power_record.json; `ailabor.analysis.p2_power_record`).** The p-value of record changed on
+2026-11-05 (section 7), so H1's MDE and power were recomputed for it, as the author asked, before
+any real outcome. Simulated counts on the real layout (as check 1), β<sub>3</sub> = 0, 999
+permutations per replication; β<sub>1</sub> on a grid of 1.00–1.20 × the CR1 MDE above (2,000
+replications per point) and at ±Δ (1,000 each). MDE = the β<sub>1</sub> where the rejection rate
+reaches 0.80, by linear interpolation on the grid (a probit fit over the grid agrees within
+0.001):
+
+| Cell | MDE (× Δ) | CR1 MDE above | Power at +Δ / −Δ |
+|---|---|---|---|
+| large, φ 1 | **0.101 (0.45 Δ)** | 0.097 | 1.00 / 1.00 |
+| large, φ 3 | **0.176 (0.79 Δ)** | 0.164 | 0.95 / 0.93 |
+| small, φ 1 | **0.204 (0.91 Δ)** | 0.194 | 0.86 / 0.85 |
+| small, φ 3 | **0.346 (1.55 Δ)** | 0.332 | 0.41 / 0.41 |
+
+The MDEs are 1.04–1.07 × the CR1 ones (the diagnosis expected about 1.08–1.10). Monte Carlo se of
+a power near 0.80 is 0.009 at 2,000 replications and 0.013 at 1,000. The test's size on the real
+layout is the diagnosis's: 3.8–5.9% over the 16 null cells without leakage, 15 of 16 in the 4–6%
+band (the miss, 3.8%, is on the conservative side), and its inverted interval covers in 16 of 16
+cells (0.935–0.958). These replace the permutation-test power above as the numbers of record;
+the CR1 MDE stays as the CR1 interval's.
 
 **Stated in advance.** H1 and H2 can reach their margins only if the samples are near the larger
 assumptions; H3 and H4 almost certainly cannot, and "inconclusive" is their expected label under

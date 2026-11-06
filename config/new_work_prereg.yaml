@@ -105,6 +105,11 @@ inference:
   alpha: 0.05
   bh_q: 0.10
   h1_permutations: 999         # 7
+  # 7: H1's p-value of record is the studentised permutation test (each permuted fit's b / CR1
+  # se against the observed t; same 999 draws), author decision 2026-11-05 after the real-layout
+  # diagnosis (dryrun/PERMUTATION_DIAGNOSIS.md); it replaces the raw-coefficient permutation of
+  # D-2.8, whose p is still computed on the same draws and shown, not of record.
+  h1_p_record: studentised_permutation
   h3_random_sets: 2000         # 6.3 [Q6]
   h4_random_sets: 2000         # 6.4 gives no number; H3's 2,000 (accepted 2026-10-29)
   h4_min_employment: 50000     # 6.4 [Q6]
@@ -125,6 +130,16 @@ groups:
   data_scientists_census: ["1240"]
   research_scientists_census: ["1005"]
   software_soc: ["15-1251", "15-1252", "15-1253"]
+  data_scientists_soc: ["15-2051"]       # S6 (10.6), H4 for each group separately
+  research_scientists_soc: ["15-1221"]
+
+# Section 3.2 / 6.4: the H4 software unit is the STRICT consistent unit (the connected component
+# of the structure-file links holding 15-1251, 15-1252, 15-1253 and hybrid 15-1256), author
+# decision 2026-11-05: 9 codes in May 2013, 7 in May 2019, 13 in May 2025, widened by the link
+# 2010 15-1199 -> 2018 15-1253; disclosed with every H4 result. The placebo-date unit (2007, 2013,
+# 2019) is narrow by construction.
+h4:
+  software_unit: strict
 
 # Section 4.1 [Q5]: reference index R(t) for each sample, and for rule (d) the edition before R(t).
 reference_index:
@@ -153,10 +168,10 @@ rater:
 # Items the freeze needs from the author (p2_analysis.config_complete refuses while any remain).
 pending:
   rater: "models and validation set decided 2026-11-05; pin revisions and weight sha256, write the three prompts, validate on all held-out tasks (GPU, only after the author says the GPU is free)"
-  analysis_assembly: "H4 (after the OEWS layout), S5 and S7 assembly in p2_analysis.run_all; figures (14)"
-  h1_permutation_size: "real-layout dry run: H1's permutation test of record (D-2.8) over-rejects (7.5-9.2% in the clean null cells); diagnosed 2026-11-05 (dryrun/PERMUTATION_DIAGNOSIS.md): recommended studentised permutation; alternatives CR2-BM, wild score bootstrap, or keep and disclose; author to decide"
-  h4_software_unit: "strict consistent H4 unit for the software group spans 9/7/13 codes (2013/2019/2025) via 2010 15-1199 -> 2018 15-1253; strict (3.2 wording) or narrow unit with disclosure; author to decide (layout/LAYOUT.md, OEWS section)"
+  analysis_assembly: "H4 assembled 2026-11-06 (p2_analysis.h4_all); still open: S5 (QCEW) and S7 (PUMS) assembly in p2_analysis.run_all, robustness 10 (tech-industry share control; needs a definition), figures (14)"
+  h4_small_groups: "S6 research scientists (15-1221): no donor triple fits the factor-2 size window (three donors of >= 50,000 exceed twice the group), so H4 has no randomisation inference for it; author to decide"
 # Decided by the author 2026-11-05 (docs/decisions.md): data_scientists_acs (1240, disclosed),
 # drop_names (empty), acss_threshold (50; confirmed specifically 2026-11-05), rater models and
 # validation set (2026-11-05), nu_years, sample_design (disclosed as limitations,
-# design unchanged), implementation choices 1-8, the real-layout dry run (run 2026-11-05).
+# design unchanged), implementation choices 1-8, the real-layout dry run (run 2026-11-05), H1's
+# p-value of record (studentised permutation) and the strict H4 software unit (2026-11-05).

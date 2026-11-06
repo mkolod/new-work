@@ -218,6 +218,124 @@ def shape_check(seed: int = SEED, size: str = "large", phi: float = 3.0, perms: 
                            "unmapped_codes02": sorted(set(n09.index) - set(xw.code02))}}
 
 
+# --------------------------------------------------------------------------- H4 (6.4, 8, 9, S6)
+
+def _yy(lay: dict) -> tuple[str, str, str]:
+    return tuple(f"{y % 100:02d}" for y in lay["years"])
+
+
+def analyse_h4(panel: pd.DataFrame, lay: dict, rng: np.random.Generator, c: dict,
+               cpi: dict, groups: tuple = ("software",), exposure: bool = True) -> dict:
+    """Section 6.4: beta_4 for each listed group (the software unit, strict, author decision
+    2026-11-05; S6: data and research scientists), H4a log employment and H4b log real mean
+    wage (CPI-U May), WLS with May-y0 weights on the lagged long difference and E, the group as
+    one aggregated unit; 2,000 size-matched placebo triples (summed May-y0 employment within a
+    factor 2 of the group's; donors with May 2019 employment >= 50,000; all three groups' units
+    left out of the donors) and the exact inverted 90% and 95% intervals. Units with a member
+    missing employment (any year) drop from both outcomes, with a member missing its mean wage
+    from H4b (counted). `exposure=False` is robustness 9."""
+    lag0, y0, y1 = _yy(lay)
+    inf = c["inference"]
+    left_out = sorted(set().union(*lay["groups"].values()))
+    d_emp = panel.drop(index=panel.attrs.get("dropped_emp_missing", []), errors="ignore")
+    d_wage = d_emp.drop(index=panel.attrs.get("wage_missing", []), errors="ignore")
+    out: dict = {"years": list(lay["years"]), "n_units": {"emp": len(d_emp), "wage": len(d_wage)}}
+    for gname in groups:
+        res: dict = {"units": lay["groups"][gname]}
+        for lab, outcome, d in (("H4a", "emp", d_emp), ("H4b", "wage", d_wage)):
+            grp = [u for u in lay["groups"][gname] if u in d.index]
+            if len(grp) < len(lay["groups"][gname]) or not grp:
+                res[lab] = {"missing_group_unit": True}
+                continue
+            target = float(d.loc[grp, f"emp{y0}"].sum())
+            trip, info = est.donor_triples_matched(d, left_out, inf["h4_min_employment"],
+                                                   inf["h4_random_sets"], rng, target,
+                                                   inf.get("match_ratio", 2.0), col=f"emp{y0}")
+            if not trip:              # no qualifying triple: estimate only, no inference
+                f = est.h4_fit(d, outcome, grp, [], y0=y0, y1=y1, lag0=lag0, cpi=cpi,
+                               exposure=exposure)
+                res[lab] = {"est": f["est"], "se_hc1": f["se_hc1"], "triples": info,
+                            "no_qualifying_triples": True}
+                continue
+            f = est.h4_fit(d, outcome, grp, trip, y0=y0, y1=y1, lag0=lag0, cpi=cpi,
+                           exposure=exposure)
+            plac = np.asarray(f.pop("placebo"))
+            res[lab] = {**f, "placebo_sd": float(np.std(plac)), "triples": info,
+                        "margin": est.margin_position(f["ci90"], c["margins"][lab.lower()])}
+        out[gname] = res
+    return out
+
+
+def h4_all(rng: np.random.Generator, c: dict, panel_of=None, cpi: dict | None = None) -> dict:
+    """H4 and its companions on the REAL OEWS values (run only): H4a/H4b with BH over the
+    software family and labels; S6 (data and research scientists); the placebo date (8: May
+    2013 -> 2019 on the May 2007 -> 2013 lag); robustness 9 (no exposure term) and 11 (May 2024 as
+    the end point, labelled overlapping). `panel_of` (default p2_load.h4_panel) and `cpi` are
+    replaced only by the shape check, which passes simulated values."""
+    panel_of = panel_of or P.h4_panel
+    cpi = cpi if cpi is not None else P.cpi_may()
+    G3 = ("software", "data_scientists", "research_scientists")
+    lay = P.h4_layout((2013, 2019, 2025))
+    panel = panel_of(lay)
+    res = {"main": analyse_h4(panel, lay, rng, c, cpi, G3),
+           "dropped": {"no_exposure": lay["dropped_no_exposure"],
+                       "emp_missing": panel.attrs["dropped_emp_missing"],
+                       "wage_missing": panel.attrs["wage_missing"]},
+           "software_members": lay["software_members"]}
+    sw = res["main"]["software"]
+    ps = [sw[h].get("p", np.nan) for h in ("H4a", "H4b")]
+    if not np.any(np.isnan(ps)):
+        q = est.bh(ps).tolist()
+        res["bh"] = q
+        res["labels"] = {h: est.label(q[i], sw[h]["ci90"], c["margins"][h.lower()],
+                                      secondary=True) for i, h in enumerate(("H4a", "H4b"))}
+    res["r9_no_exposure"] = analyse_h4(panel, lay, rng, c, cpi, exposure=False)
+    lp = P.h4_layout((2007, 2013, 2019))
+    res["placebo_date"] = analyse_h4(panel_of(lp), lp, rng, c, cpi, G3)
+    l24 = P.h4_layout((2013, 2019, 2024))
+    res["r11_may2024"] = {**analyse_h4(panel_of(l24), l24, rng, c, cpi),
+                          "label": "overlapping (May 2024 pools 2021-24, partly pre)"}
+    return res
+
+
+def _sim_panel(lay: dict, rng: np.random.Generator) -> pd.DataFrame:
+    u = lay["units"][lay["units"].E.notna()]
+    d = u[["E", "emp21"]].copy()
+    e = u.emp21.to_numpy() * np.exp(rng.normal(0, 0.3, len(u)))
+    w = 60000 * np.exp(rng.normal(0, 0.4, len(u)))
+    for y in _yy(lay):
+        d[f"emp{y}"], d[f"wage{y}"] = e, w
+        e = e * np.exp(rng.normal(0, 0.20, len(u)))
+        w = w * np.exp(rng.normal(0, 0.10, len(u)))
+    d.attrs.update({"dropped_emp_missing": [], "wage_missing": []})
+    return d
+
+
+def h4_shape_check(seed: int = SEED, n_random: int = 200) -> dict:
+    """Section 13.8 for H4: h4_all end to end on the REAL H4 layouts (units, members, exposure,
+    groups of h4_layout; main years, placebo date, May 2024 end point) with SIMULATED employment
+    and wages (no OEWS value read): May 2013 (or 2007) employment = May 2021 employment x
+    lognormal noise (sd 0.3), then lognormal long differences (sd 0.20 employment, 0.10 wages),
+    no planted effect; wages lognormal around 60,000; CPI 1. Returns the structure, counts and
+    which groups have qualifying triples (estimates are of simulated data)."""
+    rng = np.random.default_rng(seed)
+    c = cfg()
+    c = {**c, "inference": {**c["inference"], "h4_random_sets": n_random}}
+    r = h4_all(rng, c, panel_of=lambda lay: _sim_panel(lay, rng),
+               cpi={y: 1.0 for y in ("07", "13", "19", "24", "25")})
+
+    def brief(block):
+        return {g: {h: {"n_triples": v[h].get("triples", {}).get("n_found"),
+                        "no_qualifying_triples": bool(v[h].get("no_qualifying_triples", False)),
+                        "has_ci": "ci90" in v[h]} for h in ("H4a", "H4b")}
+                for g, v in block.items() if isinstance(v, dict) and "H4a" in v}
+    return {"label": "SHAPE CHECK: real H4 layout, simulated OEWS values (no outcome)",
+            "main": brief(r["main"]), "n_units": r["main"]["n_units"],
+            "labels_computed": "labels" in r, "r9": brief(r["r9_no_exposure"]),
+            "placebo_date": brief(r["placebo_date"]), "r11": brief(r["r11_may2024"]),
+            "software_members": {int(k): len(v) for k, v in r["software_members"].items()}}
+
+
 # --------------------------------------------------------------------------- stage 2: H2 items
 
 def h2_items() -> dict:
@@ -304,5 +422,6 @@ def run_all(inputs: dict | None = None) -> dict:
     res["labels"] = {
         "H1": est.label(res["holm"][0], res["h1"]["fepois"]["ci90"], c["margins"]["h1"]),
         "H2": est.label(res["holm"][1], res["h2"]["primary"]["ci90"], c["margins"]["h2"])}
-    raise NotImplementedError("H4 (OEWS), S5 (QCEW) and S7 (PUMS) assembly is completed after the "
-                              "OEWS layout step; see docs/decisions.md 2026-11-05")
+    res["h4"] = h4_all(rng, c)
+    raise NotImplementedError("S5 (QCEW) and S7 (PUMS) assembly and robustness 10 (tech-industry "
+                              "share) are not yet written; see docs/decisions.md 2026-11-06")

@@ -17,8 +17,9 @@ Layout facts these loaders rely on (layout/LAYOUT.md):
 - Index editions: 2002 (occ02.xls, 2002 codes), 2010 (file of 2013-08-13, 2010 codes), September
   2016 (2010 codes), December 2019 (2018 codes), 2022 (2018 codes).
 - O*NET: tab-separated Task Statements and Emerging Tasks in every release 20.1-31.0.
-- OEWS: not pulled (bls.gov refuses scripts); `oews_national` raises until the author saves the
-  files listed under p2_oews_manual in config/sources.yaml.
+- OEWS: saved by the author in data/raw/manual/ (bls.gov refuses scripts; p2_oews_manual in
+  config/sources.yaml); `h4_layout` reads codes and the May 2021 exposure weights only,
+  `h4_panel` the values (run only).
 """
 from __future__ import annotations
 
@@ -584,6 +585,118 @@ def h4_units(years: tuple = (2013, 2019, 2025)) -> dict:
             "n_units": int(t.unit.nunique()),
             "n_units_all_years": int(t[t.in_all_years].unit.nunique()),
             "codes_per_year": {int(y): len(c) for y, c in file_codes.items()}}
+
+
+def _to_2018(units: dict) -> dict:
+    """2018 SOC codes behind each H4 unit (for exposure and the May 2021 weights only): 2018-SOC
+    file codes as they are; OES 2019 hybrid codes through the hybrid structure; 2010 codes through
+    the SOC 2010 -> 2018 crosswalk; 2000 codes through 2000 -> 2010 -> 2018."""
+    P = _structure_pairs()
+    hy = P["hybrid"].groupby("OES 2019 Estimates Code")["2018 SOC Code"].apply(set).to_dict()
+    x18 = P["x1018"].groupby("2010 SOC Code")["2018 SOC Code"].apply(set).to_dict()
+    x10 = P["x0010"].groupby("2000 SOC code")["2010 SOC code"].apply(set).to_dict()
+    out: dict = {}
+    for r in units["table"].itertuples():
+        if r.vintage == "2018":
+            cs = {r.code} | hy.get(r.code, set())
+        elif r.vintage == "h19":
+            cs = hy.get(r.code, set())
+        elif r.vintage == "2010":
+            cs = x18.get(r.code, set())
+        else:
+            cs = set().union(*[x18.get(c, set()) for c in x10.get(r.code, set())] or [set()])
+        out.setdefault(int(r.unit), set()).update(cs)
+    return out
+
+
+def _unit_of(units: dict, soc2018: list[str]) -> list[int]:
+    """Units holding any of the 2018 SOC codes (via _to_2018)."""
+    m = _to_2018(units)
+    return sorted(u for u, cs in m.items() if cs & set(soc2018))
+
+
+def h4_layout(years: tuple = (2013, 2019, 2025), measure: str = "eloundou_human_beta") -> dict:
+    """Section 6.4 / 3.2 layout of H4 on the consistent units of `years` (h4_units), units in all
+    the years only: exposure E per unit (May 2021 employment-weighted mean of Eloundou human beta
+    over the unit's 2018 SOC codes; a unit of residual codes only takes Paper 3's group fill, the
+    broad, else minor, else major group's mean; then standardised over units with emp21
+    weights; units without May 2021 employment drop out and are listed), emp21 (May
+    2021 employment, the exposure weights; not an outcome), the member codes by year, and the
+    group units: the software unit (strict, author decision 2026-11-05; config h4.software_unit),
+    data scientists (15-2051) and research scientists (15-1221) for S6. No OEWS value of `years`
+    is read here."""
+    from ailabor.analysis.p2_estimators import standardise
+    from ailabor.analysis.p2_text import config
+    g = config()["groups"]
+    if config().get("h4", {}).get("software_unit", "strict") != "strict":
+        raise ValueError("only the strict software unit is implemented (author decision 2026-11-05)")
+    U = h4_units(years)
+    t = U["table"][U["table"].in_all_years]
+    occ_level = pd.read_csv(io.latest_pull("eloundou_gpts") / "occ_level.csv")
+    score = EXP.eloundou_soc(occ_level).set_index("soc")[measure]
+    wts = oews2021_weights()
+    m = _to_2018(U)
+    rows = []
+    for u in sorted(t.unit.unique()):
+        cs = m.get(int(u), set()) | set(t[(t.unit == u) & (t.vintage == "2018")].code)
+        e = wts.reindex(sorted(cs)).dropna()
+        sc = score.reindex(e.index).dropna()
+        raw, width = np.nan, 7
+        if len(sc) and e[sc.index].sum() > 0:
+            raw = float(np.average(sc, weights=e[sc.index]))
+        else:                    # residual codes only: Paper 3's group fill (EXP.group_fill)
+            for width in (6, 5, 3):
+                hit = score[score.index.str[:width].isin({c[:width] for c in cs})]
+                if len(hit):
+                    wv = wts.reindex(hit.index)
+                    wv = wv.fillna(wv.mean()).fillna(1.0)
+                    raw = float(np.average(hit, weights=wv))
+                    break
+        rows.append({"occ": int(u), "raw": raw, "emp21": float(e.sum()), "n_soc2018": len(cs),
+                     "e_group_width": width})
+    d = pd.DataFrame(rows).set_index("occ")
+    ok = d.raw.notna() & (d.emp21 > 0)
+    d["E"] = np.nan
+    d.loc[ok, "E"] = standardise(d.loc[ok, "raw"].to_numpy(), d.loc[ok, "emp21"].to_numpy())
+    members = {int(y): t[t.year == y].groupby("unit").code.apply(list).to_dict() for y in years}
+    sw = sorted(set(U["software"]["units"]) & set(d.index)) if U["software"] else []
+    groups = {"software": sw,
+              "data_scientists": [u for u in _unit_of(U, g["data_scientists_soc"]) if u in d.index],
+              "research_scientists": [u for u in _unit_of(U, g["research_scientists_soc"])
+                                      if u in d.index]}
+    return {"units": d, "members": members, "groups": groups, "years": tuple(years),
+            "dropped_no_exposure": sorted(d.index[~ok]),
+            "software_members": U["software"]["members"] if U["software"] else None,
+            "n_units_all_years": int(d.shape[0])}
+
+
+def h4_panel(lay: dict) -> pd.DataFrame:
+    """Section 6.4 values (READ IN THE RUN ONLY): OEWS national employment and annual mean wage of
+    each unit in each year of the layout: employment summed over the member codes, the mean wage
+    the employment-weighted mean of members' mean wages. A unit with any member missing employment
+    in any year is dropped (counted in attrs); for wages, likewise any member missing its mean
+    wage (attrs). Columns emp{yy}, wage{yy}, emp21, E, indexed by unit."""
+    d = lay["units"][["E", "emp21"]].copy()
+    bad_emp, bad_wage = set(), set()
+    for y in lay["years"]:
+        o = oews_national(y).set_index("occ")
+        yy = f"{y % 100:02d}"
+        emp, wage = {}, {}
+        for u, cs in lay["members"][y].items():
+            r = o.reindex(cs)
+            if r.emp.isna().any():
+                bad_emp.add(u)
+            if r.a_mean.isna().any():
+                bad_wage.add(u)
+            emp[u] = r.emp.sum()
+            ok = r.emp.notna() & r.a_mean.notna()
+            wage[u] = float(np.average(r.a_mean[ok], weights=r.emp[ok])) if ok.any() else np.nan
+        d[f"emp{yy}"] = pd.Series(emp)
+        d[f"wage{yy}"] = pd.Series(wage)
+    d = d[d.E.notna()]
+    d.attrs["dropped_emp_missing"] = sorted(bad_emp & set(d.index))
+    d.attrs["wage_missing"] = sorted(bad_wage & set(d.index))
+    return d
 
 
 # --------------------------------------------------------------------------- QCEW (S5, 10.5)

@@ -8,7 +8,8 @@ x_o' beta. `binom_fit` uses this for speed (Monte Carlo, randomisation inference
 draws); its estimate and CR1 standard error equal fepois to 1e-6
 (tests/estimators/test_p2_ppml_gradient.py, tests/crosscheck/test_p2_fixest.py).
 
-H1 design-based check (7): permutation of exposure across occupations. H3 (6.3): randomisation over
+H1 p-value of record (7): studentised permutation of exposure across occupations (author
+decision 2026-11-05). H3 (6.3): randomisation over
 placebo sets of three occupations, inversion by a grid or exactly. H1 pre-trend, relative-magnitude
 widening and the wording gate (8), with the 2009 crosswalk allocation draws.
 
@@ -226,23 +227,58 @@ def level_by_tercile(w: pd.DataFrame, E: str = "E") -> dict:
     return {"T2": r["T2"], "T3": r["T3"], "cuts": q.tolist()}
 
 
+def binom_cr1_se_batch(K: np.ndarray, k1: np.ndarray, off: np.ndarray, X: np.ndarray,
+                      coef: np.ndarray, col: int = 0) -> np.ndarray:
+    """CR1-by-occupation se of regressor `col` (0-based, tau excluded) for a batch of binomial
+    fits from `binom_fit_batch`, with binom_fit's small-sample factor; equal to binom_fit's se
+    (tests/estimators/test_p2_studperm.py). X: (B, G, p) or (G, p); coef: (B, p + 1)."""
+    X = np.asarray(X, float)
+    if X.ndim == 2:
+        X = X[None]
+    B, G, p = X.shape
+    Z = np.concatenate([np.ones((B, G, 1)), X], axis=2)
+    pr = special.expit(off + np.einsum("bgp,bp->bg", Z, coef))
+    w = K * pr * (1 - pr)
+    H = np.einsum("bgp,bg,bgq->bpq", Z, w, Z)
+    s = Z * (k1 - K * pr)[..., None]
+    M = np.einsum("bgp,bgq->bpq", s, s)
+    Hi = np.linalg.inv(H)
+    V = Hi @ M @ Hi
+    N, kk = 2 * G, p + 2
+    adj = G / (G - 1) * (N - 1) / (N - kk)
+    return np.sqrt(adj * V[:, col + 1, col + 1])
+
+
 def permutation_p(w: pd.DataFrame, E: str, rng: np.random.Generator, reps: int = 999,
                   extra: list[str] | None = None) -> dict:
-    """Section 7: design-based p for beta_1, permuting E across occupations (reps draws); p =
-    (1 + #{|b*| >= |b|}) / (1 + reps)."""
+    """Section 7, H1's p-value of record: the STUDENTISED permutation test (author decision
+    2026-11-05, replacing the raw-coefficient permutation of D-2.8, which over-rejected on the
+    real layout because the information-weighted variance of E differs from its unweighted
+    variance; dryrun/PERMUTATION_DIAGNOSIS.md). E is permuted across occupations (reps draws, the
+    same draws as before); each fit is studentised by its own CR1 se, t = b / se_CR1, and
+    p = (1 + #{|t*| >= |t|}) / (1 + reps). The raw-coefficient p of the same draws is returned
+    beside it as `p_unstudentised` (shown, not of record)."""
     extra = extra or []
     K = (w.k0 + w.k1).to_numpy(float)
     keep = (K > 0) & (w.n0.to_numpy() > 0) & (w.n1.to_numpy() > 0)
     d = w[keep]
+    Kk, k1 = K[keep], d.k1.to_numpy(float)
     off = np.log(d.n1.to_numpy(float) / d.n0.to_numpy(float))
     Xbase = d[[E, *extra]].to_numpy(float)
-    b0 = binom_fit_batch(K[keep], d.k1.to_numpy(float), off, Xbase)[0, 1]
+    c0 = binom_fit_batch(Kk, k1, off, Xbase)
+    b0 = c0[0, 1]
+    t0 = b0 / binom_cr1_se_batch(Kk, k1, off, Xbase, c0)[0]
     e_all = w[E].to_numpy(float)
     perms = np.stack([rng.permutation(e_all)[keep] for _ in range(reps)])
     Xb = np.repeat(Xbase[None], reps, axis=0)
     Xb[:, :, 0] = perms
-    bs = binom_fit_batch(K[keep], d.k1.to_numpy(float), off, Xb)[:, 1]
-    return {"est": float(b0), "p": float((1 + np.sum(np.abs(bs) >= abs(b0))) / (1 + reps))}
+    cb = binom_fit_batch(Kk, k1, off, Xb)
+    bs = cb[:, 1]
+    ts = bs / binom_cr1_se_batch(Kk, k1, off, Xb, cb)
+    return {"est": float(b0), "t": float(t0),
+            "p": float((1 + np.sum(np.abs(ts) >= abs(t0))) / (1 + reps)),
+            "p_unstudentised": float((1 + np.sum(np.abs(bs) >= abs(b0))) / (1 + reps)),
+            "statistic": "studentised (CR1) permutation", "reps": int(reps)}
 
 
 # --------------------------------------------------------------------------- H3 randomisation
