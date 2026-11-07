@@ -223,9 +223,8 @@ rater:
 # Items the freeze needs from the author (p2_analysis.config_complete refuses while any remain).
 pending:
   rater: "models and validation set decided 2026-11-05; revisions and file sha256 pinned 2026-11-07 (analysis/rater/pins.json); prompts written 2026-11-07 (analysis/rater/prompts.yaml), awaiting the author's approval; weights to download (Gemma needs the author's Hugging Face account); validation on 9,689 held-out tasks (GPU, only after the author says the GPU is free)"
-  secondary_choices: "run_all fully wired 2026-11-07 (author decision D); ten implementation choices for S1-S4, robustness 6, 12, placebo treatments, 10.8 and section 11 await the author (docs/decisions.md 2026-11-07, items F1-F10)"
 # Decided by the author 2026-11-05 (docs/decisions.md): data_scientists_acs (1240, disclosed),
 # drop_names (empty), acss_threshold (50; confirmed specifically 2026-11-05), rater models and
-# validation set (2026-11-05), nu_years, sample_design (disclosed as limitations,
+# validation set (2026-11-05), F1-F10 secondary choices (all option a, 2026-11-07), nu_years, sample_design (disclosed as limitations,
 # design unchanged), implementation choices 1-8, the real-layout dry run (run 2026-11-05), H1's
 # p-value of record (studentised permutation) and the strict H4 software unit (2026-11-05).
