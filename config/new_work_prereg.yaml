@@ -152,6 +152,47 @@ h4:
   # factor-2 size rule, so H4 reports the point estimate (and HC1 se) without randomisation
   # inference (author decision 2026-11-06). The rule is unchanged for every other group.
   no_inference_groups: [research_scientists]
+  # Robustness 10 (6.5, section 9 item 10; author decision 2026-11-07): the occupation's May 2019
+  # employment share in the S5 industry set, from the OEWS May 2019 4-digit industry file
+  # (oesm19in4.zip, nat4d), as a covariate in the long difference (main years, all three
+  # groups). NAICS 2017 codes: software publishers 5112 (513210 in NAICS 2022; not in the 2019
+  # file), 518 = 5182, and 5415. Industry cells whose employment is not released ('**') count as 0
+  # (counted with the result).
+  tech_share:
+    source: oesm19in4.zip/nat4d_M2019_dl.xlsx
+    naics: ["511200", "518200", "541500"]
+    not_released: zero_counted
+
+# Section 10.5 (S5) and Q12: QCEW national, private ownership (own 5), NSA, quarterly. No dual-coded
+# quarter exists (layout 2026-11-05), so Q12's fallback applies: 5415 is the industry series (both
+# pretest branches); software publishers (5112 to 2021Q4, 513210 from 2022Q1) and 518 are reported
+# pre-2022 and post-2022 separately, never spliced (series only, no deviation estimate); NAICS 54
+# excluding 5415 is shown as the comparison (both branches, outside the BH family). Implementation
+# choices (2026-11-07, for the author's confirmation): real wages deflated by the quarterly mean of
+# CPI-U NSA; an undisclosed quarter is dropped from its series and counted; the BH family "S5
+# industries" is {5415 employment, 5415 wages}, taken within each branch.
+s5:
+  own: "5"
+  series: ["5415"]
+  comparison: {name: "54_excl_5415", total: "54", minus: "5415"}
+  segments:
+    software_publishers: {pre: "5112", post: "513210", break: "2022Q1"}
+    data_processing_518: {pre: "518", post: "518", break: "2022Q1"}
+  fit: ["2015Q1", "2019Q4"]
+  pretest: ["2010Q1", "2019Q4"]
+  post_start: "2023Q1"
+
+# Section 10.7 (S7): ACS PUMS 2019 and 2024, employed persons (ESR 1, 2, 4, 5), PWGTP with the 80
+# SDR replicate weights. Groups: the software group (PUMS 1010, 1021, 1022) and the top tercile of
+# exposure E among the H1 units (unweighted terciles across units, as level_by_tercile).
+# Categories below are implementation choices (2026-11-07, for the author's confirmation): ages
+# outside the three preregistered bins form "other"; education from SCHL; race and Hispanic origin
+# as Hispanic (HISP > 1), then non-Hispanic by RAC1P; census division from DIVISION.
+s7:
+  age_bins: {"22-29": [22, 29], "30-44": [30, 44], "45-64": [45, 64]}
+  education: {less_than_hs: [1, 15], hs: [16, 17], some_college: [18, 20], bachelors: [21, 21],
+              graduate: [22, 24]}
+  race: {white_nh: [1], black_nh: [2], asian_nh: [6], other_nh: [3, 4, 5, 7, 8, 9]}
 
 # Section 4.1 [Q5]: reference index R(t) for each sample, and for rule (d) the edition before R(t).
 reference_index:
@@ -176,11 +217,13 @@ rater:
   temperature: 0
   prompts: 3
   validation_seed: 20261105
+  prompts_file: papers/p2_new_work/analysis/rater/prompts.yaml   # 2026-11-07, awaiting approval
+  pins_file: papers/p2_new_work/analysis/rater/pins.json         # hub revisions + sha256, 2026-11-07
 
 # Items the freeze needs from the author (p2_analysis.config_complete refuses while any remain).
 pending:
-  rater: "models and validation set decided 2026-11-05; pin revisions and weight sha256, write the three prompts, validate on all held-out tasks (GPU, only after the author says the GPU is free)"
-  analysis_assembly: "H4 assembled 2026-11-06 (p2_analysis.h4_all); still open: S5 (QCEW) and S7 (PUMS) assembly in p2_analysis.run_all, robustness 10 (tech-industry share control; needs a definition), figures (14)"
+  rater: "models and validation set decided 2026-11-05; revisions and file sha256 pinned 2026-11-07 (analysis/rater/pins.json); prompts written 2026-11-07 (analysis/rater/prompts.yaml), awaiting the author's approval; weights to download (Gemma needs the author's Hugging Face account); validation on 9,689 held-out tasks (GPU, only after the author says the GPU is free)"
+  analysis_assembly: "H4, robustness 10, S5 and S7 assembled (2026-11-07); figures (14) written on simulated data; still open in p2_analysis.run_all: S1-S4, H1 heterogeneity (10.8), robustness 6-8 and 12, placebo treatments (8), section 11 magnitudes"
 # Decided by the author 2026-11-05 (docs/decisions.md): data_scientists_acs (1240, disclosed),
 # drop_names (empty), acss_threshold (50; confirmed specifically 2026-11-05), rater models and
 # validation set (2026-11-05), nu_years, sample_design (disclosed as limitations,

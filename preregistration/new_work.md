@@ -26,6 +26,11 @@ decisions of 2026-11-05 applied (data scientists = PUMS 1240; drop_names empty; 
 50; 4.2 text fix; sample-design differences disclosed; implementation choices 1–8); real-layout
 dry run of check 1 done (section 12); H1's permutation size on the real layout is open for the
 author.
+**Pre-tag work (2026-11-07, PR #143):** the author approved this document on 2026-11-06; robustness
+10 is defined (author decision 2026-11-07, 6.5 and section 9); S5 and S7 are assembled and their
+inputs passed a real-layout dry run of keys and shapes (0.2); the figure code of section 14 runs on
+simulated data; the rater's prompts are written and its models pinned (4.4), and its validation
+waits for the GPU.
 Numbers that the layout check or the dry run must supply are marked [layout] or [dry run]. Nothing
 in this document was chosen after looking at outcomes; section 0.2 lists everything that has been
 seen.
@@ -172,6 +177,15 @@ Statements and Emerging Tasks dictionaries (field names). OEWS table list (lates
 2025 uses 2018 SOC and NAICS 2022; MB3 estimation since May 2021; May 2019 and 2020 use a hybrid
 SOC; BLS "does not encourage the use of OEWS data for time-series analysis", FAQ F.1). Indeed
 Hiring Lab repository README (CC BY 4.0).
+
+**Read at the assembly dry run (2026-11-07; docs/decisions.md 2026-11-07;
+analysis/dryrun/assembly_real_layout.json).** The QCEW quarters, the ACS PUMS 2019 and 2024
+person files and the OEWS May 2019 industry file were loaded by code
+(`ailabor.analysis.p2_assembly_dry`) and only keys and shapes were printed: quarters per
+industry code, duplicate keys, disclosure flags, window coverage, CPI coverage, replicate-weight
+columns, code matches, missingness, unweighted person counts in the two S7 groups, and the number
+of industry cells without released employment. No deviation, share, total, wage or
+tech-industry share was computed or printed.
 
 **Read at the layout check (2026-11-05; section 0.1 step 2; docs/decisions.md 2026-11-05;
 papers/p2_new_work/analysis/layout/LAYOUT.md).** Only what step 2 allows, by code
@@ -478,6 +492,12 @@ an **outcome**, never a treatment.
   rating runs on the Spark GPU, which is shared with another project, **only when the author has
   confirmed that the GPU is free**; each run's start, end and the author's confirmation are logged
   (logs/ and docs/decisions.md).
+- **Prompts and pins (written 2026-11-07, for the author's approval; frozen with the tag):**
+  papers/p2_new_work/analysis/rater/prompts.yaml (the rubric verbatim as on the Paper 3 page, the
+  added instruction, the three wordings, the S4 prompt, the S3 title adaptation; temperature 0,
+  8 tokens, seed 20261105); revisions and file sha256 in rater/pins.json (Qwen
+  0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe, Gemma 005ad3404e59d6023443cb575daa05336842228a). The
+  validation set has 9,689 Eloundou-rated tasks in 461 held-out occupations.
 - **Blinded author subsample after the freeze:** 150 items (75 new, 75 existing; seeded), rated by
   the author on the Paper 3 page (`ailabor.analysis.p3_validation`), κ against the rater reported.
 
@@ -643,7 +663,11 @@ each reported as descriptive if the power rule of dryrun/DESIGN.md 10.1 finds it
 - **Rate shock and tech correction (2022–23).** Hit software and other exposed professional work
   hardest. H4 adds, in robustness, each occupation's 2019 share of employment in NAICS 5415, 5112,
   518 (OEWS industry files) as a control in the long difference; S5 shows the industries
-  directly.
+  directly. **Definition (author decision 2026-11-07):** the occupation's May 2019 national
+  employment in NAICS 5112 (513210 in NAICS 2022), 5182 (518 in NAICS 2017) and 5415, from the OEWS
+  May 2019 4-digit industry file, divided by its May 2019 all-industry employment; summed over a
+  unit's May 2019 codes; an industry cell whose employment BLS does not release counts as 0 and
+  the number of such cells is reported.
 - **Software R&D tax treatment.** From tax years after 2021, US software development costs had to
   be amortised (IRC section 174 as amended in 2017); a 2025 law restored expensing for domestic
   R&D [unverified; to be checked before the freeze]. It falls on the same occupations and dates.
@@ -723,7 +747,8 @@ matching (4.1c). 4. Drop COVID-keyword titles. 5. H1 and H3 unweighted by sample
 layout shows weights exist [layout]). 6. O\*NET Emerging Tasks as the new-task source, or the diff
 rule, whichever is not primary (Q9). 7. H2 with Core tasks only. 8. H2 with the second rater model;
 with Eloundou human labels for the comparator (different raters; flagged). 9. H3 and H4 without
-the exposure term. 10. H4 with the tech-industry share control. 11. H4 using OEWS May 2024 (pooled
+the exposure term. 10. H4 with the tech-industry share control (the May 2019 share of 6.5, as a
+covariate in the long difference, all three groups; author decision 2026-11-07). 11. H4 using OEWS May 2024 (pooled
 2021–24, partly pre) as the end point, labelled overlapping. 12. All alternative exposure measures
 (section 5). 13. H1 with the Autor–Chin–Salomons–Seegmiller definition of new work (4.1d). 14. The
 2022-index additions by occupation against exposure (4.1e) (author decision 2026-10-28, prior-art audit). 15. H4 with the

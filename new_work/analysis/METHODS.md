@@ -80,7 +80,37 @@ bias at employment sd 0.2, over-coverage and under-size (power 0.05–0.07 at Δ
 - **Analysis** (`p2_analysis.py`): stage 1 title counts for every rule of 4.1; stage 2 H2 items
   (new incumbent post-window tasks outside the rater-validation half, comparators, AI-mention
   counts logged before rating, a blinded item file); stage 3 all estimates. H4 (OEWS), S5 and S7
-  assembly is not yet written (raises), so the runner cannot complete before those steps.
+  are assembled (2026-11-07); `run_all` still raises after them because S1–S4, H1 heterogeneity,
+  robustness 6–8 and 12, the placebo treatments and section 11 are not yet wired, so the runner
+  cannot complete before those steps.
+- **Robustness 10** (`p2_load.tech_share`, `p2_analysis.h4_tech_control`; author decision
+  2026-11-07): each H4 unit's May 2019 employment share in NAICS 5112, 5182 and 5415 (OEWS May
+  2019 nat4d) over its May 2019 all-industry employment, a covariate in the long difference
+  (`p2_estimators.h4_fit(controls=)`); aggregated units take the May 2019 employment-weighted mean,
+  which is the pooled share; unreleased cells ('**', 25 at the dry run) count as 0. Tests:
+  tests/estimators/test_p2_tech_control.py (planted share effect: the controlled β<sub>4</sub>
+  recovers the planted group effect, the uncontrolled one does not).
+- **S5** (`p2_load.qcew_long`, `p2_analysis.s5_series`, `analyse_s5`): private (own 5) quarterly
+  log employment (mean of the monthly levels) and log real average weekly wage (CPI-U NSA
+  quarterly mean); 5415 with both pretest branches; NAICS 54 excluding 5415 (employment
+  difference, wage from total wages / employment / 13) as the comparison; software publishers and
+  518 as pre/post-2022 series (Q12, never spliced). Each branch gets a p-value (fixed-b from the
+  same null draws as its interval; normal for the random walk); BH at 10% over {5415 employment,
+  5415 wages} within each branch. Tests: tests/unit/test_p2_s5_s7_assembly.py.
+- **S7** (`p2_analysis.s7_frame`, `analyse_s7`, `sdr_total`): employed persons, the software
+  group and the top exposure tercile (cut from the H1 units, applied to every PUMS code with
+  exposure); shares of age (22–29, 30–44, 45–64, other), education (SCHL), sex, race and
+  Hispanic origin and census division in 2019 and 2024 and their change, and weighted employment,
+  all with SDR variances (80 replicates).
+- **Assembly dry run** (`p2_assembly_dry.py`; dryrun/assembly_real_layout.json): keys and shapes
+  of the real QCEW, PUMS and OEWS industry inputs, no estimate; guards checked.
+- **Figures** (`p2_figures.py`, figures/make_figures.R): tidy files for the seven displays of
+  section 14 and the R script; before the tag only on simulated results produced by the real
+  analysis functions (tests/unit/test_p2_figures.py).
+- **Rater** (`p2_rater.py`, rater/prompts.yaml, rater/pins.json): OpenAI-compatible client, blind
+  prompts, modal label, checkpoints, ledger of runs, determinism rerun, agreement statistics;
+  GPU subcommands refuse without the author's confirmation; CPU smoke test against a fake
+  endpoint (tests/unit/test_p2_rater.py).
 - **Shape check (13.8)** `p2_analysis.shape_check` and **real-layout precision and timing**
   `p2_realdry.py` (simulated counts on the real layout; no outcome).
 - **Guarded runner** (`p2_run.py`): refuses without the tag, with any frozen path changed, with

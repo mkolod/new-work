@@ -736,7 +736,110 @@ def h4_panel(lay: dict) -> pd.DataFrame:
     return d
 
 
+# --------------------------------------------------------------------------- robustness 10 (6.5)
+
+# NAICS 2017 codes of the S5 industry set in the OEWS May 2019 industry file (nat4d): software
+# publishers 5112 (513210 is its NAICS 2022 successor, not in the 2019 file), 518 (= 5182 in NAICS
+# 2017) and 5415 (author decision 2026-11-07; config h4.tech_share).
+TECH_NAICS_2019 = ("511200", "518200", "541500")
+
+
+def _num(s: pd.Series) -> pd.Series:
+    return pd.to_numeric(s.astype(str).str.replace(",", "").str.strip(), errors="coerce")
+
+
+def oews_industry_2019(cols: tuple = ("naics", "own_code", "occ_code", "o_group", "tot_emp"),
+                       naics: tuple = TECH_NAICS_2019) -> pd.DataFrame:
+    """Detailed-occupation rows of the OEWS May 2019 4-digit industry file (oesm19in4.zip,
+    nat4d_M2019_dl.xlsx) for the listed NAICS codes, as strings (columns lower-case)."""
+    p = _manual("oesm19in4.zip")
+    with zipfile.ZipFile(p) as z:
+        m = next(n for n in z.namelist() if re.search(r"nat4d_M2019_dl\.xlsx$", n))
+        with z.open(m) as fh:
+            d = pd.read_excel(fh, dtype=str, usecols=lambda c: str(c).strip().lower() in cols)
+    d.columns = [str(c).strip().lower() for c in d.columns]
+    d = d[d.naics.str.strip().isin(naics) & (d.o_group.str.strip().str.lower() == "detailed")]
+    return d.assign(naics=d.naics.str.strip(), occ_code=d.occ_code.str.strip())
+
+
+def tech_share_layout(lay: dict) -> dict:
+    """Dry run of robustness 10 (keys and shapes only; no share is computed): rows by NAICS and
+    ownership, duplicate (NAICS, occupation) keys, cells whose employment is not released ('**'),
+    and how many May 2019 member codes of the H4 units appear in the industry rows and in the
+    national file's code list."""
+    d = oews_industry_2019(cols=("naics", "own_code", "occ_code", "o_group", "tot_emp"))
+    members = sorted({c for cs in lay["members"][2019].values() for c in cs})
+    nat = set(oews_codes(2019))
+    return {"rows_by_naics_own": {f"{k[0]}/{k[1]}": int(v) for k, v in
+                                  d.groupby(["naics", "own_code"]).size().items()},
+            "duplicate_keys": int(d.duplicated(["naics", "occ_code"]).sum()),
+            "not_released_cells": int(_num(d.tot_emp).isna().sum()),
+            "member_codes_2019": len(members),
+            "member_codes_in_industry_rows": len(set(members) & set(d.occ_code)),
+            "member_codes_in_national": len(set(members) & nat),
+            "units": len(lay["members"][2019])}
+
+
+def tech_share(lay: dict, national: pd.DataFrame | None = None,
+               industry: pd.DataFrame | None = None) -> pd.Series:
+    """Robustness 10 covariate (READ IN THE RUN ONLY): each H4 unit's May 2019 employment share
+    in the S5 industry set = sum over its May 2019 member codes of their employment in NAICS
+    5112, 5182 and 5415 / their national (all-industry) May 2019 employment. A member with no row
+    in an industry has 0 there; a cell whose employment is not released ('**') counts as 0 and is
+    counted in attrs["not_released"]. Units whose national employment is missing get NaN (they
+    already drop from H4). The aggregated software unit and placebo triples take the May 2019
+    employment-weighted mean (p2_estimators.aggregate_units), which equals their pooled share."""
+    ind = industry if industry is not None else oews_industry_2019()
+    nat = (national if national is not None else oews_national(2019)).set_index("occ").emp
+    if ind.duplicated(["naics", "occ_code"]).any():
+        raise ValueError("duplicate (NAICS, occupation) rows in the industry file")
+    e = _num(ind.tot_emp)
+    tech = e.fillna(0.0).groupby(ind.occ_code.to_numpy()).sum()
+    out = {}
+    for u, cs in lay["members"][2019].items():
+        den = nat.reindex(cs)
+        out[u] = (float(tech.reindex(cs).fillna(0.0).sum() / den.sum())
+                  if den.notna().all() and den.sum() > 0 else np.nan)
+    s = pd.Series(out, name="ctrl_tech_share")
+    s.attrs["not_released"] = int(e.isna().sum())
+    return s
+
+
 # --------------------------------------------------------------------------- QCEW (S5, 10.5)
+
+QCEW_COLS = ("own_code", "industry_code", "month1_emplvl", "month2_emplvl", "month3_emplvl",
+             "avg_wkly_wage", "total_qtrly_wages", "disclosure_code")
+
+
+def qcew_long(industries: tuple = L.QCEW_S5) -> pd.DataFrame:
+    """All S5 rows of the QCEW pull in one pass (US000, every quarter, every ownership): quarter,
+    own, industry, emp (mean of the three monthly levels), wage (average weekly wage), wages
+    (total quarterly wages), disclosed (no disclosure code). Values: loaded by the dry run for
+    keys and shapes only; estimates in the run only."""
+    files = [p for p in _raw("p2_qcew_us").iterdir() if p.suffix in (".csv", ".zip")]
+    parts = []
+    for lab, d in L.qcew_quarters(files):
+        y, q = lab.split("q")
+        r = d[d.industry_code.str.strip().isin(industries)]
+        dc = r["disclosure_code"] if "disclosure_code" in r else pd.Series("", index=r.index)
+        parts.append(pd.DataFrame({
+            "quarter": pd.Period(f"{y}Q{q}", "Q"), "own": r.own_code.str.strip(),
+            "industry": r.industry_code.str.strip(),
+            "emp": np.mean([_num(r[f"month{i}_emplvl"]) for i in (1, 2, 3)], axis=0),
+            "wage": _num(r.avg_wkly_wage), "wages": _num(r.total_qtrly_wages),
+            "disclosed": dc.fillna("").astype(str).str.strip().isin(["", "nan"])}))
+    return (pd.concat(parts, ignore_index=True).sort_values(["industry", "own", "quarter"])
+            .reset_index(drop=True))
+
+
+def cpi_quarterly() -> pd.Series:
+    """CPI-U NSA (CPIAUCNS), quarterly mean of the three months (S5 real wages), PeriodIndex."""
+    d = pd.read_csv(io.latest_pull("fred_cpi") / "CPIAUCNS.csv")
+    d.columns = ["date", "cpi"]
+    d["q"] = pd.to_datetime(d.date).dt.to_period("Q")
+    g = d.groupby("q").cpi
+    return g.mean()[g.size() == 3]
+
 
 def qcew_series(industry: str, own: str = "5") -> pd.DataFrame:
     """QCEW national quarterly for one NAICS code and ownership (5 = private): quarter (Period),

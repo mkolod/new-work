@@ -245,3 +245,21 @@ def test_h4_units_components_and_prefix_links(monkeypatch):
     assert t[(2025, "13-1020")] == t[(2019, "13-1020")] == t[(2013, "13-1021")]
     assert t[(2025, "13-1029")] == t[(2013, "13-1022")] == t[(2013, "13-1021")]
     assert r["table"].in_all_years.all()
+
+
+def test_raw_check_covers_manual_oews_files(tmp_path, monkeypatch):
+    """The OEWS files the author saved by browser (data/raw/manual, source p2_oews_manual) are
+    checked against their provenance sha256 too (added 2026-11-07)."""
+    man = tmp_path / "data" / "raw" / "manual"
+    man.mkdir(parents=True)
+    f = man / "oesm19in4.zip"
+    f.write_bytes(b"zip")
+    log = tmp_path / "data" / "provenance.jsonl"
+    log.write_text(json.dumps({"source": "p2_oews_manual", "file": "data/raw/manual/oesm19in4.zip",
+                               "sha256": io.sha256_file(f)}) + "\n")
+    monkeypatch.setattr(io, "ROOT", tmp_path)
+    monkeypatch.setattr(io, "PROVENANCE_LOG", log)
+    assert R.check_raw(()) == 1
+    f.write_bytes(b"changed")
+    with pytest.raises(SystemExit, match="manual file"):
+        R.check_raw(())

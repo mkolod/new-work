@@ -42,12 +42,17 @@ FROZEN_PATHS = ["src/ailabor/analysis/p2_analysis.py", "src/ailabor/analysis/p2_
                 "src/ailabor/analysis/p2_realdry.py", "src/ailabor/analysis/p2_recheck.py",
                 "src/ailabor/analysis/p2_run.py", "src/ailabor/analysis/p2_secondary.py",
                 "src/ailabor/analysis/p2_sim.py", "src/ailabor/analysis/p2_text.py",
+                "src/ailabor/analysis/p2_rater.py", "src/ailabor/analysis/p2_figures.py",
+                "src/ailabor/analysis/p2_assembly_dry.py",
+                "papers/p2_new_work/analysis/rater/prompts.yaml",
+                "papers/p2_new_work/analysis/figures/make_figures.R",
                 "src/ailabor/ingest/p2.py", "src/ailabor/ingest/p1.py",
                 "src/ailabor/build/crosswalks.py", "src/ailabor/build/exposure.py",
                 "src/ailabor/utils/io.py", "config/exposure.yaml", CONFIG, PREREG]
 RAW_SOURCES = ("p2_acs_writeins", "p2_census_occ_index", "p2_census_occ_docs", "p2_onet_releases",
                "p2_qcew_us", "p2_acs_pums", "eloundou_gpts", "oews_2021_national",
                "occ_crosswalks", "fred_cpi")
+MANUAL_SOURCE = "p2_oews_manual"    # data/raw/manual files the author saved (bls.gov refuses scripts)
 DEVIATIONS: dict = {}   # k -> function(cfg) -> dict, added only with a logged deviation
 
 
@@ -97,6 +102,13 @@ def check_raw(sources=RAW_SOURCES) -> int:
             rel = str(f.relative_to(io.ROOT))
             if io.sha256_file(f) not in logged.get(rel, set()):
                 raise SystemExit(f"raw file {rel} does not match its provenance record")
+            n += 1
+    for line in io.PROVENANCE_LOG.read_text().splitlines():     # the manual OEWS files
+        r = json.loads(line)
+        if r.get("source") == MANUAL_SOURCE:
+            f = io.ROOT / r["file"]
+            if not f.exists() or io.sha256_file(f) not in logged[r["file"]]:
+                raise SystemExit(f"manual file {r['file']} is missing or differs from its record")
             n += 1
     return n
 

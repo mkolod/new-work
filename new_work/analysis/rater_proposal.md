@@ -38,3 +38,34 @@ closest to how exposure is used, is meaningful only with about 20 tasks per occu
 throughputs are assumptions, measured on 50 items when the models are pinned. The H2 items add
 about 18 calls per new task (3 items × 3 prompts × 2 models), and the author subsample adds 150
 items.
+
+## Run sheet (prepared 2026-11-07; nothing run on the GPU)
+
+Code `ailabor.analysis.p2_rater`; prompts `rater/prompts.yaml` (for the author's approval);
+pins `rater/pins.json` (hub revision and every file's sha256, read from public metadata).
+
+| | Qwen3-30B-A3B-Instruct-2507 (primary) | Gemma 3 27B IT (check) |
+|---|---|---|
+| Revision | 0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe | 005ad3404e59d6023443cb575daa05336842228a |
+| Download | 61.1 GB, Apache 2.0, no account | 54.9 GB, gated: needs the author's Hugging Face account, acceptance of the Gemma terms and a token in .env |
+| GPU memory (bf16, 8k context) | about 62 GB weights + a few GB KV cache | about 55 GB weights + KV cache |
+| Validation calls | 29,067 (9,689 tasks × 3) | 29,067 |
+| GPU time, prefix caching on | about 20–40 min | about 1.5–3 h |
+| GPU time, no prefix caching | about 3–4 h (about 1,600 prompt tokens a call) | about 10–16 h |
+
+Steps, in order, once the author approves the prompts and says the GPU is free:
+1. Download each snapshot at its pinned revision; `python -m ailabor.analysis.p2_rater verify
+   <model> <snapshot dir>` must report no bad file.
+2. Serve one model at a time with an OpenAI-compatible server and prefix caching (vLLM: `vllm
+   serve <snapshot> --served-model-name <model> --dtype bfloat16 --max-model-len 8192
+   --enable-prefix-caching --port 8090`; vLLM is not installed and would be logged in
+   docs/uninstall.md; or llama.cpp's llama-server, already on the Spark, with a GGUF made from the
+   pinned snapshot). Rocky's llama-server holds about 18 GB of the same unified memory; the
+   models run one after the other.
+3. `python -m ailabor.analysis.p2_rater validate --model <model> --gpu-confirmed "<the author's
+   words, date>"` (resumable; checkpoints every 500 items; 200-item determinism rerun); start, end
+   and the confirmation go to `rater/runs.jsonl`; then `agreement --model <model>`.
+4. Log the run and the agreement in docs/decisions.md, whatever it shows; then the tag.
+
+CPU smoke test (no model, no GPU): `python -m ailabor.analysis.p2_rater smoke` (done
+2026-11-07: 24 fake items, resume and determinism checks pass).

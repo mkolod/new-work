@@ -846,8 +846,11 @@ def s5_branches(y: pd.Series, delta: float, fit=("2015Q1", "2019Q4"), pre=("2010
     key = (t.tobytes(), q.astype(np.int64).tobytes(), post_m[use].tobytes())
     cv95 = fixedb_cv_design(key, S, 0.95, fixedb_reps)
     cv90 = fixedb_cv_design(key, S, 0.90, fixedb_reps)
+    null = _fixedb_null(key, S, fixedb_reps, 20261029)       # the draws behind cv95 and cv90
+    p_ts = float(np.mean(null >= abs(est) / se)) if se > 0 else float("nan")
     ts = {"est": est, "se": se, "ci95": (est - cv95 * se, est + cv95 * se),
-          "ci90": (est - cv90 * se, est + cv90 * se), "cv95": cv95, "S": S, "T": T}
+          "ci90": (est - cv90 * se, est + cv90 * se), "cv95": cv95, "S": S, "T": T,
+          "p": p_ts}
     # RW with drift
     yf = y[fit_m]
     dy = np.diff(yf.to_numpy(float))
@@ -875,7 +878,8 @@ def s5_branches(y: pd.Series, delta: float, fit=("2015Q1", "2019Q4"), pre=("2010
     var = om2 * Hm.sum() / H ** 2 + (h.mean() ** 2) * om2 / Td
     rw_se = float(np.sqrt(var))
     rw = {"est": rw_est, "se": rw_se, "ci95": (rw_est - Z975 * rw_se, rw_est + Z975 * rw_se),
-          "ci90": (rw_est - Z95 * rw_se, rw_est + Z95 * rw_se)}
+          "ci90": (rw_est - Z95 * rw_se, rw_est + Z95 * rw_se),
+          "p": float(2 * stats.norm.sf(abs(rw_est) / rw_se)) if rw_se > 0 else float("nan")}
     pre_m = (pidx >= pd.Period(pre[0], "Q")) & (pidx <= pd.Period(pre[1], "Q"))
     pt = pretest_branch(y[pre_m].to_numpy(float))
     cls = pretest_matters({"est": ts["est"], "ci": ts["ci95"]},
