@@ -1,12 +1,577 @@
 {
- "label": "REAL-LAYOUT DRY RUN of S5, S7 and robustness 10: shapes and keys only, no outcome estimate",
- "run_utc": "2026-11-07T17:31:37Z",
+ "label": "REAL-LAYOUT DRY RUN of the run_all inputs after H1-H4 (S1-S7, robustness 6-12, placebo treatments, section 11): shapes and keys only, no outcome estimate",
+ "run_utc": "2026-11-07T18:30:27Z",
  "guard": {
   "tag_exists": false,
   "run_all": "refused: the real analysis runs only after the prereg-p2-v1 tag exists",
+  "emerging_text": "refused: title and task text are read only after the prereg-p2-v1 tag exists",
+  "s3_titles": "refused: title and task text are read only after the prereg-p2-v1 tag exists",
   "text_loader": "refused: title and task text are read only after the prereg-p2-v1 tag exists",
   "p2_run": "refused: not frozen: create the prereg-p2-v1 tag first (preregistration section 0.1)",
   "raw_files_matching_provenance": 138
+ },
+ "secondary": {
+  "h1_units": 511,
+  "measures_coverage": {
+   "aioe": 511,
+   "elotask_pre2022_human_beta": 511,
+   "eloundou_gpt4_beta": 511,
+   "sml": 511,
+   "webb_ai": 511,
+   "webb_robot": 511,
+   "webb_software": 511,
+   "ad_rti": 487
+  },
+  "oews2021_units_with_wage": 507,
+  "oews2025_codes": 830,
+  "oews2025_codes_matched_to_pums": 827,
+  "oews2025_codes_unmatched": [
+   "13-1020",
+   "21-1018",
+   "31-1120"
+  ],
+  "emerging_tasks_by_release": {
+   "20.1": {
+    "rows": 462,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "20.2": {
+    "rows": 462,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "20.3": {
+    "rows": 462,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "21.0": {
+    "rows": 438,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "21.1": {
+    "rows": 438,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "21.2": {
+    "rows": 438,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "21.3": {
+    "rows": 438,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "22.0": {
+    "rows": 406,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "22.1": {
+    "rows": 406,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "22.2": {
+    "rows": 406,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "22.3": {
+    "rows": 406,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "23.0": {
+    "rows": 388,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "23.1": {
+    "rows": 388,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "23.2": {
+    "rows": 388,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "23.3": {
+    "rows": 388,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "24.0": {
+    "rows": 352,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "24.1": {
+    "rows": 352,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "24.2": {
+    "rows": 352,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "24.3": {
+    "rows": 352,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "25.0": {
+    "rows": 322,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "25.1": {
+    "rows": 258,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "25.2": {
+    "rows": 258,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "25.3": {
+    "rows": 258,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "26.0": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "26.1": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "26.2": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "26.3": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "27.0": {
+    "rows": 236,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "27.1": {
+    "rows": 236,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "27.2": {
+    "rows": 236,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "27.3": {
+    "rows": 236,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "28.0": {
+    "rows": 218,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "28.1": {
+    "rows": 218,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "28.2": {
+    "rows": 218,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "28.3": {
+    "rows": 218,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "29.0": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "29.1": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "29.2": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "29.3": {
+    "rows": 295,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "AI/SME",
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "30.0": {
+    "rows": 328,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "AI/SME",
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "30.1": {
+    "rows": 328,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "AI/SME",
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "30.2": {
+    "rows": 328,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "AI/SME",
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "30.3": {
+    "rows": 328,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "AI/SME",
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "31.0": {
+    "rows": 338,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "AI/SME",
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   }
+  },
+  "h2_half_occupations": 462,
+  "h2_half_without_title": 0,
+  "eloundou_task_ids": 19265,
+  "eloundou_task_ids_in_31_0": 18735,
+  "pums_titles": 530,
+  "seconds": 3.9
  },
  "r10": {
   "rows_by_naics_own": {
@@ -129,7 +694,7 @@
     "dropped_quarters": []
    }
   },
-  "seconds": 106.6
+  "seconds": 104.3
  },
  "s7": {
   "pums_codes_with_E": 524,
@@ -290,6 +855,6 @@
     ]
    }
   },
-  "seconds": 31.7
+  "seconds": 31.8
  }
 }

@@ -115,6 +115,53 @@ def r10_check() -> dict:
     return r
 
 
+def secondary_check(c: dict) -> dict:
+    """Inputs of the items wired on 2026-11-07 (keys and shapes only; no text, no outcome):
+    exposure measures on the H1 units (coverage counts), OEWS May 2021 (wages) and May 2025
+    (codes only) on PUMS cells, O*NET Emerging Tasks metadata (no text, no post-window count),
+    O*NET 31.0 titles for the H2 half, Eloundou Task IDs present in release 31.0."""
+    from ailabor.analysis import p2_secondary as sec
+    from ailabor.build import crosswalks as CW
+    t0 = time.time()
+    lay = P.h1_layout_real()
+    units = set(lay.occ[lay.E.notna()])
+    Es = P.exposure_measures_pums()
+    out = {"h1_units": len(units),
+           "measures_coverage": {m: int(v.reindex(sorted(units)).notna().sum())
+                                 for m, v in Es.items()}}
+    o21 = P.oews_pums(2021)
+    out["oews2021_units_with_wage"] = int(o21.wage.reindex(sorted(units)).notna().sum())
+    pums = P.pums2018_codes()
+    codes25 = P.oews_codes(2025)
+    m = CW.match_soc(pd.Series(codes25), pums[["census", "soc"]])
+    out["oews2025_codes"] = len(codes25)
+    out["oews2025_codes_matched_to_pums"] = int(m.soc.nunique())
+    out["oews2025_codes_unmatched"] = sorted(set(codes25) - set(m.soc))
+    rels = P.onet_releases()
+    et = {}
+    for r in rels:
+        d = P.onet_table(r, "Emerging Tasks")
+        if d.empty:
+            continue
+        et[r] = {"rows": len(d), "categories": sorted(d.category.dropna().unique().tolist()),
+                 "domain_sources": sorted(d.domain_source.dropna().astype(str).unique().tolist())
+                 if "domain_source" in d else [],
+                 "unparsed_dates": int(d.date.isna().sum())}
+    out["emerging_tasks_by_release"] = et
+    occ31 = sorted(P.onet_table(c["task_diff"]["last_release"]).occ.unique())
+    _, h2occ = sec.validation_half(occ31, c["rater"]["validation_seed"])
+    titles = A._onet_titles()
+    out["h2_half_occupations"] = len(h2occ)
+    out["h2_half_without_title"] = int(sum(o not in titles.index for o in h2occ))
+    ids = set(P.eloundou_task_labels().index)
+    t31 = P.onet_table(c["task_diff"]["last_release"])
+    out["eloundou_task_ids"] = len(ids)
+    out["eloundou_task_ids_in_31_0"] = len(ids & set(t31.task_id.astype(float).astype(int)))
+    out["pums_titles"] = int(P.pums_members().pums.nunique())
+    out["seconds"] = round(time.time() - t0, 1)
+    return out
+
+
 def guard_check() -> dict:
     out = {"tag_exists": P.has_tag()}
     try:
@@ -122,6 +169,16 @@ def guard_check() -> dict:
         out["run_all"] = "RAN (guard failed)"
     except PermissionError as e:
         out["run_all"] = f"refused: {e}"
+    try:
+        P.emerging_tasks()
+        out["emerging_text"] = "RAN (guard failed)"
+    except PermissionError as e:
+        out["emerging_text"] = f"refused: {e}"
+    try:
+        A.s3_title_frame()
+        out["s3_titles"] = "RAN (guard failed)"
+    except PermissionError as e:
+        out["s3_titles"] = f"refused: {e}"
     try:
         P.writeins(2019)
         out["text_loader"] = "RAN (guard failed)"
@@ -139,11 +196,11 @@ def guard_check() -> dict:
 
 def main() -> None:
     c = A.cfg()
-    res = {"label": "REAL-LAYOUT DRY RUN of S5, S7 and robustness 10: shapes and keys only, no "
-                    "outcome estimate", "run_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ",
+    res = {"label": "REAL-LAYOUT DRY RUN of the run_all inputs after H1-H4 (S1-S7, robustness 6-12, "
+                    "placebo treatments, section 11): shapes and keys only, no outcome estimate", "run_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ",
                                                                  time.gmtime())}
-    for k, f in (("guard", guard_check), ("r10", r10_check), ("s5", lambda: s5_check(c)),
-                 ("s7", lambda: s7_check(c))):
+    for k, f in (("guard", guard_check), ("secondary", lambda: secondary_check(c)),
+                 ("r10", r10_check), ("s5", lambda: s5_check(c)), ("s7", lambda: s7_check(c))):
         print(f"[{time.strftime('%H:%M:%S')}] {k} ...", flush=True)
         res[k] = f()
         print(json.dumps(res[k], default=str)[:2000], flush=True)

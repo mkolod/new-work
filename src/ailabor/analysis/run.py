@@ -43,7 +43,7 @@ FROZEN_PATHS = ["src/ailabor/analysis/p2_analysis.py", "src/ailabor/analysis/p2_
                 "src/ailabor/analysis/p2_run.py", "src/ailabor/analysis/p2_secondary.py",
                 "src/ailabor/analysis/p2_sim.py", "src/ailabor/analysis/p2_text.py",
                 "src/ailabor/analysis/p2_rater.py", "src/ailabor/analysis/p2_figures.py",
-                "src/ailabor/analysis/p2_assembly_dry.py",
+                "src/ailabor/analysis/p2_assembly_dry.py", "src/ailabor/analysis/p2_assembly.py",
                 "papers/p2_new_work/analysis/rater/prompts.yaml",
                 "papers/p2_new_work/analysis/figures/make_figures.R",
                 "src/ailabor/ingest/p2.py", "src/ailabor/ingest/p1.py",
@@ -51,7 +51,8 @@ FROZEN_PATHS = ["src/ailabor/analysis/p2_analysis.py", "src/ailabor/analysis/p2_
                 "src/ailabor/utils/io.py", "config/exposure.yaml", CONFIG, PREREG]
 RAW_SOURCES = ("p2_acs_writeins", "p2_census_occ_index", "p2_census_occ_docs", "p2_onet_releases",
                "p2_qcew_us", "p2_acs_pums", "eloundou_gpts", "oews_2021_national",
-               "occ_crosswalks", "fred_cpi")
+               "occ_crosswalks", "fred_cpi", "onet_db", "felten_aioe", "bmr_sml", "webb_patents",
+               "autor_dorn_tasks")
 MANUAL_SOURCE = "p2_oews_manual"    # data/raw/manual files the author saved (bls.gov refuses scripts)
 DEVIATIONS: dict = {}   # k -> function(cfg) -> dict, added only with a logged deviation
 

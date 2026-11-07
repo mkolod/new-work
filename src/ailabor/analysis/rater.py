@@ -167,6 +167,7 @@ def finalize(d: pd.DataFrame, kind: str = "exposure", n_prompts: int = 3) -> pd.
         d["score"] = d.label.map(sec.BETA_SCORE)
     else:
         d["label"] = d.label_0
+        d["score"] = np.nan
     return d.sort_values("item_id").reset_index(drop=True)
 
 
@@ -198,17 +199,20 @@ def validation_items() -> pd.DataFrame:
     return d
 
 
-def h2_rater_items() -> pd.DataFrame:
-    """The blinded H2 items (p2_analysis.h2_items, after the tag) with O*NET 31.0 occupation
-    titles (Occupation Data; metadata)."""
-    from ailabor.analysis import p2_load as P
-    b = pd.read_parquet(io.paths()["interim"] / "p2" / "h2_items_blind.parquet")
-    import zipfile
-    with zipfile.ZipFile(P._onet_zip(P.onet_releases()[-1])) as z:
-        m = next(n for n in z.namelist() if n.endswith("Occupation Data.txt"))
-        t = pd.read_csv(z.open(m), sep="\t", dtype=str)
-    titles = t.set_index("O*NET-SOC Code").Title
-    return pd.DataFrame({"item_id": b["item"], "occ_title": b.occ.map(titles), "text": b.text})
+SETS = ("h2", "noninc", "r6", "s3")       # item files written by p2_run --stage items
+
+
+def blind_items(name: str) -> pd.DataFrame:
+    """A blinded item file of the items stage (after the tag): item_id, occ_title, text (for S3
+    the text is the title-level adaptation of prompts.yaml `title_task`)."""
+    b = pd.read_parquet(io.paths()["interim"] / "p2" / f"{name}_items_blind.parquet")
+    return pd.DataFrame({"item_id": b["item"], "occ_title": b.occ_title, "text": b.text})
+
+
+def ratings_path(name: str, kind: str, role: str) -> Path:
+    """data/interim/p2/ratings/<set>_<kind>_<role>.parquet (item, label, score), read by
+    p2_analysis.run_all."""
+    return io.paths()["interim"] / "p2" / "ratings" / f"{name}_{kind}_{role}.parquet"
 
 
 # --------------------------------------------------------------------------- pins
@@ -254,7 +258,8 @@ def ledger(entry: dict) -> None:
         fh.write(json.dumps(entry) + "\n")
 
 
-def _gpu_run(args, items: pd.DataFrame, out: Path, phase: str) -> pd.DataFrame:
+def _gpu_run(args, items: pd.DataFrame, out: Path, phase: str,
+             kind: str = "exposure") -> pd.DataFrame:
     if not args.gpu_confirmed:
         raise SystemExit("the rater uses the shared Spark GPU: pass --gpu-confirmed with the "
                          "author's confirmation that it is free (preregistration 4.4)")
@@ -267,12 +272,12 @@ def _gpu_run(args, items: pd.DataFrame, out: Path, phase: str) -> pd.DataFrame:
             "gpu_confirmed": args.gpu_confirmed, "prompts_sha256": io.sha256_file(PROMPTS)})
     be = OpenAIBackend(args.base_url, args.served_name or args.model, p["generation"])
     t0 = time.time()
-    r = rate_items(items, be, p, out=out, workers=args.workers)
+    r = rate_items(items, be, p, out=out, workers=args.workers, kind=kind)
     rep = None
     if args.determinism:
         sub = items.sample(n=min(args.determinism, len(items)),
                            random_state=p["generation"]["seed"])
-        r2 = rate_items(sub, be, p, out=None, workers=args.workers)
+        r2 = rate_items(sub, be, p, out=None, workers=args.workers, kind=kind)
         rep = {"n": len(sub), "same": digest(r2) == digest(r[r.item_id.isin(sub.item_id)])}
     ledger({"event": "end", "phase": phase, "model": args.model, "utc":
             time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(time.time() - t0),
@@ -366,6 +371,9 @@ def main(argv=None) -> None:
     sub.add_parser("smoke")
     for name in ("validate", "rate"):
         s = sub.add_parser(name)
+        if name == "rate":
+            s.add_argument("--set", required=True, choices=SETS)
+            s.add_argument("--kind", default="exposure", choices=["exposure", "why_human"])
         s.add_argument("--model", required=True, choices=sorted(REPOS))
         s.add_argument("--base-url", default="http://127.0.0.1:8090")
         s.add_argument("--served-name")
@@ -402,11 +410,11 @@ def main(argv=None) -> None:
     elif a.cmd == "rate":
         from ailabor.analysis import p2_load as P
         P.text_allowed()
-        rd = io.paths()["interim"] / "p2" / "ratings"
-        r = _gpu_run(a, h2_rater_items(), rd / f"{a.model}.parquet", "h2")
         role = "primary" if a.model == T_cfg()["rater"]["primary"] else "check"
-        r.rename(columns={"item_id": "item"})[["item", "label", "score"]].to_parquet(
-            rd / f"{role}.parquet")           # the file p2_analysis.run_all reads (primary)
+        out = ratings_path(a.set, a.kind, role)
+        raw = out.with_name(out.stem + "_raw.parquet")
+        r = _gpu_run(a, blind_items(a.set), raw, f"{a.set}:{a.kind}", kind=a.kind)
+        r.rename(columns={"item_id": "item"})[["item", "label", "score"]].to_parquet(out)
 
 
 if __name__ == "__main__":

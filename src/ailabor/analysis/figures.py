@@ -236,6 +236,21 @@ def fig7(measures: list[dict], c: dict) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def measure_rows(res: dict) -> list[dict]:
+    """Figure 7 rows from a run's result: H1 under the primary measure and robustness 12's
+    measures, and H2's primary theta (the rater is H2's only measure)."""
+    h1 = res["h1"]["fepois"]
+    rows = [{"hyp": "H1", "measure": "eloundou_human_beta (primary)", "primary": True,
+             **{k: h1[k] for k in ("est", "se", "ci90", "ci95")}}]
+    for m, r in res["r12_measures"].items():
+        rows.append({"hyp": "H1", "measure": m, "primary": False,
+                     **{k: r[k] for k in ("est", "se", "ci90", "ci95")}})
+    h2 = res["h2"]["primary"]
+    rows.append({"hyp": "H2", "measure": "rater (primary)", "primary": True,
+                 **{k: h2[k] for k in ("est", "se", "ci90", "ci95")}})
+    return rows
+
+
 # --------------------------------------------------------------------------- all
 
 def tidy(res: dict, extra: dict, c: dict) -> dict[str, pd.DataFrame]:
@@ -246,7 +261,7 @@ def tidy(res: dict, extra: dict, c: dict) -> dict[str, pd.DataFrame]:
            "fig2_gaps": fig2(extra["h2_items"], res["h2"]["primary"], c["margins"]["h2"]),
            "fig3_estimates": fig3(res, c), "fig4_placebo": dist, "fig4_marks": marks,
            "fig5_observed": obs, "fig5_paths": paths, "fig6_composition": fig6(res["s7"]),
-           "fig7_measures": fig7(res["measures"], c)}
+           "fig7_measures": fig7(res.get("measures") or measure_rows(res), c)}
     src = extra.get("source", "REAL")
     return {k: v.assign(source=src) for k, v in out.items()}
 

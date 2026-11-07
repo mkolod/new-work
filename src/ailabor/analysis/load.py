@@ -305,13 +305,18 @@ def oews2021_weights() -> pd.Series:
     return EXP.oews_weights(d)
 
 
-def exposure_pums(measure: str = "eloundou_human_beta") -> pd.DataFrame:
-    """Section 5 / 3.2: Eloundou human beta (commit 0471612) on PUMS 2018 codes, the employment-
-    weighted mean of its 6-digit SOC codes (OEWS May 2021), group means for residual codes as in
-    Paper 3; columns occ, raw, emp21, E (standardised, employment-weighted mean 0, sd 1)."""
+def exposure_pums(measure: str = "eloundou_human_beta",
+                  soc_table: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Section 5 / 3.2: an exposure measure (default Eloundou human beta, commit 0471612) on PUMS
+    2018 codes, the employment-weighted mean of its 6-digit 2018 SOC codes (OEWS May 2021), group
+    means for residual codes as in Paper 3; columns occ, raw, emp21, E (standardised,
+    employment-weighted mean 0, sd 1). soc_table: soc (2018) + measure columns
+    (`soc_scores_2018`); default the Eloundou occupation file."""
     from ailabor.analysis.p2_estimators import standardise
-    occ_level = pd.read_csv(io.latest_pull("eloundou_gpts") / "occ_level.csv")
-    soc = EXP.eloundou_soc(occ_level)[["soc", measure]]
+    if soc_table is None:
+        occ_level = pd.read_csv(io.latest_pull("eloundou_gpts") / "occ_level.csv")
+        soc_table = EXP.eloundou_soc(occ_level)
+    soc = soc_table[["soc", measure]].dropna()
     pums = pums2018_codes()
     ident = pd.DataFrame({"census": pums.census.unique(), "occ2010": pums.census.unique()})
     wts = oews2021_weights()
@@ -326,6 +331,157 @@ def exposure_pums(measure: str = "eloundou_human_beta") -> pd.DataFrame:
     d.loc[ok, "E"] = standardise(d.loc[ok, "raw"].to_numpy(), d.loc[ok, "emp21"].to_numpy())
     d["major"] = d.occ.map(pums.drop_duplicates("census").set_index("census").soc.str[:2])
     return d
+
+
+# Section 5 measures (robustness 12) and placebo treatments (section 8), all fixed before 2022.
+MEASURES_12 = ("eloundou_gpt4_beta", "elotask_pre2022_human_beta", "aioe", "sml", "webb_ai")
+PLACEBO_TREATMENTS = ("webb_robot", "webb_software", "ad_rti", "aioe")
+
+
+def _soc2010_to_2018(scores: pd.DataFrame) -> pd.DataFrame:
+    """2010 SOC scores -> 2018 SOC: each 2018 code takes the unweighted mean of the 2010 codes the
+    BLS SOC 2010 -> 2018 crosswalk links to it (Paper 3 routed 2010-vintage measures through
+    Census 2010 patterns; on PUMS 2018 cells the crosswalk is the direct route)."""
+    x = _structure_pairs()["x1018"].rename(columns={"2010 SOC Code": "soc10",
+                                                    "2018 SOC Code": "soc"})
+    d = scores.rename(columns={"soc": "soc10"}).merge(x, on="soc10")
+    cols = [c for c in scores.columns if c != "soc"]
+    return d.groupby("soc", as_index=False)[cols].mean()
+
+
+def soc_scores_2018() -> pd.DataFrame:
+    """Section 5: every exposure measure on 6-digit 2018 SOC: Eloundou human and GPT-4 beta
+    (O*NET-SOC 2019 = 2018 SOC), the pre-2022-task recomputation (tasks word-for-word in O*NET
+    26.1), AIOE, SML (O*NET 22.0) and Webb v0.1 AI, software and robot scores (2010 SOC, through
+    the SOC crosswalk). Treatments only (fixed before 2022); no outcome."""
+    elo = EXP.eloundou_soc(pd.read_csv(io.latest_pull("eloundou_gpts") / "occ_level.csv"))
+    labels = pd.read_csv(io.latest_pull("eloundou_gpts") / "full_labelset.tsv", sep="\t",
+                         index_col=0)
+    with zipfile.ZipFile(io.latest_pull("onet_db") / "db_26_1_text.zip") as z:
+        t26 = pd.read_csv(z.open("db_26_1_text/Task Statements.txt"), sep="\t")
+    pre = EXP.task_scores(labels, EXP.unchanged_since(labels, t26), "elotask_pre2022")
+    aioe = pd.read_excel(io.latest_pull("felten_aioe") / "AIOE_DataAppendix.xlsx",
+                         sheet_name="Appendix A").rename(columns={"SOC Code": "soc",
+                                                                  "AIOE": "aioe"})[["soc", "aioe"]]
+    sml_dir = io.latest_pull("bmr_sml")
+    with zipfile.ZipFile(sml_dir / "114436-V1.zip") as z:
+        ratings = pd.read_csv(z.open("cf_report_DWAS_input.csv"))
+        physical = pd.read_csv(z.open("cf_report_DWAS_physical_input.csv"))
+    with zipfile.ZipFile(io.latest_pull("onet_db") / "db_22_0_text.zip") as z:
+        t2d = pd.read_csv(z.open("db_22_0_text/Tasks to DWAs.txt"), sep="\t")
+        tr = pd.read_csv(z.open("db_22_0_text/Task Ratings.txt"), sep="\t")
+    sml = EXP.sml_soc(EXP.sml_onet(EXP.sml_dwa(ratings, physical), t2d, tr))[["soc", "sml"]]
+    webb = EXP.webb_soc(pd.read_stata(io.latest_pull("webb_patents") / "final_df_out.dta"))
+    out = elo[["soc", "eloundou_human_beta", "eloundou_gpt4_beta"]]
+    out = out.merge(pre[["soc", "elotask_pre2022_human_beta"]], on="soc", how="outer")
+    for t in (_soc2010_to_2018(aioe), _soc2010_to_2018(sml), _soc2010_to_2018(webb)):
+        out = out.merge(t, on="soc", how="outer")
+    return out
+
+
+def rti_pums() -> pd.DataFrame:
+    """Autor-Dorn RTI (placebo treatment, section 8) on PUMS 2018 cells: occ1990dd task scores to
+    Census 2010 codes (their occ2010 -> occ1990dd file), Census 2010 -> PUMS 2018 (to_pums), the
+    unweighted mean within a cell as Paper 3 did; standardised with May 2021 weights. Columns occ,
+    raw, emp21, E."""
+    import io as _io
+
+    from ailabor.analysis.p2_estimators import standardise
+    ad = io.latest_pull("autor_dorn_tasks")
+    with zipfile.ZipFile(ad / "occ1990dd_task_alm.zip") as z:
+        tasks = pd.read_stata(_io.BytesIO(z.read("occ1990dd_task_alm.dta")))
+    with zipfile.ZipFile(ad / "occ2010_occ1990dd.zip") as z:
+        xw = pd.read_stata(_io.BytesIO(z.read("occ2010_occ1990dd.dta")))
+    tasks["rti"] = EXP.rti(tasks.task_abstract, tasks.task_routine, tasks.task_manual).values
+    d = xw.assign(c10=xw.occ.astype(int).astype(str).str.zfill(4)).merge(tasks, on="occ1990dd")
+    m = to_pums(d.c10, "census2010")
+    d = d.merge(m, left_on="c10", right_on="from").groupby("pums").rti.mean()
+    base = exposure_pums()[["occ", "emp21"]]
+    out = base.assign(raw=base.occ.map(d))
+    ok = out.raw.notna() & (out.emp21 > 0)
+    out["E"] = np.nan
+    out.loc[ok, "E"] = standardise(out.loc[ok, "raw"].to_numpy(), out.loc[ok, "emp21"].to_numpy())
+    return out
+
+
+def exposure_measures_pums() -> dict:
+    """{measure: Series E by PUMS code} for robustness 12 and the placebo treatments."""
+    soc = soc_scores_2018()
+    out = {m: exposure_pums(m, soc).set_index("occ").E
+           for m in sorted(set(MEASURES_12 + PLACEBO_TREATMENTS) - {"ad_rti"})}
+    out["ad_rti"] = rti_pums().set_index("occ").E
+    return out
+
+
+def oews_pums(year: int) -> pd.DataFrame:
+    """OEWS national May `year` employment and mean annual wage on PUMS 2018 cells (section 11
+    magnitudes and the 10.8 wage terciles; READ IN THE RUN ONLY for years after 2021).
+    Employment: `pums_employment` (aggregates split equally over empty cells of their broad
+    group); wage: the employment-weighted mean of the matched SOC codes' mean wages, an imputed
+    cell taking its aggregate's wage. Columns emp, wage, indexed by PUMS code."""
+    if year == 2021:
+        raw = pd.read_csv(io.latest_pull("oews_2021_national") / "national_May2021_dl.csv",
+                          dtype=str, encoding="utf-8-sig")
+        raw = raw[(raw.O_GROUP == "detailed") & (raw.AREA_TYPE.astype(str) == "1")]
+        o = pd.DataFrame({"occ": raw.OCC_CODE.to_numpy(), "emp": _num(raw.TOT_EMP).to_numpy(),
+                          "a_mean": _num(raw.A_MEAN).to_numpy()})
+    else:
+        o = oews_national(year)
+    o = o.dropna(subset=["emp"])
+    pums = pums2018_codes()
+    wts = pd.Series(o.emp.to_numpy(), index=o.occ.to_numpy())
+    emp = pums_employment(wts, pums)
+    m = CW.match_soc(o.occ, pums[["census", "soc"]])[["soc", "census"]]
+    d = o.merge(m, left_on="occ", right_on="soc").dropna(subset=["a_mean"])
+    wage = d.groupby("census").apply(lambda g: np.average(g.a_mean, weights=g.emp),
+                                     include_groups=False)
+    rest = o[~o.occ.isin(m.soc)].dropna(subset=["a_mean"])
+    for r in rest.itertuples():
+        for cell in emp.attrs.get("imputed", []):
+            if cell not in wage.index and any(sc[:6] == r.occ[:6] for sc in
+                                              pums.loc[pums.census == cell, "soc"]):
+                wage.loc[cell] = r.a_mean
+    return pd.DataFrame({"emp": emp, "wage": wage})
+
+
+def degree_share_2019(persons: pd.DataFrame | None = None) -> pd.Series:
+    """Section 10.8: share of employed workers with a bachelor's degree or more (SCHL >= 21),
+    2019 ACS PUMS person weights, by PUMS code (READ IN THE RUN ONLY)."""
+    p = persons if persons is not None else pums_persons(2019)
+    g = p.assign(deg=(p.SCHL.fillna(0).astype(int) >= 21) * p.PWGTP).groupby("OCCP")
+    return (g.deg.sum() / g.PWGTP.sum()).rename("degree_share")
+
+
+def emerging_tasks(last: str | None = None) -> pd.DataFrame:
+    """Robustness 6 (4.2): O*NET Emerging Tasks of every release up to `last` (text: after the tag
+    only), O*NET-SOC 2019 codes (crosswalk before 25.1), with release, category, date, domain
+    source; a statement repeated in later releases is kept at its first release."""
+    text_allowed()
+    from ailabor.analysis.p2_text import config
+    last = last or config()["task_diff"]["last_release"]
+    rels = [r for r in onet_releases()
+            if tuple(map(int, r.split("."))) <= tuple(map(int, last.split(".")))]
+    xw = onet_taxonomy_crosswalk()
+    out = []
+    for r in rels:
+        d = onet_table(r, "Emerging Tasks", text=True)
+        if d.empty:
+            continue
+        if tuple(map(int, r.split("."))) < (25, 1):
+            d = d.merge(xw, left_on="occ", right_on="soc2010").drop(columns=["occ", "soc2010"])
+            d = d.rename(columns={"soc2019": "occ"})
+        out.append(d.assign(date=d.date.astype(str)))
+    e = pd.concat(out, ignore_index=True)
+    return e.drop_duplicates(["occ", "text"], keep="first").reset_index(drop=True)
+
+
+def eloundou_task_labels() -> pd.Series:
+    """Robustness 8: Eloundou et al.'s human label (E0-E3) by O*NET Task ID."""
+    lab = pd.read_csv(io.latest_pull("eloundou_gpts") / "full_labelset.tsv", sep="\t",
+                      index_col=0)
+    lab = lab.dropna(subset=["Task ID", "human_exposure_agg"])
+    return pd.Series(lab.human_exposure_agg.to_numpy(),
+                     index=lab["Task ID"].astype(float).astype(int).to_numpy()).groupby(level=0).first()
 
 
 def pums_employment(wts: pd.Series, pums: pd.DataFrame) -> pd.Series:

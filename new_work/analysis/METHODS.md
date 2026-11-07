@@ -80,9 +80,13 @@ bias at employment sd 0.2, over-coverage and under-size (power 0.05–0.07 at Δ
 - **Analysis** (`p2_analysis.py`): stage 1 title counts for every rule of 4.1; stage 2 H2 items
   (new incumbent post-window tasks outside the rater-validation half, comparators, AI-mention
   counts logged before rating, a blinded item file); stage 3 all estimates. H4 (OEWS), S5 and S7
-  are assembled (2026-11-07); `run_all` still raises after them because S1–S4, H1 heterogeneity,
-  robustness 6–8 and 12, the placebo treatments and section 11 are not yet wired, so the runner
-  cannot complete before those steps.
+  are assembled (2026-11-07), and `secondary_all` (module `p2_assembly.py`) runs S1–S4, H1
+  heterogeneity (10.8), robustness 5–9 and 12, the placebo treatments (8), the non-incumbent
+  statements (4.2), the S1–S3 and exposure-measure BH families and section 11. The items stage
+  writes four rater sets (h2, noninc, r6, s3), each a key and a blinded file; the rater writes
+  ratings/<set>_<kind>_<role>.parquet. Exposure measures on PUMS cells: `p2_load.soc_scores_2018`
+  (2010-SOC measures through the BLS SOC crosswalk, unweighted mean), `rti_pums`. Tests:
+  tests/estimators/test_p2_assembly_estimators.py, tests/unit/test_p2_secondary_all.py.
 - **Robustness 10** (`p2_load.tech_share`, `p2_analysis.h4_tech_control`; author decision
   2026-11-07): each H4 unit's May 2019 employment share in NAICS 5112, 5182 and 5415 (OEWS May
   2019 nat4d) over its May 2019 all-industry employment, a covariate in the long difference

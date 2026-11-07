@@ -546,27 +546,86 @@ def s7_inputs(E: pd.Series, c: dict, persons=None, E_all: pd.Series | None = Non
 
 # --------------------------------------------------------------------------- stage 2: H2 items
 
+def _onet_titles() -> pd.Series:
+    """O*NET 31.0 occupation titles (Occupation Data; metadata) by O*NET-SOC code."""
+    import zipfile
+    with zipfile.ZipFile(P._onet_zip(cfg()["task_diff"]["last_release"])) as z:
+        m = next(n for n in z.namelist() if n.endswith("Occupation Data.txt"))
+        t = pd.read_csv(z.open(m), sep="\t", dtype=str)
+    return t.set_index("O*NET-SOC Code").Title
+
+
+def _write_set(name: str, key: pd.DataFrame, occ_title: pd.Series, text: pd.Series,
+               seed: int) -> None:
+    """The item key (kept from the rater) and the blinded, shuffled file the rater reads: item,
+    occ_title, text only."""
+    INTERIM.mkdir(parents=True, exist_ok=True)
+    key.to_parquet(INTERIM / f"{name}_items_key.parquet")
+    blind = pd.DataFrame({"item": key["item"].to_numpy(), "occ_title": occ_title.to_numpy(),
+                          "text": text.to_numpy()}).sample(frac=1.0, random_state=seed)
+    blind.to_parquet(INTERIM / f"{name}_items_blind.parquet")
+
+
+def s3_title_frame() -> pd.DataFrame:
+    """2024 write-ins on H1 units with their normalised title and the primary new-title rule
+    against R(2024) (4.1), for S3's items. Text: after the tag only."""
+    R, _ = P.reference_editions()
+    wi = P.writeins(2024).assign(code=lambda d: _units(d.code, 2024))
+    idx = T.TitleIndex(_index_on_units(R[2024]))
+    d = wi.assign(norm=wi.title.map(T.normalise_title))
+    d = d[d.title.map(T.valid_title) & (d.norm != "")]
+    d["new"] = [T.is_new_title(t, idx, "exact") for t in d.norm]
+    return d[["code", "norm", "new"]]
+
+
 def h2_items() -> dict:
-    """Sections 4.2-4.4: new tasks (diff rule, threshold 80), incumbent and post window, outside
-    the rater-validation half; comparators (4.3); AI-mention flags counted and logged BEFORE any
-    rating; the blinded, shuffled item list (occupation title, task text) for the rater."""
+    """Sections 4.2-4.5 and 10.3, the items stage (after the tag): new tasks (diff rule,
+    threshold 80), incumbent and post window, outside the rater-validation half, with their
+    comparators (4.3) and the AI-mention flags counted and logged BEFORE any rating (H2, S4, robustness
+    7 and 8); the non-incumbent new statements of the post window (4.2, reported separately);
+    Emerging Tasks "New" with comparators (robustness 6); S3's title items. Each set gets a key
+    and a blinded, shuffled file for the rater; the update events (metadata) are kept for S1."""
+    from ailabor.analysis import p2_assembly as AS
     c = cfg()
+    seed = c["comparator"]["seed"]
     rel = P.onet_statements()
     ups = T.new_tasks(rel)
+    INTERIM.mkdir(parents=True, exist_ok=True)
+    ups.drop(columns=["text"]).to_parquet(INTERIM / "updates.parquet")   # metadata, for S1
     val, h2occ = sec.validation_half(sorted(P.onet_table(c["task_diff"]["last_release"]).occ
                                             .unique()), c["rater"]["validation_seed"])
+    titles = _onet_titles()
     new = ups[ups.new & ups.incumbent & (ups.window == "post") & ups.occ.isin(h2occ)]
     comp = T.draw_comparators(new, rel)
     flags = {"new_flagged": int(new.ai_flag.sum()), "new": len(new),
              "comparators_flagged": int(comp.ai_flag.sum()), "comparators": len(comp)}
     items = pd.concat([new.assign(is_new=1), comp.assign(is_new=0)], ignore_index=True)
     items["item"] = [f"i{i:06d}" for i in range(len(items))]
-    INTERIM.mkdir(parents=True, exist_ok=True)
-    items.to_parquet(INTERIM / "h2_items_key.parquet")
-    blind = items[["item", "occ", "text"]].sample(frac=1.0, random_state=c["comparator"]["seed"])
-    blind.to_parquet(INTERIM / "h2_items_blind.parquet")
+    _write_set("h2", items.drop(columns="text"), items.occ.map(titles), items.text, seed)
     (INTERIM / "h2_flag_counts.json").write_text(json.dumps(flags, indent=1))
-    return {"updates": ups, "flags": flags, "validation_occ": val, "h2_occ": h2occ}
+    ni = ups[ups.new & ~ups.incumbent & (ups.window == "post") & ups.occ.isin(h2occ)].copy()
+    ni["item"] = [f"n{i:06d}" for i in range(len(ni))]
+    _write_set("noninc", ni.drop(columns="text"), ni.occ.map(titles), ni.text, seed)
+    r6 = AS.r6_items(P.emerging_tasks(), h2occ, T.window)
+    rel6 = dict(rel)
+    r6c = T.draw_comparators(r6[r6.release.isin(rel6)], rel) if len(r6) else r6.iloc[:0]
+    k6 = pd.concat([r6.assign(is_new=1), r6c.assign(is_new=0)], ignore_index=True)
+    k6["item"] = [f"r{i:06d}" for i in range(len(k6))]
+    _write_set("r6", k6.drop(columns="text"), k6.occ.map(titles), k6.text, seed)
+    s3 = AS.s3_items(s3_title_frame(), c["comparator"]["per_new_task"], seed)
+    s3["item"] = [f"t{i:06d}" for i in range(len(s3))]
+    ptitle = P.pums_members().drop_duplicates("pums").set_index("pums").title
+    tt = yaml_title_task()
+    _write_set("s3", s3, s3.occ.map(ptitle), s3.title.map(lambda x: tt.format(title=x)), seed)
+    counts = {"h2": len(items), "noninc": len(ni), "r6": len(k6), "s3": len(s3)}
+    (INTERIM / "item_counts.json").write_text(json.dumps(counts, indent=1))
+    return {"updates": ups, "flags": flags, "counts": counts, "validation_occ": val,
+            "h2_occ": h2occ}
+
+
+def yaml_title_task() -> str:
+    import yaml
+    return yaml.safe_load((OUT / "rater" / "prompts.yaml").read_text())["title_task"]
 
 
 def analyse_h2(items: pd.DataFrame, ratings: pd.DataFrame, c: dict) -> dict:
@@ -620,12 +679,11 @@ def run_all(inputs: dict | None = None) -> dict:
     res["nu"] = {str(y): sec.nu_rate(w[f"k{i}"].to_numpy(), w[f"n{i}"].to_numpy(),
                                      c["nu_years"][str(y)])
                  for i, y in ((0, 2019), (1, 2024))}
-    ratings = INTERIM / "ratings" / "primary.parquet"
     items = INTERIM / "h2_items_key.parquet"
-    if not (ratings.exists() and items.exists()):
-        raise SystemExit("H2 needs the rater's output: run p2_run --stage items, then the rater "
+    if not items.exists():
+        raise SystemExit("H2 needs the items stage: run p2_run --stage items, then the rater "
                          "(GPU, after the author confirms it is free), then p2_run again")
-    res["h2"] = analyse_h2(pd.read_parquet(items), pd.read_parquet(ratings), c)
+    res["h2"] = analyse_h2(pd.read_parquet(items), _ratings("h2"), c)
     res["holm"] = est.holm([res["h1"]["permutation"]["p"], res["h2"]["primary"]["p"]]).tolist()
     res["labels"] = {
         "H1": est.label(res["holm"][0], res["h1"]["fepois"]["ci90"], c["margins"]["h1"]),
@@ -633,6 +691,87 @@ def run_all(inputs: dict | None = None) -> dict:
     res["h4"] = h4_all(rng, c)
     res["s5"] = analyse_s5(s5_series(P.qcew_long(), P.cpi_quarterly(), c), c)
     res["s7"] = analyse_s7(*s7_inputs(w.E, c, E_all=P.exposure_pums().set_index("occ").E))
-    raise NotImplementedError("not yet assembled in run_all: S1-S4, H1 heterogeneity (10.8), "
-                              "robustness 6-8 and 12, the placebo treatments (8), section 11 "
-                              "magnitudes; see docs/decisions.md 2026-11-07")
+    res.update(secondary_all(w, t, res, rng, c))
+    return res
+
+
+def _ratings(name: str, kind: str = "exposure", role: str = "primary") -> pd.DataFrame:
+    from ailabor.analysis import p2_rater as RT
+    f = RT.ratings_path(name, kind, role)
+    if not f.exists():
+        raise SystemExit(f"missing rater output {f}: run the rater on set {name} ({kind}, "
+                         f"{role}) after the author confirms the GPU is free")
+    return pd.read_parquet(f)
+
+
+def secondary_all(w: pd.DataFrame, t: dict, res: dict, rng: np.random.Generator, c: dict,
+                  inputs: dict | None = None) -> dict:
+    """The items wired on 2026-11-07 (author decision D): S1-S4, H1 heterogeneity (10.8),
+    robustness 5-9 and 12, the placebo treatments (8), the non-incumbent statements (4.2), the
+    secondary BH families (7) and section 11. `inputs` replaces the file reads (simulated-data
+    tests); in the run every input comes from the real files and the rater's outputs."""
+    from ailabor.analysis import p2_assembly as AS
+    g = c["groups"]
+    perms = c["inference"]["h1_permutations"]
+    d2 = c["margins"]["h2"]
+    i = inputs or {}
+
+    def get(k, f):
+        return i[k] if k in i else f()
+
+    out: dict = {}
+    items = get("h2_items", lambda: pd.read_parquet(INTERIM / "h2_items_key.parquet"))
+    prim = get("h2_primary", lambda: _ratings("h2"))
+    ups = get("updates", lambda: pd.read_parquet(INTERIM / "updates.parquet"))
+    Eon = get("onet_E", lambda: AS.onet_exposure(
+        pd.read_csv(io.latest_pull("eloundou_gpts") / "occ_level.csv"), P.oews2021_weights()))
+    out["s1"] = AS.analyse_s1(AS.s1_updates(ups, Eon))
+    out["s2"] = AS.analyse_s2(AS.s2_frame({y: t[("ai_title", y)] for y in (2019, 2024)}, w.E,
+                                          g["software_census"]))
+    s3k = get("s3_items", lambda: pd.read_parquet(INTERIM / "s3_items_key.parquet"))
+    out["s3"] = AS.analyse_gap(s3k, get("s3_primary", lambda: _ratings("s3")), d2,
+                               "secondary S3 (titles, new vs existing)")
+    out["s4"] = AS.analyse_s4(items, get("h2_why", lambda: _ratings("h2", "why_human")))
+    q = est.bh([out["s1"]["panel"]["p"], out["s3"]["p"]]).tolist()
+    out["bh_s1_s3"] = {"S1": q[0], "S3": q[1], "note": "S2 is descriptive (no test)"}
+    oews21 = get("oews21", lambda: P.oews_pums(2021))
+    out["heterogeneity"] = AS.heterogeneity(w, oews21.wage, get(
+        "degree", lambda: P.degree_share_2019()))
+    out["r5_unweighted"] = {"label": "not applicable: the write-in samples carry no weights "
+                                     "(layout 2026-11-05), so H1 and H3 are unweighted already"}
+    k6 = get("r6_items", lambda: pd.read_parquet(INTERIM / "r6_items_key.parquet"))
+    out["r6_emerging_tasks"] = (AS.r6_gap(k6, get("r6_primary", lambda: _ratings("r6")), d2)
+                                if len(k6) else {"label": "robustness 6: no item"})
+    out["r7_core"] = AS.r7_core(items, prim, d2)
+    out["r8_second_model"] = AS.r8_check(items, get("h2_check", lambda: _ratings(
+        "h2", "exposure", "check")), d2)
+    out["r8_human_comparators"] = AS.r8_human(items, prim, get(
+        "human", P.eloundou_task_labels), d2)
+    out["r9_h3_no_exposure"] = AS.h3_no_exposure(w, rng, c)
+    Es = get("measures", P.exposure_measures_pums)
+    out["r12_measures"] = AS.measures(w, Es, P.MEASURES_12, rng, perms, "robustness 12")
+    qm = est.bh([v["permutation"]["p"] for v in out["r12_measures"].values()]).tolist()
+    out["bh_measures"] = dict(zip(P.MEASURES_12, qm))
+    out["placebo_treatments"] = AS.measures(w, Es, P.PLACEBO_TREATMENTS, rng, perms,
+                                            "placebo treatment (8)")
+    nk = get("noninc_items", lambda: pd.read_parquet(INTERIM / "noninc_items_key.parquet"))
+    out["noninc_statements"] = (AS.noninc_report(nk, get("noninc_primary",
+                                                         lambda: _ratings("noninc")))
+                                if len(nk) else {})
+    out["magnitudes"] = AS.magnitudes(
+        w, get("oews25", lambda: P.oews_pums(2025)), oews21.wage, {**res, **out},
+        g["software_census"], get("h4_group", lambda: h4_group_levels(oews21)), rng)
+    return out
+
+
+def h4_group_levels(oews21: pd.DataFrame) -> dict:
+    """May 2019 employment and mean wage of the strict software unit (section 11's H4 levels)
+    and the May 2021 mean wage of the software occupations (worker units)."""
+    lay = P.h4_layout((2013, 2019, 2025))
+    pan = P.h4_panel(lay)
+    u = [x for x in lay["groups"]["software"] if x in pan.index]
+    e19 = float(pan.loc[u, "emp19"].sum())
+    w19 = float(np.average(pan.loc[u, "wage19"], weights=pan.loc[u, "emp19"]))
+    sw = oews21.reindex(cfg()["groups"]["software_census"]).dropna()
+    return {"emp19": e19, "wage19": w19,
+            "wage21": float(np.average(sw.wage, weights=sw.emp))}

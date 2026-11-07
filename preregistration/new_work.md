@@ -185,7 +185,11 @@ person files and the OEWS May 2019 industry file were loaded by code
 industry code, duplicate keys, disclosure flags, window coverage, CPI coverage, replicate-weight
 columns, code matches, missingness, unweighted person counts in the two S7 groups, and the number
 of industry cells without released employment. No deviation, share, total, wage or
-tech-industry share was computed or printed.
+tech-industry share was computed or printed. The extension of the same day (inputs of S1–S4,
+robustness 6–12, the placebo treatments and section 11) printed only coverage counts of the
+exposure measures on the H1 units, OEWS May 2021 wage coverage, OEWS May 2025 code matches, the
+Emerging Tasks rows, categories and Domain Source values by release (no text, no post-window
+count), O\*NET 31.0 title coverage of the H2 half and the number of Eloundou Task IDs in 31.0.
 
 **Read at the layout check (2026-11-05; section 0.1 step 2; docs/decisions.md 2026-11-05;
 papers/p2_new_work/analysis/layout/LAYOUT.md).** Only what step 2 allows, by code
