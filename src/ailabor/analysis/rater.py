@@ -1,23 +1,33 @@
 """Paper 2 rater (preregistration 4.4, 4.5, 13 check 7; config/p2_prereg.yaml `rater`;
 papers/p2_new_work/analysis/rater/).
 
-The models (author decision 2026-11-05): Qwen3-30B-A3B-Instruct-2507 primary, Gemma 3 27B IT the
-check, each with the three fixed prompt wordings of rater/prompts.yaml at temperature 0, served
-locally through an OpenAI-compatible endpoint (vLLM or llama.cpp's llama-server) on the Spark GPU.
-**The GPU runs only after the author confirms it is free** (4.4): `validate` and `rate` refuse
-without `--gpu-confirmed "<the author's words, date>"`, and every run's start, end and the
+The models (author decision 2026-11-07, docs/decisions.md): Qwen3.5-122B-A10B (unsloth GGUF
+UD-IQ4_XS) primary, gpt-oss-120b (ggml-org GGUF, MXFP4) the check, each with the three fixed
+prompt wordings of rater/prompts.yaml, served one at a time by the program's own llama.cpp build
+(.local/llama.cpp, llama-server, OpenAI-compatible endpoint) on the Spark GPU. Sampling, thinking
+and reasoning settings are each model card's defaults, fixed in config `rater.generation` before
+any validation output was seen; they supersede the `generation` block of prompts.yaml (temperature
+0, 8 tokens), which was written for non-thinking models. A call cut at max_tokens (finish_reason
+"length") or with no parsable label counts as missing for that wording (item without a modal
+label, counted and reported); nothing is resampled.
+**The GPU runs only after the author confirms it is free** (4.4): `timing`, `validate` and `rate`
+refuse without `--gpu-confirmed "<the author's words, date>"`, and every run's start, end and the
 confirmation are written to rater/runs.jsonl and logs/.
 
 Subcommands (python -m ailabor.analysis.p2_rater ...):
-  pin          record the Hugging Face revision and every file's sha256 of both models from the
-               hub's metadata (no download, no account) -> rater/pins.json
-  verify DIR   check a downloaded snapshot against pins.json (sha256 of each weight file)
+  pin          sha256 and size of every pinned GGUF file, read from the local Hugging Face cache
+               (symlinks resolved to blobs), with repo, revision, llama.cpp commit and server
+               flags -> rater/pins.json (no download)
+  verify DIR   check a snapshot directory against pins.json (sha256 of each weight file)
+  serve-cmd    print the llama-server command line for a model (from pins.json)
   items        build the validation items (existing Eloundou-labelled tasks of the seeded
                held-out half of O*NET occupations, excluded from H2) -> data/interim/p2/rater/;
                prints counts only
   smoke        CPU only: the whole pipeline on a tiny fake input against a fake local
                endpoint (no model): prompts, HTTP client, parsing, modal label, checkpointing,
                determinism digest, agreement statistics
+  timing       GPU: 50 seeded validation items with the real model; parse rate, truncation,
+               seconds per call and the projected full run (never reads the human labels)
   validate     rate the validation items with one model (GPU; needs --gpu-confirmed)
   agreement    Cohen's kappa, raw agreement and occupation Spearman against the human labels
   rate         rate the H2 items (after the tag; GPU; needs --gpu-confirmed)
@@ -52,8 +62,28 @@ RUNS = RATER_DIR / "runs.jsonl"
 INTERIM = io.paths()["interim"] / "p2" / "rater"
 LABEL_RE = re.compile(r"\bE\s*([0-3])\b")
 REASON_RE = re.compile(r"\b(cost|institutions|preferences|presence)\b", re.IGNORECASE)
-REPOS = {"Qwen3-30B-A3B-Instruct-2507": "Qwen/Qwen3-30B-A3B-Instruct-2507",
-         "gemma-3-27b-it": "google/gemma-3-27b-it"}
+REPOS = {"Qwen3.5-122B-A10B": "unsloth/Qwen3.5-122B-A10B-GGUF",
+         "gpt-oss-120b": "ggml-org/gpt-oss-120b-GGUF"}
+ALIASES = {"qwen3.5": "Qwen3.5-122B-A10B", "gpt-oss": "gpt-oss-120b"}
+HF_HUB = Path.home() / ".cache" / "huggingface" / "hub"
+# Generation keys sent to llama-server's /v1/chat/completions (llama.cpp names; top_k 0 = off).
+GEN_KEYS = ("temperature", "top_p", "top_k", "min_p", "presence_penalty", "repeat_penalty",
+            "max_tokens", "seed", "chat_template_kwargs")
+
+
+def llama_cpp_dir(c: dict | None = None) -> Path:
+    """The program's own llama.cpp checkout (never Rocky's), config rater.llama_cpp.path."""
+    return Path((c or T_cfg())["rater"]["llama_cpp"]["path"]).expanduser()
+
+
+def model_name(name: str) -> str:
+    return ALIASES.get(name, name)
+
+
+def generation(model: str, c: dict | None = None) -> dict:
+    """The model's fixed generation settings (config rater.generation), only the keys sent."""
+    g = (c or T_cfg())["rater"]["generation"][model_name(model)]
+    return {k: g[k] for k in GEN_KEYS if k in g}
 
 
 def prompts() -> dict:
@@ -86,31 +116,44 @@ def parse_reason(text: str) -> str | None:
 # --------------------------------------------------------------------------- backend
 
 class OpenAIBackend:
-    """POST /v1/chat/completions to a local OpenAI-compatible server (vLLM, llama-server).
-    Temperature 0, fixed seed, short completions; retries transport errors (never resamples a
-    parsed answer)."""
+    """POST /v1/chat/completions to a local OpenAI-compatible server (llama-server). The fixed
+    generation settings are sent with every call (seeded); retries transport errors only (never
+    resamples a returned answer). Returns the final content, the separated reasoning text, the
+    finish reason and the number of completion tokens."""
 
-    def __init__(self, base_url: str, model: str, gen: dict, timeout: float = 120.0,
+    def __init__(self, base_url: str, model: str, gen: dict, timeout: float = 7200.0,
                  retries: int = 3):
         self.url = base_url.rstrip("/") + "/v1/chat/completions"
         self.model, self.gen, self.timeout, self.retries = model, gen, timeout, retries
 
-    def __call__(self, msgs: list[dict]) -> str:
+    def __call__(self, msgs: list[dict]) -> dict:
         body = json.dumps({"model": self.model, "messages": msgs,
-                           "temperature": self.gen["temperature"],
-                           "max_tokens": self.gen["max_tokens"],
-                           "seed": self.gen["seed"]}).encode()
+                           **{k: self.gen[k] for k in GEN_KEYS if k in self.gen}}).encode()
         err = None
         for k in range(self.retries):
             try:
                 req = urllib.request.Request(self.url, data=body,
                                              headers={"Content-Type": "application/json"})
                 with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                    return json.loads(r.read())["choices"][0]["message"]["content"]
+                    js = json.loads(r.read())
+                ch = js["choices"][0]
+                return {"content": ch["message"].get("content") or "",
+                        "reasoning": ch["message"].get("reasoning_content") or "",
+                        "finish": ch.get("finish_reason"),
+                        "n_out": (js.get("usage") or {}).get("completion_tokens")}
             except OSError as e:           # URLError, timeouts, connection resets
                 err = e
                 time.sleep(2 ** k)
         raise RuntimeError(f"endpoint {self.url} failed: {err}")
+
+
+def answer_label(ans, parse) -> tuple[str | None, dict]:
+    """Label of one call. A call cut at max_tokens (finish 'length') is missing even if its text
+    parses (pre-declared 2026-11-07); so is an answer with no label."""
+    if isinstance(ans, str):
+        ans = {"content": ans, "reasoning": "", "finish": "stop", "n_out": None}
+    lab = None if ans.get("finish") == "length" else parse(ans["content"])
+    return lab, ans
 
 
 def rate_items(items: pd.DataFrame, backend, p: dict, out: Path | None = None,
@@ -129,9 +172,12 @@ def rate_items(items: pd.DataFrame, backend, p: dict, out: Path | None = None,
     def one(r) -> dict:
         res = {"item_id": r.item_id}
         for j, pr in enumerate(plist):
-            raw = backend(messages(pr, r.occ_title, r.text, p))
-            res[f"raw_{j}"] = raw
-            res[f"label_{j}"] = parse(raw)
+            lab, ans = answer_label(backend(messages(pr, r.occ_title, r.text, p)), parse)
+            res[f"raw_{j}"] = ans["content"]
+            res[f"think_{j}"] = ans["reasoning"]
+            res[f"finish_{j}"] = ans["finish"]
+            res[f"ntok_{j}"] = ans["n_out"]
+            res[f"label_{j}"] = lab
         return res
 
     def flush():
@@ -217,22 +263,54 @@ def ratings_path(name: str, kind: str, role: str) -> Path:
 
 # --------------------------------------------------------------------------- pins
 
-def pin(repos: dict = REPOS) -> dict:
-    """Revision (commit sha) and per-file sha256 (LFS) or git blob id of each model, from the
-    Hugging Face hub's public metadata (no download; no token is sent)."""
-    from huggingface_hub import HfApi
-    api = HfApi()
-    out = {"pinned_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "models": {}}
-    for name, rid in repos.items():
-        i = api.model_info(rid, files_metadata=True, token=False)
-        files = {s.rfilename: {"size": s.size, "sha256": s.lfs.sha256 if s.lfs else None,
-                               "blob_id": s.blob_id} for s in i.siblings}
+def snapshot_dir(model: str, revision: str) -> Path:
+    repo = REPOS[model]
+    return HF_HUB / ("models--" + repo.replace("/", "--")) / "snapshots" / revision
+
+
+def pin(c: dict | None = None, hub: Path | None = None) -> dict:
+    """Pins of the rater GGUFs from the local Hugging Face cache (no download): for each model
+    the repo, revision, every weight file's size and sha256 (computed from the blob the snapshot
+    symlink resolves to), the llama.cpp commit and the llama-server flags of config `rater`."""
+    import subprocess
+    c = c or T_cfg()
+    rc = c["rater"]
+    hub = hub or HF_HUB
+    try:
+        commit = subprocess.run(["git", "-C", str(llama_cpp_dir(c)), "rev-parse", "HEAD"],
+                                capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        commit = None
+    out = {"pinned_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+           "llama_cpp": {**rc["llama_cpp"], "commit_found": commit}, "models": {}}
+    for name, w in rc["weights"].items():
+        snap = hub / ("models--" + w["repo"].replace("/", "--")) / "snapshots" / w["revision"]
+        files = {}
+        for f in sorted(snap.glob(w["glob"])):
+            blob = f.resolve()
+            files[str(f.relative_to(snap))] = {"size": blob.stat().st_size,
+                                               "sha256": io.sha256_file(blob),
+                                               "blob": blob.name}
         out["models"][name] = {
-            "repo": rid, "revision": i.sha, "gated": i.gated,
-            "license": (i.card_data or {}).get("license") if i.card_data else None,
-            "bytes": int(sum(f["size"] or 0 for f in files.values())), "files": files}
-    PINS.write_text(json.dumps(out, indent=1))
+            "repo": w["repo"], "revision": w["revision"], "quant": w["quant"],
+            "license": w["license"], "bytes": int(sum(x["size"] for x in files.values())),
+            "model_file": w["model_file"], "files": files,
+            "serve": rc["serving"][name]}
+    PINS.write_text(json.dumps(out, indent=1) + "\n")
     return out
+
+
+def serve_cmd(model: str, port: int = 8090) -> list[str]:
+    """The llama-server command for a pinned model (one model at a time; flags from pins.json)."""
+    model = model_name(model)
+    pins = json.loads(PINS.read_text())
+    m = pins["models"][model]
+    s = m["serve"]
+    path = snapshot_dir(model, m["revision"]) / m["model_file"]
+    return [str(llama_cpp_dir() / "build" / "bin" / "llama-server"), "-m", str(path),
+            "--alias", model, "--host", "127.0.0.1", "--port", str(port),
+            "-c", str(s["n_parallel"] * s["ctx_per_slot"]), "-np", str(s["n_parallel"]),
+            *[str(x) for x in s["flags"]]]
 
 
 def verify(model: str, snapshot: Path) -> dict:
@@ -265,25 +343,55 @@ def _gpu_run(args, items: pd.DataFrame, out: Path, phase: str,
                          "author's confirmation that it is free (preregistration 4.4)")
     p = prompts()
     pins = json.loads(PINS.read_text())["models"][args.model]
+    gen = generation(args.model)
     start = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     ledger({"event": "start", "phase": phase, "model": args.model,
             "revision": pins["revision"], "served_as": args.served_name or args.model,
             "base_url": args.base_url, "n_items": len(items), "utc": start,
-            "gpu_confirmed": args.gpu_confirmed, "prompts_sha256": io.sha256_file(PROMPTS)})
-    be = OpenAIBackend(args.base_url, args.served_name or args.model, p["generation"])
+            "gpu_confirmed": args.gpu_confirmed, "prompts_sha256": io.sha256_file(PROMPTS),
+            "pins_sha256": io.sha256_file(PINS), "generation": gen})
+    be = OpenAIBackend(args.base_url, args.served_name or args.model, gen)
     t0 = time.time()
     r = rate_items(items, be, p, out=out, workers=args.workers, kind=kind)
     rep = None
     if args.determinism:
-        sub = items.sample(n=min(args.determinism, len(items)),
-                           random_state=p["generation"]["seed"])
+        sub = items.sample(n=min(args.determinism, len(items)), random_state=gen["seed"])
         r2 = rate_items(sub, be, p, out=None, workers=args.workers, kind=kind)
         rep = {"n": len(sub), "same": digest(r2) == digest(r[r.item_id.isin(sub.item_id)])}
     ledger({"event": "end", "phase": phase, "model": args.model, "utc":
             time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(time.time() - t0),
             "unparsed": int(r[[c for c in r if c.startswith("label_")]].isna().any(axis=1).sum()),
-            "digest": digest(r), "determinism": rep})
+            "truncated_calls": n_truncated(r), "digest": digest(r), "determinism": rep})
     return r
+
+
+def n_truncated(r: pd.DataFrame) -> int:
+    return int(sum((r[c] == "length").sum() for c in r if c.startswith("finish_")))
+
+
+def timing_items(items: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
+    """The seeded timing sample (item_id, occ_title, text only: no human label is read)."""
+    return items[["item_id", "occ_title", "text"]].sample(n=min(n, len(items)),
+                                                          random_state=seed)
+
+
+def timing_summary(r: pd.DataFrame, seconds: float, n_full: int, n_prompts: int = 3,
+                   extra_items: int = 0) -> dict:
+    """Parse rate, truncation and the projected wall time of a full run at the same
+    concurrency (items x prompts calls; extra_items = the determinism rerun)."""
+    labs = [f"label_{j}" for j in range(n_prompts)]
+    calls = len(r) * n_prompts
+    unparsed = int(r[labs].isna().to_numpy().sum())
+    toks = pd.concat([r[f"ntok_{j}"] for j in range(n_prompts)]).astype(float)
+    per_item = seconds / max(len(r), 1)
+    return {"items": len(r), "calls": calls, "seconds": round(seconds, 1),
+            "sec_per_call_wall": round(seconds / max(calls, 1), 3),
+            "unparsed_calls": unparsed, "parse_fail_share": round(unparsed / max(calls, 1), 4),
+            "truncated_calls": n_truncated(r),
+            "items_without_label": int(r[labs].isna().any(axis=1).sum()),
+            "completion_tokens_mean": round(float(toks.mean()), 1) if toks.notna().any() else None,
+            "completion_tokens_max": int(toks.max()) if toks.notna().any() else None,
+            "projected_hours": round(per_item * (n_full + extra_items) / 3600, 2)}
 
 
 # --------------------------------------------------------------------------- smoke (CPU only)
@@ -303,7 +411,9 @@ class FakeServer:
                 h = int(hashlib.sha256(u.encode()).hexdigest(), 16)
                 ans = (["cost", "institutions", "preferences", "presence"][h % 4]
                        if "primary reason" in u else f"E{h % 4}")
-                out = json.dumps({"choices": [{"message": {"content": ans}}]}).encode()
+                out = json.dumps({"choices": [{"message": {"content": ans},
+                                               "finish_reason": "stop"}],
+                                  "usage": {"completion_tokens": 1}}).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(out)))
@@ -335,7 +445,7 @@ def smoke(out_dir: Path | None = None, n: int = 24) -> dict:
     p = prompts()
     srv = FakeServer()
     try:
-        be = OpenAIBackend(srv.url, "fake", p["generation"])
+        be = OpenAIBackend(srv.url, "fake", generation("Qwen3.5-122B-A10B"))
         items = fake_items(n)
         out = (out_dir or INTERIM / "smoke") / "ratings.parquet"
         if out.exists():
@@ -367,28 +477,41 @@ def main(argv=None) -> None:
     v = sub.add_parser("verify")
     v.add_argument("model")
     v.add_argument("snapshot", type=Path)
+    sc = sub.add_parser("serve-cmd")
+    sc.add_argument("--model", required=True, choices=sorted(REPOS) + sorted(ALIASES))
+    sc.add_argument("--port", type=int, default=8090)
     sub.add_parser("items")
     sub.add_parser("smoke")
-    for name in ("validate", "rate"):
+    for name in ("timing", "validate", "rate"):
         s = sub.add_parser(name)
         if name == "rate":
             s.add_argument("--set", required=True, choices=SETS)
             s.add_argument("--kind", default="exposure", choices=["exposure", "why_human"])
-        s.add_argument("--model", required=True, choices=sorted(REPOS))
+        if name == "timing":
+            s.add_argument("--n", type=int, default=50)
+        s.add_argument("--model", required=True, choices=sorted(REPOS) + sorted(ALIASES))
         s.add_argument("--base-url", default="http://127.0.0.1:8090")
         s.add_argument("--served-name")
-        s.add_argument("--workers", type=int, default=16)
+        s.add_argument("--workers", type=int, default=None,
+                       help="concurrent requests (default: the server's n_parallel)")
         s.add_argument("--determinism", type=int, default=200)
         s.add_argument("--gpu-confirmed", default="")
     g = sub.add_parser("agreement")
-    g.add_argument("--model", required=True, choices=sorted(REPOS))
+    g.add_argument("--model", required=True, choices=sorted(REPOS) + sorted(ALIASES))
     a = ap.parse_args(argv)
+    if getattr(a, "model", None):
+        a.model = model_name(a.model)
+    if getattr(a, "workers", 0) is None:
+        a.workers = int(T_cfg()["rater"]["serving"][a.model]["n_parallel"])
     if a.cmd == "pin":
         r = pin()
-        print(json.dumps({k: {x: v[x] for x in ("repo", "revision", "gated", "license", "bytes")}
+        print(json.dumps({k: {x: v[x] for x in ("repo", "revision", "quant", "bytes")}
                           for k, v in r["models"].items()}, indent=1))
     elif a.cmd == "verify":
         print(json.dumps(verify(a.model, a.snapshot), indent=1))
+    elif a.cmd == "serve-cmd":
+        import shlex
+        print(shlex.join(serve_cmd(a.model, a.port)))
     elif a.cmd == "items":
         d = validation_items()
         INTERIM.mkdir(parents=True, exist_ok=True)
@@ -398,6 +521,20 @@ def main(argv=None) -> None:
                           "calls_per_model": 3 * len(d)}, indent=1))
     elif a.cmd == "smoke":
         print(json.dumps(smoke(), indent=1))
+    elif a.cmd == "timing":
+        items = pd.read_parquet(INTERIM / "validation_items.parquet",
+                                columns=["item_id", "occ_title", "text"])
+        sub_items = timing_items(items, a.n, generation(a.model)["seed"])
+        a.determinism = 0
+        t0 = time.time()
+        r = _gpu_run(a, sub_items, None, "timing")
+        summ = {"model": a.model, "workers": a.workers,
+                **timing_summary(r, time.time() - t0, len(items),
+                                 extra_items=T_cfg()["rater"]["determinism_items"])}
+        INTERIM.mkdir(parents=True, exist_ok=True)
+        (INTERIM / f"timing_{a.model}.json").write_text(json.dumps(summ, indent=1))
+        r.to_parquet(INTERIM / f"timing_{a.model}.parquet")
+        print(json.dumps(summ, indent=1))
     elif a.cmd == "validate":
         items = pd.read_parquet(INTERIM / "validation_items.parquet")
         _gpu_run(a, items[["item_id", "occ_title", "text"]],
@@ -405,8 +542,11 @@ def main(argv=None) -> None:
     elif a.cmd == "agreement":
         items = pd.read_parquet(INTERIM / "validation_items.parquet")
         r = finalize(pd.read_parquet(INTERIM / f"validation_{a.model}.parquet"))
+        n_missing = int(r.label.isna().sum())
         m = r.merge(items[["item_id", "human", "occ"]], on="item_id").dropna(subset=["label"])
-        print(json.dumps(sec.validation_stats(m.label, m.human, m.occ), indent=1))
+        print(json.dumps({**sec.validation_stats(m.label, m.human, m.occ),
+                          "items_missing_label": n_missing,
+                          "truncated_calls": n_truncated(r)}, indent=1))
     elif a.cmd == "rate":
         from ailabor.analysis import p2_load as P
         P.text_allowed()

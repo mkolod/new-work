@@ -1,282 +1,99 @@
 {
- "pinned_utc": "2026-11-07T17:26:18Z",
+ "pinned_utc": "2026-11-08T04:56:55Z",
+ "llama_cpp": {
+  "path": "~/ai-labor-program/.local/llama.cpp",
+  "repo": "https://github.com/ggml-org/llama.cpp",
+  "commit": "372dc5ca157276beb6c67b2e92477e8d662e964a",
+  "build": "cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121 -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF; cmake --build build --target llama-server llama-cli -j 12 (CUDA 13.0)",
+  "commit_found": "372dc5ca157276beb6c67b2e92477e8d662e964a"
+ },
  "models": {
-  "Qwen3-30B-A3B-Instruct-2507": {
-   "repo": "Qwen/Qwen3-30B-A3B-Instruct-2507",
-   "revision": "0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe",
-   "gated": false,
+  "Qwen3.5-122B-A10B": {
+   "repo": "unsloth/Qwen3.5-122B-A10B-GGUF",
+   "revision": "51eab4d59d53f573fb9206cb3ce613f1d0aa392b",
+   "quant": "UD-IQ4_XS",
    "license": "apache-2.0",
-   "bytes": 61084262963,
+   "bytes": 60229510656,
+   "model_file": "UD-IQ4_XS/Qwen3.5-122B-A10B-UD-IQ4_XS-00001-of-00003.gguf",
    "files": {
-    ".gitattributes": {
-     "size": 1570,
-     "sha256": null,
-     "blob_id": "52373fe24473b1aa44333d318f578ae6bf04b49b"
+    "UD-IQ4_XS/Qwen3.5-122B-A10B-UD-IQ4_XS-00001-of-00003.gguf": {
+     "size": 10943552,
+     "sha256": "1bd4c860d2300566087683d8b971830eaea466eec8f8c5ee69f9ddc2bcea3613",
+     "blob": "5ede1b31cbbd89632e4bd1f7a41d646feed82f1a35e7262bdeb9ae9460cc9301"
     },
-    "LICENSE": {
-     "size": 11343,
-     "sha256": null,
-     "blob_id": "4921e3e1c0b0ed914ccfd6c5a4d93586fdf0ecdc"
+    "UD-IQ4_XS/Qwen3.5-122B-A10B-UD-IQ4_XS-00002-of-00003.gguf": {
+     "size": 49719606080,
+     "sha256": "1f77e62d600cb255e327e76ffa058755d1de2b8a1872dd58c89eeb5f8c90e7e8",
+     "blob": "827f39a549eed2fbd38ee227271416c1faa05881a2eebfdb49da37756dcdc65c"
     },
-    "README.md": {
-     "size": 15418,
-     "sha256": null,
-     "blob_id": "9712424db7bfefff97c61b982bc1a7e25d1a6f9e"
-    },
-    "config.json": {
-     "size": 963,
-     "sha256": null,
-     "blob_id": "06163156f7465806e84062cf35818afa638b6221"
-    },
-    "config_1m.json": {
-     "size": 77313,
-     "sha256": null,
-     "blob_id": "53ee4bee77d2e65e36de915d218ac3cdeafe4e51"
-    },
-    "generation_config.json": {
-     "size": 239,
-     "sha256": null,
-     "blob_id": "a6d85d282d6ae2661cc6146ef840d1706371b91c"
-    },
-    "merges.txt": {
-     "size": 1671839,
-     "sha256": null,
-     "blob_id": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
-    },
-    "model-00001-of-00016.safetensors": {
-     "size": 3998893112,
-     "sha256": "afe775cbdefb257e1bf1d8551fb930bd4b78d74da0b10bbb651f6b6a6f67c325",
-     "blob_id": "0e2396018a1b083500441697300f097a0564ce0f"
-    },
-    "model-00002-of-00016.safetensors": {
-     "size": 3999974192,
-     "sha256": "c0eefe9ed74050f4144fcb1b614c6915462e756b6673a9cca67f446b00c3434f",
-     "blob_id": "e97b8c8476a98128b1d9eaf036867f595dd6edc2"
-    },
-    "model-00003-of-00016.safetensors": {
-     "size": 3997360832,
-     "sha256": "18ebd81e648667b1513786fc75886044e8ccb06b04562a35cbea59a41e4bcbbf",
-     "blob_id": "4be007a7da99e025f5e116dd137f9847a9fa6f41"
-    },
-    "model-00004-of-00016.safetensors": {
-     "size": 3999975056,
-     "sha256": "5df2f491c8c96651963a0d84db89d7647febc0e5f4f96cc67c2edac2d4a731b2",
-     "blob_id": "993709b8fe3a49723d312ce1c2d4ba7c6b428963"
-    },
-    "model-00005-of-00016.safetensors": {
-     "size": 3999975400,
-     "sha256": "276477e938cd0de42c967faa7c10bc03a1a4b3e82135d5e17469152d0dd5374e",
-     "blob_id": "bff84f13fc050dc075d007ea61c0e6497d7bbaef"
-    },
-    "model-00006-of-00016.safetensors": {
-     "size": 3999975400,
-     "sha256": "ac03cec889c40085113ddcb8f73216a157e7b83f06bb37aaf6a4699b84fa4abe",
-     "blob_id": "a0f8b1c30ac52aac3b255c29bba651bad9ca926d"
-    },
-    "model-00007-of-00016.safetensors": {
-     "size": 3999975472,
-     "sha256": "382aee85a70fccca2bde6043a0aefc16f3fd2e87e2a8d1ccf1eba442f7a98e92",
-     "blob_id": "0fcb4097b676d85fec56408b179aad2b45dfc457"
-    },
-    "model-00008-of-00016.safetensors": {
-     "size": 3997362064,
-     "sha256": "effec719bf78d74170f294d94f1240b8f6f30c5402a04a3dc2cb42c8cdaa101a",
-     "blob_id": "de6e17d5ce8dc435bd2a886400f578ab57bbb8e8"
-    },
-    "model-00009-of-00016.safetensors": {
-     "size": 3999975408,
-     "sha256": "6f272f00be2100f34d3a0463fb6e66b106f015bbc9aaba02b1898a102938d7c1",
-     "blob_id": "9dd5740b62818633802da292dade0d42591bec13"
-    },
-    "model-00010-of-00016.safetensors": {
-     "size": 3999975400,
-     "sha256": "c2bc4101cde6b7c9dda36bbdff815c2ff19541d7732e94d306d87a0806c133b3",
-     "blob_id": "21de727204d808645ecde7ed8064a093cc0cb665"
-    },
-    "model-00011-of-00016.safetensors": {
-     "size": 3999975408,
-     "sha256": "adb34c5b4c1e4c85527218638c246181ffb7763ed033c0f3d09f5242e7022712",
-     "blob_id": "e71ded87023752fdd11bb1288b3bfafea2792358"
-    },
-    "model-00012-of-00016.safetensors": {
-     "size": 3987924896,
-     "sha256": "d4276b408eca9c249fd317f725074e9a443107ca6cfd518d5cea3911f1cefce2",
-     "blob_id": "88b89609e57de1c9b00a91e474896408371d14c6"
-    },
-    "model-00013-of-00016.safetensors": {
-     "size": 3999975088,
-     "sha256": "c7070b4e079477665f2a6f5a26704bdcbd757afa4b7edc3d628128abe9157c51",
-     "blob_id": "403e96d1b49694175dd5497c73b6259122056f41"
-    },
-    "model-00014-of-00016.safetensors": {
-     "size": 3999975400,
-     "sha256": "c50e816929903e80e9e6ca4d6eec3b643a50478e61407495fbc10f3c999b0fd5",
-     "blob_id": "2a27ba83d69b9867d2cf810adddcbb18f9628e56"
-    },
-    "model-00015-of-00016.safetensors": {
-     "size": 3999975400,
-     "sha256": "5351255875a9b79507db1357e61f109ec880fd3e4a2000d5f7c51494aa77d288",
-     "blob_id": "30ca44be39ee92485252b63e02ea4724af00f536"
-    },
-    "model-00016-of-00016.safetensors": {
-     "size": 1085307128,
-     "sha256": "fa5623e55641935f938894cc91090732452ef22da12596e857c8dff4fa71627b",
-     "blob_id": "a398edbbc1027bc614c8380d4835bf194d63fba3"
-    },
-    "model.safetensors.index.json": {
-     "size": 1699758,
-     "sha256": null,
-     "blob_id": "52b3fc9153e5d0c39c1a89ef94ef10ab8d6cca98"
-    },
-    "tokenizer.json": {
-     "size": 11422654,
-     "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
-     "blob_id": "cd71f61a15a522601badb3dc960d800d9cb3766c"
-    },
-    "tokenizer_config.json": {
-     "size": 9377,
-     "sha256": null,
-     "blob_id": "51c1be0d9192e7f6e6596de71d0f07d58fbc32ac"
-    },
-    "vocab.json": {
-     "size": 2776833,
-     "sha256": null,
-     "blob_id": "4783fe10ac3adce15ac8f358ef5462739852c569"
+    "UD-IQ4_XS/Qwen3.5-122B-A10B-UD-IQ4_XS-00003-of-00003.gguf": {
+     "size": 10498961024,
+     "sha256": "c644a84cedb93cb85aaedc9bf711d6a388d8205a59566638a9eb1f5c8afd04f2",
+     "blob": "4da3dc2acc6e1fdb854c5c91b9ff529dd88df25fdccb493f62c38c3dbb9000e8"
     }
+   },
+   "serve": {
+    "n_parallel": 8,
+    "ctx_per_slot": 36864,
+    "flags": [
+     "-ngl",
+     "all",
+     "-fa",
+     "on",
+     "--jinja",
+     "--load-mode",
+     "none",
+     "--no-kv-unified",
+     "--fit",
+     "off",
+     "--reasoning-format",
+     "deepseek",
+     "--reasoning-budget",
+     "-1",
+     "--cache-ram",
+     "0",
+     "--no-webui",
+     "--metrics"
+    ]
    }
   },
-  "gemma-3-27b-it": {
-   "repo": "google/gemma-3-27b-it",
-   "revision": "005ad3404e59d6023443cb575daa05336842228a",
-   "gated": "manual",
-   "license": "gemma",
-   "bytes": 54904369444,
+  "gpt-oss-120b": {
+   "repo": "ggml-org/gpt-oss-120b-GGUF",
+   "revision": "7200b74bea78b0a2964ef9f3897eefa401e890ff",
+   "quant": "MXFP4",
+   "license": "apache-2.0",
+   "bytes": 63387346208,
+   "model_file": "gpt-oss-120b-MXFP4.gguf",
    "files": {
-    ".gitattributes": {
-     "size": 2450,
-     "sha256": null,
-     "blob_id": "cbcdfa664edf09b5633befe61f2ebc855036be77"
-    },
-    "README.md": {
-     "size": 25123,
-     "sha256": null,
-     "blob_id": "fdce721ee5de878029a086bcc7f6cd7f183fab32"
-    },
-    "added_tokens.json": {
-     "size": 35,
-     "sha256": null,
-     "blob_id": "e17bde03d42feda32d1abfca6d3b598b9a020df7"
-    },
-    "chat_template.json": {
-     "size": 1615,
-     "sha256": null,
-     "blob_id": "719b0cd0d7a373a400b0c119ee0e051f41ea88d9"
-    },
-    "config.json": {
-     "size": 972,
-     "sha256": null,
-     "blob_id": "11752a47dd94ad115fc842aca7d446ccfab0ff76"
-    },
-    "generation_config.json": {
-     "size": 215,
-     "sha256": null,
-     "blob_id": "37a4c871d263a349f50e4a313db3e72164950702"
-    },
-    "model-00001-of-00012.safetensors": {
-     "size": 4854573696,
-     "sha256": "4da0290139f018bdea488b556c136d0f0ca4506fe5f5555cd97c0f6f2e886add",
-     "blob_id": "63cef95df2a2602deeec3c795ac0c36abd866292"
-    },
-    "model-00002-of-00012.safetensors": {
-     "size": 4954792944,
-     "sha256": "bf17dbadf9c7cd696e4768639601c3300ea659e49f018000956078cefd475cdf",
-     "blob_id": "228ce0d1453514e3c9878e90bbe7049ea9dd21f0"
-    },
-    "model-00003-of-00012.safetensors": {
-     "size": 4954792976,
-     "sha256": "c12b9d629d07b4583e19a467713f92b5c1ae8c9d7ef11faf1bdb91c4c7b59efc",
-     "blob_id": "76440429dfe07ce2a5d51cee5c4799f0375783e2"
-    },
-    "model-00004-of-00012.safetensors": {
-     "size": 4954793016,
-     "sha256": "7171ed512e46c90cb579a58f66851bad09b028220422ceb1ae85080ab4ffb958",
-     "blob_id": "b5568fcc2493035e9fededc61390575aae9e4f41"
-    },
-    "model-00005-of-00012.safetensors": {
-     "size": 4954793016,
-     "sha256": "9fb9667695749e55d808f407d78f18f80bd8ff999175c2c480cad7075ff5b2cf",
-     "blob_id": "62e5446e7eab329cfdb8b37670281b6aac5fd90c"
-    },
-    "model-00006-of-00012.safetensors": {
-     "size": 4954793016,
-     "sha256": "91ae339063266e0c12da89af8aa0cfdb3f9dc9bb1b4b2678863793a28026dbe7",
-     "blob_id": "e5798d3278ea62eb52e736fa63f994aeb2352bcc"
-    },
-    "model-00007-of-00012.safetensors": {
-     "size": 4954793016,
-     "sha256": "0497dda2b32df5d583caaffae35a96f3524a1e4305b850f4b1ce2e60fc354fe4",
-     "blob_id": "bc912c6490161e1015fe37deb8e6e7229bfa66b0"
-    },
-    "model-00008-of-00012.safetensors": {
-     "size": 4954793016,
-     "sha256": "9061b71b9cc82e187bd72c8f4594c5c1d900b0bc98c416d72902209514cf8ac4",
-     "blob_id": "4c228e155bda5e402e8ee1167e2436fafdca9aa6"
-    },
-    "model-00009-of-00012.safetensors": {
-     "size": 4954793016,
-     "sha256": "ebf2e19c3385d4b342e1517639293fe093ad793f41895862713e38603635c769",
-     "blob_id": "850c04e6b3bdae75e8fdc057201c898e9584a421"
-    },
-    "model-00010-of-00012.safetensors": {
-     "size": 4954793016,
-     "sha256": "d651ceb24678d80796a36f9a026f7178631b44e9d86f6f87e52093d915f702ad",
-     "blob_id": "772407f2dac85da19b5b9867ff7e0c85f8f2ea84"
-    },
-    "model-00011-of-00012.safetensors": {
-     "size": 4954793016,
-     "sha256": "4a2de7fa772158381c7569a5699cadb9da3b06d92b802f54ac1c09f4a2c2e594",
-     "blob_id": "ce78cde308f49e843f308ec05becc68c74f41584"
-    },
-    "model-00012-of-00012.safetensors": {
-     "size": 462476696,
-     "sha256": "61f4d0c537a889d474396c6fb21ebb90946a64d70345403d47627ecb559e8e91",
-     "blob_id": "7ac46347f4ba5b5e4538ebbe83d0e8960e1657d7"
-    },
-    "model.safetensors.index.json": {
-     "size": 126651,
-     "sha256": null,
-     "blob_id": "85edb4d608406373b4bba267cf7438234773c316"
-    },
-    "preprocessor_config.json": {
-     "size": 570,
-     "sha256": null,
-     "blob_id": "b1e00fc184f61b698181821169c6374cd5813e5c"
-    },
-    "processor_config.json": {
-     "size": 70,
-     "sha256": null,
-     "blob_id": "453c7966d4b5d0b4a317c585989f64c58c2a6bf0"
-    },
-    "special_tokens_map.json": {
-     "size": 662,
-     "sha256": null,
-     "blob_id": "1a6193244714d3d78be48666cb02cdbfac62ad86"
-    },
-    "tokenizer.json": {
-     "size": 33384568,
-     "sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
-     "blob_id": "29401f984828a18bb09a6128d437c6766785eb66"
-    },
-    "tokenizer.model": {
-     "size": 4689074,
-     "sha256": "1299c11d7cf632ef3b4e11937501358ada021bbdf7c47638d13c0ee982f2e79c",
-     "blob_id": "14f810a829755bae3fafd6f97096dbd2eac556bd"
-    },
-    "tokenizer_config.json": {
-     "size": 1156999,
-     "sha256": null,
-     "blob_id": "7bdd14f0eaec30c8d2c56bc9d543587676e19c0f"
+    "gpt-oss-120b-MXFP4.gguf": {
+     "size": 63387346208,
+     "sha256": "582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d",
+     "blob": "6fe6de3e0f6984269f0fdc61c16f2a464d8f499454713b686ee2a7628926bfd7"
     }
+   },
+   "serve": {
+    "n_parallel": 8,
+    "ctx_per_slot": 36864,
+    "flags": [
+     "-ngl",
+     "all",
+     "-fa",
+     "on",
+     "--jinja",
+     "--load-mode",
+     "none",
+     "--no-kv-unified",
+     "--fit",
+     "off",
+     "--reasoning-format",
+     "deepseek",
+     "--reasoning-budget",
+     "-1",
+     "--cache-ram",
+     "0",
+     "--no-webui",
+     "--metrics"
+    ]
    }
   }
  }

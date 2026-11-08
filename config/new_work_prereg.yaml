@@ -204,27 +204,95 @@ reference_index:
 # 2024 sample (mid-2024) 4.5 years (the dry run's value). Accepted by the author 2026-11-05 (g).
 nu_years: {"2019": 2.8, "2024": 4.5}
 
-# Section 4.4 [Q8]: the rater. Models chosen by the author 2026-11-05 (rater_proposal.md approved):
-# Qwen3-30B-A3B-Instruct-2507 primary, Gemma 3 27B IT the check; validation on all tasks of the
-# held-out half (about 9,600 tasks, about 57,600 calls). Revisions and weight sha256 are pinned
-# when the weights are fetched; prompts are written then. validation_seed draws the held-out half
-# of O*NET occupations (fixed now). The GPU run waits until the author says the GPU is free.
+# Section 4.4 [Q8]: the rater. Models chosen by the author 2026-11-07 (docs/decisions.md, replacing
+# the 2026-11-05 pair Qwen3-30B-A3B-Instruct-2507 / Gemma 3 27B IT and the bake-off): Qwen3.5-122B-A10B
+# primary, gpt-oss-120b the check (different developer); validation on all 9,689 tasks of the
+# held-out half (29,067 calls per model). GGUF files pinned by sha256 in pins_file (computed from
+# the local Hugging Face cache, 2026-11-07). validation_seed draws the held-out half of O*NET
+# occupations (fixed 2026-11-05). The GPU run waits until the author says the GPU is free.
 rater:
-  models: [Qwen3-30B-A3B-Instruct-2507, gemma-3-27b-it]
-  primary: Qwen3-30B-A3B-Instruct-2507
-  check: gemma-3-27b-it
+  models: [Qwen3.5-122B-A10B, gpt-oss-120b]
+  primary: Qwen3.5-122B-A10B
+  check: gpt-oss-120b
   validation_set: all_heldout_half
-  temperature: 0
   prompts: 3
   validation_seed: 20261105
-  prompts_file: papers/p2_new_work/analysis/rater/prompts.yaml   # 2026-11-07, awaiting approval
-  pins_file: papers/p2_new_work/analysis/rater/pins.json         # hub revisions + sha256, 2026-11-07
+  determinism_items: 200       # seeded rerun inside each validate run (digest compared, reported)
+  prompts_file: papers/p2_new_work/analysis/rater/prompts.yaml   # approved for validation 2026-11-07
+  pins_file: papers/p2_new_work/analysis/rater/pins.json         # GGUF sha256, 2026-11-07
+  # A call cut at max_tokens (finish_reason "length") or whose final answer has no label counts as
+  # missing for that wording; an item missing any wording has no modal label; both are counted and
+  # reported with the agreement, never resampled (pre-declared 2026-11-07).
+  missing_rule: truncated_or_unparsed_is_missing_counted
+  weights:
+    Qwen3.5-122B-A10B:
+      repo: unsloth/Qwen3.5-122B-A10B-GGUF
+      revision: 51eab4d59d53f573fb9206cb3ce613f1d0aa392b
+      quant: UD-IQ4_XS          # chosen so that >= 40 GB of the 128 GB stays free (author rule)
+      glob: UD-IQ4_XS/*.gguf
+      model_file: UD-IQ4_XS/Qwen3.5-122B-A10B-UD-IQ4_XS-00001-of-00003.gguf
+      license: apache-2.0
+    gpt-oss-120b:
+      repo: ggml-org/gpt-oss-120b-GGUF
+      revision: 7200b74bea78b0a2964ef9f3897eefa401e890ff
+      quant: MXFP4              # the released precision of the MoE weights
+      glob: "*.gguf"
+      model_file: gpt-oss-120b-MXFP4.gguf
+      license: apache-2.0
+  # The program's own llama.cpp build (never Rocky's ~/rocky_on_jetson/.local/llama.cpp).
+  llama_cpp:
+    path: ~/ai-labor-program/.local/llama.cpp
+    repo: https://github.com/ggml-org/llama.cpp
+    commit: 372dc5ca157276beb6c67b2e92477e8d662e964a
+    build: "cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121 -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF; cmake --build build --target llama-server llama-cli -j 12 (CUDA 13.0)"
+  # llama-server, one model at a time; -c = n_parallel x ctx_per_slot (per-slot KV, not unified).
+  # ctx_per_slot = max_tokens 32,768 + 4,096 for the prompt (system + user about 2,000 tokens).
+  serving:
+    Qwen3.5-122B-A10B:
+      n_parallel: 8
+      ctx_per_slot: 36864
+      flags: [-ngl, all, -fa, "on", --jinja, --load-mode, none, --no-kv-unified, --fit, "off",
+              --reasoning-format, deepseek, --reasoning-budget, "-1", --cache-ram, "0", --no-webui, --metrics]
+    gpt-oss-120b:
+      n_parallel: 8
+      ctx_per_slot: 36864
+      flags: [-ngl, all, -fa, "on", --jinja, --load-mode, none, --no-kv-unified, --fit, "off",
+              --reasoning-format, deepseek, --reasoning-budget, "-1", --cache-ram, "0", --no-webui, --metrics]
+  # Generation, fixed 2026-11-07 before any validation output was seen; each model card's
+  # recommended default for this kind of task (sources in docs/decisions.md). Supersedes the
+  # `generation` block of prompts.yaml (temperature 0, 8 tokens: written for non-thinking models).
+  # Keys are llama-server request fields; top_k 0 and min_p 0 switch those samplers off.
+  generation:
+    Qwen3.5-122B-A10B:
+      mode: thinking (the model's default)
+      chat_template_kwargs: {enable_thinking: true}
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 20
+      min_p: 0.0
+      presence_penalty: 1.5
+      repeat_penalty: 1.0
+      max_tokens: 32768
+      seed: 20261105
+      source: "unsloth/Qwen3.5-122B-A10B-GGUF README at 51eab4d (Qwen's card): thinking mode by default; 'Thinking mode for general tasks: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0'; 'output length of 32,768 tokens for most queries'"
+    gpt-oss-120b:
+      mode: reasoning effort medium (the chat template's default)
+      chat_template_kwargs: {reasoning_effort: medium}
+      temperature: 1.0
+      top_p: 1.0
+      top_k: 0
+      min_p: 0.0
+      presence_penalty: 0.0
+      repeat_penalty: 1.0
+      max_tokens: 32768
+      seed: 20261105
+      source: "github.com/openai/gpt-oss README: 'We recommend sampling with temperature=1.0 and top_p=1.0'; openai/gpt-oss-120b card: reasoning levels low/medium/high set in the system prompt; the GGUF's chat template: 'reasoning_effort ... defaults to \"medium\"'. No output-length recommendation on the card; the Qwen value (32,768) is used"
 
 # Items the freeze needs from the author (p2_analysis.config_complete refuses while any remain).
 pending:
-  rater: "models and validation set decided 2026-11-05; revisions and file sha256 pinned 2026-11-07 (analysis/rater/pins.json); prompts written 2026-11-07 (analysis/rater/prompts.yaml), awaiting the author's approval; weights to download (Gemma needs the author's Hugging Face account); validation on 9,689 held-out tasks (GPU, only after the author says the GPU is free)"
+  rater: "pins resolved 2026-11-07 (Qwen3.5-122B-A10B UD-IQ4_XS primary, gpt-oss-120b MXFP4 check; GGUF sha256, llama.cpp commit and server flags in analysis/rater/pins.json; generation settings in rater.generation); prompts approved for validation; remaining: the validation run on 9,689 held-out tasks (GPU) and its agreement logged in docs/decisions.md"
 # Decided by the author 2026-11-05 (docs/decisions.md): data_scientists_acs (1240, disclosed),
 # drop_names (empty), acss_threshold (50; confirmed specifically 2026-11-05), rater models and
-# validation set (2026-11-05), F1-F10 secondary choices (all option a, 2026-11-07), nu_years, sample_design (disclosed as limitations,
+# validation set (2026-11-05; models revised 2026-11-07), F1-F10 secondary choices (all option a, 2026-11-07), nu_years, sample_design (disclosed as limitations,
 # design unchanged), implementation choices 1-8, the real-layout dry run (run 2026-11-05), H1's
 # p-value of record (studentised permutation) and the strict H4 software unit (2026-11-05).
