@@ -68,7 +68,7 @@ ALIASES = {"qwen3.5": "Qwen3.5-122B-A10B", "gpt-oss": "gpt-oss-120b"}
 HF_HUB = Path.home() / ".cache" / "huggingface" / "hub"
 # Generation keys sent to llama-server's /v1/chat/completions (llama.cpp names; top_k 0 = off).
 GEN_KEYS = ("temperature", "top_p", "top_k", "min_p", "presence_penalty", "repeat_penalty",
-            "max_tokens", "seed", "chat_template_kwargs")
+            "max_tokens", "seed", "chat_template_kwargs", "grammar")
 
 
 def llama_cpp_dir(c: dict | None = None) -> Path:
@@ -80,10 +80,15 @@ def model_name(name: str) -> str:
     return ALIASES.get(name, name)
 
 
-def generation(model: str, c: dict | None = None) -> dict:
-    """The model's fixed generation settings (config rater.generation), only the keys sent."""
+def generation(model: str, c: dict | None = None, kind: str = "exposure") -> dict:
+    """The model's fixed generation settings (config rater.generation), only the keys sent. A
+    model's `exposure_grammar` (llama.cpp GBNF) is attached to the exposure wordings only (author
+    decision 2026-11-08); the S4 prompt keeps its settings without it."""
     g = (c or T_cfg())["rater"]["generation"][model_name(model)]
-    return {k: g[k] for k in GEN_KEYS if k in g}
+    out = {k: g[k] for k in GEN_KEYS if k in g}
+    if kind == "exposure" and g.get("exposure_grammar"):
+        out["grammar"] = g["exposure_grammar"]
+    return out
 
 
 def prompts() -> dict:
@@ -135,9 +140,12 @@ class OpenAIBackend:
         self.url = base_url.rstrip("/") + "/v1/chat/completions"
         self.model, self.gen, self.timeout, self.retries = model, gen, timeout, retries
 
+    def body(self, msgs: list[dict]) -> dict:
+        return {"model": self.model, "messages": msgs,
+                **{k: self.gen[k] for k in GEN_KEYS if k in self.gen}}
+
     def __call__(self, msgs: list[dict]) -> dict:
-        body = json.dumps({"model": self.model, "messages": msgs,
-                           **{k: self.gen[k] for k in GEN_KEYS if k in self.gen}}).encode()
+        body = json.dumps(self.body(msgs)).encode()
         err = None
         for k in range(self.retries):
             try:
@@ -352,7 +360,7 @@ def _gpu_run(args, items: pd.DataFrame, out: Path, phase: str,
                          "author's confirmation that it is free (preregistration 4.4)")
     p = prompts()
     pins = json.loads(PINS.read_text())["models"][args.model]
-    gen = generation(args.model)
+    gen = generation(args.model, kind=kind)
     start = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     ledger({"event": "start", "phase": phase, "model": args.model,
             "revision": pins["revision"], "served_as": args.served_name or args.model,

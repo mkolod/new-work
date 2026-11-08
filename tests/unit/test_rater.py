@@ -35,8 +35,9 @@ def test_prompts_rubric_and_wordings():
 def test_generation_settings_from_config():
     q, g = R.generation("qwen3.5"), R.generation("gpt-oss")
     assert q == {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "min_p": 0.0,
-                 "presence_penalty": 1.5, "repeat_penalty": 1.0, "max_tokens": 2048,
-                 "seed": 20261105, "chat_template_kwargs": {"enable_thinking": False}}
+                 "presence_penalty": 1.5, "repeat_penalty": 1.0, "max_tokens": 8,
+                 "seed": 20261105, "chat_template_kwargs": {"enable_thinking": False},
+                 "grammar": 'root ::= "E0" | "E1" | "E2" | "E3"'}
     assert g["temperature"] == 1.0 and g["top_p"] == 1.0 and g["top_k"] == 0
     assert g["chat_template_kwargs"] == {"reasoning_effort": "medium"}
     assert g["max_tokens"] >= 8 * 747 and g["seed"] == q["seed"]
@@ -45,6 +46,21 @@ def test_generation_settings_from_config():
     assert set(c["models"]) == set(R.REPOS) == set(c["generation"]) == set(c["serving"])
     for m, s in c["serving"].items():
         assert s["ctx_per_slot"] >= c["generation"][m]["max_tokens"] + 2048
+
+
+def test_grammar_attached_to_qwen_exposure_requests_only():
+    p = R.prompts()
+    q = R.OpenAIBackend("http://x", "Qwen3.5-122B-A10B", R.generation("qwen3.5"))
+    g = R.OpenAIBackend("http://x", "gpt-oss-120b", R.generation("gpt-oss"))
+    for pr in p["exposure_prompts"]:                       # all three wordings
+        m = R.messages(pr, "Clerk", "File papers.", p)
+        assert q.body(m)["grammar"] == 'root ::= "E0" | "E1" | "E2" | "E3"'
+        assert q.body(m)["max_tokens"] == 8
+        assert "grammar" not in g.body(m)
+    assert "grammar" not in R.generation("qwen3.5", kind="why_human")
+    # every string the grammar allows is a label the one-label rule accepts
+    for lab in ("E0", "E1", "E2", "E3"):
+        assert R.parse_label(lab) == lab
 
 
 def test_truncated_or_unparsed_is_missing():

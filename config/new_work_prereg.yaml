@@ -250,7 +250,7 @@ rater:
   serving:
     Qwen3.5-122B-A10B:
       n_parallel: 8
-      ctx_per_slot: 4096         # non-thinking: prompt about 1,300 tokens + max_tokens 2,048
+      ctx_per_slot: 4096         # non-thinking: prompt about 1,300 tokens + the label
       flags: [-ngl, all, -fa, "on", --jinja, --load-mode, none, --no-kv-unified, --fit, "off",
               --reasoning-format, deepseek, --reasoning-budget, "-1", --cache-ram, "0", --no-webui, --metrics]
     gpt-oss-120b:
@@ -273,9 +273,12 @@ rater:
       min_p: 0.0
       presence_penalty: 1.5
       repeat_penalty: 1.0
-      max_tokens: 2048
+      max_tokens: 8              # author 2026-11-08: label only, as the original design (8 tokens)
       seed: 20261105
-      source: "unsloth/Qwen3.5-122B-A10B-GGUF README at 51eab4d: 'Disable thinking via --chat-template-kwargs {\"enable_thinking\":false}'; Qwen card: 'Instruct (or non-thinking) mode for general tasks: temperature=0.7, top_p=0.8, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0', its non-thinking API example passes chat_template_kwargs {enable_thinking: False}. max_tokens 2,048: a label answer needs a few tokens; a cut answer counts as missing"
+      # Author decision 2026-11-08: a llama.cpp grammar (GBNF, request field `grammar`) on all
+      # three exposure wordings, so only E0, E1, E2 or E3 can be produced (prompts unchanged).
+      exposure_grammar: 'root ::= "E0" | "E1" | "E2" | "E3"'
+      source: "unsloth/Qwen3.5-122B-A10B-GGUF README at 51eab4d: 'Disable thinking via --chat-template-kwargs {\"enable_thinking\":false}'; Qwen card: 'Instruct (or non-thinking) mode for general tasks: temperature=0.7, top_p=0.8, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0', its non-thinking API example passes chat_template_kwargs {enable_thinking: False}. Grammar and max_tokens 8: author decision 2026-11-08"
     gpt-oss-120b:
       mode: reasoning effort medium (the chat template's default)
       chat_template_kwargs: {reasoning_effort: medium}

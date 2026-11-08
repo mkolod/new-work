@@ -9,7 +9,8 @@
 # rater, server stopped. Allowed cores only (taskset 0,1,5-9,15-19). A watchdog kills the server
 # if MemAvailable falls below 40 GB and the run stops. Resumable: validate skips items already in
 # data/interim/p2/rater/validation_<model>.parquet, and a finished model is skipped by its marker.
-# Gate (author rule 2026-11-07): a model whose timing test projects more than 10 h or fails to
+# Gate (author rules 2026-11-07/08): a model whose timing test projects more than its limit
+# (Qwen 10 h, gpt-oss 24 h) or fails to
 # parse more than 2% of calls is not validated; the script stops and nothing is changed.
 # Rocky: rocky-llm is stopped for the run and, in validate mode, restarted at the end whatever the
 # outcome (author: "restore it afterwards"); rocky-wiki and rocky-web are left as they are.
@@ -23,7 +24,7 @@ LOG=$LOGDIR/p2_rater_${MODE}.log
 PORT=8090
 MIN_KB=$((40 * 1024 * 1024))         # 40 GB
 KV_MARGIN_KB=$((14 * 1024 * 1024))   # KV cache + compute buffers expected on top of the weights
-MAX_HOURS=10
+declare -A MAX_HOURS=([Qwen3.5-122B-A10B]=10 [gpt-oss-120b]=24)   # author 2026-11-08: gpt-oss 24 h
 MAX_FAIL=0.02
 CONFIRM='Author, 2026-11-07: "the GPU is free. You can temporarily disable Rocky while running the paper 2 work, but restore it afterwards"'
 MODELS=(${2:-Qwen3.5-122B-A10B gpt-oss-120b})   # optional 2nd argument: one model only
@@ -108,7 +109,7 @@ serve() {   # $1 = model
 }
 
 gate() {    # $1 = model; reads data/interim/p2/rater/timing_<model>.json
-  "$PY" - "$1" "$MAX_HOURS" "$MAX_FAIL" <<'EOF'
+  "$PY" - "$1" "${MAX_HOURS[$1]}" "$MAX_FAIL" <<'EOF'
 import json, sys
 m, hmax, fmax = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
 t = json.load(open(f"data/interim/p2/rater/timing_{m}.json"))
@@ -143,7 +144,7 @@ for m in "${MODELS[@]}"; do
     timing_one "$m" || { stop_server; exit 1; }
   fi
   if ! gate "$m" > /dev/null; then
-    log "STOPPED: $m fails the gate (> $MAX_HOURS h projected or > 2% unparsed); settings unchanged, author decision needed"
+    log "STOPPED: $m fails the gate (> ${MAX_HOURS[$m]} h projected or > 2% unparsed); settings unchanged, author decision needed"
     stop_server
     [ "$MODE" = validate ] && exit 2
     continue
