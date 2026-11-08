@@ -246,16 +246,16 @@ rater:
     commit: 372dc5ca157276beb6c67b2e92477e8d662e964a
     build: "cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121 -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF; cmake --build build --target llama-server llama-cli -j 12 (CUDA 13.0)"
   # llama-server, one model at a time; -c = n_parallel x ctx_per_slot (per-slot KV, not unified).
-  # ctx_per_slot = max_tokens 32,768 + 4,096 for the prompt (system + user about 2,000 tokens).
+  # ctx_per_slot >= max_tokens + 2,048 (the prompt, system + user, is about 1,300 tokens).
   serving:
     Qwen3.5-122B-A10B:
       n_parallel: 8
-      ctx_per_slot: 36864
+      ctx_per_slot: 4096         # non-thinking: prompt about 1,300 tokens + max_tokens 2,048
       flags: [-ngl, all, -fa, "on", --jinja, --load-mode, none, --no-kv-unified, --fit, "off",
               --reasoning-format, deepseek, --reasoning-budget, "-1", --cache-ram, "0", --no-webui, --metrics]
     gpt-oss-120b:
-      n_parallel: 8
-      ctx_per_slot: 36864
+      n_parallel: 32             # author 2026-11-07: 16-32 slots, chosen by a timing test
+      ctx_per_slot: 8192
       flags: [-ngl, all, -fa, "on", --jinja, --load-mode, none, --no-kv-unified, --fit, "off",
               --reasoning-format, deepseek, --reasoning-budget, "-1", --cache-ram, "0", --no-webui, --metrics]
   # Generation, fixed 2026-11-07 before any validation output was seen; each model card's
@@ -264,17 +264,18 @@ rater:
   # Keys are llama-server request fields; top_k 0 and min_p 0 switch those samplers off.
   generation:
     Qwen3.5-122B-A10B:
-      mode: thinking (the model's default)
-      chat_template_kwargs: {enable_thinking: true}
-      temperature: 1.0
-      top_p: 0.95
+      # Author decision 2026-11-07 ~22:05 PT (thinking projected about 560 h): non-thinking mode.
+      mode: non-thinking (author decision 2026-11-07)
+      chat_template_kwargs: {enable_thinking: false}
+      temperature: 0.7
+      top_p: 0.8
       top_k: 20
       min_p: 0.0
       presence_penalty: 1.5
       repeat_penalty: 1.0
-      max_tokens: 32768
+      max_tokens: 2048
       seed: 20261105
-      source: "unsloth/Qwen3.5-122B-A10B-GGUF README at 51eab4d (Qwen's card): thinking mode by default; 'Thinking mode for general tasks: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0'; 'output length of 32,768 tokens for most queries'"
+      source: "unsloth/Qwen3.5-122B-A10B-GGUF README at 51eab4d: 'Disable thinking via --chat-template-kwargs {\"enable_thinking\":false}'; Qwen card: 'Instruct (or non-thinking) mode for general tasks: temperature=0.7, top_p=0.8, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0', its non-thinking API example passes chat_template_kwargs {enable_thinking: False}. max_tokens 2,048: a label answer needs a few tokens; a cut answer counts as missing"
     gpt-oss-120b:
       mode: reasoning effort medium (the chat template's default)
       chat_template_kwargs: {reasoning_effort: medium}
@@ -284,9 +285,9 @@ rater:
       min_p: 0.0
       presence_penalty: 0.0
       repeat_penalty: 1.0
-      max_tokens: 32768
+      max_tokens: 6144           # fits the 8,192-token slot with the prompt; observed max 747
       seed: 20261105
-      source: "github.com/openai/gpt-oss README: 'We recommend sampling with temperature=1.0 and top_p=1.0'; openai/gpt-oss-120b card: reasoning levels low/medium/high set in the system prompt; the GGUF's chat template: 'reasoning_effort ... defaults to \"medium\"'. No output-length recommendation on the card; the Qwen value (32,768) is used"
+      source: "github.com/openai/gpt-oss README: 'We recommend sampling with temperature=1.0 and top_p=1.0'; openai/gpt-oss-120b card: reasoning levels low/medium/high set in the system prompt; the GGUF's chat template: 'reasoning_effort ... defaults to \"medium\"'. No output-length recommendation on the card. Slots and max_tokens revised 2026-11-07 (author: 16-32 slots, >= 8k per slot)"
 
 # Items the freeze needs from the author (p2_analysis.config_complete refuses while any remain).
 pending:

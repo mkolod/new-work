@@ -34,12 +34,12 @@ def test_prompts_rubric_and_wordings():
 
 def test_generation_settings_from_config():
     q, g = R.generation("qwen3.5"), R.generation("gpt-oss")
-    assert q == {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0.0,
-                 "presence_penalty": 1.5, "repeat_penalty": 1.0, "max_tokens": 32768,
-                 "seed": 20261105, "chat_template_kwargs": {"enable_thinking": True}}
+    assert q == {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "min_p": 0.0,
+                 "presence_penalty": 1.5, "repeat_penalty": 1.0, "max_tokens": 2048,
+                 "seed": 20261105, "chat_template_kwargs": {"enable_thinking": False}}
     assert g["temperature"] == 1.0 and g["top_p"] == 1.0 and g["top_k"] == 0
     assert g["chat_template_kwargs"] == {"reasoning_effort": "medium"}
-    assert g["max_tokens"] >= 32768 and g["seed"] == q["seed"]
+    assert g["max_tokens"] >= 8 * 747 and g["seed"] == q["seed"]
     c = R.T_cfg()["rater"]
     assert c["primary"] == "Qwen3.5-122B-A10B" and c["check"] == "gpt-oss-120b"
     assert set(c["models"]) == set(R.REPOS) == set(c["generation"]) == set(c["serving"])
@@ -90,12 +90,16 @@ def test_serve_cmd_uses_program_build_and_pins():
     cmd = R.serve_cmd("qwen3.5")
     assert cmd[0].endswith("/.local/llama.cpp/build/bin/llama-server")
     assert "rocky_on_jetson" not in " ".join(cmd)
-    assert cmd[cmd.index("-np") + 1] == "8" and cmd[cmd.index("-c") + 1] == str(8 * 36864)
+    s = R.T_cfg()["rater"]["serving"]["Qwen3.5-122B-A10B"]
+    assert cmd[cmd.index("-np") + 1] == str(s["n_parallel"])
+    assert cmd[cmd.index("-c") + 1] == str(s["n_parallel"] * s["ctx_per_slot"])
     assert cmd[cmd.index("-m") + 1].endswith(
         "51eab4d59d53f573fb9206cb3ce613f1d0aa392b/UD-IQ4_XS/"
         "Qwen3.5-122B-A10B-UD-IQ4_XS-00001-of-00003.gguf")
     assert cmd[cmd.index("--alias") + 1] == "Qwen3.5-122B-A10B"
     g = R.serve_cmd("gpt-oss")
+    gs = R.T_cfg()["rater"]["serving"]["gpt-oss-120b"]
+    assert 16 <= gs["n_parallel"] <= 32 and gs["ctx_per_slot"] >= 8192
     assert g[g.index("-m") + 1].endswith("7200b74bea78b0a2964ef9f3897eefa401e890ff/"
                                          "gpt-oss-120b-MXFP4.gguf")
 
@@ -114,6 +118,20 @@ def test_messages_are_blind():
                                      ("E 0", "E0"), ("none", None), ("E4", None)])
 def test_parse_label(raw, lab):
     assert R.parse_label(raw) == lab
+
+
+@pytest.mark.parametrize("raw,lab", [
+    ("E1", "E1"), ("The label is E2. E2 fits.", "E2"),          # one distinct label, repeated
+    ("E1 or E2? I choose E2.", None), ("E0, E1, E2 or E3: E1", None),   # two or more: missing
+    ("E2 (not E3)", None), ("", None), (None, None)])
+def test_parse_rule_one_distinct_label(raw, lab):
+    assert R.parse_label(raw) == lab
+
+
+def test_multi_label_calls_counted():
+    r = pd.DataFrame({"raw_0": ["E1", "E1 or E2", None], "raw_1": ["E0 E0", "E3", "x"],
+                      "raw_2": ["E2, not E0", "E1", "E1"]})
+    assert R.n_multi_label(r) == 2
 
 
 def test_finalize_modal_and_unparsed():

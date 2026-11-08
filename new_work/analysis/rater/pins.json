@@ -34,7 +34,7 @@
    },
    "serve": {
     "n_parallel": 8,
-    "ctx_per_slot": 36864,
+    "ctx_per_slot": 4096,
     "flags": [
      "-ngl",
      "all",
@@ -72,8 +72,8 @@
     }
    },
    "serve": {
-    "n_parallel": 8,
-    "ctx_per_slot": 36864,
+    "n_parallel": 32,
+    "ctx_per_slot": 8192,
     "flags": [
      "-ngl",
      "all",

@@ -11,8 +11,8 @@
 # data/interim/p2/rater/validation_<model>.parquet, and a finished model is skipped by its marker.
 # Gate (author rule 2026-11-07): a model whose timing test projects more than 10 h or fails to
 # parse more than 2% of calls is not validated; the script stops and nothing is changed.
-# Rocky: rocky-llm is stopped for the run; in validate mode rocky-llm, rocky-wiki and rocky-web
-# are restarted at the end whatever the outcome (author: "restore it afterwards").
+# Rocky: rocky-llm is stopped for the run and, in validate mode, restarted at the end whatever the
+# outcome (author: "restore it afterwards"); rocky-wiki and rocky-web are left as they are.
 set -u
 MODE=${1:-validate}
 WT=$HOME/ai-labor-wt-p2freeze
@@ -51,9 +51,9 @@ stop_server() {
   SERVER_PID=""
 }
 
-restore_rocky() {
-  log "restoring Rocky: systemctl --user start rocky-llm rocky-wiki rocky-web"
-  systemctl --user start rocky-llm rocky-wiki rocky-web
+restore_rocky() {   # rocky-wiki and rocky-web are left as the author set them
+  log "restoring Rocky: systemctl --user start rocky-llm"
+  systemctl --user start rocky-llm
   log "rocky-llm $(systemctl --user is-active rocky-llm), rocky-wiki $(systemctl --user is-active rocky-wiki), rocky-web $(systemctl --user is-active rocky-web)"
 }
 

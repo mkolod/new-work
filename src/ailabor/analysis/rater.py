@@ -104,8 +104,17 @@ def messages(prompt: dict, occupation: str, task: str, p: dict | None = None) ->
 
 
 def parse_label(text: str) -> str | None:
-    m = LABEL_RE.search(text or "")
-    return f"E{m.group(1)}" if m else None
+    """The label of a final answer (author decision 2026-11-07, before the run; all models and
+    wordings): exactly one distinct label E0-E3 in the answer -> that label; none, or two or more
+    distinct labels -> missing (counted and reported with the agreement)."""
+    labs = {f"E{x}" for x in LABEL_RE.findall(text or "")}
+    return labs.pop() if len(labs) == 1 else None
+
+
+def n_multi_label(r: pd.DataFrame, n_prompts: int = 3) -> int:
+    """Calls whose final answer holds two or more distinct labels (missing by the parse rule)."""
+    return int(sum(r[f"raw_{j}"].map(lambda t: len(set(LABEL_RE.findall(t or ""))) > 1).sum()
+                   for j in range(n_prompts) if f"raw_{j}" in r))
 
 
 def parse_reason(text: str) -> str | None:
@@ -361,7 +370,9 @@ def _gpu_run(args, items: pd.DataFrame, out: Path, phase: str,
     ledger({"event": "end", "phase": phase, "model": args.model, "utc":
             time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(time.time() - t0),
             "unparsed": int(r[[c for c in r if c.startswith("label_")]].isna().any(axis=1).sum()),
-            "truncated_calls": n_truncated(r), "digest": digest(r), "determinism": rep})
+            "truncated_calls": n_truncated(r),
+            "multi_label_calls": n_multi_label(r) if kind == "exposure" else None,
+            "digest": digest(r), "determinism": rep})
     return r
 
 
@@ -387,7 +398,7 @@ def timing_summary(r: pd.DataFrame, seconds: float, n_full: int, n_prompts: int 
     return {"items": len(r), "calls": calls, "seconds": round(seconds, 1),
             "sec_per_call_wall": round(seconds / max(calls, 1), 3),
             "unparsed_calls": unparsed, "parse_fail_share": round(unparsed / max(calls, 1), 4),
-            "truncated_calls": n_truncated(r),
+            "truncated_calls": n_truncated(r), "multi_label_calls": n_multi_label(r, n_prompts),
             "items_without_label": int(r[labs].isna().any(axis=1).sum()),
             "completion_tokens_mean": round(float(toks.mean()), 1) if toks.notna().any() else None,
             "completion_tokens_max": int(toks.max()) if toks.notna().any() else None,
@@ -546,7 +557,8 @@ def main(argv=None) -> None:
         m = r.merge(items[["item_id", "human", "occ"]], on="item_id").dropna(subset=["label"])
         print(json.dumps({**sec.validation_stats(m.label, m.human, m.occ),
                           "items_missing_label": n_missing,
-                          "truncated_calls": n_truncated(r)}, indent=1))
+                          "truncated_calls": n_truncated(r),
+                          "multi_label_calls": n_multi_label(r)}, indent=1))
     elif a.cmd == "rate":
         from ailabor.analysis import p2_load as P
         P.text_allowed()
