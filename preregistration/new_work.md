@@ -31,6 +31,13 @@ author.
 inputs passed a real-layout dry run of keys and shapes (0.2); the figure code of section 14 runs on
 simulated data; the rater's prompts are written and its models pinned (4.4), and its validation
 waits for the GPU.
+**Rater decisions (author, 2026-11-09; appendix A, D-2.10 to D-2.13):** after the validation runs
+(section 0.2), Qwen3.5-122B-A10B is the primary rater and gpt-oss-120b the check, with GPT-6 Astra
+and Fable 5.1 exploratory; the modal label is taken over the wordings that gave a usable label; raw
+labels are primary, with a preregistered level calibration by SOC major group as a sensitivity;
+the determinism rerun is reported as is and future reruns save their labels (4.4). The
+calibration's specification choices await the author's confirmation (docs/decisions.md
+2026-11-09).
 Numbers that the layout check or the dry run must supply are marked [layout] or [dry run]. Nothing
 in this document was chosen after looking at outcomes; section 0.2 lists everything that has been
 seen.
@@ -216,6 +223,20 @@ publishers are 5112 to 2021Q4 and 513210 from 2022Q1 with no dual-coded quarter.
 rule below was set from it, except where the text already said the layout would supply it
 (code fields and vintages, the Domain Source exclusion rule of 4.2).
 
+**Rater validation (2026-11-08/09; docs/decisions.md 2026-11-08 and 2026-11-09;
+papers/p2_new_work/analysis/rater/VALIDATION_RESULTS.md).** Both raters rated all 9,689
+Eloundou-rated existing tasks of the 461 held-out occupations (none in H2's half), and the two
+frontier models a seeded 300 of them. Seen: agreement with the human labels (Qwen3.5 modal κ3
+0.451, agreement 0.685, κE1 0.306, occupation Spearman 0.901; gpt-oss modal under the 2026-11-09
+missing rule κ3 0.397, 0.636, 0.297, 0.893, and 0.399 on the 9,405 items with all three wordings
+under the superseded rule; on the 300, Astra 0.433, Fable 0.418), label shares, wording agreement,
+κ by task type, mean occupation β (human 0.301; Qwen3.5 0.254, slope 0.86 on the human β; gpt-oss
+0.338, slope 1.00), the rater-minus-human tilt by SOC major group, gpt-oss's 284 tasks (2.93%)
+with a multi-label answer on the third wording, the GPT-4-label lineage check (4.4) and the
+determinism digests. The missing-label rule and the level calibration of 4.4 were decided after
+these were seen (author, 2026-11-09). They are facts about existing, held-out tasks: no Paper 2
+item was rated, and no new task or title was read.
+
 ### 0.3 Not seen
 
 No ACS write-in title and no index title has been read: the write-in files and index editions were
@@ -324,7 +345,7 @@ yet (section 0.3).
 | Indeed Hiring Lab `job_postings_tracker` (postings index by occupational category) | Descriptive context only (Q7) | GitHub, no login | weekly refresh | CC BY 4.0 | Not pulled |
 | Title-level postings (Lightcast, Revelio, LinkedIn) | Not used | — | — | Commercial licences | The plan's "new titles in postings" has no free title-level source (DI §3) [Q7] |
 | ACS full write-in text | Not used | FSRDC only (RC) | — | Restricted | Out of scope; the public-use samples replace it [Q2] |
-| LLM used as the exposure rater for new work | Section 4.4 | pinned open-weight models run locally on the Spark GPU [Q8] | pinned at the freeze (weights hash) | the models' open-weight licences, recorded at the freeze | Models not yet chosen |
+| LLM used as the exposure rater for new work | Section 4.4 | pinned open-weight models run locally on the Spark GPU [Q8] | Qwen3.5-122B-A10B (primary), gpt-oss-120b (check); GGUF sha256 pinned 2026-11-07 (rater/pins.json) | Apache 2.0 (both) | Pinned; validated 2026-11-08/09 (4.4); weights deleted after the runs and re-downloaded by hash to rate |
 
 **Permissions.** No new source lacks a licence; the existing rows for AIOE and Webb in
 docs/permissions.md are extended to Paper 2 in this PR, and the Census, BLS, O\*NET and Indeed
@@ -484,24 +505,100 @@ an **outcome**, never a treatment.
   E0 = 0, E1 = 1, E2 = 0.5.
 - **Blind and same rater.** New and existing tasks are shuffled together; the rater sees only the
   occupation title and the task text, never whether the task is new.
-- **Primary score:** the modal label across three fixed prompt wordings of the primary model, at
-  temperature 0. Secondary: a second model (ES: generated regressors; LLM scores re-scored with
-  several prompts and models, dispersion reported).
-- **Validation before the freeze.** On existing tasks of a random half of O\*NET occupations
-  (seeded) that is **excluded from H2's sample**, agreement with Eloundou et al.'s human labels:
-  Cohen's κ and raw agreement (three categories; E1 vs not), and occupation-level Spearman of the
-  beta score. Reported whatever it shows; no threshold changes the primary rater, as in Paper 3 (Q8).
-- **Models and hardware [Q8, decided 2026-10-28].** A pinned open-weight model run locally is the
-  primary rater and a second pinned open-weight model the check, each with the three prompts. The
-  rating runs on the Spark GPU, which is shared with another project, **only when the author has
-  confirmed that the GPU is free**; each run's start, end and the author's confirmation are logged
-  (logs/ and docs/decisions.md).
-- **Prompts and pins (written 2026-11-07, for the author's approval; frozen with the tag):**
-  papers/p2_new_work/analysis/rater/prompts.yaml (the rubric verbatim as on the Paper 3 page, the
-  added instruction, the three wordings, the S4 prompt, the S3 title adaptation; temperature 0,
-  8 tokens, seed 20261105); revisions and file sha256 in rater/pins.json (Qwen
-  0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe, Gemma 005ad3404e59d6023443cb575daa05336842228a). The
-  validation set has 9,689 Eloundou-rated tasks in 461 held-out occupations.
+- **Raters (author decisions 2026-11-07 and 2026-11-09).** **Primary: Qwen3.5-122B-A10B**
+  (unsloth GGUF UD-IQ4_XS), non-thinking, its output constrained by a llama.cpp grammar to E0, E1,
+  E2 or E3, with the model card's non-thinking sampling (temperature 0.7, top_p 0.8, top_k 20,
+  presence penalty 1.5), at most 8 tokens, seed 20261105. **Check: gpt-oss-120b** (ggml-org GGUF,
+  MXFP4), reasoning effort medium, temperature 1.0, top_p 1.0, at most 6,144 tokens, no grammar,
+  seed 20261105; it rates every item the primary rates and is reported beside it (for H2,
+  robustness 8). These settings were fixed before any validation output was seen (config
+  `rater.generation`; they supersede the temperature-0 block of prompts.yaml). **GPT-6 Astra and
+  Claude Fable 5.1**, scored by chat on a seeded 300-item subset of the validation set, are
+  **exploratory**: they appear in the validation report only and rate no Paper 2 item.
+- **Label of one call.** The final answer (never the reasoning) gives a usable label if it holds
+  exactly one distinct label E0–E3. A call cut at its token limit, or whose answer has no label or
+  two or more distinct labels, has no usable label. Nothing is resampled.
+- **Primary score: the modal label across three fixed prompt wordings of the primary model.**
+  **Missing-label rule (author decision 2026-11-09):** the mode is taken over the wordings that
+  produced a usable label; with no mode among them (three different labels, or two that differ),
+  the label of the first usable wording is used, as the first-wording fallback already did; **an
+  item is missing only if no wording gives a usable label.** Missing items are counted and
+  reported. This replaces the rule of 2026-11-07, under which an item with any missing wording had
+  no label. The check rater's modal label is formed the same way. Secondary: the check rater (ES:
+  generated regressors; LLM scores re-scored with several prompts and models, dispersion
+  reported).
+- **Validation before the freeze (done 2026-11-08/09; results in section 0.2).** On existing tasks
+  of a random half of O\*NET occupations (seeded) that is **excluded from H2's sample**: all 9,689
+  Eloundou-rated tasks of the 461 held-out occupations. Agreement with Eloundou et al.'s human
+  labels: Cohen's κ and raw agreement (three categories; E1 vs not), and occupation-level Spearman
+  of the beta score. Reported whatever it shows; no threshold changes the primary rater, as in
+  Paper 3 (Q8).
+- **Label noise and determinism (author decision 2026-11-09).** With these sampling settings the
+  ratings are not bit-reproducible. The measured label noise of each rater is the spread across its
+  three wordings, reported with every rated result (validation: the three wordings agree on 78.4%
+  of tasks for Qwen3.5, pairwise κ 0.68–0.83, and on 64.3% for gpt-oss, κ 0.56–0.66). The 200-item
+  rerun inside each validation run found differences for both models, but only a digest of
+  (item, modal label) was kept, so their size is not quantified; this is reported as is. **From
+  then on, every rerun saves both passes' item-level labels** (item id, label per wording, raw
+  answer, finish reason, modal label) beside its digest, and the share of items with the same
+  modal label is reported (`p2_rater.determinism_record`).
+- **Level calibration (preregistered sensitivity; author decision 2026-11-09).** **Raw rater
+  labels are primary.** The raters do not sit on the human level everywhere (validation: Qwen3.5's
+  occupation β has slope 0.86 on the human β and is below it in most SOC major groups; gpt-oss is
+  above it in most). The sensitivity maps rater scores to the human scale separately by SOC major
+  group g (the first two digits of the O\*NET-SOC code). For each rater, on the validation set,
+  across the validation occupations o of group g (one observation per occupation, unweighted):
+
+  ```math
+  \bar h_{o} = a_{g} + b_{g}\,\bar r_{o} + e_{o}
+  ```
+
+  h̄<sub>o</sub> is the mean human beta score of the occupation's validation tasks (E3 folded into
+  E2) and r̄<sub>o</sub> the mean beta score of the same rater's modal labels on the same tasks;
+  OLS. **Small groups are pooled:** a group with fewer than 10 validation occupations (in the
+  held-out half: SOC 21, 23, 31, 35, 37 and 45, 38 occupations in all; SOC 23 has 3), a group with
+  no validation occupation, and a group whose estimated b<sub>g</sub> is not positive use the map
+  (a, b) estimated the same way on all 461 validation occupations. Each rater has its own map, from
+  its own validation labels. A rated item i of an occupation in group g gets the calibrated score
+  x̃<sub>i</sub> = a<sub>g</sub> + b<sub>g</sub> x<sub>i</sub>, not clipped to [0, 1].
+  - **Which results.** Every level-based result is reported both ways, the calibrated one
+    computed exactly as the raw one with x̃ in place of x: H2's θ, primary and secondary (6.2; the
+    occupation effects absorb a<sub>g</sub>, so θ moves only through b<sub>g</sub>), H2's
+    robustness 7 and 8 (in 8's version with Eloundou human labels for the comparator, only the
+    rated new tasks are calibrated), θ's restatement in section 11, the mean rated exposure of
+    flagged and non-incumbent statements (4.2) and S3 (titles, with the task-estimated map;
+    labelled so). Ranking-based results, and results that do not use the beta level, are
+    unaffected and reported once: the agreement statistics of this section, the author-subsample
+    κ, and S4.
+  - **Uncertainty.** The calibrated estimate's variance is its variance given the map (the raw
+    result's method) plus the variance from estimating the map: 2,000 bootstrap draws of the
+    validation occupations with replacement within each SOC major group (seed 20261110), the maps
+    re-estimated on each draw and the result recomputed on the unchanged Paper 2 data. The two add
+    because the validation half and the H2 half are disjoint sets of occupations. Intervals use
+    the raw result's critical values.
+  - **Reporting.** Beside the raw result, with the same statements (estimate, 90% and 95%
+    intervals, raw p, position relative to 0 and ±Δ, N), outside the Holm family and the BH
+    families; it never replaces the raw result or its label. The maps (a<sub>g</sub>,
+    b<sub>g</sub>, occupations per group, which groups are pooled) are computed only in the guarded
+    run after the tag and reported in full.
+- **Limitation: the GPT-4-label lineage check (exploratory, specified 2026-11-08 before running).**
+  Every rater agrees more with Eloundou et al.'s published GPT-4 labels than with their human
+  labels. The difference κ3(GPT-4) − κ3(human), with 2,000-draw bootstrap 95% intervals, is +0.135
+  [+0.119, +0.152] for Qwen3.5 (modal), +0.086 [+0.070, +0.102] for gpt-oss (modal; +0.085 under
+  the superseded missing rule), and, on the 300 items, +0.058 [−0.041, +0.158] for GPT-6 Astra and
+  +0.020 [−0.068, +0.115] for Fable 5.1, whose intervals include zero. The check cannot separate a
+  judgement that LLMs share from exposure to the GPT-4 labels in training (nor from noise in the
+  human labels: GPT-4 itself agrees with them at κ3 0.44). If it is exposure, it can bear on θ:
+  the comparator tasks are existing O\*NET statements, many in Eloundou et al.'s published set,
+  while the new tasks postdate it. This is stated with every H2 result.
+- **Hardware [Q8, decided 2026-10-28].** The rating runs on the Spark GPU, which is shared with
+  another project, **only when the author has confirmed that the GPU is free**; each run's start,
+  end and the author's confirmation are logged (logs/, rater/runs.jsonl and docs/decisions.md).
+- **Prompts and pins (frozen with the tag):** papers/p2_new_work/analysis/rater/prompts.yaml (the
+  rubric verbatim as on the Paper 3 page, the added instruction, the three wordings, the S4
+  prompt, the S3 title adaptation); repositories, revisions (Qwen3.5
+  51eab4d59d53f573fb9206cb3ce613f1d0aa392b, gpt-oss 7200b74bea78b0a2964ef9f3897eefa401e890ff), file
+  sha256, the llama.cpp commit and server flags in rater/pins.json and config `rater`.
 - **Blinded author subsample after the freeze:** 150 items (75 new, 75 existing; seeded), rated by
   the author on the Paper 3 page (`ailabor.analysis.p3_validation`), κ against the rater reported.
 
@@ -566,7 +663,8 @@ clubSandwich reference.
 
 **What θ is.** A description of the content of new work under a fixed rubric, not a causal effect.
 Its threat is rater bias that differs between new and old statements (newer wording, more
-technical vocabulary); the blinded author subsample and the second model bound that.
+technical vocabulary); the blinded author subsample and the second model bound that. θ is also
+reported on level-calibrated scores (4.4), beside the raw θ and outside the Holm family.
 
 **Threats from what new work is about** (author decision 2026-10-28, follow-up search). Harris
 (2026) finds that in the most AI-using third of occupations "four-fifths" of new posting duties are
@@ -914,8 +1012,12 @@ fixed now.
 6. **Text code.** The normaliser and matcher on synthetic titles with known matches (exact and
    fuzzy), the task-diff rule on synthetic releases and the AI-mention flag of 4.2 on synthetic
    statements (including "prompt" in its "timely" sense): exact recovery.
-7. **Rater.** Determinism (same output on rerun at temperature 0 with fixed seeds) and the
-   validation of 4.4 on the held-out occupations.
+7. **Rater.** The determinism rerun of 4.4 (200 seeded items; with the fixed sampling settings
+   outputs need not be identical, and the share of items with the same modal label is reported
+   from the saved item-level labels) and the validation of 4.4 on the held-out occupations. The
+   missing-label rule is tested on simulated wordings with known missingness
+   (tests/estimators/test_p2_secondary.py), and the level calibration of 4.4 on simulated
+   validation and H2 data with a known map before the tag.
 8. **Shape check.** The full pipeline once on synthetic values with the real files' shapes, codes
    and missingness.
 
@@ -1102,7 +1204,7 @@ hiring as such (Paper 4); demand elasticities (Paper 5); legal mandates (Paper 6
 | Q5 | Reference index for new titles | **Decided 2026-10-28: as proposed** (2002 → 2009, 2016 → 2019, December 2019 → 2024) | Latest edition before each sample: 2002 → 2009, 2016 → 2019, December 2019 → 2024 | One edition (2016) for 2019 and 2024; or the 2022 index for 2024 with the risk that it contains the 2024 titles | Gaps differ (about 7, 3 and 4.5 years); the choice changes what "new" means |
 | Q6 | H4 details | **Decided 2026-10-28: as proposed** | Donor placebo groups of three occupations with employment ≥ 50,000; May 2019 official estimates unless BLS MB3 estimates for May 2019 exist at national detail (then MB3, method-consistent with 2025); allow the dry run to read the dispersion (sd only) of 2013→2019 residuals to compute the MDE | Pure assumptions for the MDE; donors from SOC 15 and 17 only; no pre-trend lag control | OEWS changed method in 2021 and is not built for time series |
 | Q7 | Postings | **Decided 2026-10-28: as proposed** | No postings in the confirmatory design; Indeed Hiring Lab category indices as descriptive context only | Drop postings entirely; or pursue a licensed source (Lightcast/Revelio via a coauthor or WRDS) as a later extension | The plan names "new titles in postings"; no free title-level source exists |
-| Q8 | The rater | **Decided 2026-10-28: as proposed, with an addition:** rating runs on the Spark GPU, shared with another project, only when the author confirms the GPU is free (section 4.4) | A pinned open-weight model run locally (weights hash in config) as primary, a second open-weight model as secondary; temperature 0, three prompts; no κ threshold | An API model (newer, better, but versions retire and outputs drift); the author rates all new tasks (feasible up to a few hundred); a minimum κ (e.g. 0.4) below which the author rates instead | Look-ahead: the rater knows post-2022 AI; the same rater on both sides of H2 is what keeps θ fair |
+| Q8 | The rater | **Decided 2026-10-28: as proposed, with an addition:** rating runs on the Spark GPU, shared with another project, only when the author confirms the GPU is free (section 4.4). Models, settings and roles fixed later (2026-11-07; D-2.10 to D-2.13): the temperature 0 of the proposal is superseded | A pinned open-weight model run locally (weights hash in config) as primary, a second open-weight model as secondary; temperature 0, three prompts; no κ threshold | An API model (newer, better, but versions retire and outputs drift); the author rates all new tasks (feasible up to a few hundred); a minimum κ (e.g. 0.4) below which the author rates instead | Look-ahead: the rater knows post-2022 AI; the same rater on both sides of H2 is what keeps θ fair |
 | Q9 | Definition of a new task | **Decided 2026-10-28: as proposed** (text diff primary; Emerging Tasks as robustness) | Diff rule (similarity < 80 to the previous release, incumbent-sourced) primary; Emerging Tasks "New" as robustness | Emerging Tasks primary (O\*NET's own tag, but small); embeddings with a cosine threshold | Changes N<sub>new</sub> and so H2's power |
 | Q10 | ACS PUMS source | **Decided 2026-10-28: as proposed** | Census site directly (public, no registration) | IPUMS USA (harmonised, but needs the author's registration for IPUMS USA) | Who-loses composition (S7) |
 | Q11 | Reinstatement by exposure type (ν<sub>A</sub>, ν<sub>K</sub>) | **Decided 2026-10-28: as proposed** | Report ν by Eloundou exposure tercile only (S9); the augmentation/automation split exploratory, consistent with Paper 3 A9 | Use Eloundou's GPT-4 automation rubric (T0–T4, rated 2023) as a pre-specified secondary split; Webb AI vs software patents; usage-based shares (post-treatment, endogenous) | The plan wants ν by exposure type; no pre-2022 measure splits augmentation from automation |
@@ -1133,3 +1235,13 @@ in dryrun/DESIGN.md section 10; re-check results 2026-11-02 in dryrun/RECHECK.md
 | D-2.7 | S5 pretest recognised the trend-stationary process in 17–20% of replications | (a) both branches always, no pretest headline | — (reporting) | 8 |
 | D-2.8 | H1 in the large layout: CR1 coverage 0.918–0.933, permutation test conservative | (a) accept; permutation test of record; measured CR1 coverage beside the interval | — | 7 |
 | D-2.9 | H1's β<sub>1</sub> absorbs a software effect | (b) H1 stays the whole-economy gradient; the leakage is disclosed; H3 is the group's test | — | 6.1 |
+
+**Rater decisions (D-2.10 to D-2.13), decided by the author 2026-11-09** after the validation runs
+(section 0.2; docs/decisions.md 2026-11-09, author decisions):
+
+| # | Item | Decision | Where applied |
+|---|---|---|---|
+| D-2.10 | Rater roles | Qwen3.5-122B-A10B (non-thinking, grammar-constrained, settings as pinned) primary; gpt-oss-120b the check, reported beside it; GPT-6 Astra and Fable 5.1 on the 300-item subset exploratory | 4.4, 3.1 |
+| D-2.11 | Missing labels | Mode over the wordings with a usable label (exactly one distinct E0–E3 label); no mode among them: the first usable wording's label; missing only if no wording gives a usable label. Replaces "any missing wording makes the item missing" | 4.4; `p2_secondary.modal_label` |
+| D-2.12 | Level calibration | Raw labels primary; a preregistered sensitivity maps rater scores to the human scale by SOC major group with the validation set; ranking-based results unaffected; level-based results reported both ways. Specification in 4.4; its choices await the author's confirmation | 4.4, 6.2, 13 |
+| D-2.13 | Determinism | Reported as is: the 200-item rerun differed for both models, size not quantified (labels not saved); the spread across the three wordings is the measured label noise; future reruns save their item-level labels | 4.4, 13; `p2_rater.determinism_record` |
