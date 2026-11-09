@@ -8,8 +8,10 @@ prompt wordings of rater/prompts.yaml, served one at a time by the program's own
 and reasoning settings are each model card's defaults, fixed in config `rater.generation` before
 any validation output was seen; they supersede the `generation` block of prompts.yaml (temperature
 0, 8 tokens), which was written for non-thinking models. A call cut at max_tokens (finish_reason
-"length") or with no parsable label counts as missing for that wording (item without a modal
-label, counted and reported); nothing is resampled.
+"length") or with no parsable label counts as missing for that wording; the modal label is taken
+over the usable wordings and an item is missing only if no wording gives a label (author decision
+2026-11-09; counted and reported); nothing is resampled. A determinism rerun saves both passes'
+labels beside the run's output (`*_determinism.parquet`, fix of 2026-11-09).
 **The GPU runs only after the author confirms it is free** (4.4): `timing`, `validate` and `rate`
 refuse without `--gpu-confirmed "<the author's words, date>"`, and every run's start, end and the
 confirmation are written to rater/runs.jsonl and logs/.
@@ -218,15 +220,13 @@ def rate_items(items: pd.DataFrame, backend, p: dict, out: Path | None = None,
 
 
 def finalize(d: pd.DataFrame, kind: str = "exposure", n_prompts: int = 3) -> pd.DataFrame:
-    """Modal label over the prompt wordings (4.4; an item with an unparsed answer has no label
-    and is counted) and its beta score; S4: the single prompt's reason."""
+    """Modal label over the prompt wordings that gave a usable label (4.4; author decision
+    2026-11-09: an item is missing only if no wording gives one; counted) and its beta score; S4:
+    the single prompt's reason."""
     d = d.copy()
     if kind == "exposure":
         labs = [f"label_{j}" for j in range(n_prompts)]
-        ok = d[labs].notna().all(axis=1)
-        d["label"] = None
-        d.loc[ok, "label"] = [sec.modal_label(list(x)) for x in d.loc[ok, labs].itertuples(
-            index=False)]
+        d["label"] = [sec.modal_label(list(x)) for x in d[labs].itertuples(index=False)]
         d["score"] = d.label.map(sec.BETA_SCORE)
     else:
         d["label"] = d.label_0
@@ -236,6 +236,42 @@ def finalize(d: pd.DataFrame, kind: str = "exposure", n_prompts: int = 3) -> pd.
 
 def digest(r: pd.DataFrame) -> str:
     return sec.ratings_digest(r[["item_id", "label"]].astype(str))
+
+
+DET_COLS = ("label", "raw", "finish")
+
+
+def determinism_record(first: pd.DataFrame, second: pd.DataFrame, path: Path | None) -> dict:
+    """13 check 7: compare a seeded rerun with the first pass on the same items and save both
+    passes' labels (item_id, pass, label per wording, raw output, finish reason, modal label) to
+    `path` (parquet), so the size of any difference can be measured (fix of 2026-11-09: the
+    2026-11-08 reruns kept only the digest). Returns the digest comparison, the share of items
+    with the same modal label and with the same label on every wording, and the file's sha256."""
+    a = first.set_index("item_id").loc[second.item_id].reset_index()
+    b = second.sort_values("item_id").reset_index(drop=True)
+    a = a.sort_values("item_id").reset_index(drop=True)
+    wl = sorted(c for c in b if c.startswith("label_"))
+    keep = ["item_id", "label"] + [c for c in b if c.split("_")[0] in DET_COLS and c != "label"]
+    both = pd.concat([a[[c for c in keep if c in a]].assign(**{"pass": 1}),
+                      b[[c for c in keep if c in b]].assign(**{"pass": 2})], ignore_index=True)
+    same_modal = (a.label.astype(str) == b.label.astype(str)).to_numpy()
+    same_all = np.all([(a[c].astype(str) == b[c].astype(str)).to_numpy() for c in wl], axis=0)
+    rep = {"n": len(b), "same": digest(a) == digest(b), "n_same_modal": int(same_modal.sum()),
+           "share_same_modal": float(same_modal.mean()) if len(b) else float("nan"),
+           "n_same_all_wordings": int(same_all.sum()), "file": None, "sha256": None}
+    if path is not None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        both.astype({c: "string" for c in both if c not in ("pass",)}).to_parquet(path)
+        rep["file"] = str(path.relative_to(io.ROOT)) if path.is_relative_to(io.ROOT) else str(path)
+        rep["sha256"] = io.sha256_file(path)
+    return rep
+
+
+def determinism_path(out: Path | None, model: str, phase: str) -> Path:
+    """Where a run's rerun labels go: beside the run's output, else under data/interim."""
+    if out is not None:
+        return out.with_name(out.stem + "_determinism.parquet")
+    return INTERIM / f"determinism_{model}_{re.sub(r'[^A-Za-z0-9_.-]', '_', phase)}.parquet"
 
 
 # --------------------------------------------------------------------------- items
@@ -374,10 +410,12 @@ def _gpu_run(args, items: pd.DataFrame, out: Path, phase: str,
     if args.determinism:
         sub = items.sample(n=min(args.determinism, len(items)), random_state=gen["seed"])
         r2 = rate_items(sub, be, p, out=None, workers=args.workers, kind=kind)
-        rep = {"n": len(sub), "same": digest(r2) == digest(r[r.item_id.isin(sub.item_id)])}
+        rep = determinism_record(r[r.item_id.isin(sub.item_id)], r2,
+                                 determinism_path(out, args.model, phase))
     ledger({"event": "end", "phase": phase, "model": args.model, "utc":
             time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(time.time() - t0),
             "unparsed": int(r[[c for c in r if c.startswith("label_")]].isna().any(axis=1).sum()),
+            "items_without_label": int(r.label.isna().sum()),
             "truncated_calls": n_truncated(r),
             "multi_label_calls": n_multi_label(r) if kind == "exposure" else None,
             "digest": digest(r), "determinism": rep})
@@ -407,7 +445,8 @@ def timing_summary(r: pd.DataFrame, seconds: float, n_full: int, n_prompts: int 
             "sec_per_call_wall": round(seconds / max(calls, 1), 3),
             "unparsed_calls": unparsed, "parse_fail_share": round(unparsed / max(calls, 1), 4),
             "truncated_calls": n_truncated(r), "multi_label_calls": n_multi_label(r, n_prompts),
-            "items_without_label": int(r[labs].isna().any(axis=1).sum()),
+            "items_any_wording_missing": int(r[labs].isna().any(axis=1).sum()),
+            "items_without_label": int(r[labs].isna().all(axis=1).sum()),
             "completion_tokens_mean": round(float(toks.mean()), 1) if toks.notna().any() else None,
             "completion_tokens_max": int(toks.max()) if toks.notna().any() else None,
             "projected_hours": round(per_item * (n_full + extra_items) / 3600, 2)}

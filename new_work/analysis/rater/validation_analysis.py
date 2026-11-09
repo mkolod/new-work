@@ -13,8 +13,10 @@ et al. label file; writes small CSV/MD tables to papers/p2_new_work/analysis/rat
 3. The GPT-4-label lineage check exactly as specified in commit 3288b83 (bootstrap seed 20261109).
 4. Determinism: what the run ledger recorded (the rerun labels were not saved).
 
-Missing labels: `p2_rater.finalize` gives an item no modal label when any of its three wordings is
-missing; the agreement statistics use the items with a label (pre-declared 2026-11-07/08).
+Missing labels (author decision 2026-11-09): as `p2_rater.finalize`, the modal label is taken over
+the wordings with a usable label (the first usable one with no mode), and an item is missing only
+if no wording has a label. The superseded rule (no modal label if any wording is missing,
+2026-11-07/08) is computed beside it (`oldrule_*`) so the old numbers stay visible.
 """
 from __future__ import annotations
 
@@ -44,21 +46,19 @@ def fold(x):
 
 
 def modal(df: pd.DataFrame) -> np.ndarray:
-    """As p2_rater.finalize: no modal label if any wording is missing."""
+    """As p2_rater.finalize (author decision 2026-11-09): the mode over the wordings with a usable
+    label, the first usable label with no mode, missing only if no wording has a label."""
+    return np.array([sec.modal_label(list(x)) for x in df[WORD].itertuples(index=False)],
+                    dtype=object)
+
+
+def modal_complete(df: pd.DataFrame) -> np.ndarray:
+    """The superseded rule (2026-11-07 to 2026-11-09), kept to show the old numbers: no modal
+    label if any wording is missing."""
     ok = df[WORD].notna().all(axis=1).to_numpy()
     out = np.array([None] * len(df), dtype=object)
     out[ok] = [sec.modal_label(list(x)) for x in df.loc[ok, WORD].itertuples(index=False)]
     return out
-
-
-def modal_available(df: pd.DataFrame) -> np.ndarray:
-    """Sensitivity only: modal_label over the wordings that have a label (two labels that differ
-    give the first one, as modal_label does with no mode)."""
-    out = []
-    for x in df[WORD].itertuples(index=False):
-        labs = [v for v in x if v is not None and v == v]
-        out.append(sec.modal_label(labs) if labs else None)
-    return np.array(out, dtype=object)
 
 
 def parse_reply(txt: str) -> dict:
@@ -133,25 +133,29 @@ def full_set(it: pd.DataFrame, df: pd.DataFrame, name: str) -> dict:
         okj = df[c].notna().to_numpy()
         res[f"kappa3_w{j}"] = sec.validation_stats(pd.Series(fold(df[c][okj])), pd.Series(h[okj]),
                                                    it.occ[okj])["kappa3"]
-    # sensitivity: modal over available wordings (all items)
-    ma = modal_available(df)
-    oka = np.array([x is not None for x in ma])
-    va = sec.validation_stats(pd.Series(ma[oka]), pd.Series(h[oka]), it.occ[oka])
-    res.update({f"modalavail_{k}": val for k, val in va.items()})
-    # human label of the items with no modal label
-    res["human_shares_no_modal"] = pd.Series(h[~ok]).value_counts(normalize=True).round(4).to_dict()
-    res["human_shares_modal"] = pd.Series(h[ok]).value_counts(normalize=True).round(4).to_dict()
-    # wording agreement (items with all three)
-    W = np.column_stack([fold(df[c]) for c in WORD])[ok]
+    # superseded rule (any missing wording -> no modal label), shown beside the new numbers
+    mc = modal_complete(df)
+    okc = np.array([x is not None for x in mc])
+    vc = sec.validation_stats(pd.Series(mc[okc]), pd.Series(h[okc]), it.occ[okc])
+    res.update({f"oldrule_{k}": val for k, val in vc.items()})
+    res["n_all_three_wordings"] = int(okc.sum())
+    # human label of the items with a wording missing (the items the old rule dropped)
+    res["human_shares_any_wording_missing"] = pd.Series(h[~okc]).value_counts(
+        normalize=True).round(4).to_dict()
+    res["human_shares_all_three_wordings"] = pd.Series(h[okc]).value_counts(
+        normalize=True).round(4).to_dict()
+    # wording agreement (items with all three wordings; unchanged by the 2026-11-09 rule)
+    W = np.column_stack([fold(df[c]) for c in WORD])[okc]
     un = (W[:, 0] == W[:, 1]) & (W[:, 1] == W[:, 2])
     nomode = (W[:, 0] != W[:, 1]) & (W[:, 1] != W[:, 2]) & (W[:, 0] != W[:, 2])
     res["wordings_unanimous"] = float(un.mean())
     res["wordings_no_mode"] = float(nomode.mean())
     for a, b in [(0, 1), (0, 2), (1, 2)]:
         res[f"kappa_w{a}_w{b}"] = sec.cohen_kappa(W[:, a], W[:, b])
+    hc, mc3 = h[okc], mc[okc]
+    res["agree_human_if_unanimous"] = float(np.mean(mc3[un] == hc[un]))
+    res["agree_human_if_split"] = float(np.mean(mc3[~un] == hc[~un]))
     hk, mk = h[ok], m[ok]
-    res["agree_human_if_unanimous"] = float(np.mean(mk[un] == hk[un]))
-    res["agree_human_if_split"] = float(np.mean(mk[~un] == hk[~un]))
     # by task type
     tt = it.task_type.fillna("(none)").to_numpy()[ok]
     for t in sorted(set(tt)):

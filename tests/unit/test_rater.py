@@ -12,6 +12,7 @@
 import json
 import re
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -79,7 +80,10 @@ def test_truncated_or_unparsed_is_missing():
     items = pd.DataFrame({"item_id": ["a", "b"], "occ_title": ["Clerk"] * 2,
                           "text": ["task 0.", "task 1."]})
     r = R.rate_items(items, be, R.prompts(), out=None, workers=1)
-    assert r.label.tolist() == [None, "E1"] and R.n_truncated(r) == 1
+    # the truncated wording is missing; the item keeps the mode of its usable wordings (2026-11-09)
+    lab_a = r.loc[0, ["label_0", "label_1", "label_2"]]
+    assert lab_a.isna().sum() == 1 and r.label.tolist() == ["E1", "E1"]
+    assert R.n_truncated(r) == 1
     assert r.think_0.tolist() == ["r", "r"]
 
 
@@ -91,7 +95,8 @@ def test_timing_summary_projection():
                       "ntok_1": [10] * 4, "ntok_2": [10] * 4})
     t = R.timing_summary(r, seconds=40.0, n_full=100, extra_items=10)
     assert t["calls"] == 12 and t["unparsed_calls"] == 1 and t["truncated_calls"] == 1
-    assert t["parse_fail_share"] == round(1 / 12, 4) and t["items_without_label"] == 1
+    assert t["parse_fail_share"] == round(1 / 12, 4) and t["items_any_wording_missing"] == 1
+    assert t["items_without_label"] == 0
     assert t["projected_hours"] == round(10.0 * 110 / 3600, 2)
     assert t["completion_tokens_max"] == 40
 
@@ -151,11 +156,45 @@ def test_multi_label_calls_counted():
 
 
 def test_finalize_modal_and_unparsed():
-    d = pd.DataFrame({"item_id": ["a", "b", "c"], "label_0": ["E1", "E3", None],
-                      "label_1": ["E1", "E2", "E1"], "label_2": ["E0", "E0", "E1"]})
+    # 2026-11-09 rule: mode over the usable wordings; first usable with no mode; missing only if
+    # no wording gives a label
+    d = pd.DataFrame({"item_id": ["a", "b", "c", "d", "e"],
+                      "label_0": ["E1", "E3", None, None, None],
+                      "label_1": ["E1", "E2", "E1", "E2", None],
+                      "label_2": ["E0", "E0", "E1", "E0", None]})
     f = R.finalize(d)
-    assert f.label.tolist()[:2] == ["E1", "E2"] and f.label.iloc[2] is None
-    assert f.score.tolist()[:2] == [1.0, 0.5]
+    assert f.label.tolist()[:4] == ["E1", "E2", "E1", "E2"] and f.label.iloc[4] is None
+    assert f.score.tolist()[:4] == [1.0, 0.5, 1.0, 0.5] and np.isnan(f.score.iloc[4])
+
+
+def test_determinism_record_saves_labels(tmp_path):
+    a = pd.DataFrame({"item_id": ["x", "y", "z"], "label_0": ["E1", "E0", None],
+                      "label_1": ["E1", "E0", "E2"], "label_2": ["E1", "E2", "E2"],
+                      "raw_0": ["E1", "E0", "E1 or E2"], "raw_1": ["E1", "E0", "E2"],
+                      "raw_2": ["E1", "E2", "E2"], "finish_0": ["stop"] * 3,
+                      "finish_1": ["stop"] * 3, "finish_2": ["stop"] * 3,
+                      "think_0": ["t"] * 3, "ntok_0": [1, 1, 1]})
+    b = a.copy()
+    b.loc[1, ["label_0", "raw_0"]] = "E2"           # y: modal E0 -> E2
+    b.loc[2, ["label_0", "raw_0"]] = "E2"           # z: same modal (E2), wording 0 differs
+    a, b = R.finalize(a), R.finalize(b.iloc[::-1])
+    path = tmp_path / "det.parquet"
+    rep = R.determinism_record(a, b, path)
+    assert rep["n"] == 3 and rep["same"] is False
+    assert rep["n_same_modal"] == 2 and rep["n_same_all_wordings"] == 1
+    assert rep["share_same_modal"] == pytest.approx(2 / 3) and len(rep["sha256"]) == 64
+    saved = pd.read_parquet(path)
+    assert len(saved) == 6 and set(saved["pass"]) == {1, 2}
+    assert {"item_id", "label", "label_0", "raw_2", "finish_1"} <= set(saved.columns)
+    assert "think_0" not in saved and "ntok_0" not in saved
+    y2 = saved[(saved["pass"] == 2) & (saved.item_id == "y")].iloc[0]
+    assert y2.label == "E2" and y2.raw_0 == "E2"
+    same = R.determinism_record(a, a, None)
+    assert same["same"] and same["n_same_all_wordings"] == 3 and same["file"] is None
+    assert R.determinism_path(None, "gpt-oss-120b", "h2:exposure").name == \
+        "determinism_gpt-oss-120b_h2_exposure.parquet"
+    assert R.determinism_path(tmp_path / "v.parquet", "m", "validation").name == \
+        "v_determinism.parquet"
 
 
 def test_smoke_cpu(tmp_path):
