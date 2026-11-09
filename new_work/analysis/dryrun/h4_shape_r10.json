@@ -1,0 +1,199 @@
+{
+ "label": "SHAPE CHECK: real H4 layout, simulated OEWS values (no outcome)",
+ "main": {
+  "software": {
+   "H4a": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   },
+   "H4b": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   }
+  },
+  "data_scientists": {
+   "H4a": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   },
+   "H4b": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   }
+  },
+  "research_scientists": {
+   "H4a": {
+    "n_triples": 0,
+    "no_qualifying_triples": true,
+    "has_ci": false
+   },
+   "H4b": {
+    "n_triples": 0,
+    "no_qualifying_triples": true,
+    "has_ci": false
+   }
+  }
+ },
+ "n_units": {
+  "emp": 776,
+  "wage": 776
+ },
+ "labels_computed": true,
+ "r9": {
+  "software": {
+   "H4a": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   },
+   "H4b": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   }
+  }
+ },
+ "placebo_date": {
+  "software": {
+   "H4a": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   },
+   "H4b": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   }
+  },
+  "data_scientists": {
+   "H4a": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   },
+   "H4b": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   }
+  },
+  "research_scientists": {
+   "H4a": {
+    "n_triples": 0,
+    "no_qualifying_triples": true,
+    "has_ci": false
+   },
+   "H4b": {
+    "n_triples": 0,
+    "no_qualifying_triples": true,
+    "has_ci": false
+   }
+  }
+ },
+ "r11": {
+  "software": {
+   "H4a": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   },
+   "H4b": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   }
+  }
+ },
+ "r_narrow": {
+  "software": {
+   "H4a": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   },
+   "H4b": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   }
+  }
+ },
+ "r10": {
+  "software": {
+   "H4a": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   },
+   "H4b": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   }
+  },
+  "data_scientists": {
+   "H4a": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   },
+   "H4b": {
+    "n_triples": 200,
+    "no_qualifying_triples": false,
+    "has_ci": true
+   }
+  },
+  "research_scientists": {
+   "H4a": {
+    "n_triples": 0,
+    "no_qualifying_triples": true,
+    "has_ci": false
+   },
+   "H4b": {
+    "n_triples": 0,
+    "no_qualifying_triples": true,
+    "has_ci": false
+   }
+  }
+ },
+ "narrow_dropped_codes": {
+  "2013": [
+   "11-9199",
+   "13-1199",
+   "15-1134",
+   "15-1141",
+   "15-1199",
+   "43-9011"
+  ],
+  "2019": [
+   "11-9198",
+   "13-1198",
+   "15-1245",
+   "15-1257",
+   "15-1299"
+  ],
+  "2025": [
+   "11-9072",
+   "11-9179",
+   "11-9199",
+   "13-1082",
+   "13-1199",
+   "15-1242",
+   "15-1243",
+   "15-1254",
+   "15-1255",
+   "15-1299"
+  ]
+ },
+ "software_members": {
+  "2013": 9,
+  "2019": 7,
+  "2025": 13
+ },
+ "seconds": 6.6
+}

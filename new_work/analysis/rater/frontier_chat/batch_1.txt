@@ -1,0 +1,52 @@
+Batch 1 of 6. Answer with CSV only (header id,label), one line per task, same order.
+
+v00007 | Sociology Teachers, Postsecondary | Prepare course materials, such as syllabi, homework assignments, and handouts.
+v00081 | Segmental Pavers | Design paver installation layout pattern and create markings for directional references of joints and stringlines.
+v00087 | Art, Drama, and Music Teachers, Postsecondary | Compile bibliographies of specialized materials for outside reading assignments.
+v00120 | Roof Bolters, Mining | Drill test holes and test bolts for specified tension, using torque wrenches.
+v00124 | Aircraft Structure, Surfaces, Rigging, and Systems Assemblers | Attach brackets, hinges, or clips to secure or support components or subassemblies, using bolts, screws, rivets, chemical bonding, or welding.
+v00189 | Dental Hygienists | Place and remove rubber dams, matrices, and temporary restorations.
+v00235 | School Psychologists | Attend workshops, seminars, or professional meetings to remain informed of new developments in school psychology.
+v00249 | Mental Health and Substance Abuse Social Workers | Refer patient, client, or family to community resources for housing or treatment to assist in recovery from mental or physical illness, following through to ensure service efficacy.
+v00261 | Bridge and Lock Tenders | Stop automobile and pedestrian traffic on bridges, and lower automobile gates prior to moving bridges.
+v00292 | Veterinary Technologists and Technicians | Dress and suture wounds and apply splints or other protective devices.
+v00385 | Bridge and Lock Tenders | Inspect canal and bridge equipment, and areas, such as roadbeds, for damage or defects, reporting problems to supervisors as necessary.
+v00387 | Cost Estimators | Assess cost effectiveness of products, projects or services, tracking actual costs relative to bids as the project develops.
+v00443 | Coating, Painting, and Spraying Machine Setters, Operators, and Tenders | Apply rust-resistant undercoats and caulk and seal seams.
+v00450 | Real Estate Sales Agents | Inspect condition of premises, and arrange for necessary maintenance or notify owners of maintenance needs.
+v00510 | Helpers--Electricians | Requisition materials, using warehouse requisition or release forms.
+v00545 | Passenger Attendants | Issue and collect passenger boarding passes and transfers, tearing or punching tickets as necessary to prevent reuse.
+v00608 | Purchasing Managers | Analyze market and delivery systems to assess present and future material availability.
+v00639 | Librarians and Media Collections Specialists | Set up, adjust, and operate audio-visual equipment, such as cameras, film and slide projectors, and recording equipment, for meetings, events, classes, seminars, and video conferences.
+v00650 | Software Developers | Coordinate installation of software system.
+v00685 | Medical and Clinical Laboratory Technicians | Conduct chemical analyses of body fluids, such as blood or urine, using microscope or automatic analyzer to detect abnormalities or diseases and enter findings into computer.
+v00729 | Environmental Scientists and Specialists, Including Health | Provide advice on proper standards and regulations or the development of policies, strategies, or codes of practice for environmental management.
+v00796 | Producers and Directors | Write and submit proposals to bid on contracts for projects.
+v00799 | Solar Photovoltaic Installers | Select mechanical designs, installation equipment, or installation plans that conform to environmental, architectural, structural, site, and code requirements.
+v00843 | Administrative Law Judges, Adjudicators, and Hearing Officers | Issue subpoenas and administer oaths in preparation for formal hearings.
+v00870 | Clinical Data Managers | Track the flow of work forms, including in-house data flow or electronic forms transfer.
+v00924 | Quality Control Systems Managers | Produce reports regarding nonconformance of products or processes, daily production quality, root cause analyses, or quality trends.
+v00935 | Instructional Coordinators | Advise teaching and administrative staff in curriculum development, use of materials and equipment, and implementation of state and federal programs and procedures.
+v00947 | Refractory Materials Repairers, Except Brickmasons | Measure furnace walls to determine dimensions and cut required number of sheets from plastic block, using saws.
+v00978 | Flight Attendants | Sell alcoholic beverages to passengers.
+v00986 | Physicians, Pathologists | Analyze and interpret results from tests, such as microbial or parasite tests, urine analyses, hormonal assays, fine needle aspirations (FNAs), and polymerase chain reactions (PCRs).
+v00998 | Farmworkers and Laborers, Crop, Nursery, and Greenhouse | Sell and deliver plants and flowers to customers.
+v01036 | Information Security Engineers | Recommend information security enhancements to management.
+v01074 | Carpenters | Select and order lumber or other required materials.
+v01122 | Water Resource Specialists | Compile water resource data, using geographic information systems (GIS) or global position systems (GPS) software.
+v01154 | Inspectors, Testers, Sorters, Samplers, and Weighers | Inspect or test raw materials, parts, or products to determine compliance with environmental standards.
+v01236 | Audio and Video Technicians | Analyze and maintain data logs for audio-visual activities.
+v01244 | Biostatisticians | Teach graduate or continuing education courses or seminars in biostatistics.
+v01250 | Blockchain Engineers | Design and develop blockchain technologies for industries such as finance and music.
+v01255 | First-Line Supervisors of Correctional Officers | Supervise and direct the work of correctional officers to ensure the safe custody, discipline, and welfare of inmates.
+v01288 | Nanosystems Engineers | Supervise technologists or technicians engaged in nanotechnology research or production.
+v01307 | Foreign Language and Literature Teachers, Postsecondary | Write grant proposals to procure external research funding.
+v01337 | Budget Analysts | Provide advice and technical assistance with cost analysis, fiscal allocation, and budget preparation.
+v01338 | Judicial Law Clerks | Participate in conferences or discussions between trial attorneys and judges.
+v01372 | Broadcast Announcers and Radio Disc Jockeys | Comment on music and other matters, such as weather or traffic conditions.
+v01396 | Ushers, Lobby Attendants, and Ticket Takers | Sell or collect admission tickets, passes, or facility memberships from patrons at entertainment events.
+v01481 | Education Teachers, Postsecondary | Supervise students' fieldwork, internship, and research work.
+v01507 | Parking Attendants | Take numbered tags from customers, locate vehicles, and deliver vehicles, or provide customers with instructions for locating vehicles.
+v01535 | Treasurers and Controllers | Perform tax planning work.
+v01561 | Property, Real Estate, and Community Association Managers | Negotiate the sale, lease, or development of property and complete or review appropriate documents and forms.
+v01652 | Bailiffs | Maintain order in courtroom during trial and guard jury from outside contact.

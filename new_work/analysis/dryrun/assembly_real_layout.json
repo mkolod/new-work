@@ -1,0 +1,861 @@
+{
+ "label": "REAL-LAYOUT DRY RUN of the run_all inputs after H1-H4 (S1-S7, robustness 6-12, placebo treatments, section 11): shapes and keys only, no outcome estimate",
+ "run_utc": "2026-11-09T22:26:20Z",
+ "guard": {
+  "tag_exists": false,
+  "run_all": "refused: the real analysis runs only after the prereg-p2-v1 tag exists",
+  "emerging_text": "refused: title and task text are read only after the prereg-p2-v1 tag exists",
+  "s3_titles": "refused: title and task text are read only after the prereg-p2-v1 tag exists",
+  "text_loader": "refused: title and task text are read only after the prereg-p2-v1 tag exists",
+  "calibration_maps": "refused: the calibration maps are computed only after the prereg-p2-v1 tag exists (preregistration 4.4)",
+  "p2_run": "refused: not frozen: create the prereg-p2-v1 tag first (preregistration section 0.1)",
+  "raw_files_matching_provenance": 150
+ },
+ "secondary": {
+  "h1_units": 511,
+  "measures_coverage": {
+   "aioe": 511,
+   "elotask_pre2022_human_beta": 511,
+   "eloundou_gpt4_beta": 511,
+   "sml": 511,
+   "webb_ai": 511,
+   "webb_robot": 511,
+   "webb_software": 511,
+   "ad_rti": 487
+  },
+  "oews2021_units_with_wage": 507,
+  "oews2025_codes": 830,
+  "oews2025_codes_matched_to_pums": 827,
+  "oews2025_codes_unmatched": [
+   "13-1020",
+   "21-1018",
+   "31-1120"
+  ],
+  "emerging_tasks_by_release": {
+   "20.1": {
+    "rows": 462,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "20.2": {
+    "rows": 462,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "20.3": {
+    "rows": 462,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "21.0": {
+    "rows": 438,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "21.1": {
+    "rows": 438,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "21.2": {
+    "rows": 438,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "21.3": {
+    "rows": 438,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "22.0": {
+    "rows": 406,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "22.1": {
+    "rows": 406,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "22.2": {
+    "rows": 406,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "22.3": {
+    "rows": 406,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "23.0": {
+    "rows": 388,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "23.1": {
+    "rows": 388,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "23.2": {
+    "rows": 388,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "23.3": {
+    "rows": 388,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "24.0": {
+    "rows": 352,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "24.1": {
+    "rows": 352,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "24.2": {
+    "rows": 352,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "24.3": {
+    "rows": 352,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "25.0": {
+    "rows": 322,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "25.1": {
+    "rows": 258,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "25.2": {
+    "rows": 258,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "25.3": {
+    "rows": 258,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "26.0": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "26.1": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "26.2": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "26.3": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "27.0": {
+    "rows": 236,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "27.1": {
+    "rows": 236,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "27.2": {
+    "rows": 236,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "27.3": {
+    "rows": 236,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "28.0": {
+    "rows": 218,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "28.1": {
+    "rows": 218,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "28.2": {
+    "rows": 218,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "28.3": {
+    "rows": 218,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "29.0": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "29.1": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "29.2": {
+    "rows": 240,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "29.3": {
+    "rows": 295,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "AI/SME",
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "30.0": {
+    "rows": 328,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "AI/SME",
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "30.1": {
+    "rows": 328,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "AI/SME",
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "30.2": {
+    "rows": 328,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "AI/SME",
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "30.3": {
+    "rows": 328,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "AI/SME",
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   },
+   "31.0": {
+    "rows": 338,
+    "categories": [
+     "New",
+     "Revision"
+    ],
+    "domain_sources": [
+     "AI/SME",
+     "Incumbent",
+     "Occupational Expert"
+    ],
+    "unparsed_dates": 0
+   }
+  },
+  "h2_half_occupations": 462,
+  "h2_half_without_title": 0,
+  "eloundou_task_ids": 19265,
+  "eloundou_task_ids_in_31_0": 18735,
+  "pums_titles": 530,
+  "seconds": 3.9
+ },
+ "r10": {
+  "rows_by_naics_own": {
+   "511200/5": 120,
+   "518200/5": 141,
+   "541500/5": 259
+  },
+  "duplicate_keys": 0,
+  "not_released_cells": 25,
+  "member_codes_2019": 788,
+  "member_codes_in_industry_rows": 260,
+  "member_codes_in_national": 788,
+  "units": 776,
+  "seconds": 6.6
+ },
+ "s5": {
+  "rows_all_own": 1885,
+  "own_codes": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "5",
+   "8",
+   "9"
+  ],
+  "duplicate_industry_quarter_own5": 0,
+  "codes": {
+   "5112": {
+    "quarters": 48,
+    "first": "2010Q1",
+    "last": "2021Q4",
+    "undisclosed_quarters": [],
+    "undisclosed_in_windows": [],
+    "nonpositive_or_missing_values": 0
+   },
+   "513210": {
+    "quarters": 17,
+    "first": "2022Q1",
+    "last": "2026Q1",
+    "undisclosed_quarters": [],
+    "undisclosed_in_windows": [],
+    "nonpositive_or_missing_values": 0
+   },
+   "518": {
+    "quarters": 65,
+    "first": "2010Q1",
+    "last": "2026Q1",
+    "undisclosed_quarters": [],
+    "undisclosed_in_windows": [],
+    "nonpositive_or_missing_values": 0
+   },
+   "54": {
+    "quarters": 65,
+    "first": "2010Q1",
+    "last": "2026Q1",
+    "undisclosed_quarters": [],
+    "undisclosed_in_windows": [],
+    "nonpositive_or_missing_values": 0
+   },
+   "5415": {
+    "quarters": 65,
+    "first": "2010Q1",
+    "last": "2026Q1",
+    "undisclosed_quarters": [],
+    "undisclosed_in_windows": [],
+    "nonpositive_or_missing_values": 0
+   }
+  },
+  "cpi_quarters_missing": [],
+  "assembled": {
+   "5415": {
+    "n": 65,
+    "first": "2010Q1",
+    "last": "2026Q1",
+    "columns": [
+     "log_emp",
+     "log_real_wage"
+    ],
+    "nan": 0,
+    "dropped_quarters": [],
+    "fit_quarters": 20,
+    "post_quarters": 13
+   },
+   "54_excl_5415": {
+    "n": 65,
+    "first": "2010Q1",
+    "last": "2026Q1",
+    "columns": [
+     "log_emp",
+     "log_real_wage"
+    ],
+    "nan": 0,
+    "dropped_quarters": [],
+    "fit_quarters": 20,
+    "post_quarters": 13
+   },
+   "software_publishers:pre": {
+    "n": 48,
+    "first": "2010Q1",
+    "last": "2021Q4",
+    "dropped_quarters": []
+   },
+   "software_publishers:post": {
+    "n": 17,
+    "first": "2022Q1",
+    "last": "2026Q1",
+    "dropped_quarters": []
+   },
+   "data_processing_518:pre": {
+    "n": 48,
+    "first": "2010Q1",
+    "last": "2021Q4",
+    "dropped_quarters": []
+   },
+   "data_processing_518:post": {
+    "n": 17,
+    "first": "2022Q1",
+    "last": "2026Q1",
+    "dropped_quarters": []
+   }
+  },
+  "seconds": 103.3
+ },
+ "s7": {
+  "pums_codes_with_E": 524,
+  "h1_units_with_E": 511,
+  "2019": {
+   "employed_rows": 1533286,
+   "columns": 91,
+   "replicate_weight_columns": 80,
+   "nonpositive_main_weight": 0,
+   "negative_replicate_weights": 2041,
+   "occp_codes": 529,
+   "units_not_in_h1_layout": [
+    "0510",
+    "1440",
+    "1710",
+    "3210",
+    "3840",
+    "5040",
+    "5910",
+    "7850",
+    "8256",
+    "8335",
+    "8510",
+    "8940",
+    "9265"
+   ],
+   "units_without_E": [
+    "6115",
+    "9800",
+    "9810",
+    "9825",
+    "9830"
+   ],
+   "persons_in_units_without_E": 6301,
+   "missing": {
+    "AGEP": 0,
+    "SCHL": 0,
+    "SEX": 0,
+    "RAC1P": 0,
+    "HISP": 0,
+    "DIVISION": 0
+   },
+   "persons_software_unweighted": 20369,
+   "persons_top_tercile_unweighted": 558922,
+   "categories": {
+    "age": [
+     "22-29",
+     "30-44",
+     "45-64",
+     "other"
+    ],
+    "education": [
+     "bachelors",
+     "graduate",
+     "hs",
+     "less_than_hs",
+     "some_college"
+    ],
+    "sex": [
+     "female",
+     "male"
+    ],
+    "race": [
+     "asian_nh",
+     "black_nh",
+     "hispanic",
+     "other_nh",
+     "white_nh"
+    ],
+    "division": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ]
+   }
+  },
+  "2024": {
+   "employed_rows": 1608021,
+   "columns": 91,
+   "replicate_weight_columns": 80,
+   "nonpositive_main_weight": 0,
+   "negative_replicate_weights": 1340,
+   "occp_codes": 529,
+   "units_not_in_h1_layout": [
+    "0510",
+    "1440",
+    "1710",
+    "3210",
+    "3840",
+    "5040",
+    "5910",
+    "7850",
+    "8256",
+    "8335",
+    "8510",
+    "8940",
+    "9265"
+   ],
+   "units_without_E": [
+    "6115",
+    "9800",
+    "9810",
+    "9825",
+    "9830"
+   ],
+   "persons_in_units_without_E": 6970,
+   "missing": {
+    "AGEP": 0,
+    "SCHL": 0,
+    "SEX": 0,
+    "RAC1P": 0,
+    "HISP": 0,
+    "DIVISION": 0
+   },
+   "persons_software_unweighted": 25529,
+   "persons_top_tercile_unweighted": 600260,
+   "categories": {
+    "age": [
+     "22-29",
+     "30-44",
+     "45-64",
+     "other"
+    ],
+    "education": [
+     "bachelors",
+     "graduate",
+     "hs",
+     "less_than_hs",
+     "some_college"
+    ],
+    "sex": [
+     "female",
+     "male"
+    ],
+    "race": [
+     "asian_nh",
+     "black_nh",
+     "hispanic",
+     "other_nh",
+     "white_nh"
+    ],
+    "division": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ]
+   }
+  },
+  "seconds": 31.6
+ }
+}
