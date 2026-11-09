@@ -184,6 +184,12 @@ def guard_check() -> dict:
         out["text_loader"] = "RAN (guard failed)"
     except PermissionError as e:
         out["text_loader"] = f"refused: {e}"
+    from ailabor.analysis import p2_calibration as CAL
+    try:
+        CAL.validation_occ_means(A.cfg()["rater"]["primary"])
+        out["calibration_maps"] = "RAN (guard failed)"
+    except PermissionError as e:
+        out["calibration_maps"] = f"refused: {e}"
     from ailabor.analysis import p2_run
     try:
         p2_run.check_frozen()

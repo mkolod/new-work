@@ -229,8 +229,9 @@ rater:
   # Level calibration (preregistration 4.4; author decision 2026-11-09): a sensitivity, raw labels
   # primary. Per SOC major group, OLS across validation occupations of the human occupation-mean
   # beta on the rater's; groups below min_occ validation occupations (or slope <= 0, or no
-  # validation occupation) use the map pooled over all validation occupations. Specification
-  # choices await the author's confirmation (pending.rater_calibration).
+  # validation occupation) use the map pooled over all validation occupations. The ten
+  # specification choices were confirmed by the author 2026-11-09 (docs/decisions.md); code
+  # p2_calibration, run by p2_analysis.calibrated_all in the guarded run only.
   calibration:
     group: soc_major            # first two digits of the O*NET-SOC code
     fit: ols_occ_mean_human_on_rater_unweighted
@@ -308,10 +309,10 @@ rater:
       source: "github.com/openai/gpt-oss README: 'We recommend sampling with temperature=1.0 and top_p=1.0'; openai/gpt-oss-120b card: reasoning levels low/medium/high set in the system prompt; the GGUF's chat template: 'reasoning_effort ... defaults to \"medium\"'. No output-length recommendation on the card. Slots and max_tokens revised 2026-11-07 (author: 16-32 slots, >= 8k per slot)"
 
 # Items the freeze needs from the author (p2_analysis.config_complete refuses while any remain).
-pending:
-  rater_calibration: "validation run done 2026-11-08/09 and logged (docs/decisions.md 2026-11-09). Remaining: the author's confirmation of the level-calibration specification choices of 4.4 (docs/decisions.md 2026-11-09, author decisions; config rater.calibration), then the calibration code and its simulated-data test in tests/estimators, before the tag"
+pending: {}
 # Decided by the author 2026-11-05 (docs/decisions.md): data_scientists_acs (1240, disclosed),
 # drop_names (empty), acss_threshold (50; confirmed specifically 2026-11-05), rater models and
 # validation set (2026-11-05; models revised 2026-11-07), F1-F10 secondary choices (all option a, 2026-11-07), nu_years, sample_design (disclosed as limitations,
 # design unchanged), implementation choices 1-8, the real-layout dry run (run 2026-11-05), H1's
-# p-value of record (studentised permutation) and the strict H4 software unit (2026-11-05).
+# p-value of record (studentised permutation) and the strict H4 software unit (2026-11-05); rater roles, missing rule, determinism reporting and
+# the ten level-calibration choices (2026-11-09).

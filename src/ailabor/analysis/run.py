@@ -44,6 +44,7 @@ FROZEN_PATHS = ["src/ailabor/analysis/p2_analysis.py", "src/ailabor/analysis/p2_
                 "src/ailabor/analysis/p2_sim.py", "src/ailabor/analysis/p2_text.py",
                 "src/ailabor/analysis/p2_rater.py", "src/ailabor/analysis/p2_figures.py",
                 "src/ailabor/analysis/p2_assembly_dry.py", "src/ailabor/analysis/p2_assembly.py",
+                "src/ailabor/analysis/p2_calibration.py",
                 "papers/p2_new_work/analysis/rater/prompts.yaml",
                 "papers/p2_new_work/analysis/figures/make_figures.R",
                 "src/ailabor/ingest/p2.py", "src/ailabor/ingest/p1.py",

@@ -19,6 +19,7 @@ import json
 import numpy as np
 import pandas as pd
 
+from ailabor.analysis import p2_calibration as CAL
 from ailabor.analysis import p2_estimators as est
 from ailabor.analysis import p2_load as P
 from ailabor.analysis import p2_secondary as sec
@@ -692,6 +693,7 @@ def run_all(inputs: dict | None = None) -> dict:
     res["s5"] = analyse_s5(s5_series(P.qcew_long(), P.cpi_quarterly(), c), c)
     res["s7"] = analyse_s7(*s7_inputs(w.E, c, E_all=P.exposure_pums().set_index("occ").E))
     res.update(secondary_all(w, t, res, rng, c))
+    res["calibrated"] = calibrated_all(res, c)
     return res
 
 
@@ -761,6 +763,80 @@ def secondary_all(w: pd.DataFrame, t: dict, res: dict, rng: np.random.Generator,
     out["magnitudes"] = AS.magnitudes(
         w, get("oews25", lambda: P.oews_pums(2025)), oews21.wage, {**res, **out},
         g["software_census"], get("h4_group", lambda: h4_group_levels(oews21)), rng)
+    return out
+
+
+def calibrated_all(res: dict, c: dict, inputs: dict | None = None) -> dict:
+    """Section 4.4, level calibration (preregistered sensitivity; author decisions 2026-11-09):
+    every level-based result recomputed exactly as the raw one with x~ = a_g + b_g x in place of
+    x, each rater with its own map from its own validation labels; uncertainty = variance given
+    the map + bootstrap of the map (p2_calibration). Primary rater: H2's theta (primary and all
+    statements), the mean rated exposure of flagged new statements and of the non-incumbent
+    statements (4.2), robustness 7, robustness 8 with human-labelled comparators (only the rated
+    new tasks calibrated), S3 (titles, task-estimated map, labelled so) and theta's restatement in
+    section 11; check rater: robustness 8 (second model). Ranking-based results (agreement, the
+    author-subsample kappa, S4) are reported once, raw. `inputs` replaces the file reads
+    (simulated-data tests; keys of secondary_all plus val_primary, val_check: occupation means,
+    s3_groups: PUMS code -> SOC major group)."""
+    from ailabor.analysis import p2_assembly as AS
+    cc = c["rater"]["calibration"]
+    d2 = c["margins"]["h2"]
+    i = inputs or {}
+
+    def get(k, f):
+        return i[k] if k in i else f()
+
+    items = get("h2_items", lambda: pd.read_parquet(INTERIM / "h2_items_key.parquet"))
+    prim = get("h2_primary", lambda: _ratings("h2"))
+    check = get("h2_check", lambda: _ratings("h2", "exposure", "check"))
+    human = get("human", P.eloundou_task_labels)
+    s3k = get("s3_items", lambda: pd.read_parquet(INTERIM / "s3_items_key.parquet"))
+    s3p = get("s3_primary", lambda: _ratings("s3"))
+    nk = get("noninc_items", lambda: pd.read_parquet(INTERIM / "noninc_items_key.parquet"))
+    nkp = (get("noninc_primary", lambda: _ratings("noninc")) if len(nk)
+           else pd.DataFrame(columns=["item", "score"]))
+    s3g = get("s3_groups", lambda: CAL.pums_major(P.pums_members()))
+    out: dict = {"label": CAL.LABEL, "maps": {}, "files": {}}
+    maps, boot = {}, {}
+    for role in ("primary", "check"):
+        if f"val_{role}" in i:
+            om = i[f"val_{role}"]
+        else:
+            om, files = CAL.validation_occ_means(c["rater"][role])
+            out["files"][role] = files
+        maps[role] = CAL.fit_map(om, cc["min_occ"])
+        boot[role] = CAL.bootstrap_maps(om, cc["bootstrap_draws"], cc["bootstrap_seed"],
+                                        cc["min_occ"])
+        out["maps"][role] = {"model": c["rater"][role], **CAL.report_map(maps[role]),
+                             "validation_occupations": int(len(om))}
+    g_h2 = pd.Series(CAL.soc_major(items.occ).to_numpy(), index=items["item"].to_numpy())
+    g_nk = pd.Series(CAL.soc_major(nk.occ).to_numpy() if len(nk) else [],
+                     index=nk["item"].to_numpy() if len(nk) else [], dtype=object)
+    g_s3 = pd.Series(s3k.occ.astype(str).map(s3g).to_numpy(), index=s3k["item"].to_numpy())
+
+    def primary_block(m: dict) -> dict:
+        p = CAL.apply_ratings(prim, g_h2, m)
+        h2 = analyse_h2(items, p, c)
+        r = {"h2_primary": h2["primary"], "h2_all_statements": h2["all_statements"],
+             "flagged_new": h2["flagged_new"], "r7_core": AS.r7_core(items, p, d2),
+             "r8_human_comparators": AS.r8_human(items, p, human, d2),
+             "s3": AS.analyse_gap(s3k, CAL.apply_ratings(s3p, g_s3, m), d2,
+                                  "secondary S3 (titles, new vs existing; task-estimated map)")}
+        if len(nk):
+            for k, v in AS.noninc_report(nk, CAL.apply_ratings(nkp, g_nk, m)).items():
+                r[f"noninc:{k}"] = v
+        return r
+
+    def check_block(m: dict) -> dict:
+        return {"r8_second_model": AS.r8_check(items, CAL.apply_ratings(check, g_h2, m), d2)}
+
+    out["primary"] = CAL.calibrated_block(primary_block, maps["primary"], boot["primary"], d2)
+    out["check"] = CAL.calibrated_block(check_block, maps["check"], boot["check"], d2)
+    th = out["primary"]["h2_primary"]
+    out["section11"] = {"shelter_percentile": est.h2_shelter(th["est"]),
+                        "label": "section 11 H2 restatement at the calibrated theta"}
+    out["noninc_statements"] = {k.split(":", 1)[1]: out["primary"].pop(k)
+                                for k in [k for k in out["primary"] if k.startswith("noninc:")]}
     return out
 
 

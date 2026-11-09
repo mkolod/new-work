@@ -1,14 +1,15 @@
 {
  "label": "REAL-LAYOUT DRY RUN of the run_all inputs after H1-H4 (S1-S7, robustness 6-12, placebo treatments, section 11): shapes and keys only, no outcome estimate",
- "run_utc": "2026-11-07T18:30:27Z",
+ "run_utc": "2026-11-09T22:26:20Z",
  "guard": {
   "tag_exists": false,
   "run_all": "refused: the real analysis runs only after the prereg-p2-v1 tag exists",
   "emerging_text": "refused: title and task text are read only after the prereg-p2-v1 tag exists",
   "s3_titles": "refused: title and task text are read only after the prereg-p2-v1 tag exists",
   "text_loader": "refused: title and task text are read only after the prereg-p2-v1 tag exists",
+  "calibration_maps": "refused: the calibration maps are computed only after the prereg-p2-v1 tag exists (preregistration 4.4)",
   "p2_run": "refused: not frozen: create the prereg-p2-v1 tag first (preregistration section 0.1)",
-  "raw_files_matching_provenance": 138
+  "raw_files_matching_provenance": 150
  },
  "secondary": {
   "h1_units": 511,
@@ -694,7 +695,7 @@
     "dropped_quarters": []
    }
   },
-  "seconds": 104.3
+  "seconds": 103.3
  },
  "s7": {
   "pums_codes_with_E": 524,
@@ -855,6 +856,6 @@
     ]
    }
   },
-  "seconds": 31.8
+  "seconds": 31.6
  }
 }

@@ -1,6 +1,6 @@
 # Pre-registration: Paper 2, New Work and Its Exposure
 
-**Status: Approved text, not yet frozen.** Drafted 2026-10-28 by Claude; the author decided all
+**Status: Approved text, ready to freeze.** Drafted 2026-10-28 by Claude; the author decided all
 items Q1–Q15 on 2026-10-28 (appendix A): Q1 against the proposal (H3 and H4 secondary, so the
 confirmatory family is H1 and H2), Q8 with an addition (GPU scheduling), the rest as proposed.
 Text that depends on an item is marked [Q#]. The freeze follows the layout check, the rater
@@ -35,9 +35,9 @@ waits for the GPU.
 (section 0.2), Qwen3.5-122B-A10B is the primary rater and gpt-oss-120b the check, with GPT-6 Astra
 and Fable 5.1 exploratory; the modal label is taken over the wordings that gave a usable label; raw
 labels are primary, with a preregistered level calibration by SOC major group as a sensitivity;
-the determinism rerun is reported as is and future reruns save their labels (4.4). The
-calibration's specification choices await the author's confirmation (docs/decisions.md
-2026-11-09).
+the determinism rerun is reported as is and future reruns save their labels (4.4). The author
+confirmed the calibration's ten specification choices on 2026-11-09 (docs/decisions.md); its code
+and simulated-data test are written, and no item is pending.
 Numbers that the layout check or the dry run must supply are marked [layout] or [dry run]. Nothing
 in this document was chosen after looking at outcomes; section 0.2 lists everything that has been
 seen.
@@ -1017,7 +1017,7 @@ fixed now.
    from the saved item-level labels) and the validation of 4.4 on the held-out occupations. The
    missing-label rule is tested on simulated wordings with known missingness
    (tests/estimators/test_p2_secondary.py), and the level calibration of 4.4 on simulated
-   validation and H2 data with a known map before the tag.
+   validation and H2 data with a known map before the tag (tests/estimators/test_p2_calibration.py).
 8. **Shape check.** The full pipeline once on synthetic values with the real files' shapes, codes
    and missingness.
 
@@ -1243,5 +1243,5 @@ in dryrun/DESIGN.md section 10; re-check results 2026-11-02 in dryrun/RECHECK.md
 |---|---|---|---|
 | D-2.10 | Rater roles | Qwen3.5-122B-A10B (non-thinking, grammar-constrained, settings as pinned) primary; gpt-oss-120b the check, reported beside it; GPT-6 Astra and Fable 5.1 on the 300-item subset exploratory | 4.4, 3.1 |
 | D-2.11 | Missing labels | Mode over the wordings with a usable label (exactly one distinct E0–E3 label); no mode among them: the first usable wording's label; missing only if no wording gives a usable label. Replaces "any missing wording makes the item missing" | 4.4; `p2_secondary.modal_label` |
-| D-2.12 | Level calibration | Raw labels primary; a preregistered sensitivity maps rater scores to the human scale by SOC major group with the validation set; ranking-based results unaffected; level-based results reported both ways. Specification in 4.4; its choices await the author's confirmation | 4.4, 6.2, 13 |
+| D-2.12 | Level calibration | Raw labels primary; a preregistered sensitivity maps rater scores to the human scale by SOC major group with the validation set; ranking-based results unaffected; level-based results reported both ways. Specification in 4.4; its choices confirmed by the author 2026-11-09 | 4.4, 6.2, 13 |
 | D-2.13 | Determinism | Reported as is: the 200-item rerun differed for both models, size not quantified (labels not saved); the spread across the three wordings is the measured label noise; future reruns save their item-level labels | 4.4, 13; `p2_rater.determinism_record` |
