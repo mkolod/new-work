@@ -456,6 +456,16 @@ sources:
     version: file current on the pull date (not vintaged by the Board; each pull archived by sha256)
     licence: public domain ("Unless otherwise indicated, information on Board's website is in the public domain", federalreserve.gov/disclaimer.htm); cite the Board and Favara et al. (2016)
     redistribute: attribution
+  fed_ebp_wayback:
+    paper: p12
+    component: EXPLORATORY check of the EBP look-ahead (post-freeze, author decision 2026-10-30)
+    description: Internet Archive Wayback Machine captures of the Board's ebp_csv.csv (current address and the 2016 address under econresdata/), status 200, de-duplicated by payload digest, downloaded unmodified (id_ replay) and SHA-1 checked; plus the two CDX listings
+    urls:
+      cdx: https://web.archive.org/cdx/search/cdx
+      replay: https://web.archive.org/web/<timestamp>id_/<original>
+    version: 35 captures 2017-01-01 to 2026-08-15, pulled 2026-10-30 (ailabor.ingest.p12_wayback)
+    licence: Board content public domain (as fed_ebp); Internet Archive terms of use for access
+    redistribute: attribution
   french_p12:
     paper: p12
     component: AI portfolio (Chips + Hardw + Softw), tau_B and the crash hazard B1, the run-up R_AI (sections 3.3, 4.4, 4.7)
@@ -545,6 +555,380 @@ sources:
     redistribute: ask
     caveat: analysis only; derived from WRDS TRACE and FISD; ytm winsorised within date at 0.5/99.5%; bonds within one year of maturity dropped; data may change while the paper is under revision
 
+  # ---- Paper 3b (preregistration/p3b_job_loss.md section 3.1), pulled at the layout check 2026-11-05
+  ipums_cps_monthly:
+    paper: p3b
+    component: H1/H2 denominators; S1-S3 flows; L1-L3 outcomes
+    description: IPUMS CPS basic monthly 2015-01 to 2026-09 (140 months; October 2025 not collected), one API extract
+    spec: config/samples.yaml (p3b_cps_monthly_extract)
+    version: extract number in data/raw/ipums_cps_monthly/<date>/extract.json; DDI codebook alongside
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+
+  ipums_cps_dws_early:
+    paper: p3b
+    component: event study 2009-2014 and placebo date 2012 only (Q7)
+    description: IPUMS CPS January basic monthly + Displaced Worker Supplement, waves 2010, 2012, 2014, 2016 (one API extract)
+    spec: config/samples.yaml (p3b_dws_early_extract)
+    version: extract number in data/raw/ipums_cps_dws_early/<date>/extract.json; DDI codebook alongside
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: never the primary sample; microdata stay local
+
+  aei_claude:
+    paper: p3b
+    component: L1 (AEI Claude.ai usage share and automation share by O*NET task, six releases)
+    description: Anthropic Economic Index Claude.ai (consumer) files of the six releases 2025-02-10 to 2026-06-26, with each release's task statements and documentation
+    repo: huggingface.co/datasets/Anthropic/EconomicIndex
+    revision: 4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6
+    urls:
+      r20250210_README.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_02_10/README.md
+      r20250210_onet_task_mappings.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_02_10/onet_task_mappings.csv
+      r20250210_automation_vs_augmentation.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_02_10/automation_vs_augmentation.csv
+      r20250210_onet_task_statements.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_02_10/onet_task_statements.csv
+      r20250210_SOC_Structure.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_02_10/SOC_Structure.csv
+      r20250327_README.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_03_27/README.md
+      r20250327_task_pct_v2.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_03_27/task_pct_v2.csv
+      r20250327_automation_vs_augmentation_by_task.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_03_27/automation_vs_augmentation_by_task.csv
+      r20250327_onet_task_statements.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_03_27/onet_task_statements.csv
+      r20250915_data_documentation.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_09_15/data_documentation.md
+      r20250915_aei_raw_claude_ai_2025-08-04_to_2025-08-11.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_09_15/data/intermediate/aei_raw_claude_ai_2025-08-04_to_2025-08-11.csv
+      r20250915_onet_task_statements.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2025_09_15/data/intermediate/onet_task_statements.csv
+      r20260115_data_documentation.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_01_15/data_documentation.md
+      r20260115_aei_raw_claude_ai_2025-11-13_to_2025-11-20.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_01_15/data/intermediate/aei_raw_claude_ai_2025-11-13_to_2025-11-20.csv
+      r20260324_data_documentation.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_03_24/data_documentation.md
+      r20260324_aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_03_24/data/aei_raw_claude_ai_2026-02-05_to_2026-02-12.csv
+      r20260626_data_documentation.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_06_26/data_documentation.md
+      r20260626_aei_claude_ai_2026-06-26.csv: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/release_2026_06_26/data/aei_claude_ai_2026-06-26.csv
+      README.md: https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/4e5f69fab13a9c3f7d0dcc31a6f893a9818738f6/README.md
+    licence: README CC BY (data), MIT (code); Hugging Face metadata lists MIT only (docs/permissions.md)
+    redistribute: attribution
+    caveat: Claude.ai consumer traffic only, one sampled period per release; mapping of conversations to O*NET tasks by Anthropic's classifier
+
+  btos_ai:
+    paper: p3b
+    component: L2 (sector share of firms using AI; November 2025 wording change)
+    description: Census Business Trends and Outlook Survey, national and sector estimates, current (National.xlsx, Sector.xlsx) and earlier-wording (_v1) files
+    urls:
+      National.xlsx: https://www.census.gov/hfp/btos/downloads/National.xlsx
+      National_v1.xlsx: https://www.census.gov/hfp/btos/downloads/National_v1.xlsx
+      Sector.xlsx: https://www.census.gov/hfp/btos/downloads/Sector.xlsx
+      Sector_v1.xlsx: https://www.census.gov/hfp/btos/downloads/Sector_v1.xlsx
+      AI_Core_Questions.xlsx: https://www.census.gov/hfp/btos/downloads/AI%20Core%20Questions.xlsx
+      AI_Question_Wording_Updates.pdf: https://www.census.gov/hfp/btos/downloads/AI%20Question%20Wording%20Updates.pdf
+    version: files served on the pull date (pinned by sha256 in data/provenance.jsonl)
+    licence: US Census Bureau, public domain
+    redistribute: "yes"
+
+  dingel_neiman:
+    paper: p3b
+    component: teleworkability row beside each primary estimate (Q16)
+    description: Dingel and Neiman (2020) teleworkable share by O*NET-SOC occupation
+    urls:
+      occupations_workathome.csv: https://raw.githubusercontent.com/jdingel/DingelNeiman-workathome/3ebab4f646ed45b01162ecd7794f00a518932c53/occ_onet_scores/output/occupations_workathome.csv
+      LICENSE: https://raw.githubusercontent.com/jdingel/DingelNeiman-workathome/3ebab4f646ed45b01162ecd7794f00a518932c53/LICENSE
+    version: commit 3ebab4f646ed45b01162ecd7794f00a518932c53 (2025-10-15)
+    licence: GPL-3.0 (repository)
+    redistribute: attribution
+
+  fred_dgs2:
+    paper: p3b
+    component: robustness 6 (sector rate sensitivity, 2015-2019 only)
+    description: 2-year Treasury constant-maturity yield, daily (FRED DGS2)
+    urls:
+      DGS2.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2
+    version: FRED download on the pull date (pinned by hash)
+    licence: Board of Governors H.15, public domain; FRED terms ask to cite the source
+    redistribute: "yes"
+
+  ipums_cps_earn2019:
+    paper: p3b
+    component: section 11 magnitudes (2019 mean annual earnings by occupation)
+    description: IPUMS CPS 2019 basic monthly, outgoing-rotation weekly earnings (one API extract)
+    spec: config/samples.yaml (p3b_cps_earn2019_extract)
+    version: extract number in data/raw/ipums_cps_earn2019/<date>/extract.json; DDI codebook alongside
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local
+
+  onet_db_p3b:
+    paper: p3b
+    component: L1 task -> occupation map for the 2026-06-26 AEI release (newer O*NET task IDs)
+    description: O*NET database text releases 30.0 and 31.0 (Task Statements by Task ID and O*NET-SOC code)
+    urls:
+      db_30_0_text.zip: https://www.onetcenter.org/dl_files/database/db_30_0_text.zip
+      db_31_0_text.zip: https://www.onetcenter.org/dl_files/database/db_31_0_text.zip
+    version: releases 30.0 and 31.0 (pinned by sha256)
+    licence: CC BY 4.0 (https://www.onetcenter.org/license_db.html)
+    redistribute: attribution
+  # --- Paper 8 (preregistration/p8_frontier.md, section 3.1; pulled at the layout step,
+  # author go-ahead 2026-11-02). epoch_benchmarks (above) is re-pulled into a new dated dir.
+  epoch_ai_models:
+    paper: p8
+    component: release dates and accessibility cross-check [Q2]; standalone ECI scores
+    description: Epoch AI "AI models" database (all, notable, frontier models; zip of CSVs) and the standalone eci_scores.csv
+    urls:
+      ai_models.zip: https://epoch.ai/data/ai_models.zip
+      eci_scores.csv: https://epoch.ai/data/eci_scores.csv
+    landing: https://epoch.ai/data/ai-models
+    version: regenerated daily, dated by pull; pinned by sha256
+    licence: CC BY 4.0
+    redistribute: attribution
+  lmarena_leaderboard:
+    paper: p8
+    component: section 9 robustness lag on the text-arena rating
+    description: LMArena leaderboard history, Hugging Face dataset lmarena-ai/leaderboard-dataset, text arena (full history) and dataset card
+    urls:
+      text_full.parquet: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/resolve/38eef63f8920f9e8a77d903928321ecd74ab8126/text/full-00000-of-00001.parquet
+      README.md: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/resolve/38eef63f8920f9e8a77d903928321ecd74ab8126/README.md
+    landing: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset
+    version: dataset revision 38eef63 (not gated)
+    licence: CC BY 4.0 (dataset card)
+    redistribute: attribution
+  fda_drugsatfda:
+    paper: p8
+    component: H2a (original NDA chemical type 1 and original BLA approvals, CDER)
+    description: FDA Drugs@FDA data files (zip of tab-delimited tables)
+    urls:
+      drugsatfda.zip: https://www.fda.gov/media/89850/download
+    landing: https://www.fda.gov/drugs/drug-approvals-and-databases/drugsfda-data-files
+    version: updated weekly; pinned by sha256
+    licence: US government work, public domain
+    redistribute: "yes"
+  fda_cder_nme:
+    paper: p8
+    component: H2a check (CDER's own annual NME and new BLA counts)
+    description: FDA "Compilation of CDER NME and New Biologic Approvals 1985-2025" (CSV) and its data dictionary; CDER's own compilation of its annual Novel Drug Approvals lists
+    urls:
+      cder_nme_bla_1985_2025.csv: https://www.fda.gov/media/177921/download?attachment   # FDA titles it .csv; the content is an xlsx workbook (read by content)
+      cder_nme_bla_data_dictionary.pdf: https://www.fda.gov/media/177920/download?attachment
+    landing: https://www.fda.gov/drugs/drug-approvals-and-databases/compilation-cder-new-molecular-entity-nme-drug-and-new-biologic-approvals
+    version: file current on the pull date; pinned by sha256
+    licence: US government work, public domain
+    redistribute: "yes"
+  ctgov_p8:
+    paper: p8
+    component: S3 (industry Phase 1 starts; Phase 2 and 3 durations by start cohort)
+    description: ClinicalTrials.gov API v2, interventional Phase 1-3 studies with start date from 2005-01-01, all sponsors; fields NCT id, phases, start/primary completion/completion dates with their types, overall status, lead sponsor class, study type; one JSON file per page of 1,000
+    api: https://clinicaltrials.gov/api/v2/studies
+    filter: "AREA[StudyType]INTERVENTIONAL AND (AREA[Phase]PHASE1 OR AREA[Phase]PHASE2 OR AREA[Phase]PHASE3) AND AREA[StartDate]RANGE[2005-01-01,MAX]"
+    fields: NCTId,Phase,StartDate,StartDateType,PrimaryCompletionDate,PrimaryCompletionDateType,CompletionDate,CompletionDateType,OverallStatus,LeadSponsorClass,StudyType
+    landing: https://clinicaltrials.gov/data-api/api
+    version: registry state on the pull date; pinned by sha256 per page
+    licence: NLM terms (public; attribution; terms page is script-rendered and was not confirmed at the pull, docs/permissions.md)
+    redistribute: ask
+  eia_860m:
+    paper: p8
+    component: H2b (nameplate MW by month of commercial operation)
+    description: EIA-860M Preliminary Monthly Electric Generator Inventory, September 2026 data (released 2026-10-23)
+    urls:
+      september_generator2026.xlsx: https://www.eia.gov/electricity/data/eia860m/xls/september_generator2026.xlsx
+    landing: https://www.eia.gov/electricity/data/eia860m/
+    version: September 2026 release; pinned by sha256
+    licence: US government work, public domain
+    redistribute: "yes"
+  fred_g17_p8:
+    paper: p8
+    component: H2c (G.17 capacity, NAICS 3344) and its robustness (NAICS 334)
+    description: Federal Reserve G.17 industrial capacity indexes via FRED (fredgraph CSV, no key), CAPG3344S and CAPG334S, monthly SA
+    urls:
+      CAPG3344S.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=CAPG3344S
+      CAPG334S.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=CAPG334S
+    landing: https://fred.stlouisfed.org/series/CAPG3344S
+    version: current vintage on the pull date; pinned by sha256
+    licence: Board data public domain; cite FRED
+    redistribute: attribution
+  census_c30:
+    paper: p8
+    component: S5 (manufacturing construction, computer/electronic/electrical)
+    description: Census Value of Construction Put in Place (C30), private, seasonally adjusted annual rate, monthly time series (privsatime.xlsx)
+    urls:
+      privsatime.xlsx: https://www.census.gov/construction/c30/xlsx/privsatime.xlsx
+    landing: https://www.census.gov/construction/c30/data/index.html
+    version: current release on the pull date; pinned by sha256
+    licence: US government work, public domain
+    redistribute: "yes"
+  # Paper 8 manual downloads (appendix D, D-M): bls.gov and emp.lbl.gov refuse scripted requests,
+  # so the author downloaded both files by browser on 2026-11-04 into data/raw/manual/. Pinned by
+  # sha256 here and in data/provenance.jsonl; loaders refuse a file whose hash differs.
+  oews_2023_national:
+    paper: p8
+    component: H1c robustness, OEWS task weights (section 9; author decision A4)
+    description: BLS OEWS May 2023 national estimates, all occupations (one member, oesm23nat/national_M2023_dl.xlsx; 1,403 rows x 32 columns)
+    manual: downloaded by the author by browser on 2026-11-04 (bls.gov returns 403 to scripted requests; the program sends no contact e-mail)
+    landing: https://www.bls.gov/oes/2023/may/oes_nat.htm
+    url: https://www.bls.gov/oes/special-requests/oesm23nat.zip
+    file: data/raw/manual/oesm23nat.zip
+    sha256: 8ce5e8277c3ba68a19f468fec9b4da21170593d5ad9693a813f1afc04c80efa2
+    version: May 2023 estimates (member dated 2024-03-14); SOC 2018
+    licence: US government work, public domain
+    redistribute: "yes"
+  eia_capital_cost_2024:
+    paper: p8
+    component: section 11 H2b unit value (after the freeze, by the section 11 rule)
+    description: EIA (2024), Capital Cost and Performance Characteristics for Utility-Scale Electric Power Generating Technologies (Sargent & Lundy for EIA; the AEO2025 cost study)
+    urls:
+      capital_cost_AEO2025.pdf: https://www.eia.gov/analysis/studies/powerplants/capitalcost/pdf/capital_cost_AEO2025.pdf
+    landing: https://www.eia.gov/analysis/studies/powerplants/capitalcost/
+    version: AEO2025 study (2024); pinned by sha256
+    licence: US government work, public domain
+    redistribute: attribution
+  nrel_atb_electricity:
+    paper: p8
+    component: section 11 H2b band (after the freeze, by the section 11 rule)
+    description: NREL Annual Technology Baseline, electricity, 2023 edition (the latest edition on the OEDI data lake on 2026-11-05; atb.nrel.gov did not resolve), ATBe.parquet
+    urls:
+      ATBe_2023.parquet: https://oedi-data-lake.s3.amazonaws.com/ATB/electricity/parquet/2023/ATBe.parquet
+    landing: https://data.openei.org/submissions/5865
+    version: ATB 2023; pinned by sha256
+    licence: CC BY 4.0
+    redistribute: attribution
+  sia_bcg_2024:
+    paper: p8
+    component: section 11 H2c range end (after the freeze, by the section 11 rule)
+    description: SIA and BCG (2024), Emerging Resilience in the Semiconductor Supply Chain (May 2024), full report
+    urls:
+      Report_Emerging-Resilience-in-the-Semiconductor-Supply-Chain.pdf: https://www.semiconductors.org/wp-content/uploads/2024/05/Report_Emerging-Resilience-in-the-Semiconductor-Supply-Chain.pdf
+    landing: https://www.semiconductors.org/emerging-resilience-in-the-semiconductor-supply-chain/
+    version: May 2024; pinned by sha256
+    licence: SIA copyright; free to read; cite only ("[secondary]")
+    redistribute: "no"
+  chips_awards_nist:
+    paper: p8
+    component: section 11 H2c range end (CHIPS award announcements; after the freeze, by the section 11 rule)
+    description: NIST CHIPS Program Office awards page (the Department of Commerce's list of CHIPS incentive awards, announced investment per award)
+    urls:
+      chips-program-office-awards.html: https://www.nist.gov/chips/chips-program-office-awards
+    landing: https://www.nist.gov/chips/chips-program-office-awards
+    version: page as served on the pull date; pinned by sha256
+    licence: US government work, public domain
+    redistribute: attribution
+  lbnl_queued_up:
+    paper: p8
+    component: S4 (queue entries, GW a year; request-to-operation durations by operation year)
+    description: LBNL "Queued Up" Interconnection Queue Dataset & Summarized Data Files, data through 2025 (Rand, Cheyette, Gorman, Wiser, Seel, Kahrl, LBNL, with Talley and Zhang, Interconnection.fyi; May 2026); project-level sheet "03. Complete Queue Data", codebook "04. Data Codebook"
+    manual: downloaded by the author by browser on 2026-11-04 (emp.lbl.gov returns 403 to scripted requests)
+    landing: https://emp.lbl.gov/queues
+    file: data/raw/manual/LBNL_Ix_Queue_Data_File_thru2025.xlsx
+    sha256: 794582d3281c6a305e9615fcfec3fae9dc85be2165216d33760b677e976a08b6
+    version: through-2025 edition (May 2026); newer than the 2025 edition named in preregistration section 3.1 (same series, one more year)
+    licence: DOE-contract copyright notice (US Government retains a licence for government purposes) and no-warranty disclaimer, read from the file's Introduction sheet; no open licence for third-party reuse
+    redistribute: "no"
+    caveat: publish only aggregate counts, GW and durations by year and technology, with citation; never the project-level file (docs/permissions.md)
+
+  p4_qwi:
+    paper: p4
+    component: H1, S1 (industries), robustness 1-3, 9, 16-18 (QWI state x NAICS 4-digit x quarter)
+    description: LEHD Quarterly Workforce Indicators, release R2026Q3, state files sa_f_gs_n4_op_u (sex x age, all firms, state geography, NAICS 4-digit, all ownership) for the 50 states and DC, each state's version_qwi.txt and md5sum, and the national file qwi_us_sa_f_gn_ns_op_u (sector consistency check)
+    base: https://lehd.ces.census.gov/data/qwi/R2026Q3
+    version: R2026Q3 (schema V4.14.0); R2026Q4 had 20 of 51 states at the pull (2026-11-05)
+    licence: US government work; cite the Census Bureau, the LEHD program and the release ID; do not alter the precision of published values
+    redistribute: "yes (unaltered)"
+
+  p4_qwi_firm:
+    paper: p4
+    component: S4 heterogeneity by firm age and firm size
+    description: LEHD QWI R2026Q3 state files sa_fa_gs_n4_op_u (firm age) and sa_fs_gs_n4_op_u (firm size), 50 states and DC
+    base: https://lehd.ces.census.gov/data/qwi/R2026Q3
+    version: R2026Q3 (schema V4.14.0)
+    licence: as p4_qwi
+    redistribute: "yes (unaltered)"
+
+  p4_j2j:
+    paper: p4
+    component: S2 job-to-job ladder
+    description: LEHD Job-to-Job Flows R2026Q3, state files j2j_<st>_sa_f_gs_ns_oslp_u (sex x age, all firms, state, NAICS sector, private ownership; the only ownership J2J publishes by sector) and version_j2j.txt
+    base: https://lehd.ces.census.gov/data/j2j/R2026Q3
+    version: R2026Q3 (data to 2025Q3)
+    licence: as p4_qwi
+    redistribute: "yes (unaltered)"
+
+  p4_lehd_schema:
+    paper: p4
+    component: layout check (age-group, flag, industry, firm age and size, ownership labels)
+    description: LEHD public-use schema V4.14.0 label and variable files
+    base: https://lehd.ces.census.gov/data/schema/V4.14.0
+    version: V4.14.0
+    licence: US government work
+    redistribute: "yes"
+
+  p4_acs_pums:
+    paper: p4
+    component: H2, H3, S1, S5, M1, section 11, placebo date, robustness 11
+    description: Census ACS 1-year PUMS US person files (csv_pus.zip) 2010-2019, 2021-2024 (2021 and 2022 for robustness 7 only) and each year's data dictionary (PDF for 2010-2012, text 2013-2016, CSV from 2017); 2025 1-year PUMS not released at the pull (2026-11-05, HTTP 404)
+    base: https://www2.census.gov/programs-surveys/acs/data/pums/<year>/1-Year/csv_pus.zip
+    version: as published on the pull date (pinned by hash)
+    licence: public domain; cite the Census Bureau
+    redistribute: "yes"
+
+  p4_oews_2019_ind:
+    paper: p4
+    component: industry exposure (staffing shares, section 3.2, Q6)
+    description: BLS OEWS May 2019 national industry-specific estimates, NAICS 4-digit (oesm19in4.zip)
+    urls:
+      oesm19in4.zip: https://web.archive.org/web/2021id_/https://www.bls.gov/oes/special-requests/oesm19in4.zip
+    version: May 2019 (NAICS 2017, hybrid SOC); Internet Archive copy
+    licence: US government work (public domain)
+    redistribute: "yes"
+    caveat: third-party (Internet Archive) copy because bls.gov refuses scripted downloads (HTTP 403); verify once against https://www.bls.gov/oes/special-requests/oesm19in4.zip by browser (sha256 in data/provenance.jsonl)
+
+  p4_fred:
+    paper: p4
+    component: section 6.5 rate sensitivity (the effective federal funds rate beside DGS2)
+    description: FRED FEDFUNDS, effective federal funds rate, monthly
+    urls:
+      FEDFUNDS.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS
+    version: FRED download on the pull date (pinned by hash)
+    licence: Board of Governors H.15, public domain; FRED terms ask to cite the source
+    redistribute: "yes"
+
+  p4_naics:
+    paper: p4
+    component: NAICS 2017-2022 bridge (section 3.2; Paper 2 Q12) between OEWS May 2019 staffing (NAICS 2017) and the QWI industry codes
+    description: Census NAICS concordances 2017 to 2022 and 2022 to 2017 (6-digit)
+    urls:
+      2017_to_2022_NAICS.xlsx: https://www.census.gov/naics/concordances/2017_to_2022_NAICS.xlsx
+      2022_to_2017_NAICS.xlsx: https://www.census.gov/naics/concordances/2022_to_2017_NAICS.xlsx
+    version: as published on the pull date (pinned by hash)
+    licence: US government work (public domain)
+    redistribute: "yes"
+
+  # Paper 12 v9 (2026-10-31): inputs of the preregistered exploratory nowcast comparison (P12-AD3;
+  # papers/p12_timing/analysis/v9_exploratory_plan.md, part F), pulled after the plan was committed.
+  michez_rule:
+    paper: p12
+    component: Michaillat-Saez minimum indicator, exploratory atom alternative (v9 plan F1)
+    description: Michaillat and Saez (2025, OBES) code-and-data repository, raw Barnichon (2010) composite help-wanted vacancy rate 1951-2020, their computed figure data (minimum indicator) and the repository README and LICENSE
+    urls:
+      CompositeHWI.csv: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/raw/CompositeHWI.xlsx%20-%20Sheet1.csv
+      figure3.csv: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/results/figure3.csv
+      figure2.csv: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/results/figure2.csv
+      README.md: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/README.md
+      LICENSE.md: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/LICENSE.md
+    landing: https://github.com/pmichaillat/michez-rule
+    version: main branch on the pull date; pinned by sha256
+    licence: MIT (repository); the Barnichon (2010) series is redistributed by the repository, with no separate terms stated there
+    redistribute: attribution
+  fred_p12_ms:
+    paper: p12
+    component: Michaillat-Saez minimum indicator, BLS inputs (v9 plan F1)
+    description: unemployment level (UNEMPLOY), civilian labor force (CLF16OV) and JOLTS job openings (JTSJOL), via FRED/ALFRED as published on the tag date
+    fred_ids: [UNEMPLOY, CLF16OV, JTSJOL]
+    realtime: "2026-10-29"
+    version: ALFRED vintage 2026-10-29 (realtime_start = realtime_end); one JSON per series
+    licence: BLS data, US government work; FRED terms (cite the source; FRED API notice)
+    redistribute: attribution
+  alfred_p12_coincident:
+    paper: p12
+    component: Kuntze-style coincident nowcast, exploratory atom alternative (v9 plan F2)
+    description: industrial production index (INDPRO, Federal Reserve Board) and all-employee nonfarm payrolls (PAYEMS, BLS), every ALFRED vintage up to the tag date, as real-time periods (output_type 1, paged), and the vintage dates
+    fred_ids: [INDPRO, PAYEMS]
+    realtime_start: "1776-07-04"
+    realtime_end: "2026-10-29"
+    version: all vintages with realtime_start <= 2026-10-29; JSON pages <id>_p<k>.json and <id>_vintagedates.json
+    licence: Federal Reserve Board and BLS data, US government works; FRED terms as above
+    redistribute: attribution
   # Paper 2 (preregistration/p2_new_work.md, section 3.1): pulled once for the layout check
   # (section 0.1 step 2), 2026-11-05. OEWS files are bls.gov downloads that refuse scripts
   # (HTTP 403) and are listed under p2_oews_manual for the author to save by browser.
