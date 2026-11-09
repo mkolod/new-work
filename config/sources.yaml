@@ -456,6 +456,16 @@ sources:
     version: file current on the pull date (not vintaged by the Board; each pull archived by sha256)
     licence: public domain ("Unless otherwise indicated, information on Board's website is in the public domain", federalreserve.gov/disclaimer.htm); cite the Board and Favara et al. (2016)
     redistribute: attribution
+  fed_ebp_wayback:
+    paper: p12
+    component: EXPLORATORY check of the EBP look-ahead (post-freeze, author decision 2026-10-30)
+    description: Internet Archive Wayback Machine captures of the Board's ebp_csv.csv (current address and the 2016 address under econresdata/), status 200, de-duplicated by payload digest, downloaded unmodified (id_ replay) and SHA-1 checked; plus the two CDX listings
+    urls:
+      cdx: https://web.archive.org/cdx/search/cdx
+      replay: https://web.archive.org/web/<timestamp>id_/<original>
+    version: 35 captures 2017-01-01 to 2026-08-15, pulled 2026-10-30 (ailabor.ingest.p12_wayback)
+    licence: Board content public domain (as fed_ebp); Internet Archive terms of use for access
+    redistribute: attribution
   french_p12:
     paper: p12
     component: AI portfolio (Chips + Hardw + Softw), tau_B and the crash hazard B1, the run-up R_AI (sections 3.3, 4.4, 4.7)
@@ -883,3 +893,39 @@ sources:
     version: as published on the pull date (pinned by hash)
     licence: US government work (public domain)
     redistribute: "yes"
+
+  # Paper 12 v9 (2026-10-31): inputs of the preregistered exploratory nowcast comparison (P12-AD3;
+  # papers/p12_timing/analysis/v9_exploratory_plan.md, part F), pulled after the plan was committed.
+  michez_rule:
+    paper: p12
+    component: Michaillat-Saez minimum indicator, exploratory atom alternative (v9 plan F1)
+    description: Michaillat and Saez (2025, OBES) code-and-data repository, raw Barnichon (2010) composite help-wanted vacancy rate 1951-2020, their computed figure data (minimum indicator) and the repository README and LICENSE
+    urls:
+      CompositeHWI.csv: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/raw/CompositeHWI.xlsx%20-%20Sheet1.csv
+      figure3.csv: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/results/figure3.csv
+      figure2.csv: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/results/figure2.csv
+      README.md: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/README.md
+      LICENSE.md: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/LICENSE.md
+    landing: https://github.com/pmichaillat/michez-rule
+    version: main branch on the pull date; pinned by sha256
+    licence: MIT (repository); the Barnichon (2010) series is redistributed by the repository, with no separate terms stated there
+    redistribute: attribution
+  fred_p12_ms:
+    paper: p12
+    component: Michaillat-Saez minimum indicator, BLS inputs (v9 plan F1)
+    description: unemployment level (UNEMPLOY), civilian labor force (CLF16OV) and JOLTS job openings (JTSJOL), via FRED/ALFRED as published on the tag date
+    fred_ids: [UNEMPLOY, CLF16OV, JTSJOL]
+    realtime: "2026-10-29"
+    version: ALFRED vintage 2026-10-29 (realtime_start = realtime_end); one JSON per series
+    licence: BLS data, US government work; FRED terms (cite the source; FRED API notice)
+    redistribute: attribution
+  alfred_p12_coincident:
+    paper: p12
+    component: Kuntze-style coincident nowcast, exploratory atom alternative (v9 plan F2)
+    description: industrial production index (INDPRO, Federal Reserve Board) and all-employee nonfarm payrolls (PAYEMS, BLS), every ALFRED vintage up to the tag date, as real-time periods (output_type 1, paged), and the vintage dates
+    fred_ids: [INDPRO, PAYEMS]
+    realtime_start: "1776-07-04"
+    realtime_end: "2026-10-29"
+    version: all vintages with realtime_start <= 2026-10-29; JSON pages <id>_p<k>.json and <id>_vintagedates.json
+    licence: Federal Reserve Board and BLS data, US government works; FRED terms as above
+    redistribute: attribution
