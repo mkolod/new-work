@@ -353,3 +353,11 @@ identical data in both folders.
   <source media="(prefers-color-scheme: dark)" srcset="../figures/frozen/p2_who_works_there-dark.png">
   <img alt="S7: shares of software and top-tercile workers by age, education, sex, race and division in 2019 and 2024" src="../figures/frozen/p2_who_works_there-light.png" width="800">
 </picture>
+
+## Update 2026-11-10: the author's blind subsample
+
+The author rated all 150 items (deviation 4). Agreement with the primary rater is low: κ3 = 0.129 on all 150
+(95% bootstrap [−0.001, 0.261]), 0.118 on the 134 H2 items, 0.178 on the new and 0.044 on the existing tasks.
+Most of the disagreement sits in one cell: 32 tasks the author rated E3 (exposed only with image ability) and
+the rater rated E0. The author never used E1. This is a weaker human check than the Eloundou comparison
+(κ3 ≈ 0.45) and does not narrow the lineage caveat on H2; details in `rater/author_agreement.json`.
