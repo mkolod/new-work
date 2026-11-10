@@ -55,7 +55,7 @@ RAW_SOURCES = ("p2_acs_writeins", "p2_census_occ_index", "p2_census_occ_docs", "
                "occ_crosswalks", "fred_cpi", "onet_db", "felten_aioe", "bmr_sml", "webb_patents",
                "autor_dorn_tasks")
 MANUAL_SOURCE = "p2_oews_manual"    # data/raw/manual files the author saved (bls.gov refuses scripts)
-DEVIATIONS: dict = {}   # k -> function(cfg) -> dict, added only with a logged deviation
+DEVIATIONS: dict = {2: a.r11_may2024}   # k -> function(cfg) -> dict, added only with a logged deviation
 
 
 def git(*args: str) -> str:

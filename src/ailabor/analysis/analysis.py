@@ -316,6 +316,17 @@ def h4_all(rng: np.random.Generator, c: dict, panel_of=None, cpi: dict | None = 
     return res
 
 
+def r11_may2024(c: dict) -> dict:
+    """Deviation 2 (docs/decisions.md, 2026-11-09): robustness 11 alone, on the corrected
+    aggregate_units, with a fresh generator from SEED (the frozen run drew it after every other
+    H4 result, so its placebo draws differ from that position; the design is unchanged)."""
+    rng = np.random.default_rng(SEED)
+    l24 = P.h4_layout((2013, 2019, 2024))
+    return {"r11_may2024": {**analyse_h4(P.h4_panel(l24), l24, rng, c, P.cpi_may()),
+                            "label": "overlapping (May 2024 pools 2021-24, partly pre)"},
+            "deviation": 2}
+
+
 def h4_tech_control(panel: pd.DataFrame, lay: dict, rng: np.random.Generator, c: dict,
                     cpi: dict, share: pd.Series, groups: tuple) -> dict:
     """Robustness 10 (6.5, section 9 item 10; author decision 2026-11-07): H4 on the main years

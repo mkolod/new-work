@@ -29,6 +29,7 @@ look levels, and the section 11 translations.
 from __future__ import annotations
 
 from functools import lru_cache
+import re
 from itertools import combinations
 
 import numpy as np
@@ -578,7 +579,10 @@ def aggregate_units(df: pd.DataFrame, members: list, unit: str) -> pd.Series:
     further numeric controls (employment-weighted means, May 2019 weights)."""
     g = df.loc[list(members)]
     out = {}
-    for y in ("07", "13", "19", "25"):
+    # every year the panel carries (Paper 2 deviation 2, 2026-11-09: a fixed 07/13/19/25 list left
+    # robustness 11's May 2024 end point without emp24/wage24)
+    years = sorted({c[3:] for c in df.columns if re.fullmatch(r"emp\d\d", c)} - {"21"})
+    for y in years:
         if f"emp{y}" in g:
             out[f"emp{y}"] = g[f"emp{y}"].sum()
         if f"wage{y}" in g:
