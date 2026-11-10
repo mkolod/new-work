@@ -16,8 +16,8 @@
 #        check   gpt-oss-120b:      h2 exposure (robustness 8)
 #      `rate` checkpoints every 500 items (resumes from its _raw.parquet) and saves its seeded
 #      determinism rerun (default 200 items) beside the output (*_raw_determinism.parquet)
-#   5. after every set of both models is done: delete the three weight files' cache entries
-#      (repo directories + the shared blobs they point to), logged in docs/uninstall.md
+#   5. after every set of both models is done: keep the weights in the HF cache (author decision
+#      2026-11-09; no deletion step) and write the weights_kept marker
 #   6. restart rocky-llm (always, also after a stop) and check that it answers on 8081
 # Allowed cores only (taskset 0,1,5-9,15-19). Memory: an in-script watchdog kills llama-server if
 # MemAvailable < 40 GB; the outside guard (run_rating_guard.sh, its own tmux window) does the same
