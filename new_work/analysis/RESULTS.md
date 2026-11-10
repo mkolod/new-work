@@ -335,7 +335,7 @@ against the human labels 0.451, gpt-oss 0.397 (9,689 held-out tasks, 461 occupat
   cells), not in the findings; ν by exposure tercile; jobs and wage bill by group for S7 (only
   shares are stored); everything exploratory under section 10.10 (augmentation/automation split,
   embedding novelty, per-occupation H4 for 15-1251/1252/1253, Indeed context).
-- **A corrected S3** needs its title items rebuilt with the deviation-3 matcher and re-rated.
+- **S3** stays on the frozen run, flagged (author decision 2026-11-10); no corrected S3 will be built.
 
 ## Figures (post-freeze presentation, section 14)
 
