@@ -361,3 +361,7 @@ The author rated all 150 items (deviation 4). Agreement with the primary rater i
 Most of the disagreement sits in one cell: 32 tasks the author rated E3 (exposed only with image ability) and
 the rater rated E0. The author never used E1. This is a weaker human check than the Eloundou comparison
 (κ3 ≈ 0.45) and does not narrow the lineage caveat on H2; details in `rater/author_agreement.json`.
+
+**S3 (author decision 2026-11-10).** S3 stays as the frozen run computed it and is not rebuilt: its "new
+title" set was built with the defective matcher, so S3 is reported with that flag and is not read as a
+comparison of new and existing work.
