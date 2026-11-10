@@ -241,14 +241,9 @@ for m in "${MODELS[@]}"; do
   log "$m: server stopped; MemAvailable $(memkb) kB"
 done
 
-log "all sets rated by both models; deleting the rater weights"
-delete_weights
-{
-  echo "- $(date '+%Y-%m-%d %H:%M %Z'), Paper 2 post-freeze rating run (\`run_rating.sh\`): the two pinned GGUF"
-  echo "  snapshots downloaded again at the start of the run into the shared Hugging Face cache and **removed** at its"
-  echo "  end by the script (repo directories + the shared blobs they resolved to; details in logs/p2_rating.log):"
-  echo "  \`models--unsloth--Qwen3.5-122B-A10B-GGUF\` (60,229,510,656 bytes) and \`models--ggml-org--gpt-oss-120b-GGUF\`"
-  echo "  (63,387,346,208 bytes). Can be downloaded again at the revisions in pins.json."
-} >> docs/uninstall.md
-touch "$MARK/weights_deleted"
+# Author decision 2026-11-09 ~16:45 PT (received while this run was in flight): the weights are KEPT in
+# the Hugging Face cache for later papers; delete_weights above is no longer called. This tail was
+# rewritten in place beyond the running bash's read offset, so the running copy picks it up.
+log "all sets rated by both models; weights kept in the HF cache (author decision 2026-11-09), not deleted"
+touch "$MARK/weights_kept"
 log "DONE: all prescribed sets rated (no result computed by this script)"
