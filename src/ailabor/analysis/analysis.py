@@ -610,7 +610,7 @@ def h2_items() -> dict:
     r6 = AS.r6_items(P.emerging_tasks(), h2occ, T.window)
     rel6 = dict(rel)
     r6c = T.draw_comparators(r6[r6.release.isin(rel6)], rel) if len(r6) else r6.iloc[:0]
-    k6 = pd.concat([r6.assign(is_new=1), r6c.assign(is_new=0)], ignore_index=True)
+    k6 = r6_ids(pd.concat([r6.assign(is_new=1), r6c.assign(is_new=0)], ignore_index=True))
     k6["item"] = [f"r{i:06d}" for i in range(len(k6))]
     _write_set("r6", k6.drop(columns="text"), k6.occ.map(titles), k6.text, seed)
     s3 = AS.s3_items(s3_title_frame(), c["comparator"]["per_new_task"], seed)
@@ -622,6 +622,20 @@ def h2_items() -> dict:
     (INTERIM / "item_counts.json").write_text(json.dumps(counts, indent=1))
     return {"updates": ups, "flags": flags, "counts": counts, "validation_occ": val,
             "h2_occ": h2occ}
+
+
+def r6_ids(k6: pd.DataFrame) -> pd.DataFrame:
+    """Post-freeze deviation 1 (2026-11-09, docs/decisions.md): Emerging Tasks carry negative integer
+    placeholder IDs and their comparators O*NET's text Task IDs, so task_id mixed int and str and
+    could not be written. task_id and pair_id are stored as text, as in the H2 set, so the pairing
+    of h2_sample (comparator pair_id against new task_id) is unchanged."""
+    k6 = k6.copy()
+    k6["task_id"] = k6.task_id.map(lambda v: str(int(v)) if isinstance(v, (int, float, np.integer,
+                                                                          np.floating)) else str(v))
+    if "pair_id" in k6:
+        k6["pair_id"] = k6.pair_id.map(lambda v: v if pd.isna(v) else (
+            str(int(v)) if isinstance(v, (int, float, np.integer, np.floating)) else str(v)))
+    return k6
 
 
 def yaml_title_task() -> str:
