@@ -128,3 +128,27 @@ literature_replication:
       SkLab: [tech_aspros, off_mgr_pros]
       Capital: [Capital]
       NatRes: [NatlRes]
+
+# Hooks for the Pareto-compensation companion paper (author decisions Q1-Q8, 2026-11-10;
+# preregistration section 3.8). Switched off in every Paper 13 cell: build_gtap is then called with
+# households = taxtransfer = laborsupply = nothing and runs its earlier code path bit for bit.
+# The real group shares (lambda, budget shares, population) are built under the companion paper's
+# preregistration, not here (Q8).
+hooks:
+  enabled: false
+  households:              # Q1-Q3, Q7 (P13GTAP.gtap_households)
+    region: usa
+    groups: [off_mgr_pros, tech_aspros, clerks, service_shop, ag_othlowsk, no_earner]
+    income_shares: null    # H x (F + 2): factors, capacity rent, other income (Q2: ACS PUMS by head's occupation)
+    budget_shares: null    # S x H; null = the region's benchmark shares for every group (Q3)
+    capital_income_scale_sensitivity: null   # Q2: scaled capital-income sensitivity (companion paper)
+  taxtransfer:             # Q5, Q6 (P13GTAP.gtap_taxtransfer)
+    region: usa
+    commodity: dc
+    tau_purchase: 0.0      # destination-based tax on compute purchases, all US agents, imports included
+    tau_rent: 0.0          # tax on the compute capacity rent
+    weights: per_capita    # per_capita | targeted (weights supplied by the companion paper)
+    mode: tax              # tax (rates fixed) | transfer (real transfer fixed, rate endogenous)
+  laborsupply:             # Q4 (P13GTAP.gtap_laborsupply)
+    eps_wage: 0.0
+    eps_income: 0.0
