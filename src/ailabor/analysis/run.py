@@ -55,7 +55,10 @@ RAW_SOURCES = ("p2_acs_writeins", "p2_census_occ_index", "p2_census_occ_docs", "
                "occ_crosswalks", "fred_cpi", "onet_db", "felten_aioe", "bmr_sml", "webb_patents",
                "autor_dorn_tasks")
 MANUAL_SOURCE = "p2_oews_manual"    # data/raw/manual files the author saved (bls.gov refuses scripts)
-DEVIATIONS: dict = {}   # k -> function(cfg) -> dict, added only with a logged deviation
+DEVIATIONS: dict = {   # k -> function(cfg) -> dict, added only with a logged deviation
+    2: a.r11_may2024,
+    3: lambda c: {**a.run_all(), "deviation": 3},   # whole analysis, corrected title matching
+}
 
 
 def git(*args: str) -> str:
@@ -77,7 +80,12 @@ def check_frozen() -> None:
         raise SystemExit(f"not frozen: create the {a.TAG} tag first (preregistration section 0.1)")
     changed = git("diff", "--name-only", a.TAG, "--", *FROZEN_PATHS)
     if changed:
-        raise SystemExit(f"analysis code differs from {a.TAG}; log a deviation first:\n{changed}")
+        # a logged deviation: the sha256 of the whole diff from the tag must appear in decisions.md
+        dh = sha256_bytes(subprocess.run(["git", "diff", a.TAG, "--", *FROZEN_PATHS], cwd=io.ROOT,
+                                         capture_output=True, check=True).stdout)
+        if dh not in (io.ROOT / "docs" / "decisions.md").read_text():
+            raise SystemExit(f"analysis code differs from {a.TAG}; log a deviation first "
+                             f"(diff sha256 {dh}):\n{changed}")
     tagged = subprocess.run(["git", "show", f"{a.TAG}:{CONFIG}"], cwd=io.ROOT,
                             capture_output=True, check=True).stdout
     if sha256_bytes(tagged) != sha256_bytes((io.ROOT / CONFIG).read_bytes()):
