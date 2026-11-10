@@ -169,12 +169,44 @@ def ai_mention(statement: str) -> bool:
     return False
 
 
+# Deviation 3 (docs/decisions.md, 2026-11-09): the alphabetical index prints titles with its own
+# conventions, so each entry also contributes the forms below (forms are only added), and titles are
+# matched on their sorted tokens.
+_SEE = re.compile(r'\s+See\s+".*$')
+_EDU = re.compile(r"\s+(less than high school diploma|high school diploma or some college and no degree|"
+                  r"some college no degree|less than (associate|bachelors) degree|"
+                  r"(associate|bachelors|masters) degree or higher)\s*$", re.I)
+_RESID = re.compile(r"\s+(other specified or ns|ns)\s*$", re.I)
+
+
+def index_forms(title) -> list[str]:
+    """Deviation 3, rules 1-3: the entry as printed, without a `See "Y"` cross-reference, without
+    the text from the first backslash, and without a trailing education or residual qualifier."""
+    t = str(title)
+    forms = {t}
+    s1 = _SEE.sub("", t)
+    for f in (s1, s1.split("\\")[0]):
+        forms.add(f)
+        e = _EDU.sub("", f)
+        forms.add(e)
+        forms.add(_RESID.sub("", e))
+    return sorted(f.strip() for f in forms if f.strip())
+
+
+def match_key(norm: str) -> str:
+    """Deviation 3, rule 4: a normalised title's sorted tokens (word order ignored)."""
+    return " ".join(sorted(norm.split()))
+
+
 class TitleIndex:
-    """A reference index R(t): normalised titles with their occupation codes."""
+    """A reference index R(t): normalised titles with their occupation codes (deviation 3: every
+    printed form of each entry, keyed by match_key)."""
 
     def __init__(self, titles: pd.DataFrame, title_col: str = "title", code_col: str = "code"):
         d = titles[[title_col, code_col]].copy()
-        d["norm"] = d[title_col].map(normalise_title)
+        d[title_col] = d[title_col].map(index_forms)
+        d = d.explode(title_col)
+        d["norm"] = d[title_col].map(lambda t: match_key(normalise_title(t)))
         d = d[d.norm != ""]
         self.all = frozenset(d.norm)
         self.by_code = {c: frozenset(g.norm) for c, g in d.groupby(code_col)}
@@ -198,7 +230,9 @@ class TitleIndex:
 def is_new_title(norm: str, index: TitleIndex, rule: str = "exact", code=None,
                  threshold: float | None = None) -> bool:
     """Section 4.1. rule "exact" (primary: no match in any code), "fuzzy" (token_set_ratio >=
-    threshold, default 90, in any code), "within_code" (exact match within the write-in's code)."""
+    threshold, default 90, in any code), "within_code" (exact match within the write-in's code).
+    Deviation 3: compared on match_key."""
+    norm = match_key(norm)
     if rule == "exact":
         return norm not in index.all
     if rule == "within_code":
@@ -217,7 +251,8 @@ def is_new_title(norm: str, index: TitleIndex, rule: str = "exact", code=None,
 def acss_new(norm: str, code, index: TitleIndex, earlier: TitleIndex, threshold: float) -> bool:
     """Section 4.1 (d), Autor-Chin-Salomons-Seegmiller (2026): link the write-in to its closest title
     in R(t) within its own code; new work if that title is absent from the edition before R(t) and
-    the match score passes the threshold."""
+    the match score passes the threshold. Deviation 3: compared on match_key."""
+    norm = match_key(norm)
     pool = index.by_code.get(code, frozenset())
     if not pool:
         return False
