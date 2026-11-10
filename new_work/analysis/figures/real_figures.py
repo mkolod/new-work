@@ -46,7 +46,7 @@ def extra_inputs(c: dict) -> dict:
 
 def main(data_dir: str, fig_dir: str) -> None:
     c = A.cfg()
-    res = yaml.safe_load((A.OUT / "findings.yaml").read_text())
+    res = yaml.safe_load((A.OUT / (sys.argv[3] if len(sys.argv) > 3 else "findings.yaml")).read_text())
     F.write(F.tidy(res, extra_inputs(c), c), Path(data_dir))
     from ailabor.utils.figures import draw
     draw("papers/p2_new_work/analysis/figures/make_figures.R", Path(data_dir), fig_dir)
