@@ -636,6 +636,41 @@ sources:
     version: May 2024 estimates (files dated 2025-03-11)
     licence: US government work (public domain); cite BLS
     redistribute: yes
+  bls_soc_xwalk_p13:
+    paper: p13
+    component: US labor-group satellite (D6; preregistration section 3.2), SOC 2018 -> SOC 2010 -> ISCO-08 -> GTAP groups (ailabor.build.p13_satellite)
+    description: BLS ISCO-08 <-> 2010 SOC crosswalk (sheets "ISCO-08 to 2010 SOC" and "2010 SOC to ISCO-08", August 2012, updated June 2015) and BLS 2010 SOC -> 2018 SOC crosswalk (sheet "Sorted by 2010", November 2017)
+    landing: https://www.bls.gov/soc/soccrosswalks.htm
+    urls:
+      ISCO_SOC_Crosswalk.xls: https://www.bls.gov/soc/ISCO_SOC_Crosswalk.xls
+      soc_2010_to_2018_crosswalk.xlsx: https://www.bls.gov/soc/2018/soc_2010_to_2018_crosswalk.xlsx
+    manual: manual downloads by the author saved 2026-11-06 in data/raw/manual/ (bls.gov refuses scripted requests), ISCO_SOC_Crosswalk.xls 311,296 bytes, sha256 0936c78c4ab2cb0b61d7cfe3dcf0f94d943a4e30b11dade1f11676307e2c0aae; soc_2010_to_2018_crosswalk.xlsx 46,630 bytes, sha256 f3a847561562d3e5a30eb848f2902a5f7b02e9c48b3d7f2cc8879899fbc242a7
+    version: ISCO-08/2010 SOC August 2012 (updated June 2015); 2010 -> 2018 SOC November 2017 (dates from the files' title rows)
+    licence: US government work (public domain); cite BLS
+    redistribute: yes
+  bls_ep_p13:
+    paper: p13
+    component: 13b no-AI baseline, employment by occupation group and by sector (preregistration section 4.2; ailabor.build.p13_baseline)
+    description: BLS Employment Projections, National Employment Matrix summary tables - occupation.xlsx (Tables 1.x, employment by occupation) and industry.xlsx (Tables 2.1-2.11, employment and output by industry); both files are the 2025-2035 projections (title rows "2025 and projected 2035")
+    landing: https://www.bls.gov/emp/tables.htm
+    urls:
+      occupation.xlsx: https://www.bls.gov/emp/ind-occ-matrix/occupation.xlsx [unverified]
+      industry.xlsx: https://www.bls.gov/emp/ind-occ-matrix/industry.xlsx [unverified]
+    manual: manual downloads by the author in data/raw/manual/bls_ep/ (bls.gov refuses scripted requests), industry.xlsx saved 2026-11-06, 66,185 bytes, sha256 03b292fc8a1a139329413b8f5b04315e2660e6468e53164ddd46659ff59cddb8; occupation.xlsx (file time 2026-10-23), 413,524 bytes, sha256 08ee182f992d972593e64559ce467bad75967d2228f11ad5e2f86d4ec0ee6c00
+    version: 2025-2035 projections (base year 2025; industry.xlsx workbook modified 2026-08-26); preregistration section 4.2 names 2024-2034
+    licence: US government work (public domain); cite BLS
+    redistribute: yes
+  cbo_beo_p13:
+    paper: p13
+    component: 13b no-AI baseline, real GDP, potential labor force, 10-year interest rate (preregistration section 4.2; ailabor.build.p13_baseline)
+    description: CBO, The Budget and Economic Outlook - 2026 to 2036 (February 2026, publication 61882), supplemental data "10-Year Economic Projections" (51135-2026-02-Economic-Projections.xlsx; Tables 2-1 to 2-4, Box 2-1, D-1, D-2, and the February 2026 baseline forecast data release, quarterly, calendar year 2023-2036 and fiscal year, including potential GDP and its components)
+    landing: https://www.cbo.gov/publication/61882
+    urls:
+      51135-2026-02-Economic-Projections.xlsx: https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx [unverified]
+    manual: manual download by the author saved 2026-11-06 in data/raw/manual/cbo/ (cbo.gov refuses scripted requests), 51135-2026-02-Economic-Projections.xlsx 1,503,579 bytes, sha256 ae8f4920702fabf8fb3136bc94a42c53466cff5e890dec22396d8dc49dc2f776
+    version: February 2026 baseline (publication 61882, from the file's title rows)
+    licence: US government work (17 U.S.C. 105, public domain; CBO's own reuse page not read); cite CBO
+    redistribute: yes
 
   # ---- Paper 3b (preregistration/p3b_job_loss.md section 3.1), pulled at the layout check 2026-11-05
   census_popproj_p13:
