@@ -1168,7 +1168,9 @@ sources:
       oecd_icio_2025/NOTES.txt: https://www.oecd.org/en/about/terms-conditions.html
     size: '2016-2022_SML.zip 166,241,019 B (members 2016_SML.csv ... 2022_SML.csv; 2019_SML.csv 88,008,102 B); ReadMe_ICIO_small.xlsx 328,422 B'
     version: '2025 edition, SML version; member files dated 2026-01-12; pinned by sha256'
-    licence: 'OECD Terms & Conditions §3 (Data), updated 2024-07-01: extract, download, copy, adapt, distribute for any purpose incl. commercial, with credit using the dataset''s citation or ''OECD (year), (dataset name), (data source) DOI or URL (accessed on (date))''; same acknowledgement in any sub-licence; user must check metadata for third-party ownership. Not a CC BY licence statement. Edition: ICIO 2025, SML (main) version, downloaded by the author 2026-11-10 from https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html.'
+    licence: 'OECD Terms and Conditions — Data (Section 3); not CC BY 4.0'
+    licence_url: https://www.oecd.org/en/about/terms-conditions.html
+    licence_detail: 'Section 3 as of 2024-07-01: extract, download, copy, adapt, distribute for any purpose incl. commercial, with credit using the dataset''s citation; same acknowledgement in any sub-licence; check metadata for third-party ownership. The author checked the 2025 regular and extended ReadMe workbooks (2026-11-10): no separate licence or extra reuse restrictions'
     redistribute: 'yes, with the acknowledgement (OECD T&C §3); third-party data flagged in the ReadMe (Israel''s statistics supplied by Israeli authorities or a third party)'
     status: 'saved by the author 2026-11-10 (P7-C3 (a)); sha256 in data/provenance.jsonl; NOTES.txt is the author''s copy of the OECD Terms & Conditions page (updated 2024-07-01)'
     citation: 'OECD. (2025) OECD Inter-Country Input-Output Tables, https://oe.cd/icio (the ReadMe''s citation line)'
