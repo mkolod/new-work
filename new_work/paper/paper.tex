@@ -38,6 +38,8 @@
 \newcommand{\supp}[1]{Supplement~\ref{S-#1}}
 % figures of the analysis carry their own title line; it is trimmed so that numbering is the paper's
 \newcommand{\fig}[2]{\includegraphics[width=#1\textwidth,trim=0 0 0 19bp,clip]{../figures/#2.pdf}}
+% the new-title figure's own footnote cites the analysis figure numbering; it is trimmed and restated in the caption
+\newcommand{\figrate}[2]{\includegraphics[width=#1\textwidth,trim=0 36bp 0 19bp,clip]{../figures/#2.pdf}}
 
 \title{Is new work a refuge from AI? New job titles and new tasks\\
 in US occupations before and after ChatGPT\\[4pt]
@@ -377,12 +379,13 @@ deviation~3); the rest have no non-matching write-in in either sample.
 
 \begin{figure}[!htbp]
 \centering
-\fig{0.92}{deviation3/p2_new_title_rate}
+\figrate{0.92}{deviation3/p2_new_title_rate}
 \caption{Share of write-ins matching no index title, per 1,000 write-ins, by exposure, for the 2009,
 2019 and 2024 samples (deviation 3, the corrected matcher). Dots: 20 equal-count bins of occupations;
-lines: Poisson fits one sample at a time, with 50/90/95\% bands; each panel repeats the other years'
-fits as thin lines. The headline estimate is the change in this slope from 2019 to 2024; the 2009
-panel shows the earlier drift that sets the descriptive wording. The frozen version is
+lines: Poisson fits of new titles on exposure with offset log write-ins, one sample at a time, with
+50/90/95\% bands (HC1); each panel repeats the other years' fits as thin lines; 2009 counts are allocated
+to 2018 codes (mean draw). The headline estimate is the change in this slope from 2019 to 2024
+(Figure~\ref{fig:est}); the 2009 panel shows the earlier drift that sets the descriptive wording. The frozen version is
 Supplement Figure~\ref{S-fig:frozenRate}. Post-freeze presentation of stored estimates.}\label{fig:rate}
 \end{figure}
 

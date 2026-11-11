@@ -31,6 +31,8 @@
 \newcommand{\main}[1]{main text, Section~\ref{M-#1}}
 \newcommand{\supp}[1]{Section~\ref{#1}}
 \newcommand{\fig}[2]{\includegraphics[width=#1\textwidth,trim=0 0 0 19bp,clip]{../figures/#2.pdf}}
+% the new-title figure's own footnote cites the analysis figure numbering; it is trimmed and restated in the caption
+\newcommand{\figrate}[2]{\includegraphics[width=#1\textwidth,trim=0 36bp 0 19bp,clip]{../figures/#2.pdf}}
 
 \title{Supplement to ``Is new work a refuge from AI? New job titles and new tasks in US occupations
 before and after ChatGPT''\\[4pt]\large Draft v1, not for circulation}
@@ -119,9 +121,11 @@ All lie inside $\pm0.223$.
 
 \begin{figure}[!htbp]
 \centering
-\fig{0.92}{frozen/p2_new_title_rate}
+\figrate{0.92}{frozen/p2_new_title_rate}
 \caption{Frozen run: share of write-ins matching no index title by exposure, 2009, 2019 and 2024 (as main
-text Figure~\ref{M-fig:rate}). The levels are higher than in deviation 3 because ordinary titles printed
+text Figure~\ref{M-fig:rate}). Dots: 20 equal-count bins of occupations; lines: Poisson fits with offset log
+write-ins, one sample at a time, 50/90/95\% bands (HC1); 2009 counts allocated to 2018 codes (mean draw). The
+headline estimate is the change in the slope (frozen version: Figure~\ref{fig:frozenEst}). The levels are higher than in deviation 3 because ordinary titles printed
 with index conventions counted as new.}\label{fig:frozenRate}
 \end{figure}
 

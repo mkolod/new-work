@@ -32,6 +32,8 @@
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{1.5em}
 \newcommand{\fig}[2]{\includegraphics[width=#1\textwidth,trim=0 0 0 19bp,clip]{../figures/#2.pdf}}
+% the new-title figure's own footnote cites the analysis figure numbering; it is trimmed and restated in the caption
+\newcommand{\figrate}[2]{\includegraphics[width=#1\textwidth,trim=0 36bp 0 19bp,clip]{../figures/#2.pdf}}
 
 \begin{document}
 
@@ -104,9 +106,9 @@ every other way of matching titles, gives the same answer.
 
 \begin{figure}[H]
 \centering
-\fig{0.94}{deviation3/p2_new_title_rate}
+\figrate{0.94}{deviation3/p2_new_title_rate}
 \caption{Share of write-in job titles that match no title in the Census index, by AI exposure, in 2009,
-2019 and 2024. Each dot is a group of occupations. The slope barely changed between 2019 and 2024; it
+2019 and 2024. Each dot is a group of occupations; lines are fitted trends with their uncertainty bands. The slope barely changed between 2019 and 2024; it
 had already been rising between 2009 and 2019.}
 \end{figure}
 
