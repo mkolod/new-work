@@ -1242,3 +1242,15 @@ sources:
     licence: 'IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS'
     redistribute: no
     caveat: 'microdata stay local; analysis code and derived aggregates may be published with citation'
+  p7_naics_isic:
+    paper: p5
+    component: 'Paper 5 industry groups at the EU KLEMS level (G-1): NAICS 2017 -> ISIC Rev. 4 (= NACE Rev. 2 at the division level)'
+    description: 'US Census Bureau concordance, 2017 NAICS to ISIC Rev. 4'
+    landing: https://www.census.gov/naics/?68967
+    urls:
+      2017_NAICS_to_ISIC_4.xlsx: https://www.census.gov/naics/concordances/2017_NAICS_to_ISIC_4.xlsx
+    size: '128,316 B (HEAD, 2026-11-10)'
+    version: 'file served on the pull date; pinned by sha256'
+    licence: 'US government work (public domain); cite US Census Bureau'
+    redistribute: yes
+    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision G-1 (a))'
