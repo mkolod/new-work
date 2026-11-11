@@ -1229,3 +1229,12 @@ sources:
     licence: 'US government work (public domain); cite BLS'
     redistribute: yes
     status: 'saved by the author 2026-11-10; sha256 in data/provenance.jsonl'
+  ipums_cps_asec_p7:
+    paper: p7
+    component: 'labour block: annual transitions, cell wages and the S1 matched panel (section 4.1); 2015-2019 baseline, 2010-2014 Euler lags'
+    description: 'IPUMS CPS ASEC (March) 2010-2019, one API extract submitted by Claude with the author''s existing key (author decision 2026-11-10); fixed-width, rectangular person, no case selection'
+    spec: config/samples.yaml (p7_asec_extract); the oversample flag accepted by the API is ASECOVERP
+    version: extract number in data/raw/ipums_cps_asec_p7/<date>/extract.json; DDI codebook alongside
+    licence: 'IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS'
+    redistribute: no
+    caveat: 'microdata stay local; analysis code and derived aggregates may be published with citation'

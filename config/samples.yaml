@@ -69,20 +69,18 @@ p3b_cps_earn2019_extract:
             cps2019_08s, cps2019_09s, cps2019_10s, cps2019_11s, cps2019_12s]
   variables: [EARNWEEK, EARNWT, AGE, EMPSTAT, CLASSWKR, OCC2010, IND1990]
 
-# Paper 9 (preregistration/p9_macro.md sections 0.1 step 2, 3.1, 3.2; Q11): one further extract, pulled
-# once at the layout check with the author's existing IPUMS account (ailabor.ingest.p9). Every DWS
-# wave before Paper 3's five: R1's primary waves 1994-2016 and robustness 1's 1984-1992 waves
-# (five-year recall window). DWSTAT samples on cps.ipums.org (checked 2026-11-10): January
-# 1984-1992, February 1994-2000, January 2002-2026. Variables: Paper 3's DWS list plus EARNWEEK
-# (EARNWEEK2 starts in 2023); variables missing in a wave are left missing by IPUMS.
-p9_dws_extract:
+# Paper 7: CPS ASEC 2010-2019 (labour-block flows, cell wages, S1 matched panel; preregistration
+# section 3.1). Author decision 2026-11-10: Claude submits it with the author's IPUMS key.
+# Fixed-width, rectangular person, no case selection. The ASEC oversample flag's IPUMS name is
+# tried from `oversample_candidates` in order (the CPS metadata API is not available); the one
+# accepted is logged in extract.json and docs/decisions.md.
+p7_asec_extract:
   collection: cps
-  samples: [cps1984_01s, cps1986_01s, cps1988_01s, cps1990_01s, cps1992_01s, cps1994_02s,
-            cps1996_02s, cps1998_02s, cps2000_02s, cps2002_01s, cps2004_01s, cps2006_01s,
-            cps2008_01s, cps2010_01s, cps2012_01s, cps2014_01s, cps2016_01s]
-  variables:
-    [DWSTAT, DWRESP, DWLOSTJOB, DWREAS, DWLASTWRK, DWRECALL, DWNOTICE, DWCLASS, DWIND, DWIND1990,
-     DWOCC, DWOCC1990, DWUNION, DWHI, DWYEARS, DWFULLTIME, DWWAGEL, DWWEEKL, DWBEN, DWEXBEN, DWMOVE,
-     DWWKSUN, DWJOBSINCE, DWHINOW, DWWEEKC, DWWAGEC, DWHRSWKC, DWSUPPWT,
-     CPSIDP, MISH, WTFINL, EARNWT, AGE, SEX, RACE, HISPAN, EDUC, MARST, EMPSTAT, LABFORCE, CLASSWKR,
-     OCC, OCC2010, IND, IND1990, UHRSWORKT, EARNWEEK, STATEFIP, METRO]
+  description: "Paper 7 ASEC 2010-2019"
+  samples: [cps2010_03s, cps2011_03s, cps2012_03s, cps2013_03s, cps2014_03s, cps2015_03s,
+            cps2016_03s, cps2017_03s, cps2018_03s, cps2019_03s]
+  variables: [YEAR, SERIAL, MONTH, CPSID, CPSIDP, PERNUM, LINENO, MISH, ASECFLAG, HFLAG, ASECWT,
+              STATEFIP, MIGSTA1, MIGRATE1, AGE, SEX, RACE, HISPAN, EMPSTAT, LABFORCE, CLASSWKR,
+              OCC, OCC2010, IND, WORKLY, CLASSWLY, OCCLY, OCC10LY, INDLY, WKSWORK1, UHRSWORKLY,
+              INCWAGE]
+  oversample_candidates: [ASECOVERP, ASECOVERH]
