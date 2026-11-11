@@ -236,6 +236,12 @@ cost_path:
     tier_of_band: {lt15m: T1, 15m_1h: T1, 1h_4h: T3, gt4h: T3}
     floor: 1.0
 
+# Token components n, r, s of each band's required tier (section 6.2; author decision Q-V, 2026-11-11):
+# Paper 1's frozen components via the guarded run ailabor.build.p13_p1tokens (as Q-H), sha256 pinned.
+token_components:
+  file: data/interim/p13/p1_tokens/tokens.json
+  sha256: c43ba63ce2cdc0d5e7ea32e791dbaafe7e42509bd364229312593586eb16d3ce
+
 # Deployable US compute capacity (section 6.3, E13; ailabor.analysis.p13_capacity). Filled from the
 # LBNL 2024 report once it is downloaded by hand (source lbnl_dc_2024_p13); until then null.
 capacity_path:
