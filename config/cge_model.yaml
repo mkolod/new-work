@@ -195,9 +195,12 @@ compute:
   input_feedback:              # section 6.4 (E16, E17)
     electricity: {factor: ElyCap, sector: ely, kfix: fixed, kadj: "elasticity drawn (log-N median 1, 90% [0.3, 3]), capped by the EIA-860M additions path"}
     land: {factor: DCLand, sector: dc, from: res, elasticity: "drawn log-U[0.5, 5]",
-           land_share_of_res_purchases: null,     # Q-F (2026-11-10): Z.1 land share; the scope is open (Q-G)
-           land_share_source: {source: fed_z1_p13, table: "csv/S11_2_b.csv (nonfinancial noncorporate business)",
-                               market: LM115035005.Q, structures: [FL115012665.Q, FL115013665.Q], year: 2023}}
+           land_share_of_res_purchases: 0.3141,   # Q-F, Q-G (2026-11-10): corporate + noncorporate, 2023 (p13_shock.build_land_share)
+           land_share_source: {sources: [fed_z1_p13, bea_fa61_p13], year: 2023,
+                               market: [LM105035005.Q, LM115035005.Q],
+                               structures: ["BEA FA 4.1 line 39", "BEA FA 5.1 line 3", FL115012665.Q, FL115013665.Q],
+                               output: data/interim/p13/land_share/land_share.json,
+                               output_sha256: 5e4cd003414fb0f08036a1521b1182ffbfcfaacbae55f7b1e9837e42742f2444}}
     construction: {sector: cns, kfix: "sector-specific capital (standard nests)"}
 
 # F1/F2 (Q10) and F2's CET elasticity (author decision Q-E, 2026-11-10)

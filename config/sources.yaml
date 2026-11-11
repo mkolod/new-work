@@ -693,6 +693,15 @@ sources:
     version: release of 2026-09-11 (Last-Modified), pulled 2026-11-10; z1_csv_files.zip 8,336,582 bytes, sha256 b63af9755437df0fb88b7cf346f8f9eaeb22bf1aa2b5df1709334135c43de4b6
     licence: 'Board website policies (https://www.federalreserve.gov/disclaimer.htm, read 2026-11-10): "Unless otherwise indicated, information on Board''s website is in the public domain and may be copied and distributed without permission. Please cite to the Board as the source"'
     redistribute: "yes"
+  bea_fa61_p13:
+    paper: p13
+    component: data-center land share, corporate structures at current cost (section 6.4, E16; author decision Q-G, 2026-11-10)
+    description: BEA API, Fixed Assets Tables 4.1 (current-cost net stock of private nonresidential fixed assets by industry group and legal form; structures of nonfinancial corporations, line 39), 5.1 (current-cost net stock of residential fixed assets by legal form; corporate, line 3) and 6.1 (all private fixed assets by legal form; named in Q-G, but it has no structures split, so it is a cross-check only), 2014-2023
+    years: [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
+    tables: {FixedAssets: [FAAt601, FAAt401, FAAt501]}
+    version: BEA API on the pull date; pinned by sha256 (data/provenance.jsonl)
+    licence: US government work (public domain); cite BEA
+    redistribute: yes
   eia_aeo_p13:
     paper: p13
     component: 13b no-AI baseline, electricity demand and prices, macro cross-check (preregistration section 4.2; E25)
