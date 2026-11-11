@@ -1229,3 +1229,128 @@ sources:
     version: page current on the pull date; pinned by sha256
     licence: US government work (public domain); cite Treasury, TIC annual survey
     redistribute: yes
+  # --- Paper 7 / Paper 5 (drafted 2026-11-10, author decision P7-C (a); licences decided by the
+  # author 2026-11-10 (P7-C1 to P7-C4); pulled by ailabor.ingest.p7 where `status` says so)
+  p7_qcew_annual:
+    paper: p5
+    component: 'H5 outcome and S5.2 (section 3.1), the years before Paper 2''s quarterly pull'
+    description: 'BLS QCEW annual-average single files 2001-2009 (all areas, industries, ownerships); the national private rows are used'
+    urls_pattern: https://data.bls.gov/cew/data/files/{year}/csv/{year}_annual_singlefile.zip   # years 2001-2009
+    size: 'about 43 MB (2001) to 79 MB (2009) a file, about 0.6 GB in all (HEAD, 2026-11-10)'
+    version: 'files served on the pull date; pinned by sha256'
+    licence: 'US government work (public domain), as p2_qcew_us; cite BLS'
+    redistribute: 'yes'
+    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C4 (a)); sha256 in data/provenance.jsonl'
+  p7_bea_gdp_by_industry:
+    paper: p5
+    component: 'gross-output prices and quantities by industry (section 3.1; cross-check of BLS)'
+    description: 'BEA GDP by industry static release workbooks (current-dollar, chain-type quantity and price index sheets), summary and underlying detail'
+    urls:
+      GrossOutput.xlsx: https://apps.bea.gov/industry/Release/XLS/GDPxInd/GrossOutput.xlsx
+      ValueAdded.xlsx: https://apps.bea.gov/industry/Release/XLS/GDPxInd/ValueAdded.xlsx
+      IntermediateInputs.xlsx: https://apps.bea.gov/industry/Release/XLS/GDPxInd/IntermediateInputs.xlsx
+      UGrossOutput.xlsx: https://apps.bea.gov/industry/Release/XLS/UGdpxind/GrossOutput.xlsx
+    size: '0.5-0.8 MB a file, about 2.6 MB in all (HEAD, 2026-11-10)'
+    version: 'release served on the pull date; pinned by sha256'
+    licence: 'US government work (public domain); cite BEA (bea.gov/help/faq/145)'
+    redistribute: 'yes'
+    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C4 (a)); the release covers 1998-2025 (summary) and 1997-2025 (underlying detail); the BEA-BLS integrated production account is not included (no static file located)'
+  p7_oecd_icio:
+    paper: p7
+    component: 'trade block, ICIO 2019 (section 4.3); region members, sector map and the CP-3 / L-1 weights'
+    description: 'OECD Inter-Country Input-Output tables, 2025 edition, small/main version (SML: China and Mexico not split), 2016-2022 (one CSV per year) and the ReadMe; saved by the author by browser'
+    landing: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
+    manual:
+      oecd_icio_2025/2016-2022_SML.zip: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
+      oecd_icio_2025/ReadMe_ICIO_small.xlsx: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
+      oecd_icio_2025/NOTES.txt: https://www.oecd.org/en/about/terms-conditions.html
+    size: '2016-2022_SML.zip 166,241,019 B (members 2016_SML.csv ... 2022_SML.csv; 2019_SML.csv 88,008,102 B); ReadMe_ICIO_small.xlsx 328,422 B'
+    version: '2025 edition, SML version; member files dated 2026-01-12; pinned by sha256'
+    licence: 'OECD Terms and Conditions — Data (Section 3); not CC BY 4.0'
+    licence_url: https://www.oecd.org/en/about/terms-conditions.html
+    licence_detail: 'Section 3 as of 2024-07-01: extract, download, copy, adapt, distribute for any purpose incl. commercial, with credit using the dataset''s citation; same acknowledgement in any sub-licence; check metadata for third-party ownership. The author checked the 2025 regular and extended ReadMe workbooks (2026-11-10): no separate licence or extra reuse restrictions'
+    redistribute: 'yes, with the acknowledgement (OECD T&C §3); third-party data flagged in the ReadMe (Israel''s statistics supplied by Israeli authorities or a third party)'
+    status: 'saved by the author 2026-11-10 (P7-C3 (a)); sha256 in data/provenance.jsonl; NOTES.txt is the author''s copy of the OECD Terms & Conditions page (updated 2024-07-01)'
+    citation: 'OECD. (2025) OECD Inter-Country Input-Output Tables, https://oe.cd/icio (the ReadMe''s citation line)'
+  p7_bls_productivity:
+    paper: p5
+    component: 'Paper 5 elasticities and S5.1 (section 3.1): output, hours, employment and deflator by detailed industry; the Paper 5 industry list'
+    description: 'BLS labor productivity for detailed industries, all measures (sheets Annual, MachineReadable, ReadMe); saved by the author by browser (bls.gov refuses scripted requests)'
+    landing: https://www.bls.gov/productivity/tables/
+    manual:
+      labor-productivity-detailed-industries.xlsx: https://www.bls.gov/productivity/tables/labor-productivity-detailed-industries.xlsx
+    size: '22,639,809 B'
+    version: 'release of September 2026 (per the file), saved 2026-11-10; pinned by sha256'
+    licence: 'US government work (public domain); cite BLS'
+    redistribute: yes
+    status: 'saved by the author 2026-11-10; sha256 in data/provenance.jsonl'
+  p7_euklems:
+    paper: p5
+    component: 'instrument, other-country same-industry productivity growth (section 6.2, Q8)'
+    description: 'EUKLEMS & INTANProd (Luiss), Release 2025 (coverage to 2021), growth accounts and labour accounts, all countries, 1995-2019 window used'
+    landing: https://euklems-intanprod-llee.luiss.it/download/
+    urls:
+      growth-accounts.csv: https://www.dropbox.com/scl/fi/vw1drt9u8i5vcqtrhqbxx/growth-accounts.csv?rlkey=1tfoq18uo9vtkadhx24p3tx59&dl=1
+      labour_accounts.csv: https://www.dropbox.com/s/vgtzptui1m1tj9l/labour%20accounts.csv?dl=1
+      national_accounts.csv: https://www.dropbox.com/s/nkz7mdp0onken1j/national%20accounts.csv?dl=1
+    size: 'growth accounts 205 MB, labour accounts 28 MB, national accounts 15 MB (HEAD, 2026-11-10)'
+    version: 'files served on the pull date (Dropbox links on the release page; which release each link holds is to be read from the files); pinned by sha256'
+    licence: 'none stated (landing and download pages read 2026-11-10: no licence or terms; "Please cite this source whenever using this database", Bontadini et al. 2023 for methods)'
+    redistribute: 'no (no licence; cite only; author decision P7-C1; docs/permissions.md)'
+    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C1 (a): no licence, cite only, nothing redistributed; docs/permissions.md)'
+  p7_cdp_replication:
+    paper: p7
+    component: 'dry-run check 6 only (section 13, Q12); nothing redistributed'
+    description: 'Caliendo, Dvorkin and Parro (2019, Econometrica 87(3), DOI 10.3982/ECTA13758) replication files and supplement'
+    urls:
+      13758_Data_and_Programs.zip: https://www.econometricsociety.org/publications/econometrica/2019/05/01/trade-and-labor-market-dynamics-general-equilibrium-analysis/supp/13758_Data_and_Programs.zip
+      ecta200013-sup-0001-Supplement.pdf: https://www.econometricsociety.org/publications/econometrica/2019/05/01/trade-and-labor-market-dynamics-general-equilibrium-analysis/supp/ecta200013-sup-0001-Supplement.pdf
+    size: 'unknown (no content-length; HTTP 200 without login, 2026-11-10)'
+    licence: 'no licence on the article page; Econometric Society Terms of Use (https://www.econometricsociety.org/terms-of-use, read 2026-11-10) bar copying or distributing ES Content "for any other purpose without the express prior written permission of ES" and caching or archiving it; whether replication files count as ES Content is not stated'
+    redistribute: 'no'
+    status: 'not used and not downloaded (author decision P7-C2 (a), 2026-11-10: dry-run check 6 skipped, check 5 stands alone as Q12 allows)'
+  p7_ilostat_sector:
+    paper: p7
+    component: 'other regions, employment by sector 2019 (section 3.1)'
+    description: 'ILO modelled estimates via the ILOSTAT SDMX API, employment by economic activity, all reference areas, both sexes (dataflow ILO,DF_EMP_2EMP_SEX_ECO_NB,1.0 exists, checked 2026-11-10)'
+    queries:
+      EMP_2EMP_SEX_ECO_NB.csv: {flow: "ILO,DF_EMP_2EMP_SEX_ECO_NB,1.0", key: ".A..SEX_T.", start: 2019, end: 2019}
+    size: 'small (one year, all areas; not measured)'
+    licence: 'free to use with citation (ILOSTAT dissemination page, verified by the author in a browser 2026-11-05 for Paper 13''s ilostat_p13); CC BY 4.0 for ILO datasets published from 3 May 2023'
+    redistribute: 'attribution'
+    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C4 (a))'
+  p7_oews_manual:
+    paper: p7
+    component: 'baseline by division x occupation group and V0/validation base (May 2021 and May 2025 state files); Paper 5 industry staffing (May 2021 national industry files)'
+    description: 'BLS OEWS files saved by the author by browser into data/raw/manual/p7/ (bls.gov refuses scripted downloads, HTTP 403); sha256 logged by python -m ailabor.ingest.p7 record-manual'
+    manual:
+      oesm21st.zip: https://www.bls.gov/oes/special-requests/oesm21st.zip
+      oesm21in4.zip: https://www.bls.gov/oes/special-requests/oesm21in4.zip
+      oesm25st.zip: https://www.bls.gov/oes/special-requests/oesm25st.zip
+      oesm15st.zip: https://www.bls.gov/oes/special-requests/oesm15st.zip
+      oesm19st.zip: https://www.bls.gov/oes/special-requests/oesm19st.zip
+    version: 'May 2021 (SOC 2018, NAICS 2017) and May 2025 estimates as saved 2026-11-10; members oesm21st/state_M2021_dl.xlsx, oesm21in4/ (8 files incl. nat4d_M2021_dl.xlsx), oesm25st/state_M2025_dl.xlsx'
+    licence: 'US government work (public domain); cite BLS'
+    redistribute: yes
+    status: 'saved by the author 2026-11-10; sha256 in data/provenance.jsonl'
+  ipums_cps_asec_p7:
+    paper: p7
+    component: 'labour block: annual transitions, cell wages and the S1 matched panel (section 4.1); 2015-2019 baseline, 2010-2014 Euler lags'
+    description: 'IPUMS CPS ASEC (March) 2010-2019, one API extract submitted by Claude with the author''s existing key (author decision 2026-11-10); fixed-width, rectangular person, no case selection'
+    spec: config/samples.yaml (p7_asec_extract); the oversample flag accepted by the API is ASECOVERP
+    version: extract number in data/raw/ipums_cps_asec_p7/<date>/extract.json; DDI codebook alongside
+    licence: 'IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS'
+    redistribute: no
+    caveat: 'microdata stay local; analysis code and derived aggregates may be published with citation'
+  p7_naics_isic:
+    paper: p5
+    component: 'Paper 5 industry groups at the EU KLEMS level (G-1): NAICS 2017 -> ISIC Rev. 4 (= NACE Rev. 2 at the division level)'
+    description: 'US Census Bureau concordance, 2017 NAICS to ISIC Rev. 4'
+    landing: https://www.census.gov/naics/?68967
+    urls:
+      2017_NAICS_to_ISIC_4.xlsx: https://www.census.gov/naics/concordances/2017_NAICS_to_ISIC_4.xlsx
+    size: '128,316 B (HEAD, 2026-11-10)'
+    version: 'file served on the pull date; pinned by sha256'
+    licence: 'US government work (public domain); cite US Census Bureau'
+    redistribute: yes
+    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision G-1 (a))'
