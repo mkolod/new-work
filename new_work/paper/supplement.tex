@@ -1,0 +1,357 @@
+% Paper 2, manuscript draft v1 (2026-11-11), supplement. Render with paper.tex (see its header).
+% Every number from ../analysis/findings*.yaml through tables/ (make_tables.py), or quoted from
+% ../analysis/RESULTS.md, ../analysis/rater/ (VALIDATION_RESULTS.md, runs.jsonl, author_agreement.json),
+% the preregistration (sections 12 and 13) and docs/decisions.md.
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xr-hyper}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\usepackage{xurl}
+\usepackage{adjustbox}
+\usepackage[section]{placeins}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\makeatletter
+\newcommand{\tabinput}[1]{\@@input #1 }
+\makeatother
+\input{tables/macros.tex}
+\newcommand{\lab}[1]{\emph{#1}}
+\newcommand{\main}[1]{main text, Section~\ref{M-#1}}
+\newcommand{\supp}[1]{Section~\ref{#1}}
+\newcommand{\fig}[2]{\includegraphics[width=#1\textwidth,trim=0 0 0 19bp,clip]{../figures/#2.pdf}}
+
+\title{Supplement to ``Is new work a refuge from AI? New job titles and new tasks in US occupations
+before and after ChatGPT''\\[4pt]\large Draft v1, not for circulation}
+\author{Marek Kolodziej}
+\date{Version 1 (draft), 11 November 2026}
+
+\externaldocument[M-]{paper}
+\begin{document}
+\maketitle
+\tableofcontents
+
+%==================================================================================================
+\section{Data and samples}\label{sec:data}
+
+\paragraph{Write-ins.} Public-use samples of ACS occupation write-ins for 2009, 2019 and 2024 (Census
+files modified 2017-09-14, 2024-04-25 and 2026-10-07). Blank, illegible and ``same as above''-type
+entries are dropped by a fixed rule. Usable write-ins: \HoneN{} (2019) and \HoneNb{} (2024). The 2009
+codes (Census 2002) are carried to 2010, 2018 and the PUMS occupation units through the Census
+crosswalks, with allocation shares from 2019 ACS PUMS employment. Units: \HoneUnits{} 2018 PUMS
+occupation codes with exposure. The software group has 124 write-ins in 2019 and 144 in 2024. The
+samples carry no weights, so the preregistered unweighted robustness row does not apply.
+
+\paragraph{Index editions.} Reference index $R(t)$: the 2002 edition for 2009, September 2016 for 2019,
+December 2019 for 2024. Robustness: the 2016 index for both samples; fuzzy matching (rapidfuzz
+\texttt{token\_set\_ratio} $\geq90$); matching within the write-in's own occupation code; the definition
+of Autor, Chin, Salomons and Seegmiller (threshold 50 on the rapidfuzz scale, fixed at the layout check);
+and the cross-section of titles added to the 2022 index.
+
+\paragraph{Deviation 3 rules} (docs/decisions.md, 2026-11-09, written before any corrected number). (1)
+For an entry \texttt{X See "Y"}, X is added. (2) For an entry \texttt{X\textbackslash{} Q}, the text before
+the first backslash is added. (3) Trailing education or residual qualifiers (``less than high school
+diploma'', ``some college no degree'', ``less than bachelors degree'', ``bachelors degree or higher'',
+then ``other specified or ns'' or ``ns'') are stripped and the form added. (4) Matching uses the sorted
+tokens of the normalised title on both sides. Rules only add forms; tests on synthetic titles: 8 of 12
+fail on the frozen matcher and all pass on the fix.
+
+\paragraph{O*NET.} Releases 20.1--31.0; the O*NET-SOC 2010$\to$2019 crosswalk is applied before release
+25.1. Pre window: updates dated January 2016 to November 2022; post: January 2023 to release 31.0 (August
+2026); December 2022 excluded. Primary sample: Domain Source ``Incumbent''; ``Occupational Expert'',
+``Analyst'', ``Analyst -- Transition'' and ``AI/SME'' statements are excluded and the expert statements
+reported apart. Comparators: two per new task from the release before the update, stratified by task
+type, seeded. AI-mention flag: a fixed keyword list (artificial intelligence, machine learning, large
+language model, generative, GPT, ChatGPT, chatbot, neural network, natural language processing, computer
+vision, prompt engineering and others; ``ML'' only as an uppercase word); 0 of \HtwoNew{} new tasks and 0
+of \HtwoComp{} comparators were flagged.
+
+\paragraph{OEWS.} National files for May 2007, 2013, 2019 and 2025 (each pooling three years of panels),
+saved by the author from bls.gov; consistent units are the connected components of the structure-file
+links. Under this strict rule the software unit widens to 9 codes in 2013, 7 in 2019 and 13 in 2025,
+because the 2018 code for testers (15-1253) came partly out of 2010's residual 15-1199, which also feeds
+residual manager (11-9199) and business-specialist (13-1199) codes; the author accepted the strict unit
+before the freeze, and the narrow unit (programmers, developers and testers only) is a robustness row.
+The tech-industry share control is each unit's May 2019 employment share in NAICS 5112, 5182 and 5415
+(25 unreleased cells count as zero).
+
+\paragraph{QCEW and ACS microdata.} QCEW national private series, 2010Q1--2026Q1: employment as the mean
+of the three monthly levels, real average weekly wage deflated by the CPI-U. ACS 1-year PUMS 2019 and 2024
+person files (Census site), employed persons, 80 replicate weights.
+
+%==================================================================================================
+\section{The new-title gradient in detail}\label{sec:h1detail}
+
+\paragraph{Inference beside the test of record.} Frozen run: CR1 se \FHoneSE{} ($p=\FHoneCRp$);
+unstudentised permutation $p$ \FHonePu{} (not of record). Deviation 3: se \DHoneSE{} ($p=\DHoneCRp$);
+unstudentised \DHonePu. Fit: \FHoneG{} units (\FHoneZero{} with no non-match in either sample dropped);
+deviation 3, \DHoneG{} and \DHoneZero.
+
+\paragraph{Pre-trend and relative-magnitude bounds.} 2009$\to$2019, scaled to five years: \FPreB{} (se
+\FPreSE, $p=\FPreP$) frozen; \DPreB{} (se \DPreSE, $p=\DPreP$) deviation 3. Bounds on the 2019$\to$2024
+change \citep{rambachan2023}:
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & $\bar M=0.5$ & $\bar M=1$ & $\bar M=2$ \\
+\midrule
+Frozen & \FRRhalf & \FRRone & \FRRtwo \\
+Deviation 3 & \DRRhalf & \DRRone & \DRRtwo \\
+\bottomrule
+\end{tabular}
+\end{center}
+All lie inside $\pm0.223$.
+
+\paragraph{Terciles} (relative to the least exposed third; 90\% intervals). Frozen: middle \FTercTwo, top
+\FTercThree. Deviation 3: middle \DTercTwo, top \DTercThree.
+
+\begin{figure}[!htbp]
+\centering
+\fig{0.92}{frozen/p2_new_title_rate}
+\caption{Frozen run: share of write-ins matching no index title by exposure, 2009, 2019 and 2024 (as main
+text Figure~\ref{M-fig:rate}). The levels are higher than in deviation 3 because ordinary titles printed
+with index conventions counted as new.}\label{fig:frozenRate}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\fig{0.86}{frozen/p2_estimates}
+\caption{Every preregistered estimate in units of its margin, frozen run (the software new-title term far
+below zero). Bars: 50/90/95\% intervals; grey: $\pm\Delta$. Labels H1--H4 as in the preregistration: new-title
+gradient, $\theta$, software new titles, software jobs and pay. Deviation 3: main text
+Figure~\ref{M-fig:est}.}\label{fig:frozenEst}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\fig{0.86}{deviation3/p2_exposure_measures}
+\caption{The new-title gradient and $\theta$ under every exposure measure and the placebo treatments
+(deviation 3). Webb rows not for publication until permission is obtained.}\label{fig:measures}
+\end{figure}
+
+\FloatBarrier
+%==================================================================================================
+\section{The rater}\label{sec:raterdetail}
+
+\paragraph{Validation (before the freeze; 9,689 held-out tasks, 461 occupations).} Against the human labels of
+Eloundou et al.\ (E3 folded into E2):
+
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Qwen3.5-122B-A10B & gpt-oss-120b \\
+\midrule
+Modal $\kappa_3$ & 0.451 & 0.397 \\
+Agreement, three categories & 0.685 & 0.636 \\
+$\kappa$, E1 vs not & 0.306 & 0.297 \\
+Spearman, occupation mean $\beta$ & 0.901 & 0.893 \\
+Pearson, occupation mean $\beta$ & 0.887 & 0.880 \\
+$\kappa_3$ against GPT-4's labels & 0.585 & 0.483 \\
+$\kappa$(GPT-4) $-$ $\kappa$(human) [95\%] & $+0.135$ [$+0.119$, $+0.152$] & $+0.086$ [$+0.070$, $+0.102$] \\
+\bottomrule
+\end{tabular}
+\end{center}
+GPT-4 against the humans: $\kappa_3$ 0.439. Two frontier chat models rated a 300-item subset as an
+exploratory check (lineage differences $+0.058$ and $+0.020$, intervals including zero); they enter no
+estimate. gpt-oss left 284 third-wording answers unparsed on validation (all multi-label); the modal rule
+labels every item.
+
+\paragraph{The rating run (after the freeze, 9 November 2026).} One model at a time on the Spark GPU with
+pinned weights. Qwen rated $\theta$'s items (exposure and why-human, 177 each), the expert statements (33),
+Emerging Tasks (96) and the title items (10,835); gpt-oss rated $\theta$'s exposure items only. Every item
+has a label; no call was truncated; Qwen left no wording unparsed, gpt-oss five. Seeded reruns, share of
+items with the same modal label: Qwen exposure 0.977, why-human 0.989, expert 1.000, Emerging Tasks 0.990,
+title items (200-item rerun) 0.930; gpt-oss 0.893. Estimates use the first pass.
+
+\paragraph{The author's blind subsample (deviation 4).} 150 items (all \HtwoNew{} new tasks, 16 Emerging Tasks
+and 75 comparators, shuffled; occupation and task text only), rated by the author after the freeze. A first
+attempt of 44 items was discarded at the author's request (rubric misread) and kept unused.
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Items & $n$ & $\kappa_3$ & 95\% bootstrap \\
+\midrule
+All & 150 & 0.129 & [$-0.001$, 0.261] \\
+$\theta$'s items & 134 & 0.118 & [$-0.016$, 0.267] \\
+New tasks & 75 & 0.178 & [$-0.003$, 0.353] \\
+Existing tasks & 75 & 0.044 & [$-0.138$, 0.240] \\
+\bottomrule
+\end{tabular}
+\end{center}
+The author used E3 (image capability) for 39 items, 32 of them labelled E0 by the rater, and E1 for none.
+
+\paragraph{Why a human is needed} (same rater; \HtwoNew{} new and \HtwoComp{} existing tasks, \HtwoG{} occupations):
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Main reason & New, \% & Existing, \% & Difference & 95\% CI \\
+\midrule
+\tabinput{tables/s4.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+
+%==================================================================================================
+\section{The software group}\label{sec:software}
+
+\begin{figure}[!htbp]
+\centering
+\fig{0.86}{frozen/p2_software_placebo}
+\caption{Frozen run: the software group's estimates against their placebo distributions. The new-title
+estimate (top) lies in the far left tail; with the corrected matcher it lies inside the spread (main text
+Figure~\ref{M-fig:placebo}).}\label{fig:frozenPlacebo}
+\end{figure}
+
+\paragraph{Data and research scientists, new titles} (own one-occupation terms, CR1, 90\%). Data scientists
+\FHthreeDs{} frozen, \DHthreeDs{} deviation 3; research scientists \FHthreeRs{} and \DHthreeRs. Their jobs and
+pay have point estimates only (no qualifying placebo triple): data scientists \HfourDs; research scientists
+\HfourRs.
+
+\paragraph{The aggregation term.} Because the software group enters~\eqref{M-eq:h4} as one aggregated unit,
+its coefficient is the aggregate's deviation, which includes
+\begin{equation}
+J_g = \mathbb{E}\log \sum_i s_i\, e^{a + b E_i + c\,\ell_i + e_i} - \left(a + b\,E_g + c\,\ell_g\right),
+\end{equation}
+a Jensen term from aggregating members with different trends and noisy changes ($s_i$ the members' May
+2019 shares, $\ell_i$ their lagged changes). It is not caused by AI and cannot be computed from the data;
+in the dry run's stand-in layouts it was 0.005--0.043 for employment and 0.002--0.009 for wages.
+
+%==================================================================================================
+\section{Software industries}\label{sec:s5}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Quarterly log employment and log real weekly wage, 2023Q1--2026Q1, against the extrapolation of the
+pre-2020 path, under the trend-stationary branch (fixed-$b$ HAC) and the random-walk branch. 90\% intervals;
+BH $q$ over NAICS 5415's two series within each branch; NAICS 54 excluding 5415 is a comparison outside the
+family. ``Pick'': the branch the ADF/KPSS pretest chose; no headline is taken from it.}\label{tab:s5}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}rlrrlrl@{}}
+\toprule
+ & \multicolumn{3}{c}{Trend-stationary} & \multicolumn{3}{c}{Random walk} & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & Est. & 90\% CI & $q$ & Est. & 90\% CI & $q$ & Pick \\
+\midrule
+\tabinput{tables/s5.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Software publishers (NAICS 5112, 513210 from 2022) and data processing and hosting (518) are shown as
+separate series before and after 2022, never spliced, because the 2022 NAICS revision redraws them.
+
+\begin{figure}[!htbp]
+\centering
+\fig{0.86}{frozen/p2_software_industries}
+\caption{NAICS 5415: quarterly log employment and real wages with the trend-stationary and random-walk
+extrapolations from before 2020 (identical in both runs).}\label{fig:s5}
+\end{figure}
+
+\FloatBarrier
+%==================================================================================================
+\section{Who works there}\label{sec:s7}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Composition of the ACS software group and the top exposure tercile, 2019 and 2024. Percent of
+employed persons; change in percentage points with 95\% intervals from the 80 replicate weights.
+Composition, not effects by group.}\label{tab:s7}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}rrrl@{}}
+\toprule
+ & 2019 & 2024 & Change & 95\% CI \\
+\midrule
+\tabinput{tables/s7.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\FloatBarrier
+%==================================================================================================
+\section{Heterogeneity of the new-title gradient}\label{sec:het}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{The new-title gradient by occupation wage tercile and by whether most workers hold a degree. Log
+rate ratio per sd; 90\% CR1 intervals; BH $q$ within the heterogeneity family. All \lab{inconclusive}.}\label{tab:het}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrlrrlr@{}}
+\toprule
+ & \multicolumn{3}{c}{Frozen run} & \multicolumn{3}{c}{Deviation 3} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & Est. & 90\% CI & $q$ & Est. & 90\% CI & $q$ \\
+\midrule
+\tabinput{tables/heterogeneity.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+%==================================================================================================
+\section{The run record}\label{sec:run}
+
+All three outputs come from the repository's guarded runner, run against the tag
+\texttt{prereg-p2-v1} (commit bc83316), with the configuration and the preregistration (sha256 beginning
+f02abe9b and 5f3a29da) equal to the tagged ones and a clean working tree.
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Output & Head & Written (UTC) & Frozen-path diff from the tag \\
+\midrule
+\texttt{findings.yaml} (the record) & 7c7fa57 & 2026-11-10 05:30 & deviation 1 (8ffa6fdb\ldots bd7) \\
+\texttt{findings\_deviation2.yaml} & cfc4cae & 2026-11-10 05:38 & deviations 1--2 (9ac68586\ldots 966f) \\
+\texttt{findings\_deviation3.yaml} & e20e1d2 & 2026-11-10 07:11 & deviations 1--3 (9088c1ff\ldots 6acc) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The runner refuses with any frozen path changed unless the diff's hash is logged in docs/decisions.md. In
+the deviation-3 run the placebo draws for jobs and pay differ from the frozen run's (the generator reaches
+them after the title placebo sets, whose number changed from \FHthreeSets{} to \DHthreeSets), so their $p$
+values differ in the third decimal; the estimates are identical.
+
+%==================================================================================================
+\section{The dry run and the search}\label{sec:dryrun}
+
+\paragraph{Stand-in dry run (31 October -- 2 November 2026).} Simulated layouts. $\theta$ passed (bias 84 of 84
+cells, coverage 83 of 84). Failures sent to the author before the freeze: the new-title CR1 coverage in the
+large layout (0.918--0.933) and its first permutation test's size there (2.5--3.8\%); a planted software
+effect leaking into the gradient; the software title test (size 0--3\%, no power at $\Delta$, intervals
+12--18$\Delta$); the software jobs test (bias at employment sd 0.2, over-coverage, power 0.05--0.07 at
+$\Delta$); the industry pretest (coverage 0.78--0.87, classification agreement 0.36--0.70). Decisions
+(1--2 November): size-matched placebo groups; the aggregation term in the jobs estimand (which removed the
+employment bias: 19 of 20 cells pass); both industry branches reported; the software leakage disclosed;
+the software title estimate descriptive under the power rule.
+
+\paragraph{Real-layout dry run (5--6 November).} 36 scenarios $\times$ 2,000 replications on the real units,
+write-in counts, exposure and 2009 crosswalk with simulated counts. CR1 95\% coverage 93--97\% in 31 of 36
+cells; the first permutation test rejected 7.0--10.7\% under no effect; diagnosis: information sits in
+large occupations where exposure varies less, so the permutation spread was 1.14 times too small.
+Candidates: studentised permutation (size 3.8--5.9\%, 15 of 16 cells in band, coverage 16 of 16), CR2 or CR3
+(3.6--5.9\%), wild score bootstrap (4.2--6.3\%); the author chose the studentised permutation, before any
+real outcome. MDE under it: 0.101 (large layout, overdispersion 1), 0.176, 0.204 and 0.346 (small layout,
+overdispersion 3); power at $\pm\Delta$ 1.00, 0.93--0.95, 0.85--0.86 and 0.41. The software title test
+with matched sets: size 0.5--4.7\%, coverage 0.92--1.00.
+
+\paragraph{Provisional precision written before the data} (preregistration section 12): $\theta$'s MDE about
+0.07 with 300 new tasks and 0.15 with 100; the window produced \HtwoNew, and the achieved MDE is \HtwoMDE.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
