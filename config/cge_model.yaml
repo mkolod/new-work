@@ -217,3 +217,15 @@ ai_block:
   adoption: auto         # step unconstrained, logistic constrained (scale ai_shock.adoption.logistic_scale)
   pi_deflator: cpi       # pi = PAI / the region's consumer price index
   human_cost_wage: benchmark   # c~/(w h) uses the benchmark (OEWS) wage, as section 5.1
+
+# Paper 1's cost path (section 5.2; E7, E8, E23; Q-H 2026-11-10). Read by ailabor.analysis.p13_costpath.
+cost_path:
+  findings: papers/p1_task_cost/analysis/findings.yaml     # read by code, never hand-copied
+  levels: data/interim/p13/p1_levels/levels.json           # Paper 1 frozen code (ailabor.build.p13_p1levels), Q-H
+  levels_sha256: 775c096d272760bcece49f740a2666396e39aa50462d0863647fa8550caf3ee5
+  paths: {slow: q95, central: q50, fast: q05}              # u = 0.95, 0.50, 0.05 of the ln cost change
+  beyond_36m: {slow: flat, central: g_med_group_A, fast: point_family_rate}   # E8
+  t4: {central: point_family_rate, slow: ci_union_low, fast: ci_union_high, months: 38}   # E23 (38 = 2-month lead + 36)
+  last_observed: "2026-08"
+  token_source: {low_cost_bound: paper1_benchmark, central: metr_agentic}   # E46: the METR multipliers are open (Q-J)
+  pricing: {cheapest: paper1_envelope, frontier: null}                       # E46: frontier by band open (Q-I)
