@@ -25,6 +25,7 @@ pulls:                              # date folder of every raw pull read (data/r
   nber_chronology: "2026-10-29"
   fred_cpi: "2026-10-24"            # CPIAUCNS (Paper 3)
   census_c30: "2026-11-02"          # Census VPIP, data centres (robustness 5)
+  fred_p9_nipa_alfred: "2026-11-10" # L1 check: ALFRED 2026-09-30 vintage of every NIPA line used
 raw_sources: [bea_p9_nipa, bls_p9_laus, bls_p9_pop, ipums_cps_dws_p9, clev_p9_infexp,
               fed_p9_sloos, fred_p11_bea, bea_p11_structures, bea_io_import, fred_p11_other,
               fred_p12_spread, fed_ebp, fed_z1, nber_chronology, fred_cpi, census_c30]
@@ -36,38 +37,43 @@ derived_inputs:                     # Paper 3 derived files, sha256 pinned (as P
 cutoff:                             # Q3: the last BEA third estimate published before the tag
   bea_release: "2026-09-30"         # GDP third estimate for 2026Q2
   quarter: 2026Q2                   # last quarter of every NIPA-based sample
-  nipa_vintage: pending             # [L1] see `pending`
+  nipa_vintage: bea_checked_against_alfred   # L1 (a), author decision 2026-11-10: the BEA pull cut at
+                                    # the cut-off quarter; a line whose values differ from ALFRED's
+                                    # 2026-09-30 vintage in any quarter is read from ALFRED
+  alfred_lines: []                  # pre-tag vintage check 2026-11-10 (layout.json nipa_vintage_check):
+                                    # all 19 lines equal ALFRED's 2026-09-30 values in every quarter
+                                    # to 2026Q2, so none is read from ALFRED
   dws_last_wave: 2026               # January 2026 (Q3)
 
 # --- NIPA (sections 1.3, 3.2; [layout] line numbers confirmed 2026-11-10) -----------------------
 nipa:
   unit: millions                    # BEA UNIT_MULT 6 in every table pulled; converted to billions
   table_2_1:                        # T20100, personal income and its disposition
-    comp: {line: 2, code: A033RC}         # compensation of employees
-    prop: {line: 9, code: A041RC}         # proprietors' income with IVA and CCAdj
-    rent: {line: 12, code: A048RC}        # rental income of persons with CCAdj
-    interest: {line: 14, code: A064RC}    # personal interest income
-    divid: {line: 15, code: B703RC}       # personal dividend income
-    transfers: {line: 16, code: A577RC}   # personal current transfer receipts
-    socins: {line: 25, code: A061RC}      # [L2] contributions for government social insurance,
+    comp: {line: 2, code: A033RC, alfred: COE}         # compensation of employees
+    prop: {line: 9, code: A041RC, alfred: PROPINC}         # proprietors' income with IVA and CCAdj
+    rent: {line: 12, code: A048RC, alfred: RENTIN}        # rental income of persons with CCAdj
+    interest: {line: 14, code: A064RC, alfred: A064RC1Q027SBEA}    # personal interest income
+    divid: {line: 15, code: B703RC, alfred: B703RC1Q027SBEA}       # personal dividend income
+    transfers: {line: 16, code: A577RC, alfred: A577RC1Q027SBEA}   # personal current transfer receipts
+    socins: {line: 25, code: A061RC, alfred: A061RC1Q027SBEA}      # [L2] contributions for government social insurance,
                                           # domestic (employee, employer and self-employed)
-    taxes: {line: 26, code: W055RC}       # personal current taxes
-    pce: {line: 29, code: DPCERC}
+    taxes: {line: 26, code: W055RC, alfred: W055RC1Q027SBEA}       # personal current taxes
+    pce: {line: 29, code: DPCERC, alfred: PCEC}
   table_2_3_5:                      # T20305
-    nondurables: {line: 8, code: DNDGRC}
-    services: {line: 13, code: DSERRC}
+    nondurables: {line: 8, code: DNDGRC, alfred: PCND}
+    services: {line: 13, code: DSERRC, alfred: PCESV}
   table_2_3_4:                      # T20304, price indexes (2017 = 100)
-    pce_price: {line: 1, code: DPCERG}
-    core_price: {line: 25, code: DPCCRG}  # PCE excluding food and energy (C1 z: core inflation)
+    pce_price: {line: 1, code: DPCERG, alfred: PCECTPI}
+    core_price: {line: 25, code: DPCCRG, alfred: JCXFE}  # PCE excluding food and energy (C1 z: core inflation)
   table_5_3_5:                      # T50305
-    pnfi: {line: 2, code: A008RC}         # private nonresidential fixed investment
-    info_equipment: {line: 10, code: Y034RC}
-    software: {line: 17, code: B985RC}
-    residential: {line: 20, code: A011RC} # S2 placebo
+    pnfi: {line: 2, code: A008RC, alfred: PNFI}         # private nonresidential fixed investment
+    info_equipment: {line: 10, code: Y034RC, alfred: Y034RC1Q027SBEA}
+    software: {line: 17, code: B985RC, alfred: B985RC1Q027SBEA}
+    residential: {line: 20, code: A011RC, alfred: PRFI} # S2 placebo
   table_1_1_5:
-    gdp: {line: 1, code: A191RC}
+    gdp: {line: 1, code: A191RC, alfred: GDP}
   table_1_12:
-    undistributed: {line: 17, code: A127RC}   # robustness 4: undistributed profits with IVA and CCAdj
+    undistributed: {line: 17, code: A127RC, alfred: A127RC1Q027SBEA}   # robustness 4: undistributed profits with IVA and CCAdj
   data_centres: {source: bea_p11_structures, code: LA001282, from: 2020Q1}
   ai_aggregate: paper11_io_primary  # [L3] A_t = ((1 - mu) E + S) / Y with Paper 11's primary mu
                                     # (config/p11_prereg.yaml imports.io), E, S, Y from Paper 11's
@@ -138,11 +144,19 @@ dws:
     missing: complete_case       # rows missing a covariate, weight, state or loss year are dropped
   exposure: {file: data/interim/p3/exposure_occ2010.parquet, column: eloundou_human_beta}   # S6
   s5_weeks: DWWKSUN
-  ee_ratio_robustness: pending   # [L13] see `pending`
+  ee_ratio_robustness: laus_measure_07   # L13 (a), author decision 2026-11-10: the published
+                                         # annual employment-population ratio, same manual file
 
-laus:
-  series_measure: "03"           # unemployment rate, NSA, statewide
-  annual: pending                # [L14] see `pending`
+laus:                            # L14 (a), author decision 2026-11-10: BLS's published annual
+                                 # averages (period M13) from the LAUS flat file, downloaded by the
+                                 # author by browser (bls.gov refuses scripts; no UA spoofing)
+  series_measure: "03"           # unemployment rate, NSA, statewide (LASST<ff>0000000000003)
+  ep_measure: "07"               # employment-population ratio (robustness 1)
+  annual: bls_published_annual_average
+  manual_file: data/raw/manual/la.data.2.AllStatesU
+  manual_url: https://download.bls.gov/pub/time.series/la/la.data.2.AllStatesU
+  manual_sha256: pending         # recorded by `python -m ailabor.ingest.p9 record-manual` after the
+                                 # author's download; the loader refuses until it is set and matches
   states: 51
 
 # --- H3a, ARDL, C1, M (sections 3.2, 4, 6.2, 6.3, 9, 10) -------------------------------------------
@@ -177,12 +191,16 @@ r1:
   wild_seed: 9101
   holm_alpha: 0.05
 secondary: {bh_q: 0.10}
+rule10:                            # ES rule 10, R1 only (preregistration section 12): drafted
+  status: pending                  # 2026-11-10 at the author's request, "draft, awaiting approval";
+                                   # set to approved_<date> when the author approves the text
+  permutations: 999
+  seed: 9501
+  rmax_mult: 1.3
 seeds: {msm: 9201, msm_boot: 9202, shape: 9301}
 run:
   cpu_set: [0, 1, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19]
   mem_min_gb: 40
 
-pending:                         # open author decisions; the runner refuses while any is here
-  L1: "NIPA vintage: the BEA API pull carries the 2026-10-29 vintage (LastRevised October 29, 2026; data to 2026Q3); Q3's cut-off is the 2026-09-30 third estimate"
-  L13: "R1 robustness 1, state employment-to-population ratio: LAUS measure 07 not yet pulled (BLS API v1 daily limit)"
-  L14: "LAUS annual average: the API v1 serves monthly NSA rates only (no M13); October 2025 is missing (lapse in appropriations)"
+pending: {}                      # open author decisions (none since 2026-11-10); the runner also
+                                 # refuses while any config value is "pending" (laus.manual_sha256)

@@ -1136,3 +1136,21 @@ sources:
     version: file current on the pull date; pinned by sha256
     licence: public domain (federalreserve.gov/disclaimer.htm); cite the Board
     redistribute: attribution
+  fred_p9_nipa_alfred:
+    paper: p9
+    component: L1 vintage check of every NIPA line used (author decision 2026-11-10); the ALFRED values replace a BEA line only if that line differs
+    description: The NIPA lines of config/p9_prereg.yaml nipa (Tables 1.1.5, 1.12, 2.1, 2.3.4, 2.3.5, 5.3.5), quarterly, as published on 2026-09-30 (the GDP third estimate for 2026Q2, Q3's cut-off), via FRED/ALFRED; each id's BEA account code checked in its FRED notes or title
+    fred_ids: [COE, PROPINC, RENTIN, A064RC1Q027SBEA, B703RC1Q027SBEA, A577RC1Q027SBEA, A061RC1Q027SBEA, W055RC1Q027SBEA, PCEC, PCND, PCESV, PCECTPI, JCXFE, PNFI, Y034RC1Q027SBEA, B985RC1Q027SBEA, PRFI, GDP, A127RC1Q027SBEA]
+    realtime: "2026-09-30"
+    version: ALFRED vintage 2026-09-30 (realtime_start = realtime_end); one JSON per series (Paper 11's pattern, fred_p11_bea)
+    licence: BEA data, US government work (public domain); FRED asks to cite the source
+    redistribute: yes
+  bls_p9_laus_manual:
+    paper: p9
+    component: R1 treatment u_{s,y} (measure 03) and robustness 1's employment-population ratio (measure 07), BLS published annual averages (author decisions L14, L13, 2026-11-10)
+    description: BLS LAUS flat file la.data.2.AllStatesU (all statewide series, not seasonally adjusted, monthly and annual averages M13), saved by the author by browser into data/raw/manual/ (download.bls.gov refuses scripted requests; no user-agent spoofing)
+    url: https://download.bls.gov/pub/time.series/la/la.data.2.AllStatesU
+    file: data/raw/manual/la.data.2.AllStatesU
+    version: as saved; sha256 recorded by python -m ailabor.ingest.p9 record-manual and pinned in config/p9_prereg.yaml laus.manual_sha256
+    licence: US government work (public domain); cite BLS
+    redistribute: yes
