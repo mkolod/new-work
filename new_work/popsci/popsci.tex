@@ -1,11 +1,11 @@
-% Paper 2, plain-language version, draft v1 (11 November 2026), in the format of the Paper 1, 3b and 4
-% plain-language versions. Every number comes from the manuscript (../paper/paper.tex), whose numbers
-% come from ../analysis/findings*.yaml; nothing here is a new analysis. Percent is 100(e^b - 1) of the
-% stored log-point estimates and interval ends, rounded.
+% Paper 2, plain-language version, draft v2 (11 November 2026). Every number comes from the manuscript
+% (../paper/paper.tex), whose numbers come from ../analysis/findings*.yaml and the post-freeze outputs
+% in ../analysis/postfreeze/; nothing here is a new analysis. Percent is 100(e^b - 1) of the stored
+% log-point estimates and interval ends, rounded. Task examples: the third and fourth fixed-seed draws
+% (postfreeze/h2_audit.json). Figures: ../figures/v2/ (presentation only).
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v1_popsci.pdf. PDFs are never committed.
-% Figures: the paper's figures (../figures/, post-freeze presentation), their title line trimmed.
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v2_popsci.pdf. PDFs are never committed.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{fontspec}
@@ -31,50 +31,37 @@
 \setlength{\parskip}{6pt}
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{1.5em}
-\newcommand{\fig}[2]{\includegraphics[width=#1\textwidth,trim=0 0 0 19bp,clip]{../figures/#2.pdf}}
-% the new-title figure's own footnote cites the analysis figure numbering; it is trimmed and restated in the caption
-\newcommand{\figrate}[2]{\includegraphics[width=#1\textwidth,trim=0 36bp 0 19bp,clip]{../figures/#2.pdf}}
+\newcommand{\figv}[2]{\includegraphics[width=#1\textwidth]{../figures/v2/#2.pdf}}
 
 \begin{document}
 
 %-------------------------------------------------------------------------------------------------
-{\Huge\bfseries\color{ink} No sign yet that new work shelters workers from AI\par}
+{\Huge\bfseries\color{ink} Can new work protect workers from AI? Early evidence leaves the question open\par}
 \vspace{8pt}
-{\Large\color{muted} Jobs most exposed to AI are not creating new job titles any faster, and the new
-tasks they gain look no safer from AI than the old ones\par}
+{\Large\color{muted} A study of unfamiliar job titles and newly recorded tasks finds little change in one
+measure of new work, but cannot establish whether new tasks offer lasting protection\par}
 \vspace{10pt}
-{\large Marek Kolodziej}\quad{\color{muted}Version 1 (draft), 11 November 2026}\\[2pt]
+{\large Marek Kolodziej}\quad{\color{muted}Version 2 (draft), 11 November 2026}\\[2pt]
 {\small\color{muted} A plain-language version of \emph{Is new work a refuge from AI? New job titles and
 new tasks in US occupations before and after ChatGPT}. Draft, not for circulation.\par}
 
 \vspace{4pt}
 \section*{In brief}
 
-When machines take over tasks, workers have usually found their footing in new kinds of work. Most of
-today's American jobs are in job titles that did not exist in 1940. So two questions matter for AI. Is
-AI creating new kinds of work in the jobs it affects most? And is that new work out of AI's reach?
+When AI takes over tasks, does the economy create new kinds of work that AI cannot easily do, so that
+displaced workers have somewhere to go? So far, US data show no sign of it, and they cannot yet rule it
+out. Jobs where AI can help most did not start producing unfamiliar job titles any faster than other
+jobs. The tasks newly added to the government's job descriptions since 2023 are not rated as any safer
+from AI than the older ones.
 
-This study finds no sign of either, so far. Occupations more exposed to AI did not produce new job
-titles faster or slower after ChatGPT than before: any tilt is at most 2 to 3\% for each step of
-exposure, against the 25\% set in advance as large enough to matter. The new tasks that official job
-descriptions have added since 2023 are, if anything, rated slightly \emph{more} exposed to AI than the
-old ones, although with only 59 new tasks the study cannot rule out that they are safer. And an
-eye-catching early result, software jobs producing almost half as many new titles as expected, turned
-out to be mostly a flaw in how titles were matched. Once that was fixed, the gap shrank to about 16\%,
-well inside the range that look-alike groups of jobs show.
+For anyone planning for job losses from AI, that means new work cannot yet be counted on to absorb the
+people affected. This study does not track displaced workers, and its measures are imperfect, so the
+question stays open.
 
 %-------------------------------------------------------------------------------------------------
-\section*{Where new work comes from}
+\section*{Two imperfect clues}
 
-Economists describe technology as doing two things at once. It \emph{displaces} workers from tasks
-machines can now do, and it \emph{reinstates} them in new tasks that only people can do, at least for a
-while. Over the twentieth century the second force kept pace with the first: radiologists, web
-developers and fitness instructors were all new titles once.
-
-The question for generative AI is whether the new work appears where AI is most capable, around the
-technology itself, and whether that new work is the kind AI cannot easily do. If both hold, workers in
-exposed jobs have somewhere to go. If neither holds, the cushion that protected workers in past waves is
-thinner this time.
+The study looks for early clues in two places. Neither is a direct count of new jobs.
 
 \begin{center}
 \fcolorbox{muted}{boxbg}{\begin{minipage}{0.94\textwidth}
@@ -83,10 +70,10 @@ thinner this time.
 \small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.67\textwidth}@{}}
 \toprule
-\textbf{New job titles} & Job titles people wrote on the Census Bureau's American Community Survey (about 10,400 in each of 2019 and 2024) that match no title in the Bureau's official index of job titles \\
-\textbf{New tasks} & Task descriptions added since January 2023 to O*NET, the US Labor Department's database of what each occupation does, written from surveys of workers (59 new tasks in 33 occupations, each compared with two existing tasks of the same occupation) \\
-\textbf{AI exposure} & How many of an occupation's tasks a language model could speed up, from task ratings made by people in 2023. One ``step'' is one standard deviation of the score \\
-\textbf{Rating new tasks} & An open AI model rated every new and existing task with the same rubric, without being told which tasks were new \\
+\textbf{Unfamiliar job-title responses} & Job titles that people wrote on the Census Bureau's American Community Survey (about 10,400 answers in each of 2019 and 2024) that match no title in the Bureau's official list. Some are genuinely new work. Many are established jobs worded differently, misspellings or vague answers. \\
+\textbf{Newly recorded tasks} & Task descriptions added to O*NET, the Labor Department's database of what each occupation does, from January 2023 to August 2026: 59 tasks in 33 occupations. Each is compared with two older tasks of the same occupation. ``Newly recorded'' does not always mean newly invented; the database may be catching up. \\
+\textbf{AI exposure} & Whether AI could help complete a task substantially faster. That can change a job without eliminating it. It is not a measure of job loss. \\
+\textbf{Rating the tasks} & A language model rated every task with the same rubric, without being told which tasks were new. \\
 \bottomrule
 \end{tabular}
 \vspace{4pt}
@@ -94,62 +81,65 @@ thinner this time.
 \end{center}
 
 %-------------------------------------------------------------------------------------------------
-\section*{No tilt in new job titles}
+\section*{Unfamiliar job titles: no shift towards AI-exposed jobs}
 
-If AI were spawning new kinds of work in the jobs it touches most, exposed occupations should show a
-rising share of unfamiliar titles after ChatGPT. They do not. Between 2019 and 2024, the share of new
-titles in an occupation changed by essentially the same amount whether it was highly exposed to AI or
-not: about 0.3\% fewer per step of exposure after the matching fix described below (0.4\% more before
-it), with a 90\% range of about 3\% fewer to 2.5\% more. The whole range is within a tenth of the 25\%
-the study set in advance as large enough to matter. Every other measure of AI exposure, and
-every other way of matching titles, gives the same answer.
+If AI were creating new kinds of work where it is most capable, AI-exposed occupations should show a
+rising share of unfamiliar job titles. They did not. Between 2019 and 2024 the share changed by about the
+same amount in exposed and unexposed occupations. Per step of AI exposure, it fell by about 0.3\%, with
+a range from about 3\% lower to 2.5\% higher. That is well inside the range the study chose in advance as
+a small difference: 20\% lower to 25\% higher. The study asks whether the pattern differed across
+occupations, so it cannot see a rise in new work shared by all of them.
 
 \begin{figure}[H]
 \centering
-\figrate{0.94}{deviation3/p2_new_title_rate}
-\caption{Share of write-in job titles that match no title in the Census index, by AI exposure, in 2009,
-2019 and 2024. Each dot is a group of occupations; lines are fitted trends with their uncertainty bands. The slope barely changed between 2019 and 2024; it
-had already been rising between 2009 and 2019.}
+\figv{0.9}{popsci_gradient}
+\caption{The change in the share of unfamiliar title answers per step of AI exposure, 2019 to 2024, with
+uncertainty ranges (thick: 90\%, thin: 95\%). The grey band is the range the study chose in advance as a
+small difference. Both the corrected and the original matching give a change close to zero.}
 \end{figure}
 
-One caution: the slope was already moving before ChatGPT, between 2009 and 2019, so the study does not
-credit or blame AI for even the small change it measured. Another: about half of the ``new'' titles are
-not new work at all but vague or misspelled answers such as ``MANAGER'' or ``CUST SVC REP''. That noise
-is the same in every year, so it does not explain the lack of a tilt, but it means the share of new
-titles is an upper limit on genuinely new work.
+Two cautions apply. First, the pattern was already drifting before 2019, so the study does not credit
+or blame AI for the small change it saw. Second, many unfamiliar answers describe established work or are
+too vague to classify. The study has not yet measured how many, and a researcher will code a sample of 300
+by hand. If only a small fraction are genuinely new, the measure could miss a real shift in new work.
 
 %-------------------------------------------------------------------------------------------------
-\section*{New tasks are not safer}
+\section*{New tasks: no clear answer on protection}
 
-The second question is whether new work is out of AI's reach. Within the same occupations, the new
-tasks were rated 0.055 points more exposed to AI than the existing ones, on a scale where 0 means no
-exposure and 1 means a language model could do the task much faster. The 90\% range runs from 0.04 less
-exposed to 0.15 more. In most occupations, new and old tasks got exactly the same rating; in the rest
-they split both ways.
+Within the same occupations, the 59 newly recorded tasks were rated about 0.06 points \emph{more} exposed
+to AI than older tasks, on the study's 0--1 rating scale, with a range from 0.04 lower to 0.15 higher. The
+range rules out new tasks being much safer than old ones, but there are too few tasks to say the two are
+the same. In most occupations, new and old tasks got exactly the same rating.
+
+Two pairs drawn at random from the study's list show what the tasks look like:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Telecommunications line installers and repairers.} New: ``Participate in the construction or
+removal of telecommunication towers or associated support structures.'' Older: ``Splice cables, using hand
+tools, epoxy, or mechanical equipment.'' Both were rated not exposed: AI cannot climb a tower.
+\item \textbf{Zoologists and wildlife biologists.} New: ``Conduct literature reviews.'' Older: ``Analyze
+characteristics of animals to identify and classify them.'' The new task was rated exposed (AI tools could
+speed it up), the older one not.
+\end{itemize}
 
 \begin{figure}[H]
 \centering
-\fig{0.84}{frozen/p2_task_exposure_gap}
-\caption{Left: how much more (above zero) or less (below zero) exposed new tasks are than old ones in the
-same occupation; each dot is 2\% of the occupations. Right: the average gap and its uncertainty. The grey
-band is the range the study treated as ``about the same''.}
+\figv{0.8}{popsci_task_gaps}
+\caption{Each dot is one of the 33 occupations: how much more (right) or less (left) AI-exposed its new
+tasks were rated than its older ones; bigger dots have more new tasks. Top: the average with its
+uncertainty range. The grey band is the range the study chose in advance as a small difference. It is a
+judgement made before the data, not a line between safe and unsafe work.}
 \end{figure}
-
-So the comforting story, in which the work created since ChatGPT is the kind AI cannot do, finds no
-support here. Neither does the opposite. With only 59 new tasks, the study can neither show that new work
-offers no shelter nor that it offers some. Asked why a human still does each task, the same AI rater
-gave the same reasons for new and old tasks, mostly that the work needs someone physically present
-(76\% of new tasks, 75\% of old ones).
 
 \begin{center}
 \fcolorbox{muted}{boxbg}{\begin{minipage}{0.94\textwidth}
 \vspace{4pt}
 {\bfseries\color{ink} Can an AI judge AI exposure?}\par\vspace{2pt}
 \small
-The rater agreed with the human ratings of the original exposure study about as well as GPT-4 did. But
-it agreed even more with GPT-4's own ratings, which may mean that AI models share a view of what AI can
-do, or that they learned from the published ratings. When the author rated 150 tasks himself without
-seeing the AI's answers, the two agreed little. The task result should be read with that in mind.
+On thousands of tasks with human ratings, the AI rater agreed with the humans about as well as GPT-4 did. It
+agreed even more with GPT-4's own published ratings. That may mean AI models share a view of what AI can do,
+or that they learned from those ratings. When the author rated 150 tasks himself without seeing the AI's
+answers, the two agreed little, mostly over tasks that need image tools. That may reflect different readings
+of the rubric. It does not show who is right.
 \vspace{4pt}
 \end{minipage}}
 \end{center}
@@ -157,64 +147,55 @@ seeing the AI's answers, the two agreed little. The task result should be read w
 %-------------------------------------------------------------------------------------------------
 \section*{A striking result that was a measuring error}
 
-The first run of the analysis found that software developers, programmers and testers wrote almost half
-as many new titles as their AI exposure predicted (47\% fewer), far outside the range that look-alike
-groups of jobs showed. Then two other numbers looked implausible: about 280 new titles per 1,000 workers a year, and
-new work worth trillions of dollars in pay.
+The first run found that software occupations produced about half as many unfamiliar titles as their AI
+exposure predicted. The cause turned out to be the matching. The Census list prints many ordinary titles in
+its own style, such as ``Cashier\textbackslash{} ns'' or ``Engineer acoustical'', so the computer counted
+``cashier'', ``nurse'' and ``teacher'' as unfamiliar. Three in four answers came out unfamiliar. The fix only
+added the list's own spellings, and its rules were written down before any corrected number was computed.
+After it, half the answers count as unfamiliar, and the software shortfall shrinks to about 16\% (range:
+37\% fewer to 13\% more), inside what look-alike groups of jobs show. The study reports both versions.
 
-The cause was the matching. The Census index prints many ordinary titles in its own style, such as
-``Cashier\textbackslash{} ns'' or ``Engineer acoustical'', so the computer counted ``cashier'', ``nurse'',
-``driver'' and ``teacher'' as new. Three in four titles came out ``new''. The rules for fixing this were
-written down before any corrected number was computed, and they only added the index's own spellings.
-After the fix, half the titles count as new, and the software shortfall shrinks to about 16\% fewer
-(range: 37\% fewer to 13\% more), well inside what groups of similar size show by chance. The study
-reports both runs side by side, so readers can see what changed and why.
-
-%-------------------------------------------------------------------------------------------------
-\section*{Software jobs grew}
-
-Software employment in the Labor Department's occupational survey grew about 18\% more between 2019 and
-2025 than the group's AI exposure and its own earlier trend predicted, and pay about 2\% more. Neither is
-a firm result: the ranges run from about 4\% less to 46\% more for jobs, and from 5\% less to 10\% more
-for pay. That is what the study said in advance would happen. It compares one group of three occupations
-with look-alike groups, so it can only spot very large changes. The software workforce in the Census
-survey grew from 2.06 million to 2.68 million between 2019 and 2024, and the share of workers in their
-twenties barely moved.
+In the Labor Department's occupational survey, a broad group of occupations linked to software (it also
+contains some general manager and business-specialist categories) grew about 18\% more from 2019 to 2025
+than its trend predicted. Narrowly defined software jobs grew about 11\% more. Both figures are very
+uncertain, and neither says anything about AI's role. The study warned in advance that it could not measure
+this precisely.
 
 %-------------------------------------------------------------------------------------------------
 \section*{What it means}
 
-The study wrote down in advance what would weaken the hopeful story. If exposed occupations do not create
-more new work, AI is not opening new lines of work where it displaces old ones. If new work is about as
-exposed as the old, it offers no shelter. The first result points that way, and the second, while not
-conclusive, leans that way too. Anyone planning for AI on the assumption that new work will be safe from
-it is assuming something these data do not show.
+These results leave the bigger question open. One imperfect measure of new titles shows little change, and
+a small set of newly recorded tasks shows no clear difference in rated AI exposure. The safe reading for
+anyone planning for AI-related job loss, whether governments, employers or workers, is not to count on new
+work to absorb the people affected. That is not evidence that new work will fail them. It may arrive inside
+existing job titles, in occupations the measures miss, or simply later. Better measurements, independent
+task ratings and a longer observation window will help show whether new work gives workers durable
+opportunities as AI spreads.
 
 \section*{How sure are we?}
 
+\begin{minipage}{\textwidth}
 \begin{itemize}[leftmargin=*]
-\item \textbf{The plan came first.} The methods, the thresholds and the rules for reading the results
-were written down and tested on simulated data before any of the real data were opened. The plan is kept
-in the project's code repository, which is not an independent time-stamped registry.
+\item \textbf{The plan came first.} The main analysis plan was frozen before the study outcomes were computed.
+Later corrections were recorded, in the project's code repository rather than an independent registry.
 \item \textbf{Ranges, not verdicts.} The ranges describe the method's uncertainty; a 90\% range is not a
 90\% chance that the truth is inside this particular one.
-\item \textbf{It is early.} New titles take years to spread; two years after ChatGPT may be too soon to
-see them in what workers report.
-\item \textbf{Other things changed at the same time.} Interest rates, the end of the pandemic tech boom
-and a 2022 tax change for software spending all hit exposed jobs around 2022.
-\item \textbf{What comes next.} The task comparison will be repeated on the O*NET releases of 2027 and
-2028, and the software comparison on the 2028 occupational survey, each on new data alone.
+\item \textbf{It is early.} The job-title samples end in 2024, about two years after ChatGPT; the task
+data run to August 2026. New kinds of work can take years to show up in what people call their jobs.
+\item \textbf{Other things changed at the same time.} Interest rates, the end of the pandemic tech boom and a
+2022 tax change for software spending all hit AI-exposed jobs around 2022.
+\item \textbf{What comes next.} The task comparison will be repeated on the O*NET releases of 2027 and 2028,
+and the coded sample of 300 titles will show what unfamiliar answers really are.
 \end{itemize}
+\end{minipage}
 
 {\small\color{muted} The author used an AI assistant (Claude, Anthropic) for coding and drafting, and
-open AI models (Qwen3.5-122B-A10B and gpt-oss-120b) to rate tasks; all content was reviewed by the
-author, who is responsible for it. Data: US Census Bureau (American Community Survey occupation
-write-ins and microdata, Alphabetical Index of Occupations), O*NET (US Department of Labor, CC BY 4.0),
-Bureau of Labor Statistics (occupational employment and wages; industry employment). AI exposure scores:
-Eloundou, Manning, Mishkin and Rock, ``GPTs are GPTs'' (\emph{Science}, 2024). Earlier work on new job
-titles: Autor, Chin, Salomons and Seegmiller, ``New Frontiers: The Origins and Content of New Work,
-1940--2018'' (\emph{Quarterly Journal of Economics}, 2024). Code, the full paper and its supplement:
+language models with publicly released weights (Qwen3.5-122B-A10B and gpt-oss-120b) to rate tasks; all
+content was reviewed by the author, who is responsible for it. Data: US Census Bureau (American Community
+Survey write-ins and microdata, Alphabetical Index of Occupations), O*NET (US Department of Labor, CC BY
+4.0), Bureau of Labor Statistics. AI exposure scores: Eloundou, Manning, Mishkin and Rock, ``GPTs are
+GPTs'' (\emph{Science}, 2024). Code, the full paper and its supplement:
 \href{https://github.com/mkolod/ai-labor-program}{github.com/mkolod/ai-labor-program},
-papers/p2\_new\_work; Zenodo DOI: pending, not yet deposited.\par}
+papers/p2\_new\_work; archive DOI pending.\par}
 
 \end{document}

@@ -1,12 +1,27 @@
 % Written by make_tables.py from ../analysis/findings*.yaml; do not edit.
+\newcommand{\AuthorChanged}{37}
 \newcommand{\BHmeasD}{0.54--0.97}
 \newcommand{\BHmeasF}{0.83}
+\newcommand{\BoundCells}{25}
+\newcommand{\BoundOcc}{24}
+\newcommand{\BoundRega}{$+$0.161 [$-$0.057, $+$0.378], $p=0.203$}
+\newcommand{\BoundRegb}{$+$0.039 [$-$0.034, $+$0.112], $p=0.348$}
+\newcommand{\BoundUpa}{$+$0.169 [$-$0.049, $+$0.386], $p=0.178$}
+\newcommand{\BoundUpb}{$+$0.037 [$-$0.035, $+$0.110], $p=0.366$}
+\newcommand{\BroadResidShare}{44}
+\newcommand{\BroadSoftShare}{40}
 \newcommand{\CalB}{$+$0.0498}
 \newcommand{\CalNinety}{[$-$0.0291, $+$0.1288]}
 \newcommand{\CalNinetyFive}{[$-$0.0451, $+$0.1448]}
 \newcommand{\CalOcc}{461}
 \newcommand{\CalP}{0.293}
 \newcommand{\CalPctile}{59.4}
+\newcommand{\CompCore}{77}
+\newcommand{\CompReuse}{7}
+\newcommand{\CompSupp}{41}
+\newcommand{\DContrast}{$-$0.0284}
+\newcommand{\DContrastCI}{[$-$0.062, $+$0.005]}
+\newcommand{\DContrastSE}{0.0202}
 \newcommand{\DHfouraB}{$+$0.167}
 \newcommand{\DHfouraBH}{0.363}
 \newcommand{\DHfouraNinety}{[$-$0.041, $+$0.376]}
@@ -32,6 +47,7 @@
 \newcommand{\DHoneNinetyFive}{[$-$0.0357, $+$0.0296]}
 \newcommand{\DHoneP}{0.848}
 \newcommand{\DHonePct}{$-$0.3}
+\newcommand{\DHonePctNinety}{$-$3.0 to $+$2.5}
 \newcommand{\DHonePu}{0.829}
 \newcommand{\DHoneSE}{0.0167}
 \newcommand{\DHoneShareA}{51}
@@ -59,16 +75,57 @@
 \newcommand{\DRRhalf}{[$-$0.050, $+$0.044]}
 \newcommand{\DRRone}{[$-$0.064, $+$0.058]}
 \newcommand{\DRRtwo}{[$-$0.091, $+$0.085]}
+\newcommand{\DRmFiveHalfNinety}{[$-$0.040, $+$0.036]}
+\newcommand{\DRmFiveHalfNinetyFive}{[$-$0.046, $+$0.041]}
+\newcommand{\DRmFiveOneNinety}{[$-$0.055, $+$0.048]}
+\newcommand{\DRmFiveOneNinetyFive}{[$-$0.062, $+$0.054]}
+\newcommand{\DRmFiveTwoNinety}{[$-$0.090, $+$0.080]}
+\newcommand{\DRmFiveTwoNinetyFive}{[$-$0.099, $+$0.087]}
+\newcommand{\DRmTenHalfNinety}{[$-$0.055, $+$0.048]}
+\newcommand{\DRmTenHalfNinetyFive}{[$-$0.062, $+$0.054]}
+\newcommand{\DRmTenOneNinety}{[$-$0.090, $+$0.080]}
+\newcommand{\DRmTenOneNinetyFive}{[$-$0.099, $+$0.087]}
+\newcommand{\DRmTenTwoNinety}{[$-$0.165, $+$0.151]}
+\newcommand{\DRmTenTwoNinetyFive}{[$-$0.178, $+$0.163]}
 \newcommand{\DRnineB}{$-$0.172}
 \newcommand{\DRnineP}{0.311}
+\newcommand{\DStCorr}{0.30}
+\newcommand{\DStPost}{$-$0.0006}
+\newcommand{\DStPre}{$+$0.0278}
 \newcommand{\DTercThree}{$-$0.003 [$-$0.070, $+$0.065]}
 \newcommand{\DTercTwo}{$-$0.028 [$-$0.099, $+$0.044]}
+\newcommand{\DToneP}{\ensuremath{<10^{-15}}}
+\newcommand{\DTonePow}{1.00}
+\newcommand{\ExAComp}{Check work completed by loan officers, attorneys, or other professionals to ensure that it is performed properly.}
+\newcommand{\ExACompLab}{E2}
+\newcommand{\ExANew}{Develop, sell, or lease property used for industry or manufacturing.}
+\newcommand{\ExANewLab}{E2}
+\newcommand{\ExAOcc}{Real Estate Brokers}
+\newcommand{\ExBComp}{Play and record broadcast programs, using automation systems.}
+\newcommand{\ExBCompLab}{E0}
+\newcommand{\ExBNew}{Produce educational and training films and videotapes by performing activities, such as selecting equipment and preparing scripts.}
+\newcommand{\ExBNewLab}{E2}
+\newcommand{\ExBOcc}{Broadcast Technicians}
+\newcommand{\ExCComp}{Splice cables, using hand tools, epoxy, or mechanical equipment.}
+\newcommand{\ExCCompLab}{E0}
+\newcommand{\ExCNew}{Participate in the construction or removal of telecommunication towers or associated support structures.}
+\newcommand{\ExCNewLab}{E0}
+\newcommand{\ExCOcc}{Telecommunications Line Installers and Repairers}
+\newcommand{\ExDComp}{Analyze characteristics of animals to identify and classify them.}
+\newcommand{\ExDCompLab}{E0}
+\newcommand{\ExDNew}{Conduct literature reviews.}
+\newcommand{\ExDNewLab}{E2}
+\newcommand{\ExDOcc}{Zoologists and Wildlife Biologists}
+\newcommand{\FContrast}{$-$0.0132}
+\newcommand{\FContrastCI}{[$-$0.037, $+$0.011]}
+\newcommand{\FContrastSE}{0.0146}
 \newcommand{\FHfouraB}{$+$0.167}
 \newcommand{\FHfouraBH}{0.353}
 \newcommand{\FHfouraNinety}{[$-$0.041, $+$0.376]}
 \newcommand{\FHfouraNinetyFive}{[$-$0.079, $+$0.414]}
 \newcommand{\FHfouraP}{0.177}
 \newcommand{\FHfouraPct}{$+$18.2}
+\newcommand{\FHfouraPctNinety}{$-$4.1 to $+$45.6}
 \newcommand{\FHfouraSE}{0.025}
 \newcommand{\FHfourbB}{$+$0.023}
 \newcommand{\FHfourbBH}{0.556}
@@ -76,6 +133,7 @@
 \newcommand{\FHfourbNinetyFive}{[$-$0.060, $+$0.106]}
 \newcommand{\FHfourbP}{0.556}
 \newcommand{\FHfourbPct}{$+$2.3}
+\newcommand{\FHfourbPctNinety}{$-$4.9 to $+$10.0}
 \newcommand{\FHfourbSE}{0.005}
 \newcommand{\FHoneB}{$+$0.0035}
 \newcommand{\FHoneCRp}{0.749}
@@ -88,6 +146,7 @@
 \newcommand{\FHoneNinetyFive}{[$-$0.0180, $+$0.0250]}
 \newcommand{\FHoneP}{0.772}
 \newcommand{\FHonePct}{$+$0.4}
+\newcommand{\FHonePctNinety}{$-$1.4 to $+$2.2}
 \newcommand{\FHonePu}{0.751}
 \newcommand{\FHoneSE}{0.0110}
 \newcommand{\FHoneShareA}{78}
@@ -115,10 +174,37 @@
 \newcommand{\FRRhalf}{[$-$0.027, $+$0.034]}
 \newcommand{\FRRone}{[$-$0.036, $+$0.043]}
 \newcommand{\FRRtwo}{[$-$0.053, $+$0.060]}
+\newcommand{\FRmFiveHalfNinety}{[$-$0.021, $+$0.030]}
+\newcommand{\FRmFiveHalfNinetyFive}{[$-$0.026, $+$0.034]}
+\newcommand{\FRmFiveOneNinety}{[$-$0.032, $+$0.040]}
+\newcommand{\FRmFiveOneNinetyFive}{[$-$0.038, $+$0.044]}
+\newcommand{\FRmFiveTwoNinety}{[$-$0.059, $+$0.065]}
+\newcommand{\FRmFiveTwoNinetyFive}{[$-$0.066, $+$0.072]}
+\newcommand{\FRmTenHalfNinety}{[$-$0.032, $+$0.040]}
+\newcommand{\FRmTenHalfNinetyFive}{[$-$0.038, $+$0.044]}
+\newcommand{\FRmTenOneNinety}{[$-$0.059, $+$0.065]}
+\newcommand{\FRmTenOneNinetyFive}{[$-$0.066, $+$0.072]}
+\newcommand{\FRmTenTwoNinety}{[$-$0.115, $+$0.120]}
+\newcommand{\FRmTenTwoNinetyFive}{[$-$0.128, $+$0.132]}
 \newcommand{\FRnineB}{$-$0.633}
 \newcommand{\FRnineP}{0.003}
+\newcommand{\FStCorr}{0.14}
+\newcommand{\FStPost}{$+$0.0048}
+\newcommand{\FStPre}{$+$0.0180}
 \newcommand{\FTercThree}{$+$0.015 [$-$0.035, $+$0.066]}
 \newcommand{\FTercTwo}{$+$0.026 [$-$0.019, $+$0.072]}
+\newcommand{\FToneP}{\ensuremath{<10^{-15}}}
+\newcommand{\FTonePow}{1.00}
+\newcommand{\FlowAll}{26,863}
+\newcommand{\FlowExpert}{33}
+\newcommand{\FlowHalf}{4,993}
+\newcommand{\FlowInc}{59}
+\newcommand{\FlowNew}{92}
+\newcommand{\FlowOcc}{240}
+\newcommand{\FlowPost}{9,333}
+\newcommand{\GapNeg}{4}
+\newcommand{\GapPos}{11}
+\newcommand{\GapZero}{18}
 \newcommand{\HfourDonors}{371}
 \newcommand{\HfourDs}{jobs $+$0.173 (se 0.160), pay $-$0.217 (se 0.036)}
 \newcommand{\HfourRs}{jobs $+$0.043 (se 0.026), pay $-$0.046 (se 0.006)}
@@ -127,6 +213,7 @@
 \newcommand{\HoneN}{10,411}
 \newcommand{\HoneNb}{10,332}
 \newcommand{\HoneUnits}{511}
+\newcommand{\HonestVersion}{0.2.8}
 \newcommand{\HtwoB}{$+$0.0551}
 \newcommand{\HtwoCRone}{0.0519}
 \newcommand{\HtwoComp}{118}
@@ -155,6 +242,18 @@
 \newcommand{\MagSwEmp}{1.967}
 \newcommand{\MagWage}{98,090}
 \newcommand{\MagWorkerUnits}{696,597}
+\newcommand{\NarrowA}{$+$0.101}
+\newcommand{\NarrowANinety}{[$-$0.053, $+$0.256]}
+\newcommand{\NarrowAP}{0.257}
+\newcommand{\NarrowAPct}{$+$10.7}
+\newcommand{\NarrowAPctNinety}{$-$5.2 to $+$29.2}
+\newcommand{\NarrowB}{$+$0.042}
+\newcommand{\NarrowBNinety}{[$-$0.026, $+$0.111]}
+\newcommand{\NarrowBP}{0.293}
+\newcommand{\NarrowBPct}{$+$4.3}
+\newcommand{\NarrowBPctNinety}{$-$2.6 to $+$11.8}
+\newcommand{\NewCore}{22}
+\newcommand{\NewSupp}{37}
 \newcommand{\NonincB}{0.288}
 \newcommand{\NonincCI}{[0.126, 0.449]}
 \newcommand{\NonincCal}{0.358}
@@ -187,6 +286,13 @@
 \newcommand{\SfourInstitutions}{19\% against 17\%}
 \newcommand{\SfourPreferences}{5\% against 7\%}
 \newcommand{\SfourPresence}{76\% against 75\%}
+\newcommand{\SimA}{6.2--9.4}
+\newcommand{\SimAhigh}{9.3--9.4}
+\newcommand{\SimAlow}{6.2--6.8}
+\newcommand{\SimB}{10.4--19.7}
+\newcommand{\SimBhigh}{18.4--19.7}
+\newcommand{\SimBlow}{10.4--11.5}
+\newcommand{\SimC}{100.0--100.0}
 \newcommand{\SoneB}{$-$0.0012}
 \newcommand{\SoneCI}{[$-$0.0063, $+$0.0039]}
 \newcommand{\SoneOcc}{258}
@@ -215,3 +321,12 @@
 \newcommand{\StwoSwN}{144}
 \newcommand{\StwoTthreeA}{0.03}
 \newcommand{\StwoTthreeB}{0.05}
+\newcommand{\ThetaEqual}{$+$0.059}
+\newcommand{\ThrNinety}{60}
+\newcommand{\ThrSeventy}{53}
+\newcommand{\TtwoHalf}{0.0015}
+\newcommand{\TtwoHolm}{0.223}
+\newcommand{\TtwoP}{0.223}
+\newcommand{\TtwoPhi}{0.223}
+\newcommand{\TtwoPlo}{0.006}
+\newcommand{\TtwoPow}{0.021}

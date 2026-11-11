@@ -1,0 +1,97 @@
+"""Paper 2 v2 figures, tidy inputs (post-freeze presentation; docs/decisions.md 2026-11-11). Reads only
+stored outputs: the three run records, the v1 tidy CSVs (figures/data_deviation3, data_frozen) and the
+post-freeze ledger summaries (postfreeze/h2_occupations.csv). No estimation. Writes CSVs to
+papers/p2_new_work/figures/v2/data/; make_figures_v2.R draws them.
+
+Usage (from the repository root): python papers/p2_new_work/analysis/figures/v2_data.py
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yaml
+from scipy import stats
+
+AN = Path("papers/p2_new_work/analysis")
+OUT = Path("papers/p2_new_work/figures/v2/data")
+D1 = math.log(1.25)
+NAMES = {"H1": "New-title gradient, per sd", "H2": "New minus existing tasks (θ)",
+         "H3": "Software new titles", "H4a": "Broad software-linked group: jobs",
+         "H4b": "Broad software-linked group: real pay"}
+MEAS = {"eloundou_human_beta (primary)": "Human-rated β (primary)", "eloundou_gpt4_beta": "GPT-4-rated β",
+        "elotask_pre2022_human_beta": "Human β, pre-2022 tasks", "aioe": "AIOE",
+        "sml": "Suitability for machine learning", "webb_ai": "Webb AI patents"}
+PLAC = {"webb_robot": "Placebo: Webb robot patents", "webb_software": "Placebo: Webb software patents",
+        "ad_rti": "Placebo: routine task intensity", "aioe": "Placebo: AIOE (pre-generative)"}
+
+
+def interval_cols(est: float, se: float, delta: float, z=stats.norm) -> dict:
+    out = {"estimate": est / delta}
+    for lv in (0.5, 0.9, 0.95):
+        q = z.ppf(0.5 + lv / 2)
+        out[f"lower_{lv}"] = (est - q * se) / delta
+        out[f"upper_{lv}"] = (est + q * se) / delta
+    return out
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    # estimates, both runs, substantive names
+    rows = []
+    for run, folder in (("Corrected matcher (deviation 3)", "data_deviation3"),
+                        ("Frozen run (preregistered record)", "data_frozen")):
+        f = pd.read_csv(AN / "figures" / folder / "fig3_estimates.csv")
+        for _, r in f.iterrows():
+            if run.startswith("Frozen") and r.hyp == "H2":
+                continue                                   # identical in both runs; shown once
+            rows.append({**r.to_dict(), "name": NAMES[r.hyp], "run": run})
+    pd.DataFrame(rows).to_csv(OUT / "estimates.csv", index=False)
+    # measures and placebo treatments, deviation 3, H1 only (CR1 intervals from the stored se)
+    D = yaml.safe_load((AN / "findings_deviation3.yaml").read_text())
+    m = []
+    h1 = D["h1"]["fepois"]
+    m.append({"measure": MEAS["eloundou_human_beta (primary)"], "kind": "primary", **interval_cols(h1["est"], h1["se"], D1)})
+    for k, nm in MEAS.items():
+        if k.startswith("eloundou_human"):
+            continue
+        x = D["r12_measures"][k]
+        m.append({"measure": nm, "kind": "alternative", **interval_cols(x["est"], x["se"], D1)})
+    for k, nm in PLAC.items():
+        x = D["placebo_treatments"][k]
+        m.append({"measure": nm, "kind": "placebo", **interval_cols(x["est"], x["se"], D1)})
+    pd.DataFrame(m).to_csv(OUT / "measures.csv", index=False)
+    # occupation gaps with theta
+    g = pd.read_csv(AN / "postfreeze" / "h2_occupations.csv")
+    g.to_csv(OUT / "gaps.csv", index=False)
+    th = D["h2"]["primary"]
+    t = {"theta": th["est"]}
+    for lv in (0.5, 0.9, 0.95):
+        q = stats.t.ppf(0.5 + lv / 2, th["G"] - 1)
+        t[f"lower_{lv}"], t[f"upper_{lv}"] = th["est"] - q * th["se"], th["est"] + q * th["se"]
+    pd.DataFrame([t]).to_csv(OUT / "theta.csv", index=False)
+    # software placebo distributions (deviation 3), renamed, no projection line
+    pl = pd.read_csv(AN / "figures" / "data_deviation3" / "fig4_placebo.csv")
+    mk = pd.read_csv(AN / "figures" / "data_deviation3" / "fig4_marks.csv")
+    mk = mk[mk.kind == "software"]
+    pl.to_csv(OUT / "placebo.csv", index=False)
+    mk.to_csv(OUT / "placebo_marks.csv", index=False)
+    # popsci: the gradient change in percent per sd, both runs (90/95% CR1 intervals of record)
+    F = yaml.safe_load((AN / "findings.yaml").read_text())
+    pp = []
+    for lab, r in (("With corrected matching", D), ("Original matching", F)):
+        h = r["h1"]["fepois"]
+        row = {"run": lab, "estimate": 100 * (math.exp(h["est"]) - 1)}
+        for lv, key in ((0.9, "ci90"), (0.95, "ci95")):
+            row[f"lower_{lv}"] = 100 * (math.exp(h[key][0]) - 1)
+            row[f"upper_{lv}"] = 100 * (math.exp(h[key][1]) - 1)
+        row["lower_0.5"] = row["upper_0.5"] = row["estimate"]
+        pp.append(row)
+    pd.DataFrame(pp).to_csv(OUT / "popsci_gradient.csv", index=False)
+    print("wrote", sorted(p.name for p in OUT.iterdir()))
+
+
+if __name__ == "__main__":
+    main()

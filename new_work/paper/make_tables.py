@@ -210,24 +210,26 @@ def main() -> None:
         return f"{name} & {run} & {est} & {c90} & {c95} & {p} & {adj} & {delta} & {mde} & {label} \\\\\n"
 
     nd = r"\lab{no difference of practical size}\textsuperscript{b}"
-    body = hrow(r"New-title gradient, per sd (H1)", "frozen", M["FHoneB"], M["FHoneNinety"], M["FHoneNinetyFive"],
-                M["FHoneP"], M["FHoneHolm"], "0.223", M["FHoneMDE"], nd)
-    body += hrow("", "deviation 3", M["DHoneB"], M["DHoneNinety"], M["DHoneNinetyFive"], M["DHoneP"],
-                 M["DHoneHolm"], "0.223", M["DHoneMDE"], nd)
+    C, R = "corrected", "frozen (record)"
+    body = hrow(r"New-title gradient, per sd", C, M["DHoneB"], M["DHoneNinety"], M["DHoneNinetyFive"], M["DHoneP"],
+                M["DHoneHolm"], "0.223", M["DHoneMDE"], nd)
+    body += hrow("", R, M["FHoneB"], M["FHoneNinety"], M["FHoneNinetyFive"], M["FHoneP"], M["FHoneHolm"], "0.223",
+                 M["FHoneMDE"], nd)
     body += r"\addlinespace" + "\n"
-    body += hrow(r"New minus existing tasks, $\theta$ (H2)", "both", M["HtwoB"], M["HtwoNinety"], M["HtwoNinetyFive"],
+    body += hrow(r"New minus existing tasks, $\theta$", "both", M["HtwoB"], M["HtwoNinety"], M["HtwoNinetyFive"],
                  M["HtwoP"], M["HtwoHolm"], "0.10", M["HtwoMDE"], r"\lab{inconclusive}")
     body += r"\midrule" + "\n"
-    body += hrow(r"Software new titles (H3)", "frozen", M["FHthreeB"], M["FHthreeNinety"], M["FHthreeNinetyFive"],
-                 M["FHthreeP"], "---", "0.223", "n.c.", r"\lab{descriptive}")
-    body += hrow("", "deviation 3", M["DHthreeB"], M["DHthreeNinety"], M["DHthreeNinetyFive"], M["DHthreeP"], "---",
+    body += hrow(r"Software new titles", C, M["DHthreeB"], M["DHthreeNinety"], M["DHthreeNinetyFive"], M["DHthreeP"], "---",
                  "0.223", "n.c.", r"\lab{descriptive}")
+    body += hrow("", R, M["FHthreeB"], M["FHthreeNinety"], M["FHthreeNinetyFive"], M["FHthreeP"], "---", "0.223", "n.c.",
+                 r"\lab{descriptive}")
     body += r"\addlinespace" + "\n"
-    for k, nm, dl, lab in (("a", "Software jobs (H4a)", "0.05", "inconclusive"), ("b", "Software real pay (H4b)", "0.03", "inconclusive")):
-        body += hrow(nm, "frozen", M[f"FHfour{k}B"], M[f"FHfour{k}Ninety"], M[f"FHfour{k}NinetyFive"], M[f"FHfour{k}P"],
-                     M[f"FHfour{k}BH"], dl, "n.c.", rf"\lab{{{lab}}}")
-        body += hrow("", "deviation 3", M[f"DHfour{k}B"], M[f"DHfour{k}Ninety"], M[f"DHfour{k}NinetyFive"], M[f"DHfour{k}P"],
+    for k, nm, dl, lab in (("a", "Broad software-linked group: jobs", "0.05", "inconclusive"),
+                           ("b", "Broad software-linked group: real pay", "0.03", "inconclusive")):
+        body += hrow(nm, C, M[f"DHfour{k}B"], M[f"DHfour{k}Ninety"], M[f"DHfour{k}NinetyFive"], M[f"DHfour{k}P"],
                      M[f"DHfour{k}BH"], dl, "n.c.", rf"\lab{{{lab}}}")
+        body += hrow("", R, M[f"FHfour{k}B"], M[f"FHfour{k}Ninety"], M[f"FHfour{k}NinetyFive"], M[f"FHfour{k}P"],
+                     M[f"FHfour{k}BH"], dl, "n.c.", rf"\lab{{{lab}}}")
     assert F["labels"] == D["labels"] == {"H1": "no difference of practical size", "H2": "inconclusive"}
     write("hypotheses.tex", body)
 
@@ -237,7 +239,7 @@ def main() -> None:
             p = x["permutation"]["p"] if pkey == "perm" else x["p"]
             c = x.get("ci90")
             return f"{f(x['est'], d, True)} & {ci(c, d) if c else '---'} & {pval(p)}"
-        return f"{name} & {one(a)} & {one(b)} \\\\\n"
+        return f"{name} & {one(b)} & {one(a)} \\\\\n"   # v2: corrected matcher first
 
     body = rob(r"Main specification (permutation $p$)", F["h1"]["fepois"] | {"permutation": F["h1"]["permutation"]},
                D["h1"]["fepois"] | {"permutation": D["h1"]["permutation"]}, 4, "perm")
@@ -248,8 +250,8 @@ def main() -> None:
     body += rob(r"Definition of \citet{autor2026newwork}", F["h1_acss"], D["h1_acss"])
     a14, d14 = F["additions_2022"], D["additions_2022"]
     body += (r"2022-index additions on exposure\textsuperscript{c} & "
-             f"{f(a14['est'], 3, True)} & {ci(a14['ci95'])} & {pval(a14['p'])} & "
-             f"{f(d14['est'], 3, True)} & {ci(d14['ci95'])} & {pval(d14['p'])} \\\\\n")
+             f"{f(d14['est'], 3, True)} & {ci(d14['ci95'])} & {pval(d14['p'])} & "
+             f"{f(a14['est'], 3, True)} & {ci(a14['ci95'])} & {pval(a14['p'])} \\\\\n")
     body += r"\addlinespace\multicolumn{7}{@{}l}{\emph{Other exposure measures (studentised permutation $p$)}}\\" + "\n"
     names = {"eloundou_gpt4_beta": "GPT-4-rated $\\beta$ \\citep{eloundou2024}",
              "elotask_pre2022_human_beta": "Human $\\beta$, pre-2022 tasks only",
@@ -402,9 +404,153 @@ def main() -> None:
              SsevenWomenA=share(sw["sex"]["female"]["2019"]["share"]), SsevenWomenB=share(sw["sex"]["female"]["2024"]["share"]),
              SsevenWhiteA=share(sw["race"]["white_nh"]["2019"]["share"]), SsevenWhiteB=share(sw["race"]["white_nh"]["2024"]["share"]))
 
+    for tag, r in (("F", F), ("D", D)):
+        M[f"{tag}HonePctNinety"] = pctci(r["h1"]["fepois"]["ci90"])
+    nar = F["h4"]["r_narrow_software_unit"]["software"]
+    for k, nm in (("H4a", "A"), ("H4b", "B")):
+        M[f"Narrow{nm}"] = f(nar[k]["est"], 3, True)
+        M[f"Narrow{nm}Pct"] = pct(nar[k]["est"])
+        M[f"Narrow{nm}Ninety"] = ci(nar[k]["ci90"])
+        M[f"Narrow{nm}PctNinety"] = pctci(nar[k]["ci90"])
+        M[f"Narrow{nm}P"] = pval(nar[k]["p"])
+    M["FHfouraPctNinety"] = pctci(F["h4"]["main"]["software"]["H4a"]["ci90"])
+    M["FHfourbPctNinety"] = pctci(F["h4"]["main"]["software"]["H4b"]["ci90"])
+    postfreeze(M, F, D)
     lines = [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(M.items())]
     write("macros.tex", "\n".join(lines) + "\n")
     print(f"wrote {len(M)} macros and the tables in {OUT}")
+
+
+def tex(x: str) -> str:
+    """Escape plain text (task statements, titles) for LaTeX."""
+    for a, b in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("$", r"\$"), ("#", r"\#"),
+                 ("_", r"\_"), ("{", r"\{"), ("}", r"\}"), ("~", r"\textasciitilde{}"), ("^", r"\^{}")):
+        x = x.replace(a, b)
+    return x
+
+
+def postfreeze(M: dict, F: dict, D: dict) -> None:
+    """v2 (2026-11-11): macros and tables from the post-freeze outputs in ../analysis/postfreeze/
+    (each labelled post-freeze in the text; docs/decisions.md 2026-11-11 specifies them)."""
+    import json
+    PF = AN / "postfreeze"
+    eq = json.loads((PF / "equivalence.json").read_text())
+    for tag, k in (("frozen", "F"), ("deviation3", "D")):
+        h1, h2 = eq[tag]["h1"], eq[tag]["h2"]
+        M[f"{k}ToneP"] = pval(h1["p_tost"]) if h1["p_tost"] >= 1e-15 else "\\ensuremath{<10^{-15}}"
+        M[f"{k}TonePow"] = f(h1["power_at_0"], 2)
+    h2 = eq["deviation3"]["h2"]
+    M.update(TtwoP=pval(h2["p_tost"]), TtwoPlo=pval(h2["p_lower"]), TtwoPhi=pval(h2["p_upper"]),
+             TtwoPow=f(h2["power_at_0"], 3), TtwoHalf=f(h2["acceptance_halfwidth"], 4),
+             TtwoHolm=pval(h2["p_tost_holm"]))
+    rows = ""
+    for r in eq["measurement_error"]["rows"]:
+        rows += (f"{r['genuine_share']:.2f} & {f(r['false_gradient_change'], 2, True)} & {f(r['beta_g'], 3, True)} & "
+                 f"[{f(r['beta_g_lo90'], 3, True)}, {f(r['beta_g_hi90'], 3, True)}] \\\\\n")
+    write("measurement_error.tex", rows)
+    # simulations (P2)
+    sim = json.loads((PF / "tost_size_sim.json").read_text())
+    rows, lab = "", {"A": "occupation-year noise", "B": "plus major-group $\\times$ year shocks", "C": "genuine share $s$, false-share change $\\gamma$"}
+    for c in sim["cells"]:
+        if c["set"] == "A":
+            sc = f"A: $\\sigma_u={c['sigma_u']:.2f}$"
+        elif c["set"] == "B":
+            sc = f"B: $\\sigma_u=0.10$, $\\sigma_v={c['sigma_v']:.2f}$"
+        else:
+            sc = f"C: $s={c['share']:.2f}$, $\\gamma={c['gamma']:+.2f}$".replace("+", "{+}").replace("-", "{-}")
+        b = "$+\\Delta$" if c["beta"] > 0 else "$-\\Delta$"
+        rows += (f"{sc} & {b} & {100 * c['equiv_rate']:.1f} & {100 * c['mcse']:.1f} & {f(c['mean_est'], 3, True)} & "
+                 f"{100 * c['capped_share']:.1f} \\\\\n")
+    write("tost_sim.tex", rows)
+    A_ = [c for c in sim["cells"] if c["set"] == "A"]
+    B_ = [c for c in sim["cells"] if c["set"] == "B"]
+    C_ = [c for c in sim["cells"] if c["set"] == "C"]
+    rng_ = lambda cs: f"{100 * min(c['equiv_rate'] for c in cs):.1f}--{100 * max(c['equiv_rate'] for c in cs):.1f}"
+    M.update(SimA=rng_(A_), SimB=rng_(B_), SimC=rng_(C_),
+             SimAlow=rng_([c for c in A_ if c["sigma_u"] == 0.10]), SimAhigh=rng_([c for c in A_ if c["sigma_u"] == 0.25]),
+             SimBlow=rng_([c for c in B_ if c["sigma_v"] == 0.05]), SimBhigh=rng_([c for c in B_ if c["sigma_v"] == 0.10]))
+    # relative magnitudes (P4, deviation 5)
+    hf = json.loads((PF / "honest_fit.json").read_text())
+    hr = json.loads((PF / "honest_rm.json").read_text())
+    one = lambda v: v[0][0] if isinstance(v, list) else v
+    rows = ""
+    for fit in hf["fits"]:
+        k = "D" if fit["matcher"] == "deviation3" else "F"
+        b9, b4 = fit["b2009"], fit["b2024"]
+        V = fit["V"]
+        pre5 = -b9 / 2
+        M[f"{k}StPost"] = f(b4, 4, True)
+        M[f"{k}StPre"] = f(pre5, 4, True)
+        M[f"{k}StCorr"] = f(V[0][1] / math.sqrt(V[0][0] * V[1][1]), 2)
+        con, cse = b4 + b9 / 2, math.sqrt(V[1][1] + V[0][0] / 4 + V[0][1])
+        M[f"{k}Contrast"] = f(con, 4, True)
+        M[f"{k}ContrastSE"] = f(cse, 4)
+        M[f"{k}ContrastCI"] = ci((con - Z90 * cse, con + Z90 * cse), 3)
+    for r in hr["results"]:
+        k = "D" if r["matcher"] == "deviation3" else "F"
+        a = "Ninety" if abs(r["alpha"] - 0.10) < 1e-9 else "NinetyFive"
+        nm = "Five" if r["normalisation"] == "five_year_step" else "Ten"
+        for m in r["rm"]:
+            mb = {0.5: "Half", 1.0: "One", 2.0: "Two"}[float(m["Mbar"])]
+            M[f"{k}Rm{nm}{mb}{a}"] = ci((m["lb"], m["ub"]))
+    M["HonestVersion"] = hr["honestdid_version"]
+    # software units (P7)
+    su = json.loads((PF / "software_units.json").read_text())
+    rows = ""
+    for unit, key in (("broad", "broad_members"), ("narrow", "narrow_members")):
+        for y, mem in su[key].items():
+            txt = "; ".join(f"{m['code']} {100 * m['share']:.0f}\\%" for m in mem if m["share"] is not None)
+            rows += f"{unit.capitalize()} & May {y} & {len(mem)} & {txt} \\\\\n"
+    write("software_members.tex", rows)
+    b19 = {m["code"]: m["share"] for m in su["broad_members"]["2019"]}
+    M["BroadResidShare"] = f"{100 * (b19.get('11-9198', 0) + b19.get('13-1198', 0)):.0f}"
+    M["BroadSoftShare"] = f"{100 * (b19.get('15-1251', 0) + b19.get('15-1256', 0)):.0f}"
+    rb = su["r10_bounds"]
+    for nm, key in (("Reg", "registered_share_fresh_draws"), ("Up", "upper_bound_share")):
+        for h, hh in (("H4a", "a"), ("H4b", "b")):
+            x = rb[key][h]
+            M[f"Bound{nm}{hh}"] = f"{f(x['est'], 3, True)} {ci(x['ci90'])}, $p={pval(x['p'])}$"
+    M["BoundCells"] = str(su["tech_share_software"]["unreleased_cells"])
+    M["BoundOcc"] = str(su["tech_share_software"]["unreleased_occupations"])
+    tf = json.loads((PF / "title_flow.json").read_text())
+    rows = ""
+    for lab, key in (("Rows in the public file", "rows"), ("Blank, illegible or ``same as above''", "dropped_blank_or_invalid"),
+                     ("Usable write-ins", "usable"), ("Unique normalised strings", "unique_normalised"),
+                     ("Occupation codes", "codes"), ("Units with exposure", "units_with_exposure"),
+                     ("Usable write-ins on units with exposure", "usable_on_units_with_exposure")):
+        rows += lab + " & " + " & ".join(f"{tf[y][key]:,}" if key in tf[y] else "---" for y in ("2009", "2019", "2024")) + " \\\\\n"
+    write("title_flow.tex", rows)
+    # tasks (P5)
+    au = json.loads((PF / "h2_audit.json").read_text())
+    fl, st, wt = au["flow"], au["structure"], au["weighting"]
+    M.update(FlowAll=f"{fl['statements_in_update_events_all_windows']:,}", FlowPost=f"{fl['statements_in_post_window_updates']:,}",
+             FlowHalf=f"{fl['post_in_h2_half']:,}", FlowNew=str(fl["post_h2_new_by_similarity"]),
+             FlowInc=str(fl["post_h2_new_incumbent"]), FlowOcc=str(fl["occupations_post_h2_updates"]),
+             FlowExpert=str(fl["post_h2_new_non_incumbent_by_source"].get("Occupational Expert", 0)),
+             ThrSeventy=str(fl["new_incumbent_h2_by_threshold"]["70"]), ThrNinety=str(fl["new_incumbent_h2_by_threshold"]["90"]),
+             CompReuse=str(st["comparator_rows_reusing_a_task_id_within_occupation"]),
+             NewCore=str(st["new_by_task_type"].get("Core", 0)), NewSupp=str(st["new_by_task_type"].get("Supplemental", 0)),
+             CompCore=str(st["comp_by_task_type"].get("Core", 0)), CompSupp=str(st["comp_by_task_type"].get("Supplemental", 0)),
+             GapZero=str(wt["gaps_zero"]), GapPos=str(wt["gaps_positive"]), GapNeg=str(wt["gaps_negative"]),
+             ThetaEqual=f(wt["theta_equal_occupation_weights"], 3, True),
+             AuthorChanged=str(au["author_check"]["labels_changed_between_attempts_on_common_items"]))
+    ex = au["examples"]["items"]
+    for i, e in enumerate(ex):
+        k = "ABCD"[i]
+        M[f"Ex{k}Occ"] = tex(e["occ_title"])
+        M[f"Ex{k}New"] = tex(e["new_text"])
+        M[f"Ex{k}NewLab"] = e["new_label"]
+        M[f"Ex{k}Comp"] = tex(e["comp_text"])
+        M[f"Ex{k}CompLab"] = e["comp_label"]
+    rows = ""
+    for name, lab in (("primary_qwen", "Primary (Qwen3.5)"), ("check_gptoss", "Check (gpt-oss)")):
+        cm = au["confusion_validation"][name]["rows_human_cols_rater"]
+        for h in ("E0", "E1", "E2"):
+            rows += f"{lab if h == 'E0' else ''} & human {h} & " + " & ".join(f"{cm[h][r]:,}" for r in ("E0", "E1", "E2")) + " \\\\\n"
+    write("confusion.tex", rows)
+
+
+Z90 = 1.6448536269514722
 
 
 if __name__ == "__main__":
