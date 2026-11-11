@@ -1202,3 +1202,15 @@ sources:
     licence: 'free to use with citation (ILOSTAT dissemination page, verified by the author in a browser 2026-11-05 for Paper 13''s ilostat_p13); CC BY 4.0 for ILO datasets published from 3 May 2023'
     redistribute: 'attribution'
     status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C4 (a))'
+  p7_oews_manual:
+    paper: p7
+    component: 'baseline by division x occupation group and V0/validation base (May 2021 and May 2025 state files); Paper 5 industry staffing (May 2021 national industry files)'
+    description: 'BLS OEWS files saved by the author by browser into data/raw/manual/p7/ (bls.gov refuses scripted downloads, HTTP 403); sha256 logged by python -m ailabor.ingest.p7 record-manual'
+    manual:
+      oesm21st.zip: https://www.bls.gov/oes/special-requests/oesm21st.zip
+      oesm21in4.zip: https://www.bls.gov/oes/special-requests/oesm21in4.zip
+      oesm25st.zip: https://www.bls.gov/oes/special-requests/oesm25st.zip
+    version: 'May 2021 (SOC 2018, NAICS 2017) and May 2025 estimates as saved 2026-11-10; members oesm21st/state_M2021_dl.xlsx, oesm21in4/ (8 files incl. nat4d_M2021_dl.xlsx), oesm25st/state_M2025_dl.xlsx'
+    licence: 'US government work (public domain); cite BLS'
+    redistribute: yes
+    status: 'saved by the author 2026-11-10; sha256 in data/provenance.jsonl'
