@@ -152,3 +152,31 @@ hooks:
   laborsupply:             # Q4 (P13GTAP.gtap_laborsupply)
     eps_wage: 0.0
     eps_income: 0.0
+
+# How AI enters (preregistration section 5; E6, E7, E9, E10, E15 decided 2026-11-04 as recommended).
+# Read by ailabor.analysis.p13_shock. Every value marked `scenario value` is used only until its
+# supplying paper has run (section 9.4: "scenario value, supplier not yet run"). No AI shock is
+# computed on real data before the freeze (E27).
+ai_shock:
+  bands_from: config/p1_prereg.yaml#families     # bands of AEI human-only time, Paper 1 [B4]
+  tier_of_band: {lt15m: T1, 15m_1h: T2, 1h_4h: T3, gt4h: T4}    # E7 (T2 = T1 in Paper 1's output)
+  exposure:                    # E6: Eloundou task labels scaled to the frozen occupation score
+    primary: E1                # direct exposure; E1 + E2 (with tools) as a variant
+    variant: E1_E2
+  verification:                # E9; program token rule 3 (2026-11-05): AEI with-AI time in minutes / 60
+    aei_unit: minutes
+    layout_check_min_share: 0.5    # "time with AI does not exceed time without for most tasks"
+    zero_verification_sensitivity: true
+  adoption:                    # sections 5.1, 6.3 (E15)
+    unconstrained: step        # the indicator 1[c~ < w h]
+    constrained: logistic      # logistic share, scale 5% of the human task cost
+    logistic_scale: 0.05
+  diffusion:                   # section 5.3 (E10): d(t) = 1 - (1 - d0)(1 - kappa)^(t - t0)
+    d0: {value: 0.10, label: "scenario value (BTOS-based anchor that Korinek et al. also use)"}
+    t0: 2026.5
+    half_life_years: {slow: 10.0, central: 5.0, fast: 2.5}   # central: Paper 7's prior median (scenario value, Paper 7 not run)
+    half_life_label: "central 5 years = scenario value, supplier (Paper 7) not yet run"
+  open_weight_lag_months:      # M-MR only: regional adoption starts at the US date plus this lag
+    values: {low: 2.0, central: 5.5, high: 14.0}   # central = midpoint of 4-7 (plan section 2.2 table)
+    label: "scenario value, supplier (Paper 8 H1a) not yet run"
+  hours_per_year: 2080         # OEWS annual wage = hourly mean x 2,080 (BLS convention); N_of of section 6.2
