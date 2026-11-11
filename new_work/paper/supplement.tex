@@ -1,4 +1,4 @@
-% Paper 2, manuscript draft v2 (2026-11-11), supplement. Render with paper.tex (see its header).
+% Paper 2, manuscript draft v3 (2026-11-11), supplement (narrative pass; no number changed). Render with paper.tex (see its header).
 % Every number from ../analysis/findings*.yaml and ../analysis/postfreeze/*.json through tables/
 % (make_tables.py), or quoted from ../analysis/RESULTS.md, ../analysis/rater/ (VALIDATION_RESULTS.md,
 % runs.jsonl, author_agreement.json), the preregistration (sections 12 and 13) and docs/decisions.md.
@@ -35,14 +35,24 @@
 \newcommand{\figv}[2]{\includegraphics[width=#1\textwidth]{../figures/v2/#2.pdf}}
 
 \title{Supplement to ``Is new work a refuge from AI? New job titles and new tasks in US occupations
-before and after ChatGPT''\\[4pt]\large Draft v2, not for circulation}
+before and after ChatGPT''\\[4pt]\large Draft v3, not for circulation}
 \author{Marek Kolodziej}
-\date{Version 2 (draft), 11 November 2026}
+\date{Version 3 (draft), 11 November 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
 \maketitle
-\noindent Results marked \pf{} are post-freeze analyses specified in \path{docs/decisions.md}
+\noindent The paper asks whether new work is a refuge for workers displaced by AI: whether new kinds of
+work appear where AI is strongest, and whether that work is out of AI's reach. Its answer is that there is no
+sign of a refuge yet, though one cannot be ruled out, so policy should not count on new work to absorb
+displaced workers by itself. This supplement documents how that answer was reached. It covers how the two
+measures were built (Sections~\ref{sec:data}--\ref{sec:rules}), how each result's uncertainty was computed
+(Sections~\ref{sec:recipe}--\ref{sec:sim}), the detail behind each part of the answer
+(Sections~\ref{sec:h1detail}--\ref{sec:het}), and the run record (Sections~\ref{sec:run}--\ref{sec:dryrun}).
+The title audit that will test how far the title result speaks about genuinely new work is described in
+Section~\ref{sec:rules}.
+
+Results marked \pf{} are post-freeze analyses specified in \path{docs/decisions.md}
 (2026-11-11) before they ran. References are to the main paper's bibliography. Repository files are
 cited by path under \path{papers/p2_new_work/}.
 \tableofcontents

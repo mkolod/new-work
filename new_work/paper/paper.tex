@@ -1,4 +1,4 @@
-% Paper 2, manuscript draft v2 (2026-11-11), main text.
+% Paper 2, manuscript draft v3 (2026-11-11), main text (narrative pass of v2; no number changed).
 % Render (from this directory):
 %   python make_tables.py
 %   ~/.local/bin/tectonic -k supplement.tex && ~/.local/bin/tectonic -k paper.tex   (twice each)
@@ -38,7 +38,7 @@
 
 \title{Is new work a refuge from AI? New job titles and new tasks\\
 in US occupations before and after ChatGPT\\[4pt]
-\large Draft v2, not for circulation (third-party exposure scores pending permission)}
+\large Draft v3, not for circulation (third-party exposure scores pending permission)}
 \author{Marek Kolodziej\thanks{Preregistration \texttt{preregistration/p2\_new\_work.md}, frozen as
 tag \texttt{prereg-p2-v1} (commit bc83316, 9 November 2026), an internal code freeze rather than a
 public time-stamped registration. The analysis plan was frozen before Paper 2 outcomes were computed;
@@ -49,7 +49,7 @@ $\dagger$ use Webb's exposure scores and are not for publication until his permi
 AIOE and routine-task rows use scores without a stated licence. AI disclosure: the author used an AI
 assistant (Claude, Anthropic) for coding and drafting, and open-weight language models as task raters
 (Section~\ref{sec:rater}); he reviewed all content and is responsible for it.}}
-\date{Version 2 (draft), 11 November 2026}
+\date{Version 3 (draft), 11 November 2026}
 
 \externaldocument[S-]{supplement}
 \begin{document}
@@ -96,9 +96,10 @@ tasks of the same occupation. \emph{Exposure} means that AI could help complete 
 faster, which can augment a worker, displace one or leave the job untouched \citep{eloundou2024}. It is
 not an automation hazard.
 
-\paragraph{The results, in order of evidence.}
+\paragraph{How the answer is built.} The question has two parts, and each result below answers one of
+them.
 \begin{itemize}
-\item \textbf{Unmatched title responses (confirmatory).} From 2019 to 2024, the exposure gradient of the
+\item \textbf{Does new work appear where AI is strongest? No sign in job titles (confirmatory).} From 2019 to 2024, the exposure gradient of the
 non-match rate changed by \DHoneB{} log points per standard deviation (sd) of exposure with the corrected
 matcher (\DHonePct\%; 90\% interval \DHonePctNinety\%; permutation $p=\DHoneP$). The frozen run, which is
 the preregistered record, gives \FHoneB{} (\FHonePctNinety\%). Both intervals sit inside the margin, so
@@ -106,12 +107,12 @@ the label is \lab{no difference of practical size} in both runs; the two one-sid
 $p\ll0.001$. The gradient was already rising from 2009 to 2019, so the result is worded as descriptive.
 It holds for the proxy. It transfers to genuinely new titles only if those make up a substantial share of
 the unmatched responses (Section~\ref{sec:equiv}).
-\item \textbf{Newly recorded tasks (confirmatory).} Within occupations, the new tasks are rated \HtwoB{}
+\item \textbf{Is the new work out of AI's reach? No sign, and no clear answer (confirmatory).} Within occupations, the new tasks are rated \HtwoB{}
 points more exposed than comparators on the 0--1 scale (90\% \HtwoNinety; Holm $p=\HtwoHolm$). The label
 is \lab{inconclusive}. The interval admits modestly lower exposure, excludes a reduction of 0.10, and
 fails equivalence because its upper end passes $+0.10$. With 59 tasks, equivalence was nearly out of
 reach: its power at a true difference of zero is \TtwoPow\pf.
-\item \textbf{Software (secondary, by design without power).} The frozen run's software title shortfall,
+\item \textbf{The most exposed group, software: no clear signal (secondary, by design without power).} The frozen run's software title shortfall,
 \FHthreeB{} log points, becomes \DHthreeB{} (90\% \DHthreeNinety) with the corrected matcher. In the
 occupational survey, the \emph{broad software-linked group}, a crosswalk unit in which residual manager
 and business-specialist codes make up \BroadResidShare\% of May 2019 employment, grew \FHfouraB{} log
@@ -128,8 +129,21 @@ comparison beside a title-based generation measure for 2019--2024, a window that
 of \citet{autor2026newwork} does not cover. It also reports transparently how a measurement defect changed
 one striking result.
 
+\paragraph{What to watch.} Three things would change the answer. The first is the coded audit of what
+unmatched titles really are, which decides whether the title result speaks about genuinely new work. The
+second is O*NET's next releases (32.0 and 33.0), which will add new tasks to the comparison. The third is
+postings-based measures of new duties \citep{harris2026}, which register new work earlier than job titles
+held. The rest of the paper is organised around the two parts of the question: how they are measured
+(Section~\ref{sec:design}), a measurement defect that changed one result (Section~\ref{sec:twoRuns}), the
+title evidence (Section~\ref{sec:h1}), the task evidence (Section~\ref{sec:h2}), and the most exposed group
+(Section~\ref{sec:software}). It closes with what the answer means for policy (Section~\ref{sec:interp}).
+
 %==================================================================================================
-\section{Data and design}\label{sec:design}
+\section{How the two parts of the question are measured}\label{sec:design}
+
+A refuge needs two things: new work where AI is strongest, and new work out of AI's reach. This section
+says how each is measured, what the estimates target, and what was fixed before the outcomes. The measures
+are proxies for the question, not direct counts of work that displaced workers could take.
 
 \subsection{What is measured}
 
@@ -247,8 +261,10 @@ are logged as deviations (Section~\ref{sec:disclose}). Every v2 addition marked 
 was specified in the decision record before it ran, and none replaces a registered result.
 
 %==================================================================================================
-\section{Why there are two runs}\label{sec:twoRuns}
+\section{A measurement defect, and why there are two runs}\label{sec:twoRuns}
 
+Before turning to the answer, one correction matters for how much the title evidence can say. The first
+run's matcher overstated how many job titles were new, and it produced the paper's most striking result.
 Reading the frozen run, we found two implausible magnitudes, and they led to a defect in the matcher. It
 compared write-ins with index entries \emph{as printed}, and the index prints many ordinary titles with its
 own conventions: backslash qualifiers (\texttt{Cashier\textbackslash{} ns}), cross-references
@@ -269,12 +285,17 @@ matcher leads the narrative below. The frozen run is the preregistered record an
 every table.
 
 %==================================================================================================
-\section{The title gradient did not change by a practical amount}\label{sec:h1}
+\section{Does new work appear where AI is strongest? No sign in job titles}\label{sec:h1}
+
+The first part of the refuge question asks whether AI-exposed occupations started producing new kinds of
+work faster. In job titles they did not. Unfamiliar title responses did not become more common in
+exposed occupations by any practical amount, in either run, although the proxy limits what this says about
+genuinely new work (Section~\ref{sec:equiv}).
 
 \begin{table}[!htbp]
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.12}
-\caption{The preregistered hypotheses. Title rows are log rate ratios (per sd of exposure for the gradient);
+\caption{The two parts of the refuge question and the software checks: the preregistered hypotheses. Title rows are log rate ratios (per sd of exposure for the gradient);
 $\theta$ is in exposure points on the 0--1 scale; jobs and pay are log points. ``Corrected'' is the
 deviation-3 matcher; ``frozen (record)'' is the preregistered run; $\theta$ and the jobs and pay estimates
 do not use titles. Tests of record: studentised permutation (gradient; CR1 interval), CR3 with $t(32)$
@@ -297,7 +318,8 @@ $^{\text{b}}$Worded as descriptive by the pre-trend gate.}\label{tab:hyp}
 \begin{figure}[!htbp]
 \centering
 \figv{0.86}{p2_estimates_v2}
-\caption{Every preregistered estimate in units of its margin $\Delta$ (grey band). Blue: corrected matcher;
+\caption{The answer in one picture: no estimate shows new work forming faster where AI is strongest or
+being safer from AI. Every preregistered estimate in units of its margin $\Delta$ (grey band). Blue: corrected matcher;
 vermillion: frozen run, the record ($\theta$ is shown once). Bars are 50/90/95\% intervals; the software rows
 use placebo-group intervals (90/95\% only). Post-freeze presentation of stored estimates.}\label{fig:est}
 \end{figure}
@@ -311,7 +333,8 @@ the corrected run (\FHoneG{} in the frozen run); the others have no unmatched re
 \begin{figure}[!htbp]
 \centering
 \figv{0.92}{p2_unmatched_rate}
-\caption{Unmatched responses per 1,000 write-ins by exposure, 2009, 2019 and 2024 (corrected matcher).
+\caption{Unfamiliar job titles did not become more common where AI is strongest. Unmatched responses
+per 1,000 write-ins by exposure, 2009, 2019 and 2024 (corrected matcher).
 Dots: 20 equal-count bins of occupations. Lines: separate Poisson fits for each sample (offset log
 write-ins; 50/90/95\% bands, HC1); each panel repeats the other years' fits as thin lines. These fits are
 descriptive. The headline estimate comes from the joint two-sample model~\eqref{eq:h1}, with occupation
@@ -321,6 +344,9 @@ standardised across occupation units. Post-freeze presentation.}\label{fig:rate}
 
 \subsection{The earlier drift: descriptive and counterfactual readings}\label{sec:pretrend}
 
+Whether the absence of a shift can be read as AI not creating new work depends on what would have happened
+anyway.
+
 From 2009 to 2019, scaled to five years, the same gradient rose by \DPreB{} (se \DPreSE, $p=\DPreP$;
 frozen \FPreB, $p=\FPreP$). The pre-test fired, so by the gate fixed in advance the result is worded as
 descriptive. Part of this drift may reflect the different 2009 question.
@@ -328,7 +354,8 @@ descriptive. Part of this drift may reflect the different 2009 question.
 \begin{table}[!htbp]
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.1}
-\caption{Relative-magnitude intervals for the 2019--2024 change, 95\%. ``Registered'' is the frozen code:
+\caption{The ``no shift'' answer survives plausible violations of the earlier trend. Relative-magnitude
+intervals for the 2019--2024 change, 95\%. ``Registered'' is the frozen code:
 the post-period CR1 interval widened by $\bar M\,|\hat\beta_{\text{pre}}|$, which treats the pre-trend as
 known. ``Deviation 5''\pf{} is HonestDiD \HonestVersion{} \citep{rambachan2023}, run on the joint
 pre/post coefficients of a stacked three-sample PPML (CR1 by occupation; 50 allocation draws of the 2009
@@ -360,6 +387,9 @@ descriptive target, and the sensitivity intervals are about twice as wide.
 
 \subsection{What the equivalence statement covers}\label{sec:equiv}
 
+The answer ``no sign'' rests on an equivalence statement. This subsection says how far it reaches: it
+covers unmatched responses, and genuinely new work only under assumptions.
+
 \paragraph{The tests.} The two one-sided tests\pf{} from the stored estimates and standard errors give
 $p<10^{-15}$ for the title gradient in both runs. Their power at a true change of zero is \DTonePow. The
 permutation $p$ tests a different null (zero) and does not by itself validate the equivalence label.
@@ -389,7 +419,7 @@ the title audit.
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\caption{Genuine gradient change implied by the corrected estimate (\DHoneB, 90\% \DHoneNinety) under
+\caption{What the title result can say about genuinely new work. Genuine gradient change implied by the corrected estimate (\DHoneB, 90\% \DHoneNinety) under
 assumed genuine shares $s$ and changes $\gamma$ in the false-non-match gradient. Analytic
 sensitivity\pf, first order; $s$ is unmeasured. For illustration: if genuinely novel responses rose from
 5\% to 6\% while false non-matches stayed at 45\%, the observed rate would rise 2\% while the genuine rate
@@ -405,10 +435,14 @@ Genuine share $s$ & $\gamma$ & Implied $\beta_g$ & 90\% interval \\
 
 \subsection{Other definitions, measures and placebos}
 
+Other ways of defining new titles mostly agree that there was no shift, with two exceptions that show
+where the answer is least secure.
+
 \begin{table}[!htbp]
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.06}
-\caption{The title gradient under the preregistered robustness rows, other exposure measures and placebo
+\caption{Most definitions and measures agree there was no shift in new titles; the newly indexed definition
+and the 2022 additions are the exceptions. The title gradient under the preregistered robustness rows, other exposure measures and placebo
 treatments, corrected matcher first. $p$: CR1 for the matching rows and the newly-indexed definition;
 studentised permutation for the main row, the measures and the placebos. $^{\text{c}}$Cross-section of
 titles added to the 2022 index, on exposure (\RfourteenN{} occupations, 95\% interval). It is not a
@@ -441,7 +475,11 @@ do lean towards exposed occupations. Five other exposure measures and four place
 estimates within $\pm0.03$ (BH $q$ \BHmeasD{} corrected; \BHmeasF{} frozen; \supp{sec:h1detail}).
 
 %==================================================================================================
-\section{Newly recorded tasks: no clear answer on exposure}\label{sec:h2}
+\section{Is the new work out of AI's reach? No sign, and no clear answer}\label{sec:h2}
+
+The second part of the refuge question asks whether the new work that does appear is safer from AI than
+the old. The tasks O*NET has newly recorded show no sign of it: they are rated slightly more exposed, not
+less. They are too few to establish either a difference or equivalence.
 
 Within occupations, new tasks are rated \HtwoB{} points more exposed than their comparators (CR3 se
 \HtwoSE; 90\% \HtwoNinety; 95\% \HtwoNinetyFive; $p=\HtwoP$, Holm \HtwoHolm), from \HtwoN{} statements in
@@ -459,7 +497,7 @@ lies within $\pm\TtwoHalf$ of zero. The power of equivalence at a true value of 
 \begin{figure}[!htbp]
 \centering
 \figv{0.80}{p2_task_gaps}
-\caption{The 33 occupations: rated exposure of each occupation's new tasks minus its comparators (dots,
+\caption{New tasks are not rated safer from AI. The 33 occupations: rated exposure of each occupation's new tasks minus its comparators (dots,
 size = number of new tasks), sorted; top: $\theta$, the average over new tasks, with 50/90/95\% intervals
 (CR3). Grey: $\pm0.10$, the margin chosen in advance. \GapZero{} occupations have a gap of exactly zero,
 \GapPos{} positive and \GapNeg{} negative. Post-freeze presentation of stored ratings.}\label{fig:gap}
@@ -478,7 +516,7 @@ did not arise. That reflects O*NET's incumbent-written updates, not necessarily 
 \begin{table}[!htbp]
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.08}
-\caption{$\theta$ under the preregistered robustness rows (identical in both runs). CR3 se, $t(G-1)$.
+\caption{No robustness row shows new tasks clearly safer. $\theta$ under the preregistered robustness rows (identical in both runs). CR3 se, $t(G-1)$.
 Calibrated rows map the rater's labels to the human scale by SOC major group (\CalOcc{} validation
 occupations; bootstrap intervals). $^{\text{e}}$Comparators scored with the human labels of
 \citet{eloundou2024}, new tasks by the model: different raters, flagged.}\label{tab:h2rob}
@@ -520,7 +558,10 @@ physical presence \SfourPresence, institutions \SfourInstitutions, customers' pr
 \SfourPreferences, cost \SfourCost{} (differences and intervals in \supp{sec:raterdetail}).
 
 %==================================================================================================
-\section{Software: a title shortfall that was mostly the matcher}\label{sec:software}
+\section{The most exposed group, software: no clear signal}\label{sec:software}
+
+Software is the most exposed large professional group, where a refuge, or its absence, might show first.
+The data give no clear signal either way, and the one striking result came from the matching defect.
 
 \paragraph{New titles.} With the corrected matcher, software occupations produced \DHthreeB{} log points
 fewer unmatched responses than their exposure predicts (\DHthreePct\%; randomisation $p=\DHthreeP$; 90\%
@@ -531,7 +572,7 @@ shortfall came from the defect. The estimate is \lab{descriptive}.
 \begin{figure}[!htbp]
 \centering
 \figv{0.80}{p2_software_placebo_v2}
-\caption{The software estimates (vermilion) against their placebo distributions (grey). Top: new titles,
+\caption{No clear signal in the most exposed group. The software estimates (vermilion) against their placebo distributions (grey). Top: new titles,
 corrected matcher. Middle and bottom: the broad software-linked group's jobs and real mean wage. In the
 frozen run the title estimate lies in the far left tail (\supp{sec:softdetail}). Post-freeze
 presentation.}\label{fig:placebo}
@@ -553,7 +594,8 @@ foreseen; the positive signs were not. Table~\ref{tab:h4} gives the preregistere
 \begin{table}[!htbp]
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.1}
-\caption{The broad software-linked group's jobs and real mean pay, May 2019 to May 2025, beyond exposure and
+\caption{Software employment and pay show no clear signal. The broad software-linked group's jobs and
+real mean pay, May 2019 to May 2025, beyond exposure and
 trend. Log points; placebo-triple 90\% intervals and randomisation $p$ for the frozen record; ``corr.\
 $p$'': the same row in the corrected run, whose estimates are identical and whose placebo draws differ
 (\supp{sec:run}). $^{\text{a}}$Deviation 2: the frozen code left this row empty (spurious $p=0$); the fixed
@@ -586,7 +628,10 @@ one-occupation title terms have CR1 intervals (\supp{sec:softdetail}). For a sin
 those intervals are not dependable, and no claim here uses them.
 
 %==================================================================================================
-\section{Illustrative scale calculations}\label{sec:magnitudes}
+\section{How large? Illustrative scales, not jobs absorbed}\label{sec:magnitudes}
+
+Whether new work could absorb displaced workers is ultimately a question of size. The registered
+translations below give scale, but they do not measure jobs absorbed, created or protected.
 
 The preregistration (section 11) asked for translations into jobs and pay. They are \emph{illustrative scale
 calculations}, not measured jobs created, displaced or protected. Each multiplies a descriptive coefficient
@@ -617,7 +662,9 @@ sensitivity analysis before using reinstatement rates or the exposure of new wor
 $\theta$ result does not license assuming equal automation hazards.
 
 %==================================================================================================
-\section{Secondary results}\label{sec:secondary}
+\section{Other evidence on new work}\label{sec:secondary}
+
+The secondary results point the same way: none shows new work forming faster where AI is strongest.
 
 \begin{itemize}
 \item \textbf{Task additions per update.} Across \SoneOcc{} occupations and \SoneUpd{} updates, the share
@@ -636,15 +683,16 @@ All its estimates are \lab{inconclusive} for detection (\supp{sec:het}).
 \end{itemize}
 
 %==================================================================================================
-\section{Interpretation}\label{sec:interp}
+\section{What the answer means for displaced workers and policy}\label{sec:interp}
 
-On the first implication, exposed occupations did not shift their share of unmatched title responses by
+Is new work a refuge from AI? There is no sign of one yet, and it cannot be ruled out. On the first part of
+the question, exposed occupations did not shift their share of unmatched title responses by
 a practical amount between 2019 and 2024, in either run. Because the gradient was already moving, we read
 this as a description, not an effect of AI. Because the proxy mixes new work with recording problems, the
 statement carries to genuinely new titles only under assumptions about their share that the audit will
 test. Two alternative measures based on index growth do lean towards exposed occupations.
 
-On the second implication, newly recorded tasks are not shown to be less exposed than existing ones. The
+On the second part, newly recorded tasks are not shown to be less exposed than existing ones. The
 estimate is slightly positive, the interval admits a modest reduction, and the sample cannot establish
 equivalence. These tasks are new to O*NET's record, rated by one model whose labels lean towards GPT-4's.
 
@@ -660,12 +708,12 @@ striking frozen result shrank once a defect was fixed. We report both versions, 
 is not quoted alone.
 
 %==================================================================================================
-\section{Prior work}\label{sec:prior}
+\section{How the answer compares with other evidence}\label{sec:prior}
 
 \begin{table}[!htbp]
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.08}
-\caption{The closest prior work and how it differs. Expectations were written in the preregistration
+\caption{The closest prior work on whether new work offsets AI, and how it differs. Expectations were written in the preregistration
 (section 16). This table states differences in outcome, population and period instead of
 verdicts.}\label{tab:prior}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}X@{}}
@@ -721,7 +769,7 @@ The software estimates have one treated group, a broad unit, and the OEWS's limi
 potential, not adoption. Rates, the tech correction, the software tax change and COVID overlap with it.
 
 %==================================================================================================
-\section{Conclusion}
+\section{Conclusion: no sign of a refuge yet}
 
 Is new work a refuge from AI? Not visibly, so far, and not provably otherwise. Exposed occupations did not
 start producing unfamiliar job titles faster, and the tasks newly recorded in them are not rated safer

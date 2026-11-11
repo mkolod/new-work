@@ -1,11 +1,11 @@
-% Paper 2, plain-language version, draft v2 (11 November 2026). Every number comes from the manuscript
+% Paper 2, plain-language version, draft v3 (11 November 2026; narrative pass of v2, no number changed). Every number comes from the manuscript
 % (../paper/paper.tex), whose numbers come from ../analysis/findings*.yaml and the post-freeze outputs
 % in ../analysis/postfreeze/; nothing here is a new analysis. Percent is 100(e^b - 1) of the stored
 % log-point estimates and interval ends, rounded. Task examples: the third and fourth fixed-seed draws
 % (postfreeze/h2_audit.json). Figures: ../figures/v2/ (presentation only).
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v2_popsci.pdf. PDFs are never committed.
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v3_popsci.pdf. PDFs are never committed.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{fontspec}
@@ -41,7 +41,7 @@
 {\Large\color{muted} A study of unfamiliar job titles and newly recorded tasks finds little change in one
 measure of new work, but cannot establish whether new tasks offer lasting protection\par}
 \vspace{10pt}
-{\large Marek Kolodziej}\quad{\color{muted}Version 2 (draft), 11 November 2026}\\[2pt]
+{\large Marek Kolodziej}\quad{\color{muted}Version 3 (draft), 11 November 2026}\\[2pt]
 {\small\color{muted} A plain-language version of \emph{Is new work a refuge from AI? New job titles and
 new tasks in US occupations before and after ChatGPT}. Draft, not for circulation.\par}
 
@@ -61,7 +61,8 @@ question stays open.
 %-------------------------------------------------------------------------------------------------
 \section*{Two imperfect clues}
 
-The study looks for early clues in two places. Neither is a direct count of new jobs.
+A refuge needs two things: new kinds of work appearing where AI is strongest, and that work being out of
+AI's reach. The study looks for an early clue to each. Neither is a direct count of new jobs.
 
 \begin{center}
 \fcolorbox{muted}{boxbg}{\begin{minipage}{0.94\textwidth}
@@ -81,7 +82,7 @@ The study looks for early clues in two places. Neither is a direct count of new 
 \end{center}
 
 %-------------------------------------------------------------------------------------------------
-\section*{Unfamiliar job titles: no shift towards AI-exposed jobs}
+\section*{Does new work appear where AI is strongest? No sign in job titles}
 
 If AI were creating new kinds of work where it is most capable, AI-exposed occupations should show a
 rising share of unfamiliar job titles. They did not. Between 2019 and 2024 the share changed by about the
@@ -104,7 +105,7 @@ too vague to classify. The study has not yet measured how many, and a researcher
 by hand. If only a small fraction are genuinely new, the measure could miss a real shift in new work.
 
 %-------------------------------------------------------------------------------------------------
-\section*{New tasks: no clear answer on protection}
+\section*{Is the new work out of AI's reach? Not rated safer}
 
 Within the same occupations, the 59 newly recorded tasks were rated about 0.06 points \emph{more} exposed
 to AI than older tasks, on the study's 0--1 rating scale, with a range from 0.04 lower to 0.15 higher. The
@@ -147,6 +148,7 @@ of the rubric. It does not show who is right.
 %-------------------------------------------------------------------------------------------------
 \section*{A striking result that was a measuring error}
 
+The one result that seemed to show AI choking off new work, in software, turned out to be a measuring error.
 The first run found that software occupations produced about half as many unfamiliar titles as their AI
 exposure predicted. The cause turned out to be the matching. The Census list prints many ordinary titles in
 its own style, such as ``Cashier\textbackslash{} ns'' or ``Engineer acoustical'', so the computer counted
@@ -155,7 +157,8 @@ added the list's own spellings, and its rules were written down before any corre
 After it, half the answers count as unfamiliar, and the software shortfall shrinks to about 16\% (range:
 37\% fewer to 13\% more), inside what look-alike groups of jobs show. The study reports both versions.
 
-In the Labor Department's occupational survey, a broad group of occupations linked to software (it also
+Software is the most exposed large group of jobs, so a refuge, or its absence, might show there first. In
+the Labor Department's occupational survey, a broad group of occupations linked to software (it also
 contains some general manager and business-specialist categories) grew about 18\% more from 2019 to 2025
 than its trend predicted. Narrowly defined software jobs grew about 11\% more. Both figures are very
 uncertain, and neither says anything about AI's role. The study warned in advance that it could not measure
@@ -171,6 +174,12 @@ work to absorb the people affected. That is not evidence that new work will fail
 existing job titles, in occupations the measures miss, or simply later. Better measurements, independent
 task ratings and a longer observation window will help show whether new work gives workers durable
 opportunities as AI spreads.
+
+\section*{What to watch}
+
+Three things will move the answer. A hand-coded sample of 300 unfamiliar job titles will show how many are
+really new work. The government's next task updates, in 2027 and 2028, will add new tasks to the
+comparison. Data on job postings register new duties sooner than job titles do.
 
 \section*{How sure are we?}
 
