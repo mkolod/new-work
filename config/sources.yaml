@@ -1229,6 +1229,8 @@ sources:
       oesm21st.zip: https://www.bls.gov/oes/special-requests/oesm21st.zip
       oesm21in4.zip: https://www.bls.gov/oes/special-requests/oesm21in4.zip
       oesm25st.zip: https://www.bls.gov/oes/special-requests/oesm25st.zip
+      oesm15st.zip: https://www.bls.gov/oes/special-requests/oesm15st.zip
+      oesm19st.zip: https://www.bls.gov/oes/special-requests/oesm19st.zip
     version: 'May 2021 (SOC 2018, NAICS 2017) and May 2025 estimates as saved 2026-11-10; members oesm21st/state_M2021_dl.xlsx, oesm21in4/ (8 files incl. nat4d_M2021_dl.xlsx), oesm25st/state_M2025_dl.xlsx'
     licence: 'US government work (public domain); cite BLS'
     redistribute: yes
