@@ -272,3 +272,13 @@ mc:
     cost_u_T4: {dist: unit}      # PROVISIONAL: T4 its own independent quantile
     invest_alloc: {dist: loguniform, lo: 0.5, hi: 2.0}   # 13b, x the default
     capacity_draw: {dist: unit}  # K-bar^C between the low and high scenarios
+
+# H13.3's most and least exposed groups (section 10.3, E44), computed in the dry run from the frozen
+# exposure file and OEWS only (no solve, no AI outcome): wage-bill-weighted Eloundou E1 (alpha) score by
+# group over the US satellite's occupations (98.8% of the wage bill matched). Rater: human (the program's
+# primary rater, PROVISIONAL); the GPT-4 rater and the beta rubric give the same pair.
+h13_3_groups:
+  most: clerks
+  least: ag_othlowsk
+  scores_human_alpha: {clerks: 0.291, tech_aspros: 0.216, off_mgr_pros: 0.180, service_shop: 0.146, ag_othlowsk: 0.030}
+  source: "GPTs-are-GPTs@0471612 data/occ_level.csv; data/interim/p13/satellite_us/occupation_weights.csv (OEWS May 2024)"
