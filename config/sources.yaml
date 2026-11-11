@@ -1219,3 +1219,13 @@ sources:
     version: as saved; sha256 recorded by python -m ailabor.ingest.p9 record-manual and pinned in config/p9_prereg.yaml laus.manual_sha256
     licence: US government work (public domain); cite BLS
     redistribute: yes
+  tic_p9m_shl:
+    paper: p9
+    component: model part, foreign share of AI capital income phi_f (Q6; MQ11 (a), author decision 2026-11-11)
+    description: Treasury International Capital, annual survey of foreign holdings of U.S. securities, historical table by country and type of security (equity, debt), June surveys 2002-2025 and earlier benchmarks, millions of dollars (shlhistdat.html, release of 2026-04-30)
+    urls:
+      shlhistdat.html: https://ticdata.treasury.gov/Publish/shlhistdat.html
+    landing: https://home.treasury.gov/data/treasury-international-capital-tic-system
+    version: page current on the pull date; pinned by sha256
+    licence: US government work (public domain); cite Treasury, TIC annual survey
+    redistribute: yes
