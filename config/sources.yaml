@@ -1131,106 +1131,8 @@ sources:
     version: as saved; sha256 recorded by ailabor.ingest.p2 record-manual
     licence: US government work (public domain)
     redistribute: yes
-
-  # ---- Paper 9 (preregistration/p9_macro.md sections 0.1 step 2 and 3.1), pulled at the layout
-  # check of the empirical tag prereg-p9-v1 (freeze preparation, 2026-11-10; the pulls were approved
-  # with the text, section 3.1: "pulled by ailabor.ingest.p9 at the layout step"). Reused without a
-  # new pull: fred_p11_bea, bea_p11_structures, bea_io_import, census_hs_p11 (A and its mu variants,
-  # Paper 11's vintage of the same cut-off), fred_p12_spread (GS10, TB3MS), fed_ebp, fed_z1,
-  # fred_p11_other (GDPPOT), nber_chronology, fred_cpi, ipums_cps_dws, census_cps_jan2024_supp,
-  # census_c30. The TIC survey (phi_f) belongs to the model tag prereg-p9m-v1 and is not pulled.
-  bea_p9_nipa:
-    paper: p9
-    component: H3a incomes and consumption (Tables 2.1, 2.3.5, 2.3.4), C1 non-AI and residential investment (5.3.5), GDP (1.1.5), robustness 4 undistributed profits (1.12), core PCE inflation (2.3.4)
-    description: BEA NIPA Tables 1.1.5, 1.12, 2.1, 2.3.4, 2.3.5 and 5.3.5, quarterly, all years, from the BEA API
-    bea_tables:
-      - {dataset: NIPA, table: T10105, frequency: Q}
-      - {dataset: NIPA, table: T11200, frequency: Q}
-      - {dataset: NIPA, table: T20100, frequency: Q}
-      - {dataset: NIPA, table: T20304, frequency: Q}
-      - {dataset: NIPA, table: T20305, frequency: Q}
-      - {dataset: NIPA, table: T50305, frequency: Q}
-    version: BEA API on the pull date (current vintage; the table notes carry LastRevised); one JSON per table
-    licence: US government work (public domain); cite BEA (bea.gov/help/faq/145)
-    redistribute: yes
-  bls_p9_laus:
-    paper: p9
-    component: R1 treatment u_{s,y} (section 1.3; Q8)
-    description: BLS LAUS statewide unemployment rate, SEASONALLY ADJUSTED (LASST<fips>0000000000003; the S is the seasonal code; corrected 2026-11-10, the entry first said not adjusted), a layout record only since L14 (a) (the run reads the NSA annual averages of bls_p9_laus_manual), 50 states and DC, monthly 1976-2025, from the BLS Public Data API v1 (no key; 25 series and 10 years per request, 25 requests a day)
-    api: https://api.bls.gov/publicAPI/v1/timeseries/data/
-    years: [1976, 2025]
-    version: API on the pull date; one JSON per request (series block x decade); pinned by sha256
-    licence: US government work (public domain); cite BLS
-    redistribute: yes
-  bls_p9_pop:
-    paper: p9
-    component: per-capita denominator, civilian non-institutional population 16+ (section 1.3; Q4)
-    description: BLS CPS LNU00000000, civilian non-institutional population 16 years and over, monthly, not seasonally adjusted, 1950-2026, from the BLS Public Data API v1 (no key)
-    api: https://api.bls.gov/publicAPI/v1/timeseries/data/
-    series: [LNU00000000]
-    years: [1950, 2026]
-    version: API on the pull date; one JSON per decade; pinned by sha256
-    licence: US government work (public domain); cite BLS
-    redistribute: yes
-  ipums_cps_dws_p9:
-    paper: p9
-    component: R1 waves 1994-2016 and robustness 1 waves 1984-1992 (Q11)
-    description: IPUMS CPS Displaced Worker Supplement waves 1984-2016 (January 1984-1992, February 1994-2000, January 2002-2016), one API extract
-    spec: config/samples.yaml (p9_dws_extract)
-    version: extract number in data/raw/ipums_cps_dws_p9/<date>/extract.json; DDI codebook alongside
-    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
-    redistribute: "no"
-    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
-  clev_p9_infexp:
-    paper: p9
-    component: C1b real long rate, 10-year expected inflation (section 1.3; Q7)
-    description: Federal Reserve Bank of Cleveland, inflation expectations (Haubrich-Pennacchi-Ritchken model), expected inflation and real rates by horizon, monthly from 1982 (inflation-expectations.xlsx)
-    urls:
-      inflation-expectations.xlsx: https://www.clevelandfed.org/-/media/files/webcharts/inflationexpectations/inflation-expectations.xlsx?sc_lang=en
-    landing: https://www.clevelandfed.org/indicators-and-data/inflation-expectations
-    version: file current on the pull date (updated monthly; not vintaged); pinned by sha256
-    licence: '"This work by Federal Reserve Bank of Cleveland is licensed under Creative Commons Attribution-ShareAlike 4.0 International." (landing page, read 2026-11-10); cite "Inflation Expectations." Federal Reserve Bank of Cleveland, doi:10.26509/frbc-infexp'
-    redistribute: attribution (share-alike)
-  fed_p9_sloos:
-    paper: p9
-    component: regime layer robustness 6 (SLOOS net tightening, C&I, in place of the EBP from 1990)
-    description: Federal Reserve Board, Senior Loan Officer Opinion Survey, full data as one SDMX XML file in a zip (Data Download Program, preformatted package)
-    urls:
-      sloos_sdmx.zip: https://www.federalreserve.gov/datadownload/Output.aspx?rel=SLOOS&filetype=zip
-    landing: https://www.federalreserve.gov/datadownload/Choose.aspx?rel=SLOOS
-    version: file current on the pull date; pinned by sha256
-    licence: public domain (federalreserve.gov/disclaimer.htm); cite the Board
-    redistribute: attribution
-  fred_p9_nipa_alfred:
-    paper: p9
-    component: L1 vintage check of every NIPA line used (author decision 2026-11-10); the ALFRED values replace a BEA line only if that line differs
-    description: The NIPA lines of config/p9_prereg.yaml nipa (Tables 1.1.5, 1.12, 2.1, 2.3.4, 2.3.5, 5.3.5), quarterly, as published on 2026-09-30 (the GDP third estimate for 2026Q2, Q3's cut-off), via FRED/ALFRED; each id's BEA account code checked in its FRED notes or title
-    fred_ids: [COE, PROPINC, RENTIN, A064RC1Q027SBEA, B703RC1Q027SBEA, A577RC1Q027SBEA, A061RC1Q027SBEA, W055RC1Q027SBEA, PCEC, PCND, PCESV, PCECTPI, JCXFE, PNFI, Y034RC1Q027SBEA, B985RC1Q027SBEA, PRFI, GDP, A127RC1Q027SBEA]
-    realtime: "2026-09-30"
-    version: ALFRED vintage 2026-09-30 (realtime_start = realtime_end); one JSON per series (Paper 11's pattern, fred_p11_bea)
-    licence: BEA data, US government work (public domain); FRED asks to cite the source
-    redistribute: yes
-  bls_p9_laus_manual:
-    paper: p9
-    component: R1 treatment u_{s,y} (measure 03) and robustness 1's employment-population ratio (measure 07), BLS published annual averages (author decisions L14, L13, 2026-11-10)
-    description: BLS LAUS flat file la.data.2.AllStatesU (all statewide series, not seasonally adjusted, monthly and annual averages M13), saved by the author by browser into data/raw/manual/ (download.bls.gov refuses scripted requests; no user-agent spoofing)
-    url: https://download.bls.gov/pub/time.series/la/la.data.2.AllStatesU
-    file: data/raw/manual/la.data.2.AllStatesU
-    version: as saved; sha256 recorded by python -m ailabor.ingest.p9 record-manual and pinned in config/p9_prereg.yaml laus.manual_sha256
-    licence: US government work (public domain); cite BLS
-    redistribute: yes
-  tic_p9m_shl:
-    paper: p9
-    component: model part, foreign share of AI capital income phi_f (Q6; MQ11 (a), author decision 2026-11-11)
-    description: Treasury International Capital, annual survey of foreign holdings of U.S. securities, historical table by country and type of security (equity, debt), June surveys 2002-2025 and earlier benchmarks, millions of dollars (shlhistdat.html, release of 2026-04-30)
-    urls:
-      shlhistdat.html: https://ticdata.treasury.gov/Publish/shlhistdat.html
-    landing: https://home.treasury.gov/data/treasury-international-capital-tic-system
-    version: page current on the pull date; pinned by sha256
-    licence: US government work (public domain); cite Treasury, TIC annual survey
-    redistribute: yes
-  # --- Paper 7 / Paper 5 (drafted 2026-11-10, author decision P7-C (a); licences decided by the
-  # author 2026-11-10 (P7-C1 to P7-C4); pulled by ailabor.ingest.p7 where `status` says so)
+  # --- Paper 7 / Paper 5 (DRAFTED 2026-11-10, author decision P7-C (a); NOT PULLED: each entry
+  # waits for the author's OK of its licence; `status` says so. No ingest code reads these yet.)
   p7_qcew_annual:
     paper: p5
     component: 'H5 outcome and S5.2 (section 3.1), the years before Paper 2''s quarterly pull'
@@ -1240,7 +1142,7 @@ sources:
     version: 'files served on the pull date; pinned by sha256'
     licence: 'US government work (public domain), as p2_qcew_us; cite BLS'
     redistribute: 'yes'
-    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C4 (a)); sha256 in data/provenance.jsonl'
+    status: 'drafted, not pulled (author OK pending)'
   p7_bea_gdp_by_industry:
     paper: p5
     component: 'gross-output prices and quantities by industry (section 3.1; cross-check of BLS)'
@@ -1254,36 +1156,17 @@ sources:
     version: 'release served on the pull date; pinned by sha256'
     licence: 'US government work (public domain); cite BEA (bea.gov/help/faq/145)'
     redistribute: 'yes'
-    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C4 (a)); the release covers 1998-2025 (summary) and 1997-2025 (underlying detail); the BEA-BLS integrated production account is not included (no static file located)'
+    status: 'drafted, not pulled (author OK pending); the BEA-BLS integrated production account is not included (no static file located)'
   p7_oecd_icio:
     paper: p7
-    component: 'trade block, ICIO 2019 (section 4.3); region members, sector map and the CP-3 / L-1 weights'
-    description: 'OECD Inter-Country Input-Output tables, 2025 edition, small/main version (SML: China and Mexico not split), 2016-2022 (one CSV per year) and the ReadMe; saved by the author by browser'
+    component: 'trade block, ICIO 2019 (section 4.3)'
+    description: 'OECD Inter-Country Input-Output tables, 2025 edition (1995-2022, 80 economies plus rest of world, 50 ISIC Rev. 4 industries); year 2019 used'
     landing: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
-    manual:
-      oecd_icio_2025/2016-2022_SML.zip: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
-      oecd_icio_2025/ReadMe_ICIO_small.xlsx: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
-      oecd_icio_2025/NOTES.txt: https://www.oecd.org/en/about/terms-conditions.html
-    size: '2016-2022_SML.zip 166,241,019 B (members 2016_SML.csv ... 2022_SML.csv; 2019_SML.csv 88,008,102 B); ReadMe_ICIO_small.xlsx 328,422 B'
-    version: '2025 edition, SML version; member files dated 2026-01-12; pinned by sha256'
-    licence: 'OECD Terms and Conditions — Data (Section 3); not CC BY 4.0'
-    licence_url: https://www.oecd.org/en/about/terms-conditions.html
-    licence_detail: 'Section 3 as of 2024-07-01: extract, download, copy, adapt, distribute for any purpose incl. commercial, with credit using the dataset''s citation; same acknowledgement in any sub-licence; check metadata for third-party ownership. The author checked the 2025 regular and extended ReadMe workbooks (2026-11-10): no separate licence or extra reuse restrictions'
-    redistribute: 'yes, with the acknowledgement (OECD T&C §3); third-party data flagged in the ReadMe (Israel''s statistics supplied by Israeli authorities or a third party)'
-    status: 'saved by the author 2026-11-10 (P7-C3 (a)); sha256 in data/provenance.jsonl; NOTES.txt is the author''s copy of the OECD Terms & Conditions page (updated 2024-07-01)'
-    citation: 'OECD. (2025) OECD Inter-Country Input-Output Tables, https://oe.cd/icio (the ReadMe''s citation line)'
-  p7_bls_productivity:
-    paper: p5
-    component: 'Paper 5 elasticities and S5.1 (section 3.1): output, hours, employment and deflator by detailed industry; the Paper 5 industry list'
-    description: 'BLS labor productivity for detailed industries, all measures (sheets Annual, MachineReadable, ReadMe); saved by the author by browser (bls.gov refuses scripted requests)'
-    landing: https://www.bls.gov/productivity/tables/
-    manual:
-      labor-productivity-detailed-industries.xlsx: https://www.bls.gov/productivity/tables/labor-productivity-detailed-industries.xlsx
-    size: '22,639,809 B'
-    version: 'release of September 2026 (per the file), saved 2026-11-10; pinned by sha256'
-    licence: 'US government work (public domain); cite BLS'
-    redistribute: yes
-    status: 'saved by the author 2026-11-10; sha256 in data/provenance.jsonl'
+    urls: null                     # oecd.org returns HTTP 403 to the fetcher; file links not verified
+    size: 'unknown (not verifiable without the landing page)'
+    licence: 'CC BY 4.0 by default for OECD content published from 1 July 2024 (OECD Open by Default policy, https://www.oecd.org/en/about/oecd-open-by-default-policy.html, seen via search summary 2026-11-10; third-party material excluded); the 2025 edition was released in November 2025. To be confirmed on the dataset page'
+    redistribute: 'attribution (if CC BY 4.0 is confirmed)'
+    status: 'drafted, not pulled; route (manual browser download by the author) and licence confirmation pending'
   p7_euklems:
     paper: p5
     component: 'instrument, other-country same-industry productivity growth (section 6.2, Q8)'
@@ -1296,8 +1179,8 @@ sources:
     size: 'growth accounts 205 MB, labour accounts 28 MB, national accounts 15 MB (HEAD, 2026-11-10)'
     version: 'files served on the pull date (Dropbox links on the release page; which release each link holds is to be read from the files); pinned by sha256'
     licence: 'none stated (landing and download pages read 2026-11-10: no licence or terms; "Please cite this source whenever using this database", Bontadini et al. 2023 for methods)'
-    redistribute: 'no (no licence; cite only; author decision P7-C1; docs/permissions.md)'
-    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C1 (a): no licence, cite only, nothing redistributed; docs/permissions.md)'
+    redistribute: 'ask (no licence); a docs/permissions.md row is needed (Q8 condition)'
+    status: 'drafted, not pulled; licence decision pending'
   p7_cdp_replication:
     paper: p7
     component: 'dry-run check 6 only (section 13, Q12); nothing redistributed'
@@ -1308,7 +1191,7 @@ sources:
     size: 'unknown (no content-length; HTTP 200 without login, 2026-11-10)'
     licence: 'no licence on the article page; Econometric Society Terms of Use (https://www.econometricsociety.org/terms-of-use, read 2026-11-10) bar copying or distributing ES Content "for any other purpose without the express prior written permission of ES" and caching or archiving it; whether replication files count as ES Content is not stated'
     redistribute: 'no'
-    status: 'not used and not downloaded (author decision P7-C2 (a), 2026-11-10: dry-run check 6 skipped, check 5 stands alone as Q12 allows)'
+    status: 'drafted, not pulled; licence decision pending (Q12 said read first)'
   p7_ilostat_sector:
     paper: p7
     component: 'other regions, employment by sector 2019 (section 3.1)'
@@ -1318,39 +1201,4 @@ sources:
     size: 'small (one year, all areas; not measured)'
     licence: 'free to use with citation (ILOSTAT dissemination page, verified by the author in a browser 2026-11-05 for Paper 13''s ilostat_p13); CC BY 4.0 for ILO datasets published from 3 May 2023'
     redistribute: 'attribution'
-    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C4 (a))'
-  p7_oews_manual:
-    paper: p7
-    component: 'baseline by division x occupation group and V0/validation base (May 2021 and May 2025 state files); Paper 5 industry staffing (May 2021 national industry files)'
-    description: 'BLS OEWS files saved by the author by browser into data/raw/manual/p7/ (bls.gov refuses scripted downloads, HTTP 403); sha256 logged by python -m ailabor.ingest.p7 record-manual'
-    manual:
-      oesm21st.zip: https://www.bls.gov/oes/special-requests/oesm21st.zip
-      oesm21in4.zip: https://www.bls.gov/oes/special-requests/oesm21in4.zip
-      oesm25st.zip: https://www.bls.gov/oes/special-requests/oesm25st.zip
-      oesm15st.zip: https://www.bls.gov/oes/special-requests/oesm15st.zip
-      oesm19st.zip: https://www.bls.gov/oes/special-requests/oesm19st.zip
-    version: 'May 2021 (SOC 2018, NAICS 2017) and May 2025 estimates as saved 2026-11-10; members oesm21st/state_M2021_dl.xlsx, oesm21in4/ (8 files incl. nat4d_M2021_dl.xlsx), oesm25st/state_M2025_dl.xlsx'
-    licence: 'US government work (public domain); cite BLS'
-    redistribute: yes
-    status: 'saved by the author 2026-11-10; sha256 in data/provenance.jsonl'
-  ipums_cps_asec_p7:
-    paper: p7
-    component: 'labour block: annual transitions, cell wages and the S1 matched panel (section 4.1); 2015-2019 baseline, 2010-2014 Euler lags'
-    description: 'IPUMS CPS ASEC (March) 2010-2019, one API extract submitted by Claude with the author''s existing key (author decision 2026-11-10); fixed-width, rectangular person, no case selection'
-    spec: config/samples.yaml (p7_asec_extract); the oversample flag accepted by the API is ASECOVERP
-    version: extract number in data/raw/ipums_cps_asec_p7/<date>/extract.json; DDI codebook alongside
-    licence: 'IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS'
-    redistribute: no
-    caveat: 'microdata stay local; analysis code and derived aggregates may be published with citation'
-  p7_naics_isic:
-    paper: p5
-    component: 'Paper 5 industry groups at the EU KLEMS level (G-1): NAICS 2017 -> ISIC Rev. 4 (= NACE Rev. 2 at the division level)'
-    description: 'US Census Bureau concordance, 2017 NAICS to ISIC Rev. 4'
-    landing: https://www.census.gov/naics/?68967
-    urls:
-      2017_NAICS_to_ISIC_4.xlsx: https://www.census.gov/naics/concordances/2017_NAICS_to_ISIC_4.xlsx
-    size: '128,316 B (HEAD, 2026-11-10)'
-    version: 'file served on the pull date; pinned by sha256'
-    licence: 'US government work (public domain); cite US Census Bureau'
-    redistribute: yes
-    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision G-1 (a))'
+    status: 'drafted, not pulled (same terms as ilostat_p13; author OK pending)'
