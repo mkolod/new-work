@@ -180,3 +180,19 @@ ai_shock:
     values: {low: 2.0, central: 5.5, high: 14.0}   # central = midpoint of 4-7 (plan section 2.2 table)
     label: "scenario value, supplier (Paper 8 H1a) not yet run"
   hours_per_year: 2080         # OEWS annual wage = hourly mean x 2,080 (BLS convention); N_of of section 6.2
+
+# Compute as its own capital good (preregistration section 6; E12-E17). Read by
+# ailabor.analysis.p13_shock (requirement) and the Julia model (capacity and input prices). The
+# capacity rent rho of section 6.3 is the model variable RHO[r] of build_gtap (the same object the
+# hooks' rent tax uses).
+compute:
+  seconds_per_year: 3.156e+7   # section 6.2
+  pooled_bands_refused: true   # section 6.2: "band by band, never from a pooled cost"
+  capacity_binds_in: [usa]     # section 3.7.1: the capacity constraint binds on the US only
+  # Section 12.2 distributions (drawn in the Monte Carlo step, not here): tau_train U[0.2, 0.6],
+  # nu_US U[0, 0.3], utilization U[0.3, 0.7], PUE U[1.1, 1.5], operations per token 2 x active
+  # parameters log-U[1e10, 1e12], efficiency log-normal around an Epoch AI trend (x/÷ 3).
+  input_feedback:              # section 6.4 (E16, E17)
+    electricity: {factor: ElyCap, sector: ely, kfix: fixed, kadj: "elasticity drawn (log-N median 1, 90% [0.3, 3]), capped by the EIA-860M additions path"}
+    land: {factor: DCLand, sector: dc, from: res, elasticity: "drawn log-U[0.5, 5]", land_share_of_res_purchases: null}   # null: not set (author)
+    construction: {sector: cns, kfix: "sector-specific capital (standard nests)"}
