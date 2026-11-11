@@ -243,3 +243,32 @@ capacity_path:
   scenarios_twh: null        # {low: {year: TWh}, high: {year: TWh}, projection_start: year}, page cited
   beyond_report: own_average_log_growth   # PROVISIONAL (report ends before 2035)
   units: average_facility_power_over_u    # PROVISIONAL: K-bar/u against GW_t (u cancels)
+
+# Monte Carlo (sections 10, 12; E20-E23; ailabor.analysis.p13_mc). Seeds fixed before any run.
+mc:
+  seed: 20261110
+  seed_satellite: 20261111
+  q: 0.6666666666666666          # E20: hypothesis-level share of verdict cells
+  size_rule: {f1f2_hours: 48, mmr_hours: 168}
+  distributions:                 # section 12.2 (E22); multipliers apply to the GTAP 10 defaults
+    armington_d_serv_elec: {dist: uniform, lo: 0.5, hi: 1.5}     # sigma_D x, services and electronics
+    armington_m_serv_elec: {dist: uniform, lo: 0.5, hi: 1.5}     # sigma_M x, services and electronics
+    armington_d_other: {dist: uniform, lo: 0.75, hi: 1.25}
+    armington_m_other: {dist: uniform, lo: 0.75, hi: 1.25}
+    sigma_va: {dist: uniform, lo: 0.5, hi: 1.5}
+    sigma_l: {dist: loguniform, lo: 0.5, hi: 2.0}
+    cet_labor: {dist: loguniform, lo: 0.5, hi: 2.0}
+    sigma_ai: {dist: loguniform, lo: 0.5, hi: 3.0}
+    ely_supply: {dist: lognormal90, median: 1.0, lo: 0.3, hi: 3.0}   # PROVISIONAL: sigma from the wider side
+    dc_land_supply: {dist: loguniform, lo: 0.5, hi: 5.0}
+    active_params: {dist: loguniform, lo: 5.0e+9, hi: 5.0e+11}      # operations per token = 2 x active parameters in [1e10, 1e12]
+    efficiency_factor: {dist: lognormal90, median: 1.0, lo: 0.3333333333333333, hi: 3.0}   # x / ÷ 3 around the Epoch AI trend (trend: open)
+    utilization: {dist: uniform, lo: 0.3, hi: 0.7}
+    pue: {dist: uniform, lo: 1.1, hi: 1.5}
+    tau_train: {dist: uniform, lo: 0.2, hi: 0.6}
+    nu_us: {dist: uniform, lo: 0.0, hi: 0.3}
+    cost_u_T1: {dist: unit}      # E23: one quantile per tier, comonotone within tier (T2 = T1)
+    cost_u_T3: {dist: unit}
+    cost_u_T4: {dist: unit}      # PROVISIONAL: T4 its own independent quantile
+    invest_alloc: {dist: loguniform, lo: 0.5, hi: 2.0}   # 13b, x the default
+    capacity_draw: {dist: unit}  # K-bar^C between the low and high scenarios
