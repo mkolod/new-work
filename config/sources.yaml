@@ -683,6 +683,16 @@ sources:
     version: 2023 National Population Projections (vintage 2023, released November 2023), main ("middle") series; pinned by sha256
     licence: US government work, public domain (17 U.S.C. 105); cite the Census Bureau
     redistribute: "yes"
+  fed_z1_p13:
+    paper: p13
+    component: data-center land share of the compute sector's real-estate purchases (section 6.4, E16; author decision Q-F, 2026-11-10)
+    description: Federal Reserve Board, Financial Accounts of the United States (Z.1), all CSV tables (z1_csv_files.zip); used - nonfinancial corporate business real estate at market value and its structures at replacement (current) cost, land = market value minus structures
+    landing: https://www.federalreserve.gov/releases/z1/
+    urls:
+      z1_csv_files.zip: https://www.federalreserve.gov/releases/z1/current/z1_csv_files.zip
+    version: release of 2026-09-11 (Last-Modified), pulled 2026-11-10; z1_csv_files.zip 8,336,582 bytes, sha256 b63af9755437df0fb88b7cf346f8f9eaeb22bf1aa2b5df1709334135c43de4b6
+    licence: 'Board website policies (https://www.federalreserve.gov/disclaimer.htm, read 2026-11-10): "Unless otherwise indicated, information on Board''s website is in the public domain and may be copied and distributed without permission. Please cite to the Board as the source"'
+    redistribute: "yes"
   eia_aeo_p13:
     paper: p13
     component: 13b no-AI baseline, electricity demand and prices, macro cross-check (preregistration section 4.2; E25)
