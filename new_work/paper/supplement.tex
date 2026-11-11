@@ -1,4 +1,4 @@
-% Paper 2, manuscript draft v3 (2026-11-11), supplement (narrative pass; no number changed). Render with paper.tex (see its header).
+% Paper 2, manuscript draft v4 (2026-11-11), supplement (no new analysis; material moved from the main text). Render with paper.tex (see its header).
 % Every number from ../analysis/findings*.yaml and ../analysis/postfreeze/*.json through tables/
 % (make_tables.py), or quoted from ../analysis/RESULTS.md, ../analysis/rater/ (VALIDATION_RESULTS.md,
 % runs.jsonl, author_agreement.json), the preregistration (sections 12 and 13) and docs/decisions.md.
@@ -34,23 +34,22 @@
 \newcommand{\fig}[2]{\includegraphics[width=#1\textwidth,trim=0 0 0 19bp,clip]{../figures/#2.pdf}}
 \newcommand{\figv}[2]{\includegraphics[width=#1\textwidth]{../figures/v2/#2.pdf}}
 
-\title{Supplement to ``Is new work a refuge from AI? New job titles and new tasks in US occupations
-before and after ChatGPT''\\[4pt]\large Draft v3, not for circulation}
+\title{Supplement to ``Is new work a refuge from AI? Evidence from US job-title responses and newly
+recorded tasks''\\[4pt]\large Draft v4, not for circulation}
 \author{Marek Kolodziej}
-\date{Version 3 (draft), 11 November 2026}
+\date{Version 4 (draft), 11 November 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
 \maketitle
-\noindent The paper asks whether new work is a refuge for workers displaced by AI: whether new kinds of
-work appear where AI is strongest, and whether that work is out of AI's reach. Its answer is that there is no
-sign of a refuge yet, though one cannot be ruled out, so policy should not count on new work to absorb
-displaced workers by itself. This supplement documents how that answer was reached. It covers how the two
-measures were built (Sections~\ref{sec:data}--\ref{sec:rules}), how each result's uncertainty was computed
-(Sections~\ref{sec:recipe}--\ref{sec:sim}), the detail behind each part of the answer
-(Sections~\ref{sec:h1detail}--\ref{sec:het}), and the run record (Sections~\ref{sec:run}--\ref{sec:dryrun}).
-The title audit that will test how far the title result speaks about genuinely new work is described in
-Section~\ref{sec:rules}.
+\noindent The paper asks whether new work can provide a refuge for workers exposed to generative AI. It examines two
+possible signs from separate datasets: whether unmatched job-title responses became more prevalent in highly exposed
+occupations, and whether newly recorded O*NET tasks have lower model-rated AI exposure. Its answer is that these data
+give no reliable basis for counting on a refuge, and they do not establish that new work offers none. This
+supplement documents how the measures were built (Sections~\ref{sec:data}--\ref{sec:rules}, including the title
+audit), how uncertainty was computed (Sections~\ref{sec:recipe}--\ref{sec:sim}), the detail behind each result
+(Sections~\ref{sec:h1detail}--\ref{sec:het}), material moved from the main text (illustrative scale calculations,
+the full frozen-versus-corrected record and the deviations), and the run record.
 
 Results marked \pf{} are post-freeze analyses specified in \path{docs/decisions.md}
 (2026-11-11) before they ran. References are to the main paper's bibliography. Repository files are
@@ -314,7 +313,8 @@ Main reason & New, \% & Existing, \% & Difference, pp & 95\% CI, pp \\
 \end{tabular}
 \end{center}
 
-\paragraph{Examples\pf} (the third and fourth fixed-seed draws, used in the plain-language version).
+\paragraph{Examples\pf} (the third and fourth fixed-seed draws; the main text and the plain-language version both
+show the first and second).
 \emph{\ExCOcc}: new ``\ExCNew'' [\ExCNewLab], comparator ``\ExCComp'' [\ExCCompLab]. \emph{\ExDOcc}: new
 ``\ExDNew'' [\ExDNewLab], comparator ``\ExDComp'' [\ExDCompLab].
 
@@ -426,6 +426,87 @@ equivalence label is added after the fact.}\label{tab:het}
 \end{tabular}
 \end{adjustbox}
 \end{table}
+
+%==================================================================================================
+\section{Frozen and corrected runs, and the deviations}\label{sec:deviations}
+
+\paragraph{Why there are two runs.} Two implausible magnitudes in the frozen run (about 280 unmatched responses per
+1,000 a year, and a wage bill of unmatched responses in the trillions of dollars) led to the matching defect. The four
+correction rules are in Section~\ref{sec:rules}. The defect affects the title gradient, the software title term, the
+reinstatement rate and the title robustness rows, but not $\theta$, jobs, pay, or any task or industry result.
+
+\begin{figure}[!htbp]
+\centering
+\figv{0.84}{p2_estimates_v2}
+\caption{Every preregistered estimate in units of its margin $\Delta$ (grey). Blue: corrected matcher;
+vermillion: frozen run, the record ($\theta$ shown once). 50/90/95\% intervals; placebo-group intervals for the
+software rows.}\label{fig:est}
+\end{figure}
+
+\paragraph{Deviations, each logged before its numbers were computed.} (1) Task identifiers stored as text (no
+estimate changes). (2) A pooling bug left the May 2024 jobs and pay row empty; the fixed code gives \RelevenA{} (90\%
+\RelevenANinety). (3) The corrected title matcher. (4) The author's blind subsample used all 59 new tasks, 16 Emerging
+Tasks and 75 comparators, because 75 new tasks did not exist. (5) The relative-magnitude bounds recomputed with the
+joint covariance (Section~\ref{sec:honest}).
+
+\paragraph{Post-freeze analyses (v2), specified before they ran.} These are the equivalence tests and their power;
+the size of the equivalence rule on fresh seeds; the measurement-error sensitivity; the trend-adjusted contrast; the
+task ledger, examples, sample flow and confusion matrices; the software members and the bounded tech-share
+sensitivity; and the title-audit packet. None replaces a registered result.
+
+\paragraph{Not computed by the record.} The record lacks software MDEs on the real data and the reinstatement rate
+by tercile. It also lacks jobs and pay by group, the exposure slope $b$ of the jobs equation, and the exploratory
+analyses.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\caption{The broad software-linked group's jobs and real mean pay, May 2019 to May 2025, relative to the benchmark
+of exposure and own trend. Log points; placebo-triple 90\% intervals and randomisation $p$ (frozen record);
+``corr.\ $p$'': the corrected run, whose estimates are identical and whose placebo draws differ
+(Section~\ref{sec:run}). $^{\text{a}}$Deviation 2. May 2024 is partly pre-period.}\label{tab:h4}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}rlrrrlrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Employment} & \multicolumn{4}{c}{Real mean wage} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+ & Est. & 90\% CI & $p$ & corr.\ $p$ & Est. & 90\% CI & $p$ & corr.\ $p$ \\
+\midrule
+\tabinput{tables/h4.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\figv{0.78}{p2_software_placebo_v2}
+\caption{The software estimates (vermilion) against their placebo distributions (grey): new titles (corrected
+matcher), and the broad software-linked group's jobs and real mean wage.}\label{fig:placebo}
+\end{figure}
+
+\paragraph{Secondary results.} Task additions per update show no exposure tilt after 2022 (\SoneB{} per sd; 95\%
+\SoneCI; BH $q=\SoneQ$). AI-naming titles are rare: \StwoTthreeB\% of top-tercile write-ins in 2024, and two
+software titles. NAICS 5415 employment depends on the extrapolation model (Section~\ref{sec:s5}). The ACS software
+group grew from \SsevenA{} to \SsevenB{} million, 2019--2024.
+
+%==================================================================================================
+\section{Illustrative scale calculations}\label{sec:magnitudes}
+
+The preregistration asked for translations into jobs and pay. They are illustrative scale calculations, not jobs
+absorbed, created, displaced or protected. They use the exact formulas of the frozen code.
+\begin{itemize}
+\item Broad software-linked group, jobs: $J=E_{19}(e^{\hat\beta_{4a}}-1)$, with $E_{19}$ = \MagEmpNineteen{} million
+(May 2019), gives \MagJobs{} (95\% \MagJobsCI). This scales the residual log change to the 2019 level. It is not the
+gap between actual and predicted 2025 employment.
+\item Wage bill: $W=J\bar w_{19}+E_{19}\bar w_{19}(e^{\hat\beta_{4b}}-1)$, with $\bar w_{19}$ = \$\MagWage, gives
+\$\MagBill{} billion a year. The range \MagBillCI{} spans the four corners of the two 95\% intervals; it ignores their
+covariance and is not a joint interval.
+\item Title-based translations inherit the proxy's limits. They are the software new-title jobs (frozen \MagHthreeF;
+corrected \MagHthreeD), the gradient's jobs by tercile (corrected \DMagTerc) and the wage bill of all unmatched
+responses (\$\DMagWB{} trillion above and below median exposure). The registered ``reinstatement rate'' of
+unmatched responses per 1,000 a year is \DNuA{} (2019) and \DNuB{} (2024). It needs a stock-to-flow model, and none
+of these numbers is a calibrated input: the program's flagship model needs its own measurement-to-model argument.
+\end{itemize}
 
 %==================================================================================================
 \section{The run record and the random-number stream}\label{sec:run}
