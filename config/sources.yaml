@@ -702,6 +702,14 @@ sources:
     version: BEA API on the pull date; pinned by sha256 (data/provenance.jsonl)
     licence: US government work (public domain); cite BEA
     redistribute: yes
+  lbnl_dc_2024_p13:
+    paper: p13
+    component: deployable US compute capacity, low and high scenarios (section 6.3, E13)
+    description: Shehabi et al. (2024), 2024 United States Data Center Energy Usage Report, Lawrence Berkeley National Laboratory, LBNL-2001637
+    landing: https://escholarship.org/uc/item/32d6m0d1
+    manual: NOT YET DOWNLOADED - the eScholarship PDF answers scripts with a bot challenge (HTTP 202, empty body, 2026-11-10); download by hand into data/raw/manual/lbnl_dc_2024/ (no user-agent spoofing)
+    licence: to be read on the landing page when downloaded (LBNL/University of California publication)
+    redistribute: unknown
   eia_aeo_p13:
     paper: p13
     component: 13b no-AI baseline, electricity demand and prices, macro cross-check (preregistration section 4.2; E25)

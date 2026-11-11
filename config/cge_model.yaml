@@ -235,3 +235,11 @@ cost_path:
     statistic: ratio_metr_run_median_to_ours_median
     tier_of_band: {lt15m: T1, 15m_1h: T1, 1h_4h: T3, gt4h: T3}
     floor: 1.0
+
+# Deployable US compute capacity (section 6.3, E13; ailabor.analysis.p13_capacity). Filled from the
+# LBNL 2024 report once it is downloaded by hand (source lbnl_dc_2024_p13); until then null.
+capacity_path:
+  source: lbnl_dc_2024_p13
+  scenarios_twh: null        # {low: {year: TWh}, high: {year: TWh}, projection_start: year}, page cited
+  beyond_report: own_average_log_growth   # PROVISIONAL (report ends before 2035)
+  units: average_facility_power_over_u    # PROVISIONAL: K-bar/u against GW_t (u cancels)
