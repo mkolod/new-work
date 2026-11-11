@@ -1131,8 +1131,8 @@ sources:
     version: as saved; sha256 recorded by ailabor.ingest.p2 record-manual
     licence: US government work (public domain)
     redistribute: yes
-  # --- Paper 7 / Paper 5 (DRAFTED 2026-11-10, author decision P7-C (a); NOT PULLED: each entry
-  # waits for the author's OK of its licence; `status` says so. No ingest code reads these yet.)
+  # --- Paper 7 / Paper 5 (drafted 2026-11-10, author decision P7-C (a); licences decided by the
+  # author 2026-11-10 (P7-C1 to P7-C4); pulled by ailabor.ingest.p7 where `status` says so)
   p7_qcew_annual:
     paper: p5
     component: 'H5 outcome and S5.2 (section 3.1), the years before Paper 2''s quarterly pull'
@@ -1142,7 +1142,7 @@ sources:
     version: 'files served on the pull date; pinned by sha256'
     licence: 'US government work (public domain), as p2_qcew_us; cite BLS'
     redistribute: 'yes'
-    status: 'drafted, not pulled (author OK pending)'
+    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C4 (a)); sha256 in data/provenance.jsonl'
   p7_bea_gdp_by_industry:
     paper: p5
     component: 'gross-output prices and quantities by industry (section 3.1; cross-check of BLS)'
@@ -1156,7 +1156,7 @@ sources:
     version: 'release served on the pull date; pinned by sha256'
     licence: 'US government work (public domain); cite BEA (bea.gov/help/faq/145)'
     redistribute: 'yes'
-    status: 'drafted, not pulled (author OK pending); the BEA-BLS integrated production account is not included (no static file located)'
+    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C4 (a)); the release covers 1998-2025 (summary) and 1997-2025 (underlying detail); the BEA-BLS integrated production account is not included (no static file located)'
   p7_oecd_icio:
     paper: p7
     component: 'trade block, ICIO 2019 (section 4.3)'
@@ -1166,7 +1166,7 @@ sources:
     size: 'unknown (not verifiable without the landing page)'
     licence: 'CC BY 4.0 by default for OECD content published from 1 July 2024 (OECD Open by Default policy, https://www.oecd.org/en/about/oecd-open-by-default-policy.html, seen via search summary 2026-11-10; third-party material excluded); the 2025 edition was released in November 2025. To be confirmed on the dataset page'
     redistribute: 'attribution (if CC BY 4.0 is confirmed)'
-    status: 'drafted, not pulled; route (manual browser download by the author) and licence confirmation pending'
+    status: 'manual browser download by the author (author decision P7-C3 (a); instructions in ~/ai-labor-papers/p7_manual_downloads.md); not pulled by script'
   p7_euklems:
     paper: p5
     component: 'instrument, other-country same-industry productivity growth (section 6.2, Q8)'
@@ -1179,8 +1179,8 @@ sources:
     size: 'growth accounts 205 MB, labour accounts 28 MB, national accounts 15 MB (HEAD, 2026-11-10)'
     version: 'files served on the pull date (Dropbox links on the release page; which release each link holds is to be read from the files); pinned by sha256'
     licence: 'none stated (landing and download pages read 2026-11-10: no licence or terms; "Please cite this source whenever using this database", Bontadini et al. 2023 for methods)'
-    redistribute: 'ask (no licence); a docs/permissions.md row is needed (Q8 condition)'
-    status: 'drafted, not pulled; licence decision pending'
+    redistribute: 'no (no licence; cite only; author decision P7-C1; docs/permissions.md)'
+    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C1 (a): no licence, cite only, nothing redistributed; docs/permissions.md)'
   p7_cdp_replication:
     paper: p7
     component: 'dry-run check 6 only (section 13, Q12); nothing redistributed'
@@ -1191,7 +1191,7 @@ sources:
     size: 'unknown (no content-length; HTTP 200 without login, 2026-11-10)'
     licence: 'no licence on the article page; Econometric Society Terms of Use (https://www.econometricsociety.org/terms-of-use, read 2026-11-10) bar copying or distributing ES Content "for any other purpose without the express prior written permission of ES" and caching or archiving it; whether replication files count as ES Content is not stated'
     redistribute: 'no'
-    status: 'drafted, not pulled; licence decision pending (Q12 said read first)'
+    status: 'not used and not downloaded (author decision P7-C2 (a), 2026-11-10: dry-run check 6 skipped, check 5 stands alone as Q12 allows)'
   p7_ilostat_sector:
     paper: p7
     component: 'other regions, employment by sector 2019 (section 3.1)'
@@ -1201,4 +1201,4 @@ sources:
     size: 'small (one year, all areas; not measured)'
     licence: 'free to use with citation (ILOSTAT dissemination page, verified by the author in a browser 2026-11-05 for Paper 13''s ilostat_p13); CC BY 4.0 for ILO datasets published from 3 May 2023'
     redistribute: 'attribution'
-    status: 'drafted, not pulled (same terms as ilostat_p13; author OK pending)'
+    status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C4 (a))'
