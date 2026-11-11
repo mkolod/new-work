@@ -1131,6 +1131,104 @@ sources:
     version: as saved; sha256 recorded by ailabor.ingest.p2 record-manual
     licence: US government work (public domain)
     redistribute: yes
+
+  # ---- Paper 9 (preregistration/p9_macro.md sections 0.1 step 2 and 3.1), pulled at the layout
+  # check of the empirical tag prereg-p9-v1 (freeze preparation, 2026-11-10; the pulls were approved
+  # with the text, section 3.1: "pulled by ailabor.ingest.p9 at the layout step"). Reused without a
+  # new pull: fred_p11_bea, bea_p11_structures, bea_io_import, census_hs_p11 (A and its mu variants,
+  # Paper 11's vintage of the same cut-off), fred_p12_spread (GS10, TB3MS), fed_ebp, fed_z1,
+  # fred_p11_other (GDPPOT), nber_chronology, fred_cpi, ipums_cps_dws, census_cps_jan2024_supp,
+  # census_c30. The TIC survey (phi_f) belongs to the model tag prereg-p9m-v1 and is not pulled.
+  bea_p9_nipa:
+    paper: p9
+    component: H3a incomes and consumption (Tables 2.1, 2.3.5, 2.3.4), C1 non-AI and residential investment (5.3.5), GDP (1.1.5), robustness 4 undistributed profits (1.12), core PCE inflation (2.3.4)
+    description: BEA NIPA Tables 1.1.5, 1.12, 2.1, 2.3.4, 2.3.5 and 5.3.5, quarterly, all years, from the BEA API
+    bea_tables:
+      - {dataset: NIPA, table: T10105, frequency: Q}
+      - {dataset: NIPA, table: T11200, frequency: Q}
+      - {dataset: NIPA, table: T20100, frequency: Q}
+      - {dataset: NIPA, table: T20304, frequency: Q}
+      - {dataset: NIPA, table: T20305, frequency: Q}
+      - {dataset: NIPA, table: T50305, frequency: Q}
+    version: BEA API on the pull date (current vintage; the table notes carry LastRevised); one JSON per table
+    licence: US government work (public domain); cite BEA (bea.gov/help/faq/145)
+    redistribute: yes
+  bls_p9_laus:
+    paper: p9
+    component: R1 treatment u_{s,y} (section 1.3; Q8)
+    description: BLS LAUS statewide unemployment rate, SEASONALLY ADJUSTED (LASST<fips>0000000000003; the S is the seasonal code; corrected 2026-11-10, the entry first said not adjusted), a layout record only since L14 (a) (the run reads the NSA annual averages of bls_p9_laus_manual), 50 states and DC, monthly 1976-2025, from the BLS Public Data API v1 (no key; 25 series and 10 years per request, 25 requests a day)
+    api: https://api.bls.gov/publicAPI/v1/timeseries/data/
+    years: [1976, 2025]
+    version: API on the pull date; one JSON per request (series block x decade); pinned by sha256
+    licence: US government work (public domain); cite BLS
+    redistribute: yes
+  bls_p9_pop:
+    paper: p9
+    component: per-capita denominator, civilian non-institutional population 16+ (section 1.3; Q4)
+    description: BLS CPS LNU00000000, civilian non-institutional population 16 years and over, monthly, not seasonally adjusted, 1950-2026, from the BLS Public Data API v1 (no key)
+    api: https://api.bls.gov/publicAPI/v1/timeseries/data/
+    series: [LNU00000000]
+    years: [1950, 2026]
+    version: API on the pull date; one JSON per decade; pinned by sha256
+    licence: US government work (public domain); cite BLS
+    redistribute: yes
+  ipums_cps_dws_p9:
+    paper: p9
+    component: R1 waves 1994-2016 and robustness 1 waves 1984-1992 (Q11)
+    description: IPUMS CPS Displaced Worker Supplement waves 1984-2016 (January 1984-1992, February 1994-2000, January 2002-2016), one API extract
+    spec: config/samples.yaml (p9_dws_extract)
+    version: extract number in data/raw/ipums_cps_dws_p9/<date>/extract.json; DDI codebook alongside
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+  clev_p9_infexp:
+    paper: p9
+    component: C1b real long rate, 10-year expected inflation (section 1.3; Q7)
+    description: Federal Reserve Bank of Cleveland, inflation expectations (Haubrich-Pennacchi-Ritchken model), expected inflation and real rates by horizon, monthly from 1982 (inflation-expectations.xlsx)
+    urls:
+      inflation-expectations.xlsx: https://www.clevelandfed.org/-/media/files/webcharts/inflationexpectations/inflation-expectations.xlsx?sc_lang=en
+    landing: https://www.clevelandfed.org/indicators-and-data/inflation-expectations
+    version: file current on the pull date (updated monthly; not vintaged); pinned by sha256
+    licence: '"This work by Federal Reserve Bank of Cleveland is licensed under Creative Commons Attribution-ShareAlike 4.0 International." (landing page, read 2026-11-10); cite "Inflation Expectations." Federal Reserve Bank of Cleveland, doi:10.26509/frbc-infexp'
+    redistribute: attribution (share-alike)
+  fed_p9_sloos:
+    paper: p9
+    component: regime layer robustness 6 (SLOOS net tightening, C&I, in place of the EBP from 1990)
+    description: Federal Reserve Board, Senior Loan Officer Opinion Survey, full data as one SDMX XML file in a zip (Data Download Program, preformatted package)
+    urls:
+      sloos_sdmx.zip: https://www.federalreserve.gov/datadownload/Output.aspx?rel=SLOOS&filetype=zip
+    landing: https://www.federalreserve.gov/datadownload/Choose.aspx?rel=SLOOS
+    version: file current on the pull date; pinned by sha256
+    licence: public domain (federalreserve.gov/disclaimer.htm); cite the Board
+    redistribute: attribution
+  fred_p9_nipa_alfred:
+    paper: p9
+    component: L1 vintage check of every NIPA line used (author decision 2026-11-10); the ALFRED values replace a BEA line only if that line differs
+    description: The NIPA lines of config/p9_prereg.yaml nipa (Tables 1.1.5, 1.12, 2.1, 2.3.4, 2.3.5, 5.3.5), quarterly, as published on 2026-09-30 (the GDP third estimate for 2026Q2, Q3's cut-off), via FRED/ALFRED; each id's BEA account code checked in its FRED notes or title
+    fred_ids: [COE, PROPINC, RENTIN, A064RC1Q027SBEA, B703RC1Q027SBEA, A577RC1Q027SBEA, A061RC1Q027SBEA, W055RC1Q027SBEA, PCEC, PCND, PCESV, PCECTPI, JCXFE, PNFI, Y034RC1Q027SBEA, B985RC1Q027SBEA, PRFI, GDP, A127RC1Q027SBEA]
+    realtime: "2026-09-30"
+    version: ALFRED vintage 2026-09-30 (realtime_start = realtime_end); one JSON per series (Paper 11's pattern, fred_p11_bea)
+    licence: BEA data, US government work (public domain); FRED asks to cite the source
+    redistribute: yes
+  bls_p9_laus_manual:
+    paper: p9
+    component: R1 treatment u_{s,y} (measure 03) and robustness 1's employment-population ratio (measure 07), BLS published annual averages (author decisions L14, L13, 2026-11-10)
+    description: BLS LAUS flat file la.data.2.AllStatesU (all statewide series, not seasonally adjusted, monthly and annual averages M13), saved by the author by browser into data/raw/manual/ (download.bls.gov refuses scripted requests; no user-agent spoofing)
+    url: https://download.bls.gov/pub/time.series/la/la.data.2.AllStatesU
+    file: data/raw/manual/la.data.2.AllStatesU
+    version: as saved; sha256 recorded by python -m ailabor.ingest.p9 record-manual and pinned in config/p9_prereg.yaml laus.manual_sha256
+    licence: US government work (public domain); cite BLS
+    redistribute: yes
+  tic_p9m_shl:
+    paper: p9
+    component: model part, foreign share of AI capital income phi_f (Q6; MQ11 (a), author decision 2026-11-11)
+    description: Treasury International Capital, annual survey of foreign holdings of U.S. securities, historical table by country and type of security (equity, debt), June surveys 2002-2025 and earlier benchmarks, millions of dollars (shlhistdat.html, release of 2026-04-30)
+    urls:
+      shlhistdat.html: https://ticdata.treasury.gov/Publish/shlhistdat.html
+    landing: https://home.treasury.gov/data/treasury-international-capital-tic-system
+    version: page current on the pull date; pinned by sha256
+    licence: US government work (public domain); cite Treasury, TIC annual survey
+    redistribute: yes
   # --- Paper 7 / Paper 5 (drafted 2026-11-10, author decision P7-C (a); licences decided by the
   # author 2026-11-10 (P7-C1 to P7-C4); pulled by ailabor.ingest.p7 where `status` says so)
   p7_qcew_annual:
