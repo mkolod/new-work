@@ -1,0 +1,188 @@
+# Series ids, samples, codes, windows, lag rules and settings referenced by
+# preregistration/p9_macro.md, the EMPIRICAL part (H3a, C1, R1, the regime layer M; tag
+# prereg-p9-v1, section 0.1). The model part (H3b, C2, B) gets its own config with the tag
+# prereg-p9m-v1. Read by ailabor.analysis.p9_load, p9_layout, p9_analysis, p9_realdry and p9_run.
+# Items marked [L#] are implementation choices made at the layout check (2026-11-10), listed for
+# the author in the freeze PR and in docs/decisions.md; the values below are the recommended ones.
+# `pending` must be empty before the tag (p9_analysis.config_complete).
+tag: prereg-p9-v1
+preregistration: preregistration/p9_macro.md
+
+pulls:                              # date folder of every raw pull read (data/raw/<source>/<date>/)
+  bea_p9_nipa: "2026-11-10"
+  bls_p9_laus: "2026-11-10"
+  bls_p9_pop: "2026-11-10"
+  ipums_cps_dws_p9: "2026-11-10"
+  clev_p9_infexp: "2026-11-10"
+  fed_p9_sloos: "2026-11-10"
+  fred_p11_bea: "2026-10-26"        # Paper 11's pulls (E, S, GDP, end-use imports; vintage 2026-09-30)
+  bea_p11_structures: "2026-10-26"  # LA001282 data centres (Table 5.4.5U, LastRevised 2026-09-30)
+  bea_io_import: "2026-10-26"       # mu, input-output (Paper 11 primary)
+  fred_p11_other: "2026-10-26"      # GDPPOT (CBO potential, vintage 2026-10-25)
+  fred_p12_spread: "2026-10-29"     # GS10, TB3MS (ALFRED 2026-10-29)
+  fed_ebp: "2026-10-29"
+  fed_z1: "2026-10-29"              # Z.1 release of 2026-09-11 (same file as 2026-10-26)
+  nber_chronology: "2026-10-29"
+  fred_cpi: "2026-10-24"            # CPIAUCNS (Paper 3)
+  census_c30: "2026-11-02"          # Census VPIP, data centres (robustness 5)
+raw_sources: [bea_p9_nipa, bls_p9_laus, bls_p9_pop, ipums_cps_dws_p9, clev_p9_infexp,
+              fed_p9_sloos, fred_p11_bea, bea_p11_structures, bea_io_import, fred_p11_other,
+              fred_p12_spread, fed_ebp, fed_z1, nber_chronology, fred_cpi, census_c30]
+derived_inputs:                     # Paper 3 derived files, sha256 pinned (as Papers 3b and 4)
+  data/processed/p3/dws_person.parquet: 6c0ab627648e56e50f2541910415aa09f2c0bd80db8e3c20489b6d01fff2c65c   # as Paper 3b
+  data/interim/p3/exposure_occ2010.parquet: 8c42a5408d38d330b00dee4642ad3a905f2418267367affef71ae6e8e9faf6f5
+  data/interim/p3/cps_occ_to_occ2010.parquet: 59f313e24a829f0a7afd4a861df6708634bb2a3cf272429c47e662a05d1a1f1d
+
+cutoff:                             # Q3: the last BEA third estimate published before the tag
+  bea_release: "2026-09-30"         # GDP third estimate for 2026Q2
+  quarter: 2026Q2                   # last quarter of every NIPA-based sample
+  nipa_vintage: pending             # [L1] see `pending`
+  dws_last_wave: 2026               # January 2026 (Q3)
+
+# --- NIPA (sections 1.3, 3.2; [layout] line numbers confirmed 2026-11-10) -----------------------
+nipa:
+  unit: millions                    # BEA UNIT_MULT 6 in every table pulled; converted to billions
+  table_2_1:                        # T20100, personal income and its disposition
+    comp: {line: 2, code: A033RC}         # compensation of employees
+    prop: {line: 9, code: A041RC}         # proprietors' income with IVA and CCAdj
+    rent: {line: 12, code: A048RC}        # rental income of persons with CCAdj
+    interest: {line: 14, code: A064RC}    # personal interest income
+    divid: {line: 15, code: B703RC}       # personal dividend income
+    transfers: {line: 16, code: A577RC}   # personal current transfer receipts
+    socins: {line: 25, code: A061RC}      # [L2] contributions for government social insurance,
+                                          # domestic (employee, employer and self-employed)
+    taxes: {line: 26, code: W055RC}       # personal current taxes
+    pce: {line: 29, code: DPCERC}
+  table_2_3_5:                      # T20305
+    nondurables: {line: 8, code: DNDGRC}
+    services: {line: 13, code: DSERRC}
+  table_2_3_4:                      # T20304, price indexes (2017 = 100)
+    pce_price: {line: 1, code: DPCERG}
+    core_price: {line: 25, code: DPCCRG}  # PCE excluding food and energy (C1 z: core inflation)
+  table_5_3_5:                      # T50305
+    pnfi: {line: 2, code: A008RC}         # private nonresidential fixed investment
+    info_equipment: {line: 10, code: Y034RC}
+    software: {line: 17, code: B985RC}
+    residential: {line: 20, code: A011RC} # S2 placebo
+  table_1_1_5:
+    gdp: {line: 1, code: A191RC}
+  table_1_12:
+    undistributed: {line: 17, code: A127RC}   # robustness 4: undistributed profits with IVA and CCAdj
+  data_centres: {source: bea_p11_structures, code: LA001282, from: 2020Q1}
+  ai_aggregate: paper11_io_primary  # [L3] A_t = ((1 - mu) E + S) / Y with Paper 11's primary mu
+                                    # (config/p11_prereg.yaml imports.io), E, S, Y from Paper 11's
+                                    # 2026-09-30 vintage (fred_p11_bea)
+
+# --- other series ---------------------------------------------------------------------------------
+population: {source: bls_p9_pop, series: LNU00000000, quarterly: mean_of_available_months}   # [L4]
+real_rate:
+  gs10: {source: fred_p12_spread, series: GS10}     # quarterly mean of monthly
+  exp_infl10: {source: clev_p9_infexp, sheet: Expected Inflation, column: " 10 year Expected Inflation",
+               units: fraction, quarterly: mean_of_months}   # x 100 to percent
+instrument_spread: {long: GS10, short: TB3MS, form: plain_difference}   # [L5] GS10 - TB3MS
+ebp: {source: fed_ebp, column: ebp, gz_column: gz_spread, quarterly: mean_of_months}
+output_gap: {real_gdp: {source: fred_p11_bea, series: GDPC1}, potential: {source: fred_p11_other, series: GDPPOT},
+             form: 100_log_ratio}  # [L6] 100 log(GDPC1 / GDPPOT), as Paper 11's benchmark gap
+unrate: {source: fred_p11_other, series: UNRATE, quarterly: mean_of_months}   # M: change in the rate
+wealth: {source: fed_z1, file: csv/S1M_b.csv, series: FL152090005.Q,  # households and nonprofits, net worth
+         timing: end_of_quarter, enters: lagged_one_quarter}
+sloos: {source: fed_p9_sloos, series: SUBLPDCILS_N.Q, from: 1990Q2,
+        dating: survey_quarter}     # net % of domestic banks tightening C&I standards, large and
+                                    # middle-market firms; the Board dates each survey by its quarter
+vpip_data_centres: {source: census_c30, file: privsatime.xlsx, column: Data center, from: 2014-01}
+nber: {source: nber_chronology}
+cpi: {source: fred_cpi, series: CPIAUCNS, annual: mean_of_months}
+
+# --- R1 (sections 1.2, 1.3, 5, 6.1; [layout]) ------------------------------------------------------
+dws:
+  waves_primary: [1994, 1996, 1998, 2000, 2002, 2004, 2006, 2008, 2010, 2012, 2014, 2016, 2018,
+                  2020, 2022, 2024, 2026]
+  waves_robustness: [1984, 1986, 1988, 1990, 1992]   # five-year recall window, recall dummy
+  sources: {1984-2016: ipums_cps_dws_p9, 2018-2026: paper3_dws_person}   # [L7]
+  displaced: {DWSTAT: 1, DWREAS: [1, 2, 3]}
+  age: [20, 64]
+  private_wage_salary: {DWCLASS: [2, 3]}     # [L8] private for-profit, private non-profit
+  loss_year: {DWLASTWRK_primary: [1, 2, 3], DWLASTWRK_1984_1992: [1, 2, 3, 4, 5]}
+  employed: {EMPSTAT: [10, 12]}              # [L9] at work; has job, not at work (R1a)
+  fulltime_lost: {DWFULLTIME: 2}
+  fulltime_current: {DWHRSWKC_min: 35}       # [L10] 35+ usual hours on the current job
+  plant_closed: {DWREAS: 1}
+  mover: {DWMOVE: [2, 3]}                    # [L11] any move since the job loss
+  weight: DWSUPPWT
+  earnings_current: DWWEEKC
+  earnings_lost: DWWEEKL
+  special_from: {DWWEEKL: 9999.96, DWWEEKC: 9999.96, DWWAGEL: 99.96, DWWAGEC: 99.96,
+                 DWYEARS: 99.98, DWHRSWKC: 97, DWWKSUN: 996, DWJOBSINCE: 95}
+  topcodes:                                  # IPUMS variable pages (read 2026-11-10), not the data
+    DWWEEKL: {1984: 1923.00, 1986: 1923.00, 1988: 1923.00, 1990: 1923.00, 1992: 1923.00,
+              1994: 1923.00, 1996: 1923.00, 1998: 2884.61, 2000: 2884.61, 2002: 2884.61,
+              2004: 2884.61, 2006: 2884.61, 2008: 2884.61, 2010: 2884.61, 2012: 2884.61,
+              2014: 2884.61, 2016: 2884.61}
+    DWWEEKC: {1984: 1923.00, 1986: 1923.00, 1988: 1923.00, 1990: 1923.00, 1992: 1923.00,
+              1994: 1923.00, 1996: 1923.00, 1998: 2884.61, 2000: 2884.61, 2002: 2884.61,
+              2004: 2884.61, 2006: 2884.61, 2008: 2884.61, 2010: 2884.61, 2012: 2884.61,
+              2014: 2884.61, 2016: 2884.61}
+  covariates:                                # [L12] pre-displacement controls of section 6.1
+    age_bins: [20, 25, 30, 35, 40, 45, 50, 55, 60, 65]       # Paper 3's covariate bins
+    tenure_bins: [0, 3, 6, 11, 100]                         # DWYEARS, Paper 3's bins
+    educ: {lt_hs: [0, 71], hs: [72, 73], some_college: [80, 110], ba_plus: [111, 999]}   # IPUMS EDUC
+    race: [hispanic, nh_white, nh_black, nh_asian_pi, other]   # HISPAN 100-612; RACE 100, 200, 650-652
+    industry_groups: paper3      # config/p3_prereg.yaml industry_groups on DWIND1990
+    occupation_groups:           # OCC1990 major groups on DWOCC1990
+      managerial_professional: [3, 200]
+      technical_sales_admin: [201, 400]
+      service: [401, 470]
+      farming_forestry_fishing: [471, 500]
+      precision_craft: [501, 700]
+      operators_laborers: [701, 890]
+    missing: complete_case       # rows missing a covariate, weight, state or loss year are dropped
+  exposure: {file: data/interim/p3/exposure_occ2010.parquet, column: eloundou_human_beta}   # S6
+  s5_weeks: DWWKSUN
+  ee_ratio_robustness: pending   # [L13] see `pending`
+
+laus:
+  series_measure: "03"           # unemployment rate, NSA, statewide
+  annual: pending                # [L14] see `pending`
+  states: 51
+
+# --- H3a, ARDL, C1, M (sections 3.2, 4, 6.2, 6.3, 9, 10) -------------------------------------------
+h3a:
+  sample: [1960Q1, 2019Q4]
+  robustness_full: {end: cutoff, covid_dummies: [2020Q1, 2021Q4]}
+  instruments: {lags: [2, 3, 4], robust_lags: [3, 4, 5]}
+  delta: 0.10
+  sy_cv: 11.50
+ardl: {maxlag: 8, case: 3, criterion: bic}
+c1:
+  sample: [1985Q1, cutoff]
+  presample_from: 1984Q1
+  H: 8
+  lags: 4
+  covid_dummies: [2020Q1, 2021Q4]
+  z: [A, IN, gap, r10, ebp, infl]
+  delta: {C1a: 0.10, C1b: 3.5}
+  robustness_window: [1995Q1, 2019Q4]
+msm:
+  sample: [1973Q1, cutoff]
+  K: 3
+  starts: 50
+  bootstrap: 499
+  boot_starts: 4
+  floor_c: 0.01
+  vars: [gdp_growth, d_unrate, ebp]   # [L15] 100 dlog GDPC1 (quarterly %), first difference of the
+                                      # quarterly-mean UNRATE (pp), quarterly-mean EBP (pp)
+r1:
+  delta: 0.01
+  wild_B: 9999
+  wild_seed: 9101
+  holm_alpha: 0.05
+secondary: {bh_q: 0.10}
+seeds: {msm: 9201, msm_boot: 9202, shape: 9301}
+run:
+  cpu_set: [0, 1, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19]
+  mem_min_gb: 40
+
+pending:                         # open author decisions; the runner refuses while any is here
+  L1: "NIPA vintage: the BEA API pull carries the 2026-10-29 vintage (LastRevised October 29, 2026; data to 2026Q3); Q3's cut-off is the 2026-09-30 third estimate"
+  L13: "R1 robustness 1, state employment-to-population ratio: LAUS measure 07 not yet pulled (BLS API v1 daily limit)"
+  L14: "LAUS annual average: the API v1 serves monthly NSA rates only (no M13); October 2025 is missing (lapse in appropriations)"
