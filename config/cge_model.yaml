@@ -222,10 +222,16 @@ ai_block:
 cost_path:
   findings: papers/p1_task_cost/analysis/findings.yaml     # read by code, never hand-copied
   levels: data/interim/p13/p1_levels/levels.json           # Paper 1 frozen code (ailabor.build.p13_p1levels), Q-H
-  levels_sha256: 775c096d272760bcece49f740a2666396e39aa50462d0863647fa8550caf3ee5
+  levels_sha256: d641f5d7ec094f5a6f82dee9dcf55e5961768a5be3364966384ca3fb0f203029
   paths: {slow: q95, central: q50, fast: q05}              # u = 0.95, 0.50, 0.05 of the ln cost change
   beyond_36m: {slow: flat, central: g_med_group_A, fast: point_family_rate}   # E8
   t4: {central: point_family_rate, slow: ci_union_low, fast: ci_union_high, months: 38}   # E23 (38 = 2-month lead + 36)
   last_observed: "2026-08"
-  token_source: {low_cost_bound: paper1_benchmark, central: metr_agentic}   # E46: the METR multipliers are open (Q-J)
-  pricing: {cheapest: paper1_envelope, frontier: null}                       # E46: frontier by band open (Q-I)
+  token_source: {low_cost_bound: paper1_benchmark, central: metr_agentic}   # E46
+  pricing: {cheapest: paper1_envelope, frontier: frontier_model_by_band_on_pooled_frontier_path}   # E46, Q-I
+  metr_multiplier:             # E46, Q-J (2026-11-10): the program's shared table (token rule 1)
+    commit: fc7202b
+    file: papers/p1_task_cost/analysis/exploratory/metr_same_task/metr_same_task.json
+    statistic: ratio_metr_run_median_to_ours_median
+    tier_of_band: {lt15m: T1, 15m_1h: T1, 1h_4h: T3, gt4h: T3}
+    floor: 1.0
