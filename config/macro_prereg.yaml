@@ -150,12 +150,12 @@ dws:
 laus:                            # L14 (a), author decision 2026-11-10: BLS's published annual
                                  # averages (period M13) from the LAUS flat file, downloaded by the
                                  # author by browser (bls.gov refuses scripts; no UA spoofing)
-  series_measure: "03"           # unemployment rate, NSA, statewide (LASST<ff>0000000000003)
+  series_measure: "03"           # unemployment rate, NSA, statewide (LAUST<ff>0000000000003 in the flat file)
   ep_measure: "07"               # employment-population ratio (robustness 1)
   annual: bls_published_annual_average
   manual_file: data/raw/manual/la.data.2.AllStatesU
   manual_url: https://download.bls.gov/pub/time.series/la/la.data.2.AllStatesU
-  manual_sha256: pending         # recorded by `python -m ailabor.ingest.p9 record-manual` after the
+  manual_sha256: 7e0d12ff092fb6911e6288fd35d0e2c9f8a69679f22114bc5a09ff1599e54fc3         # recorded by `python -m ailabor.ingest.p9 record-manual` after the
                                  # author's download; the loader refuses until it is set and matches
   states: 51
 
