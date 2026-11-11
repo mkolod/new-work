@@ -1159,14 +1159,29 @@ sources:
     status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision P7-C4 (a)); the release covers 1998-2025 (summary) and 1997-2025 (underlying detail); the BEA-BLS integrated production account is not included (no static file located)'
   p7_oecd_icio:
     paper: p7
-    component: 'trade block, ICIO 2019 (section 4.3)'
-    description: 'OECD Inter-Country Input-Output tables, 2025 edition (1995-2022, 80 economies plus rest of world, 50 ISIC Rev. 4 industries); year 2019 used'
+    component: 'trade block, ICIO 2019 (section 4.3); region members, sector map and the CP-3 / L-1 weights'
+    description: 'OECD Inter-Country Input-Output tables, 2025 edition, small/main version (SML: China and Mexico not split), 2016-2022 (one CSV per year) and the ReadMe; saved by the author by browser'
     landing: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
-    urls: null                     # oecd.org returns HTTP 403 to the fetcher; file links not verified
-    size: 'unknown (not verifiable without the landing page)'
-    licence: 'CC BY 4.0 by default for OECD content published from 1 July 2024 (OECD Open by Default policy, https://www.oecd.org/en/about/oecd-open-by-default-policy.html, seen via search summary 2026-11-10; third-party material excluded); the 2025 edition was released in November 2025. To be confirmed on the dataset page'
+    manual:
+      oecd_icio_2025/2016-2022_SML.zip: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
+      oecd_icio_2025/ReadMe_ICIO_small.xlsx: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
+    size: '2016-2022_SML.zip 166,241,019 B (members 2016_SML.csv ... 2022_SML.csv; 2019_SML.csv 88,008,102 B); ReadMe_ICIO_small.xlsx 328,422 B'
+    version: '2025 edition, SML version; member files dated 2026-01-12; pinned by sha256'
+    licence: 'CC BY 4.0 expected, author to confirm from the dataset page'
     redistribute: 'attribution (if CC BY 4.0 is confirmed)'
-    status: 'manual browser download by the author (author decision P7-C3 (a); instructions in ~/ai-labor-papers/p7_manual_downloads.md); not pulled by script'
+    status: 'saved by the author 2026-11-10 (author decision P7-C3 (a)); sha256 in data/provenance.jsonl; licence line pending (NOTES.txt)'
+  p7_bls_productivity:
+    paper: p5
+    component: 'Paper 5 elasticities and S5.1 (section 3.1): output, hours, employment and deflator by detailed industry; the Paper 5 industry list'
+    description: 'BLS labor productivity for detailed industries, all measures (sheets Annual, MachineReadable, ReadMe); saved by the author by browser (bls.gov refuses scripted requests)'
+    landing: https://www.bls.gov/productivity/tables/
+    manual:
+      labor-productivity-detailed-industries.xlsx: https://www.bls.gov/productivity/tables/labor-productivity-detailed-industries.xlsx
+    size: '22,639,809 B'
+    version: 'release of September 2026 (per the file), saved 2026-11-10; pinned by sha256'
+    licence: 'US government work (public domain); cite BLS'
+    redistribute: yes
+    status: 'saved by the author 2026-11-10; sha256 in data/provenance.jsonl'
   p7_euklems:
     paper: p5
     component: 'instrument, other-country same-industry productivity growth (section 6.2, Q8)'
