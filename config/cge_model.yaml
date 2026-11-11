@@ -282,3 +282,24 @@ h13_3_groups:
   least: ag_othlowsk
   scores_human_alpha: {clerks: 0.291, tech_aspros: 0.216, off_mgr_pros: 0.180, service_shop: 0.146, ag_othlowsk: 0.030}
   source: "GPTs-are-GPTs@0471612 data/occ_level.csv; data/interim/p13/satellite_us/occupation_weights.csv (OEWS May 2024)"
+
+# Paper 11's import content mu (E24), computed with Paper 11's frozen functions on its pinned inputs
+# (ailabor.build.p13_p11mu; tag prereg-p11-v2; a read outside findings.yaml): the 2023 mean of each
+# variant; low/primary/high = min/IO/max. The HS variant is the mean of its GPU-code alternatives.
+mu:
+  low: 0.4902        # HS variant
+  primary: 0.8053    # IO variant
+  high: 1.0          # end-use variant
+  output: data/interim/p13/p11_mu/mu.json
+  output_sha256: 36abcb5a22d61cb3b34130492f22b1bae2c8dc09dde2eb8356a2bf16edff0c2a
+
+# Section 12.2's hardware-efficiency trend (Epoch AI ML hardware data, registered source epoch_hardware,
+# CC BY 4.0; pulled 2026-11-05, sha256 below): OLS of ln energy efficiency (FLOP/J, Epoch's column) on the
+# release year, accelerators released from 2018 (n = 108); the draw multiplies the trend (x/÷ 3, 90%).
+efficiency_trend:
+  source: epoch_hardware
+  file: /home/marek/ai-labor-program/data/raw/epoch_hardware/2026-11-05/ml_hardware.zip
+  file_sha256: e9d3561c46049f8055d30f22e8cd51ce946bd41f6a0e3365ad490c9f0595881e
+  intercept: -559.5829300884706
+  slope: 0.29048153185488906     # log points a year (doubling every 2.4 years)
+  start_year: 2018
