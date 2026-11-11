@@ -555,6 +555,30 @@ sources:
     redistribute: ask
     caveat: analysis only; derived from WRDS TRACE and FISD; ytm winsorised within date at 0.5/99.5%; bonds within one year of maturity dropped; data may change while the paper is under revision
 
+  edgar_p8b_companyfacts:
+    paper: p8b
+    component: section 19 spending (CAPEX + FLP, F1's map) and C3 R&D; F1 later reads the same files
+    description: SEC EDGAR XBRL company facts JSON of Microsoft, Alphabet, Amazon, Meta and Oracle (CIK 789019, 1652044, 1018724, 1326801, 1341439)
+    urls:
+      pattern: https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json
+    version: pulled 2026-11-11 at the section 19 layout step; facts as filed by the pull date; pinned by sha256
+    licence: US government dissemination of public filings; cite EDGAR and the filing (accession number)
+    redistribute: yes (facts; attribution)
+    access: User-Agent from the SEC_USER_AGENT entry of .env (B8, CQ11), sec.gov hosts only, never printed; endpoints and times in papers/p8b_financing/analysis/layout/requests.jsonl
+    caveat: layout read concept names, units, forms and dates only (no val field read before the tag)
+
+  edgar_p8b_s1_search:
+    paper: p8b
+    component: section 19 S-1 points (CQ10)
+    description: EDGAR full-text search results (JSON) for S-1 and S-1/A filings naming each contender lab, 2022-01-01 to the pull date
+    urls:
+      pattern: https://efts.sec.gov/LATEST/search-index?q=<lab>&forms=S-1,S-1/A&dateRange=custom&startdt=2022-01-01&enddt=<date>
+    version: pulled 2026-11-11; pinned by sha256
+    licence: US government dissemination of public filings; cite EDGAR
+    redistribute: yes (attribution)
+    access: as edgar_p8b_companyfacts
+    caveat: layout read hit counts, entity names, form types and filing dates only
+
   # ---- Paper 3b (preregistration/p3b_job_loss.md section 3.1), pulled at the layout check 2026-11-05
   ipums_cps_monthly:
     paper: p3b
