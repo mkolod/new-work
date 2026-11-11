@@ -30,3 +30,6 @@ models/frbus/*
 
 # Paper PDFs are rendered to ~/ai-labor-papers, never committed
 papers/*/paper/*.pdf
+
+# Program-local tool builds (llama.cpp for the Paper 2 rater; docs/uninstall.md)
+.local/

@@ -1,0 +1,52 @@
+Batch 3 of 6. Answer with CSV only (header id,label), one line per task, same order.
+
+v03030 | Clinical Nurse Specialists | Develop or assist others in development of care and treatment plans.
+v03084 | Motion Picture Projectionists | Remove full take-up reels and run film through rewinding machines to rewind projected films so they may be shown again.
+v03190 | Urban and Regional Planners | Evaluate proposals for infrastructure projects or other development for environmental impact or sustainability.
+v03236 | Mail Clerks and Mail Machine Operators, Except Postal Service | Stamp dates and times of receipt of incoming mail.
+v03490 | Compliance Managers | Oversee internal reporting systems, such as corporate compliance hotlines.
+v03555 | Animal Caretakers | Anesthetize and inoculate animals, according to instructions.
+v03598 | Occupational Therapy Assistants | Implement, or assist occupational therapists with implementing, treatment plans designed to help clients function independently.
+v03695 | Cooling and Freezing Equipment Operators and Tenders | Activate mechanical rakes to regulate flow of ice from storage bins to vats.
+v03731 | Electricians | Construct or fabricate parts, using hand tools, according to specifications.
+v03753 | Appraisers and Assessors of Real Estate | Calculate tax bills for properties by multiplying assessed values by jurisdiction tax rates.
+v03758 | Cement Masons and Concrete Finishers | Operate power vibrator to compact concrete.
+v03767 | Audio and Video Technicians | Develop manuals, texts, workbooks, or related materials for use in conjunction with production materials or for training.
+v03771 | Robotics Technicians | Troubleshoot robotic systems, using knowledge of microprocessors, programmable controllers, electronics, circuit analysis, mechanics, sensor or feedback systems, hydraulics, or pneumatics.
+v03798 | Materials Scientists | Test metals to determine conformance to specifications of mechanical strength, strength-weight ratio, ductility, magnetic and electrical properties, and resistance to abrasion, corrosion, heat, and cold.
+v03834 | Computer Systems Analysts | Review and analyze computer printouts and performance indicators to locate code problems, and correct errors by correcting codes.
+v03866 | Intelligence Analysts | Gather intelligence information by field observation, confidential information sources, or public records.
+v03881 | Materials Scientists | Supervise and monitor production processes to ensure efficient use of equipment, timely changes to specifications, and project completion within time frame and budget.
+v03903 | Excavating and Loading Machine and Dragline Operators, Surface Mining | Adjust dig face angles for varying overburden depths and set lengths.
+v03935 | Veterinary Technologists and Technicians | Provide information or counseling regarding issues such as animal health care, behavior problems, or nutrition.
+v04003 | Adapted Physical Education Specialists | Advise education professionals of students' physical abilities or disabilities and the accommodations required to enhance their school performance.
+v04015 | Farmers, Ranchers, and Other Agricultural Managers | Manage nurseries that grow horticultural plants for sale to trade or retail customers, for display or exhibition, or for research.
+v04094 | Disc Jockeys, Except Radio | Maintain up-to-date knowledge of music releases and trends.
+v04099 | Set and Exhibit Designers | Plan for location-specific issues, such as space limitations, traffic flow patterns, and safety concerns.
+v04122 | Special Education Teachers, Middle School | Use computers, audio-visual aids, and other equipment and materials to supplement presentations.
+v04124 | Telecommunications Equipment Installers and Repairers, Except Line Installers | Test connections to ensure that power supplies are adequate and that communications links function.
+v04128 | Drilling and Boring Machine Tool Setters, Operators, and Tenders, Metal and Plastic | Observe drilling or boring machine operations to detect any problems.
+v04151 | Psychology Teachers, Postsecondary | Initiate, facilitate, and moderate classroom discussions.
+v04214 | Midwives | Monitor fetal growth and well-being through heartbeat detection, body measurement, and palpation.
+v04267 | Sports Medicine Physicians | Advise against injured athletes returning to games or competition if resuming activity could lead to further injury.
+v04284 | Cytogenetic Technologists | Communicate test results or technical information to patients, physicians, family members, or researchers.
+v04311 | Cytogenetic Technologists | Develop and implement training programs for trainees, medical students, resident physicians or post-doctoral fellows.
+v04317 | Sewers, Hand | Use different sewing techniques such as felling, tacking, basting, embroidery, and fagoting.
+v04335 | Food Batchmakers | Formulate or modify recipes for specific kinds of food products.
+v04427 | Mining and Geological Engineers, Including Mining Safety Engineers | Inspect mining areas for unsafe structures, equipment, and working conditions.
+v04443 | Entertainment and Recreation Managers, Except Gambling | Talk to customers to convey information about events or activities.
+v04453 | Farmworkers, Farm, Ranch, and Aquacultural Animals | Protect herds from predators, using trained dogs.
+v04467 | Compensation and Benefits Managers | Develop methods to improve employment policies, processes, and practices, and recommend changes to management.
+v04468 | Ship Engineers | Start engines to propel ships, and regulate engines and power transmissions to control speeds of ships, according to directions from captains or bridge computers.
+v04528 | Automotive Engineers | Calibrate vehicle systems, including control algorithms or other software systems.
+v04595 | Drilling and Boring Machine Tool Setters, Operators, and Tenders, Metal and Plastic | Establish zero reference points on workpieces, such as at the intersections of two edges or over hole locations.
+v04604 | Chefs and Head Cooks | Determine how food should be presented and create decorative food displays.
+v04608 | Ushers, Lobby Attendants, and Ticket Takers | Distribute programs to patrons.
+v04622 | Veterinary Technologists and Technicians | Provide assistance with animal euthanasia and the disposal of remains.
+v04645 | Aerospace Engineers | Review aerospace engineering designs to determine how to reduce negative environmental impacts.
+v04647 | Tree Trimmers and Pruners | Transplant and remove trees and shrubs, and prepare trees for moving.
+v04681 | Inspectors, Testers, Sorters, Samplers, and Weighers | Recommend necessary corrective actions, based on inspection results.
+v04751 | Tree Trimmers and Pruners | Clean, sharpen, and lubricate tools and equipment.
+v04790 | Coaches and Scouts | Monitor the academic eligibility of student athletes.
+v05040 | Sailors and Marine Oilers | Provide engineers with assistance in repairing or adjusting machinery.
+v05043 | Mathematicians | Perform computations and apply methods of numerical analysis to data.

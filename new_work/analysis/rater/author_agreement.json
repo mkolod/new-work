@@ -1,0 +1,13 @@
+{
+ "what": "Paper 2 author blind subsample (deviation 4) vs the primary rater (Qwen3.5-122B-A10B modal label), kappa3 (E3 folded into E2), percentile bootstrap 2,000 draws, seed 20261105",
+ "rated": "2026-11-10, in the chat app, one task at a time, occupation and task text only; attempt 1 (44 items) discarded at the author's request (rubric misread), kept in data/interim/p2/author/ratings_author_attempt1_misread_rubric.json",
+ "author_labels": {"E0": 93, "E1": 0, "E2": 18, "E3": 39},
+ "qwen_labels": {"E0": 113, "E1": 11, "E2": 26, "E3": 0},
+ "kappa3": {
+  "all_150": {"n": 150, "kappa": 0.129, "agreement": 0.593, "ci95": [-0.001, 0.261]},
+  "h2_134": {"n": 134, "kappa": 0.118, "agreement": 0.597, "ci95": [-0.016, 0.267]},
+  "new_75": {"n": 75, "kappa": 0.178, "agreement": 0.573, "ci95": [-0.003, 0.353]},
+  "existing_75": {"n": 75, "kappa": 0.044, "agreement": 0.613, "ci95": [-0.138, 0.240]}
+ },
+ "crosstab_author_rows_qwen_cols": {"E0": {"E0": 76, "E1": 4, "E2": 13}, "E2": {"E0": 5, "E1": 4, "E2": 9}, "E3": {"E0": 32, "E1": 3, "E2": 4}}
+}

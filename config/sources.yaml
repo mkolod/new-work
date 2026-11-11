@@ -456,6 +456,16 @@ sources:
     version: file current on the pull date (not vintaged by the Board; each pull archived by sha256)
     licence: public domain ("Unless otherwise indicated, information on Board's website is in the public domain", federalreserve.gov/disclaimer.htm); cite the Board and Favara et al. (2016)
     redistribute: attribution
+  fed_ebp_wayback:
+    paper: p12
+    component: EXPLORATORY check of the EBP look-ahead (post-freeze, author decision 2026-10-30)
+    description: Internet Archive Wayback Machine captures of the Board's ebp_csv.csv (current address and the 2016 address under econresdata/), status 200, de-duplicated by payload digest, downloaded unmodified (id_ replay) and SHA-1 checked; plus the two CDX listings
+    urls:
+      cdx: https://web.archive.org/cdx/search/cdx
+      replay: https://web.archive.org/web/<timestamp>id_/<original>
+    version: 35 captures 2017-01-01 to 2026-08-15, pulled 2026-10-30 (ailabor.ingest.p12_wayback)
+    licence: Board content public domain (as fed_ebp); Internet Archive terms of use for access
+    redistribute: attribution
   french_p12:
     paper: p12
     component: AI portfolio (Chips + Hardw + Softw), tau_B and the crash hazard B1, the run-up R_AI (sections 3.3, 4.4, 4.7)
@@ -754,6 +764,46 @@ sources:
     version: May 2023 estimates (member dated 2024-03-14); SOC 2018
     licence: US government work, public domain
     redistribute: "yes"
+  eia_capital_cost_2024:
+    paper: p8
+    component: section 11 H2b unit value (after the freeze, by the section 11 rule)
+    description: EIA (2024), Capital Cost and Performance Characteristics for Utility-Scale Electric Power Generating Technologies (Sargent & Lundy for EIA; the AEO2025 cost study)
+    urls:
+      capital_cost_AEO2025.pdf: https://www.eia.gov/analysis/studies/powerplants/capitalcost/pdf/capital_cost_AEO2025.pdf
+    landing: https://www.eia.gov/analysis/studies/powerplants/capitalcost/
+    version: AEO2025 study (2024); pinned by sha256
+    licence: US government work, public domain
+    redistribute: attribution
+  nrel_atb_electricity:
+    paper: p8
+    component: section 11 H2b band (after the freeze, by the section 11 rule)
+    description: NREL Annual Technology Baseline, electricity, 2023 edition (the latest edition on the OEDI data lake on 2026-11-05; atb.nrel.gov did not resolve), ATBe.parquet
+    urls:
+      ATBe_2023.parquet: https://oedi-data-lake.s3.amazonaws.com/ATB/electricity/parquet/2023/ATBe.parquet
+    landing: https://data.openei.org/submissions/5865
+    version: ATB 2023; pinned by sha256
+    licence: CC BY 4.0
+    redistribute: attribution
+  sia_bcg_2024:
+    paper: p8
+    component: section 11 H2c range end (after the freeze, by the section 11 rule)
+    description: SIA and BCG (2024), Emerging Resilience in the Semiconductor Supply Chain (May 2024), full report
+    urls:
+      Report_Emerging-Resilience-in-the-Semiconductor-Supply-Chain.pdf: https://www.semiconductors.org/wp-content/uploads/2024/05/Report_Emerging-Resilience-in-the-Semiconductor-Supply-Chain.pdf
+    landing: https://www.semiconductors.org/emerging-resilience-in-the-semiconductor-supply-chain/
+    version: May 2024; pinned by sha256
+    licence: SIA copyright; free to read; cite only ("[secondary]")
+    redistribute: "no"
+  chips_awards_nist:
+    paper: p8
+    component: section 11 H2c range end (CHIPS award announcements; after the freeze, by the section 11 rule)
+    description: NIST CHIPS Program Office awards page (the Department of Commerce's list of CHIPS incentive awards, announced investment per award)
+    urls:
+      chips-program-office-awards.html: https://www.nist.gov/chips/chips-program-office-awards
+    landing: https://www.nist.gov/chips/chips-program-office-awards
+    version: page as served on the pull date; pinned by sha256
+    licence: US government work, public domain
+    redistribute: attribution
   lbnl_queued_up:
     paper: p8
     component: S4 (queue entries, GW a year; request-to-operation durations by operation year)
@@ -831,3 +881,253 @@ sources:
     version: pinned by commit per repository (commit in the file name)
     licence: facts (architecture numbers); cite repository and commit; files not redistributed
     redistribute: "no"
+
+  p4_qwi:
+    paper: p4
+    component: H1, S1 (industries), robustness 1-3, 9, 16-18 (QWI state x NAICS 4-digit x quarter)
+    description: LEHD Quarterly Workforce Indicators, release R2026Q3, state files sa_f_gs_n4_op_u (sex x age, all firms, state geography, NAICS 4-digit, all ownership) for the 50 states and DC, each state's version_qwi.txt and md5sum, and the national file qwi_us_sa_f_gn_ns_op_u (sector consistency check)
+    base: https://lehd.ces.census.gov/data/qwi/R2026Q3
+    version: R2026Q3 (schema V4.14.0); R2026Q4 had 20 of 51 states at the pull (2026-11-05)
+    licence: US government work; cite the Census Bureau, the LEHD program and the release ID; do not alter the precision of published values
+    redistribute: "yes (unaltered)"
+
+  p4_qwi_firm:
+    paper: p4
+    component: S4 heterogeneity by firm age and firm size
+    description: LEHD QWI R2026Q3 state files sa_fa_gs_n4_op_u (firm age) and sa_fs_gs_n4_op_u (firm size), 50 states and DC
+    base: https://lehd.ces.census.gov/data/qwi/R2026Q3
+    version: R2026Q3 (schema V4.14.0)
+    licence: as p4_qwi
+    redistribute: "yes (unaltered)"
+
+  p4_j2j:
+    paper: p4
+    component: S2 job-to-job ladder
+    description: LEHD Job-to-Job Flows R2026Q3, state files j2j_<st>_sa_f_gs_ns_oslp_u (sex x age, all firms, state, NAICS sector, private ownership; the only ownership J2J publishes by sector) and version_j2j.txt
+    base: https://lehd.ces.census.gov/data/j2j/R2026Q3
+    version: R2026Q3 (data to 2025Q3)
+    licence: as p4_qwi
+    redistribute: "yes (unaltered)"
+
+  p4_lehd_schema:
+    paper: p4
+    component: layout check (age-group, flag, industry, firm age and size, ownership labels)
+    description: LEHD public-use schema V4.14.0 label and variable files
+    base: https://lehd.ces.census.gov/data/schema/V4.14.0
+    version: V4.14.0
+    licence: US government work
+    redistribute: "yes"
+
+  p4_acs_pums:
+    paper: p4
+    component: H2, H3, S1, S5, M1, section 11, placebo date, robustness 11
+    description: Census ACS 1-year PUMS US person files (csv_pus.zip) 2010-2019, 2021-2024 (2021 and 2022 for robustness 7 only) and each year's data dictionary (PDF for 2010-2012, text 2013-2016, CSV from 2017); 2025 1-year PUMS not released at the pull (2026-11-05, HTTP 404)
+    base: https://www2.census.gov/programs-surveys/acs/data/pums/<year>/1-Year/csv_pus.zip
+    version: as published on the pull date (pinned by hash)
+    licence: public domain; cite the Census Bureau
+    redistribute: "yes"
+
+  p4_oews_2019_ind:
+    paper: p4
+    component: industry exposure (staffing shares, section 3.2, Q6)
+    description: BLS OEWS May 2019 national industry-specific estimates, NAICS 4-digit (oesm19in4.zip)
+    urls:
+      oesm19in4.zip: https://web.archive.org/web/2021id_/https://www.bls.gov/oes/special-requests/oesm19in4.zip
+    version: May 2019 (NAICS 2017, hybrid SOC); Internet Archive copy
+    licence: US government work (public domain)
+    redistribute: "yes"
+    caveat: third-party (Internet Archive) copy because bls.gov refuses scripted downloads (HTTP 403); verify once against https://www.bls.gov/oes/special-requests/oesm19in4.zip by browser (sha256 in data/provenance.jsonl)
+
+  p4_fred:
+    paper: p4
+    component: section 6.5 rate sensitivity (the effective federal funds rate beside DGS2)
+    description: FRED FEDFUNDS, effective federal funds rate, monthly
+    urls:
+      FEDFUNDS.csv: https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS
+    version: FRED download on the pull date (pinned by hash)
+    licence: Board of Governors H.15, public domain; FRED terms ask to cite the source
+    redistribute: "yes"
+
+  p4_naics:
+    paper: p4
+    component: NAICS 2017-2022 bridge (section 3.2; Paper 2 Q12) between OEWS May 2019 staffing (NAICS 2017) and the QWI industry codes
+    description: Census NAICS concordances 2017 to 2022 and 2022 to 2017 (6-digit)
+    urls:
+      2017_to_2022_NAICS.xlsx: https://www.census.gov/naics/concordances/2017_to_2022_NAICS.xlsx
+      2022_to_2017_NAICS.xlsx: https://www.census.gov/naics/concordances/2022_to_2017_NAICS.xlsx
+    version: as published on the pull date (pinned by hash)
+    licence: US government work (public domain)
+    redistribute: "yes"
+
+  # Paper 12 v9 (2026-10-31): inputs of the preregistered exploratory nowcast comparison (P12-AD3;
+  # papers/p12_timing/analysis/v9_exploratory_plan.md, part F), pulled after the plan was committed.
+  michez_rule:
+    paper: p12
+    component: Michaillat-Saez minimum indicator, exploratory atom alternative (v9 plan F1)
+    description: Michaillat and Saez (2025, OBES) code-and-data repository, raw Barnichon (2010) composite help-wanted vacancy rate 1951-2020, their computed figure data (minimum indicator) and the repository README and LICENSE
+    urls:
+      CompositeHWI.csv: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/raw/CompositeHWI.xlsx%20-%20Sheet1.csv
+      figure3.csv: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/results/figure3.csv
+      figure2.csv: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/results/figure2.csv
+      README.md: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/README.md
+      LICENSE.md: https://raw.githubusercontent.com/pmichaillat/michez-rule/main/LICENSE.md
+    landing: https://github.com/pmichaillat/michez-rule
+    version: main branch on the pull date; pinned by sha256
+    licence: MIT (repository); the Barnichon (2010) series is redistributed by the repository, with no separate terms stated there
+    redistribute: attribution
+  fred_p12_ms:
+    paper: p12
+    component: Michaillat-Saez minimum indicator, BLS inputs (v9 plan F1)
+    description: unemployment level (UNEMPLOY), civilian labor force (CLF16OV) and JOLTS job openings (JTSJOL), via FRED/ALFRED as published on the tag date
+    fred_ids: [UNEMPLOY, CLF16OV, JTSJOL]
+    realtime: "2026-10-29"
+    version: ALFRED vintage 2026-10-29 (realtime_start = realtime_end); one JSON per series
+    licence: BLS data, US government work; FRED terms (cite the source; FRED API notice)
+    redistribute: attribution
+  alfred_p12_coincident:
+    paper: p12
+    component: Kuntze-style coincident nowcast, exploratory atom alternative (v9 plan F2)
+    description: industrial production index (INDPRO, Federal Reserve Board) and all-employee nonfarm payrolls (PAYEMS, BLS), every ALFRED vintage up to the tag date, as real-time periods (output_type 1, paged), and the vintage dates
+    fred_ids: [INDPRO, PAYEMS]
+    realtime_start: "1776-07-04"
+    realtime_end: "2026-10-29"
+    version: all vintages with realtime_start <= 2026-10-29; JSON pages <id>_p<k>.json and <id>_vintagedates.json
+    licence: Federal Reserve Board and BLS data, US government works; FRED terms as above
+    redistribute: attribution
+  # Paper 2 (preregistration/p2_new_work.md, section 3.1): pulled once for the layout check
+  # (section 0.1 step 2), 2026-11-05. OEWS files are bls.gov downloads that refuse scripts
+  # (HTTP 403) and are listed under p2_oews_manual for the author to save by browser.
+  p2_acs_writeins:
+    paper: p2
+    component: new titles (H1, H3; pre-trend 2009)
+    description: Census public-use samples of occupation and industry write-ins from the ACS 2009, 2019 and 2024
+    urls:
+      pub-io-write-ins-acs2009.xlsx: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/pub-io-write-ins-acs2009.xlsx
+      pub-io-write-ins-acs2019.xlsx: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/pub-io-write-ins-acs2019.xlsx
+      pub-io-write-ins-acs2024.xlsx: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/pub-io-write-ins-acs2024.xlsx
+    landing: https://www.census.gov/topics/employment/industry-occupation/guidance/indexes.html
+    version: files served on the pull date; pinned by sha256
+    licence: US government work (public domain); cite Census
+    redistribute: attribution
+  p2_census_occ_index:
+    paper: p2
+    component: reference title lists R(t) (section 4.1, Q5) and the 2022 additions (4.1 e)
+    description: Census Alphabetical Index of Occupations, editions 2002, 2010 (file of 2013-08-13), September 2016, December 2019 and 2022
+    urls:
+      occ02.xls: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/occ02.xls
+      2010-occupation-index-08132013.xls: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/2010-occupation-index-08132013.xls
+      occupation-index-september-2016.xlsx: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/occupation-index-september-2016.xlsx
+      Alphabetical-Index-of-Occupations-December-2019_Final.xlsx: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/Alphabetical-Index-of-Occupations-December-2019_Final.xlsx
+      Census-2022-Occupation-Index_Final.xlsx: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/Census-2022-Occupation-Index_Final.xlsx
+    version: files served on the pull date; pinned by sha256
+    licence: US government work (public domain)
+    redistribute: attribution
+  p2_census_occ_docs:
+    paper: p2
+    component: code vintages and crosswalks (section 3.2); index documentation; ACS questionnaires (4.1 threat)
+    description: Census 2002 occupation codes and the 2002-2010 crosswalks, the index overviews, and the ACS questionnaires of 2009, 2019 and 2024
+    urls:
+      2002-census-occupation-codes.xls: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/2002-census-occupation-codes.xls
+      2002-2010-occ-code-crosswalk.xls: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/2002-2010-occ-code-crosswalk.xls
+      2010-occ-codes-with-crosswalk-from-2002-2011.xls: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/2010-occ-codes-with-crosswalk-from-2002-2011.xls
+      overview2019.pdf: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/overview2019.pdf
+      IOindexesoverview2024.pdf: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/IOindexesoverview2024.pdf
+      IOindexesoverview2024_09082026.pdf: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/IOindexesoverview2024_09082026.pdf
+      2018-ACS-PUMS-and-2018-SIPP-Public-Use-Occupation-Code-List.xlsx: https://www2.census.gov/programs-surveys/demo/guidance/industry-occupation/2018-ACS-PUMS-and-2018-SIPP-Public-Use-Occupation-Code-List.xlsx
+      quest09.pdf: https://www2.census.gov/programs-surveys/acs/methodology/questionnaires/2009/quest09.pdf
+      quest19.pdf: https://www2.census.gov/programs-surveys/acs/methodology/questionnaires/2019/quest19.pdf
+      quest24.pdf: https://www2.census.gov/programs-surveys/acs/methodology/questionnaires/2024/quest24.pdf
+    version: files served on the pull date; pinned by sha256
+    licence: US government work (public domain)
+    redistribute: attribution
+  p2_onet_releases:
+    paper: p2
+    component: new tasks (H2, S1) from Task Statements, Emerging Tasks, Occupation Data, Task Ratings by release
+    description: O*NET database text releases 20.1 (November 2015) to 31.0 (August 2026), every release in between; 31.0 is the last release of record (section 4.2)
+    urls:
+      db_20_1_text.zip: https://www.onetcenter.org/dl_files/database/db_20_1_text.zip
+      db_20_2_text.zip: https://www.onetcenter.org/dl_files/database/db_20_2_text.zip
+      db_20_3_text.zip: https://www.onetcenter.org/dl_files/database/db_20_3_text.zip
+      db_21_0_text.zip: https://www.onetcenter.org/dl_files/database/db_21_0_text.zip
+      db_21_1_text.zip: https://www.onetcenter.org/dl_files/database/db_21_1_text.zip
+      db_21_2_text.zip: https://www.onetcenter.org/dl_files/database/db_21_2_text.zip
+      db_21_3_text.zip: https://www.onetcenter.org/dl_files/database/db_21_3_text.zip
+      db_22_0_text.zip: https://www.onetcenter.org/dl_files/database/db_22_0_text.zip
+      db_22_1_text.zip: https://www.onetcenter.org/dl_files/database/db_22_1_text.zip
+      db_22_2_text.zip: https://www.onetcenter.org/dl_files/database/db_22_2_text.zip
+      db_22_3_text.zip: https://www.onetcenter.org/dl_files/database/db_22_3_text.zip
+      db_23_0_text.zip: https://www.onetcenter.org/dl_files/database/db_23_0_text.zip
+      db_23_1_text.zip: https://www.onetcenter.org/dl_files/database/db_23_1_text.zip
+      db_23_2_text.zip: https://www.onetcenter.org/dl_files/database/db_23_2_text.zip
+      db_23_3_text.zip: https://www.onetcenter.org/dl_files/database/db_23_3_text.zip
+      db_24_0_text.zip: https://www.onetcenter.org/dl_files/database/db_24_0_text.zip
+      db_24_1_text.zip: https://www.onetcenter.org/dl_files/database/db_24_1_text.zip
+      db_24_2_text.zip: https://www.onetcenter.org/dl_files/database/db_24_2_text.zip
+      db_24_3_text.zip: https://www.onetcenter.org/dl_files/database/db_24_3_text.zip
+      db_25_0_text.zip: https://www.onetcenter.org/dl_files/database/db_25_0_text.zip
+      db_25_1_text.zip: https://www.onetcenter.org/dl_files/database/db_25_1_text.zip
+      db_25_2_text.zip: https://www.onetcenter.org/dl_files/database/db_25_2_text.zip
+      db_25_3_text.zip: https://www.onetcenter.org/dl_files/database/db_25_3_text.zip
+      db_26_0_text.zip: https://www.onetcenter.org/dl_files/database/db_26_0_text.zip
+      db_26_1_text.zip: https://www.onetcenter.org/dl_files/database/db_26_1_text.zip
+      db_26_2_text.zip: https://www.onetcenter.org/dl_files/database/db_26_2_text.zip
+      db_26_3_text.zip: https://www.onetcenter.org/dl_files/database/db_26_3_text.zip
+      db_27_0_text.zip: https://www.onetcenter.org/dl_files/database/db_27_0_text.zip
+      db_27_1_text.zip: https://www.onetcenter.org/dl_files/database/db_27_1_text.zip
+      db_27_2_text.zip: https://www.onetcenter.org/dl_files/database/db_27_2_text.zip
+      db_27_3_text.zip: https://www.onetcenter.org/dl_files/database/db_27_3_text.zip
+      db_28_0_text.zip: https://www.onetcenter.org/dl_files/database/db_28_0_text.zip
+      db_28_1_text.zip: https://www.onetcenter.org/dl_files/database/db_28_1_text.zip
+      db_28_2_text.zip: https://www.onetcenter.org/dl_files/database/db_28_2_text.zip
+      db_28_3_text.zip: https://www.onetcenter.org/dl_files/database/db_28_3_text.zip
+      db_29_0_text.zip: https://www.onetcenter.org/dl_files/database/db_29_0_text.zip
+      db_29_1_text.zip: https://www.onetcenter.org/dl_files/database/db_29_1_text.zip
+      db_29_2_text.zip: https://www.onetcenter.org/dl_files/database/db_29_2_text.zip
+      db_29_3_text.zip: https://www.onetcenter.org/dl_files/database/db_29_3_text.zip
+      db_30_0_text.zip: https://www.onetcenter.org/dl_files/database/db_30_0_text.zip
+      db_30_1_text.zip: https://www.onetcenter.org/dl_files/database/db_30_1_text.zip
+      db_30_2_text.zip: https://www.onetcenter.org/dl_files/database/db_30_2_text.zip
+      db_30_3_text.zip: https://www.onetcenter.org/dl_files/database/db_30_3_text.zip
+      db_31_0_text.zip: https://www.onetcenter.org/dl_files/database/db_31_0_text.zip
+      onet_2010_to_2019_crosswalk.csv: https://www.onetcenter.org/taxonomy/2019/walk/2010_to_2019_Crosswalk.csv?fmt=csv
+    version: releases 20.1 to 31.0 (44 zips) and the O*NET-SOC 2010 to 2019 taxonomy crosswalk; pinned by sha256. The pull of 2026-11-05 also holds 2010_to_2019_Crosswalk.csv, an HTML page saved from a wrong URL (not a table; left as pulled, never read)
+    licence: CC BY 4.0 (https://www.onetcenter.org/license_db.html)
+    redistribute: attribution
+  p2_qcew_us:
+    paper: p2
+    component: S5 software industries (section 10.5)
+    description: BLS QCEW national (US000) quarterly 2010Q1 to the latest published quarter, every industry and ownership; urls built by ailabor.ingest.p2 (open-data API area files https://data.bls.gov/cew/data/api/{year}/{quarter}/area/US000.csv from 2014, the API's first year; annual quarterly single files https://data.bls.gov/cew/data/files/{year}/csv/{year}_qtrly_singlefile.zip for 2010-2013)
+    landing: https://www.bls.gov/cew/additional-resources/open-data/
+    version: quarters 2010Q1 to the latest on the pull date; pinned by sha256
+    licence: US government work (public domain)
+    redistribute: yes
+  p2_acs_pums:
+    paper: p2
+    component: S7 who works there (section 10.7) with 80 replicate weights
+    description: Census ACS 1-year PUMS person files (all states, CSV) for 2019 and 2024, with the data dictionaries
+    urls:
+      csv_pus_2019.zip: https://www2.census.gov/programs-surveys/acs/data/pums/2019/1-Year/csv_pus.zip
+      PUMS_Data_Dictionary_2019.csv: https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2019.csv
+      csv_pus_2024.zip: https://www2.census.gov/programs-surveys/acs/data/pums/2024/1-Year/csv_pus.zip
+      PUMS_Data_Dictionary_2024.csv: https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2024.csv
+    version: 2019 and 2024 1-year releases served on the pull date; pinned by sha256
+    licence: US government work (public domain)
+    redistribute: yes
+  p2_oews_manual:
+    paper: p2
+    component: H4 (section 6.4), H4 placebo date (8), robustness 10 and 11
+    description: BLS OEWS national files to be saved by the author by browser into data/raw/manual/ (bls.gov refuses scripted downloads, HTTP 403); not fetched by ailabor.ingest.p2
+    manual:
+      oesm07nat.zip: https://www.bls.gov/oes/special-requests/oesm07nat.zip
+      oesm13nat.zip: https://www.bls.gov/oes/special-requests/oesm13nat.zip
+      oesm19nat.zip: https://www.bls.gov/oes/special-requests/oesm19nat.zip
+      oesm24nat.zip: https://www.bls.gov/oes/special-requests/oesm24nat.zip
+      oesm25nat.zip: https://www.bls.gov/oes/special-requests/oesm25nat.zip
+      oesm19in4.zip: https://www.bls.gov/oes/special-requests/oesm19in4.zip
+      oesm25in4.zip: https://www.bls.gov/oes/special-requests/oesm25in4.zip
+      oes_2019_hybrid_structure.xlsx: https://www.bls.gov/oes/oes_2019_hybrid_structure.xlsx
+      soc_2000_to_2010_crosswalk.xls: https://www.bls.gov/soc/soc_2000_to_2010_crosswalk.xls
+      soc_2010_to_2018_crosswalk.xlsx: https://www.bls.gov/soc/2018/soc_2010_to_2018_crosswalk.xlsx
+    version: as saved; sha256 recorded by ailabor.ingest.p2 record-manual
+    licence: US government work (public domain)
+    redistribute: yes

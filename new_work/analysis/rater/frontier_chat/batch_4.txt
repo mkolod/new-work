@@ -1,0 +1,52 @@
+Batch 4 of 6. Answer with CSV only (header id,label), one line per task, same order.
+
+v05072 | Firefighters | Clean and maintain fire stations and fire fighting equipment and apparatus.
+v05175 | Carpenters | Assemble and fasten materials to make frameworks or props, using hand tools and wood screws, nails, dowel pins, or glue.
+v05184 | School Psychologists | Select, administer, and score psychological tests.
+v05185 | Cement Masons and Concrete Finishers | Signal truck driver to position truck to facilitate pouring concrete, and move chute to direct concrete on forms.
+v05198 | Web Developers | Collaborate with management or users to develop e-commerce strategies and to integrate these strategies with Web sites.
+v05199 | Medical Equipment Repairers | Test or calibrate components or equipment, following manufacturers' manuals and troubleshooting techniques, using hand tools, power tools, or measuring devices.
+v05207 | Watch and Clock Repairers | Perform regular adjustment and maintenance on timepieces, watch cases, and watch bands.
+v05246 | Insulation Workers, Floor, Ceiling, and Wall | Fit, wrap, staple, or glue insulating materials to structures or surfaces, using hand tools or wires.
+v05249 | Nuclear Technicians | Perform testing, maintenance, repair, or upgrading of accelerator systems.
+v05387 | Loss Prevention Managers | Direct loss prevention audit programs including target store audits, maintenance audits, safety audits, or electronic article surveillance (EAS) audits.
+v05411 | Parking Attendants | Inspect vehicles to detect any damage.
+v05414 | Healthcare Social Workers | Organize support groups or counsel family members to assist them in understanding, dealing with, and supporting the client or patient.
+v05505 | Water/Wastewater Engineers | Identify design alternatives for the development of new water resources.
+v05550 | Choreographers | Assess students' dancing abilities to determine where improvement or change is needed.
+v05720 | Slaughterers and Meat Packers | Tend assembly lines, performing a few of the many cuts needed to process a carcass.
+v05723 | Farmers, Ranchers, and Other Agricultural Managers | Coordinate the selection and maintenance of brood stock.
+v05751 | Biochemists and Biophysicists | Develop or execute tests to detect diseases, genetic disorders, or other abnormalities.
+v05757 | Electrical Power-Line Installers and Repairers | Drive vehicles equipped with tools and materials to job sites.
+v05771 | Actors | Read from scripts or books to narrate action or to inform or entertain audiences, utilizing few or no stage props.
+v05785 | Cleaners of Vehicles and Equipment | Mix cleaning solutions, abrasive compositions, or other compounds, according to formulas.
+v05820 | Chief Sustainability Officers | Conduct risk assessments related to sustainability and the environment.
+v05828 | Library Assistants, Clerical | Operate small branch libraries, under the direction of off-site librarian supervisors.
+v05836 | Materials Scientists | Conduct research on the structures and properties of materials, such as metals, alloys, polymers, and ceramics, to obtain information that could be used to develop new products or enhance existing ones.
+v05848 | Funeral Attendants | Close caskets at appropriate point in services.
+v05854 | Geothermal Technicians | Weld piping, such as high density polyethylene (HDPE) piping, using techniques such as butt, socket, side-wall, and electro-fusion welding.
+v05874 | Choreographers | Design dances for individual dancers, dance companies, musical theatre, opera, fashion shows, film, television productions, and special events, and for dancers ranging from beginners to professionals.
+v05893 | Molding, Coremaking, and Casting Machine Setters, Operators, and Tenders, Metal and Plastic | Position and secure workpieces on machines, and start feeding mechanisms.
+v05908 | Appraisers of Personal and Business Property | Determine the appropriate type of valuation to make, such as fair market, replacement, or liquidation, based on the needs of the property owner.
+v05935 | Food and Tobacco Roasting, Baking, and Drying Machine Operators and Tenders | Open valves, gates, or chutes or use shovels to load or remove products from ovens or other equipment.
+v05955 | Art, Drama, and Music Teachers, Postsecondary | Initiate, facilitate, and moderate classroom discussions.
+v05966 | Robotics Technicians | Install new robotic systems in stationary positions or on tracks.
+v05969 | Foreign Language and Literature Teachers, Postsecondary | Supervise undergraduate or graduate teaching, internship, and research work.
+v05970 | Geographic Information Systems Technologists and Technicians | Develop specialized computer software routines, internet-based Geographic Information Systems (GIS) databases, or business applications to customize geographic information.
+v05987 | Legal Secretaries and Administrative Assistants | Review legal publications and perform database searches to identify laws and court decisions relevant to pending cases.
+v05996 | Medical and Clinical Laboratory Technicians | Cut, stain, and mount tissue samples for examination by pathologists.
+v06041 | Automotive Engineering Technicians | Recommend tests or testing conditions in accordance with designs, customer requirements, or industry standards to ensure test validity.
+v06068 | Chefs and Head Cooks | Coordinate planning, budgeting, or purchasing for all the food operations within establishments such as clubs, hotels, or restaurant chains.
+v06176 | Prepress Technicians and Workers | Perform "preflight" check of required font, graphic, text and image files to ensure completeness prior to delivery to printer.
+v06188 | Mechanical Engineers | Research and analyze customer design proposals, specifications, manuals, or other data to evaluate the feasibility, cost, or maintenance requirements of designs or applications.
+v06222 | Embalmers | Arrange for transporting the deceased to another state for interment.
+v06333 | Histotechnologists | Prepare substances, such as reagents and dilution, and stains for histological specimens according to protocols.
+v06361 | Broadcast Announcers and Radio Disc Jockeys | Describe or demonstrate products that viewers may purchase through specific shows or in stores.
+v06362 | Licensed Practical and Licensed Vocational Nurses | Wash and dress bodies of deceased persons.
+v06395 | Fire-Prevention and Protection Engineers | Inspect buildings or building designs to determine fire protection system requirements and potential problems in areas such as water supplies, exit locations, and construction materials.
+v06414 | Molders, Shapers, and Casters, Except Metal and Plastic | Load or stack filled molds in ovens, dryers, or curing boxes, or on storage racks or carts.
+v06415 | Sports Medicine Physicians | Inform coaches, trainers, or other interested parties regarding the medical conditions of athletes.
+v06463 | Embalmers | Direct casket and floral display placement and arrange guest seating.
+v06472 | Marine Engineers and Naval Architects | Conduct analyses of ships, such as stability, structural, weight, and vibration analyses.
+v06473 | Blockchain Engineers | Design and deploy blockchain design patterns to make transactions secure, transparent, and immutable.
+v06537 | Advertising Sales Agents | Arrange for commercial taping sessions, and accompany clients to sessions.

@@ -1,0 +1,62 @@
+r11_may2024:
+  years:
+  - 2013
+  - 2019
+  - 2024
+  n_units:
+    emp: 777
+    wage: 773
+  software:
+    units:
+    - 33
+    - 65
+    H4a:
+      est: 0.18436169362774965
+      se_hc1: 0.02173633566314561
+      p: 0.1065
+      p_plus1: 0.10694652673663169
+      n_placebo: 2000
+      ci95:
+      - -0.046027035039400865
+      - 0.41475042229490017
+      ci90:
+      - -0.0021495332926953215
+      - 0.37087292054819465
+      placebo_sd: 0.1138461510909736
+      triples:
+        n_found: 2000
+        candidates: 20000
+        window:
+        - 2012410.0
+        - 8049640.0
+        n_donors: 372
+      margin:
+        excludes_zero: none
+        inside: false
+        beyond: none
+    H4b:
+      est: 0.020750277026563173
+      se_hc1: 0.004392601358960967
+      p: 0.611
+      p_plus1: 0.6111944027986007
+      n_placebo: 2000
+      ci95:
+      - -0.05346226480365331
+      - 0.09496281885677965
+      ci90:
+      - -0.0431608250468452
+      - 0.08466137909997154
+      placebo_sd: 0.03658490789529235
+      triples:
+        n_found: 2000
+        candidates: 20000
+        window:
+        - 2012410.0
+        - 8049640.0
+        n_donors: 371
+      margin:
+        excludes_zero: none
+        inside: false
+        beyond: none
+  label: overlapping (May 2024 pools 2021-24, partly pre)
+deviation: 2

@@ -1,0 +1,110 @@
+# Paper 2 rater prompts (preregistration 4.4 and 4.5; config/p2_prereg.yaml rater). PROPOSED
+# 2026-11-07 for the author's approval; frozen with the tag. Nothing has been rated.
+# - rubric: Eloundou, Manning, Mishkin and Rock, "GPTs are GPTs", arXiv 2303.10130 v5, Appendix A.1
+#   and section 3.3 footnote a (CC BY-SA 4.0), verbatim as on the Paper 3 validation page
+#   (papers/p3_worker_race/analysis/validation/rating.template.html), with the one added
+#   instruction used there ("added_instruction").
+# - The rater sees only the occupation title and the task text, never whether a task is new (4.4).
+# - Three fixed wordings of the exposure question (exposure_prompts), each sent with the same system
+#   message (added_instruction, then the rubric). Primary score = modal label over the three
+#   (p2_secondary.modal_label; E3 folds into E2; no mode -> the first prompt's label).
+# - S4 (4.5) uses the same system message and model with why_human_prompt.
+# - S3 (10.3) rates titles with title_task, the rubric's title-level adaptation: the task text is
+#   "the typical tasks of a person with this title".
+version: 1
+added_instruction: |
+  Rate the model as described here: OpenAI's most powerful model as of the paper (GPT-4, 2023), with about 2,000 words of input and no facts newer than a year. Not today's models.
+rubric: |
+  Consider the most powerful OpenAI large language model (LLM). This model can complete many tasks that can be formulated as having text input and text output where the context for the input can be captured in 2000 words. The model also cannot draw up-to-date facts (those from <1 year ago) unless they are captured in the input.
+
+  Assume you are a worker with an average level of expertise in your role trying to complete the given task. You have access to the LLM as well as any other existing software or computer hardware tools mentioned in the task. You also have access to any commonly available technical tools accessible via a laptop (e.g. a microphone, speakers, etc.). You do not have access to any other physical tools or materials.
+
+  E0 – No exposure
+
+  Label tasks E0 if direct access to the LLM through an interface like ChatGPT or the OpenAI playground cannot reduce the time it takes to complete this task with equivalent quality by half or more.
+
+  If a task requires a high degree of human interaction (for example, in person demonstrations) then it should be classified as E0.
+
+  E1 – Direct exposure
+
+  Label tasks E1 if direct access to the LLM through an interface like ChatGPT or the OpenAI playground alone can reduce the time it takes to complete the task with equivalent quality by at least half. This includes tasks that can be reduced to:
+
+  - Writing and transforming text and code according to complex instructions,
+  - Providing edits to existing text or code following specifications,
+  - Writing code that can help perform a task that used to be done by hand,
+  - Translating text between languages,
+  - Summarizing medium-length documents,
+  - Providing feedback on documents,
+  - Answering questions about a document, or
+  - Generating questions a user might want to ask about a document.
+
+  E2 – Exposure by LLM-powered applications
+
+  Label tasks E2 if having access to the LLM alone may not reduce the time it takes to complete the task by at least half, but it is easy to imagine additional software that could be developed on top of the LLM that would reduce the time it takes to complete the task by half. This software may include capabilities such as:
+
+  - Summarizing documents longer than 2000 words and answering questions about those documents
+  - Retrieving up-to-date facts from the Internet and using those facts in combination with the LLM capabilities
+  - Searching over an organization's existing knowledge, data, or documents and retreiving information
+
+  Examples of software built on top of the LLM that may help complete worker activities include:
+
+  - Software built for a home goods company that quickly processes and summarizes their up-to-date internal data in customized ways to inform product or marketing decisions
+  - Software that is able to suggest live responses for customer service agents speaking to customers in their company's customer service interface
+  - Software built for legal purposes that can quickly aggregate and summarize all previous cases in a particular legal area and write legal research memos tailored to the law firm's needs
+  - Software specifically designed for teachers that allows them to input a grading rubric and upload the text files of all student essays and have the software output a letter grade for each essay
+  - Software that retrieves up-to-date facts from the internet and uses the capabilities of the LLM to output news summaries in different languages
+
+  E3 – Exposure given image capabilities
+
+  Suppose you had access to both the LLM and a system that could view, caption, and create images. This system cannot take video media as inputs. This system cannot accurately retrieve very detailed information from image inputs, such as measurements of dimensions within an image. Label tasks as E3 if there is a significant reduction in the time it takes to complete the task given access to a LLM and these image capabilities:
+
+  - Reading text from PDFs,
+  - Scanning images, or
+  - Creating or editing digital images according to instructions.
+
+  Equivalent quality
+
+  Equivalent quality means that a third party, typically the recipient of the output, would not notice or care about LLM assistance. (§3.3, footnote a)
+
+  Annotation examples
+
+  Inspectors, Testers, Sorters, Samplers, and Weighers: Adjust, clean, or repair products or processing equipment to correct defects found during inspections. E0. The model does not have access to any kind of physicality, and more than half of the task (adjusting, cleaning and repairing equipment) described requires hands or other embodiment.
+
+  Computer and Information Research Scientists: Apply theoretical expertise and innovation to create or apply new technology, such as adapting principles for applying computers to new uses. E1. The model can learn theoretical expertise during training as part of its general knowledge base, and the principles to adapt can be captured in the text input to the model.
+
+  Allergists and Immunologists: Prescribe medication such as antihistamines, antibiotics, and nasal, oral, topical, or inhaled glucocorticosteroids. E2. The model can provide guesses for different diagnoses and write prescriptions and case notes. However, it still requires a human in the loop using their judgment and knowledge to make the final decision.
+exposure_prompts:
+  - id: p1_direct
+    user: |
+      Occupation: {occupation}
+      Task: {task}
+
+      Which label applies to this task? Answer with the label only: E0, E1, E2 or E3.
+  - id: p2_question
+    user: |
+      A worker in the occupation "{occupation}" does this task:
+      "{task}"
+
+      Using the rubric, could the LLM it describes cut the time this task takes by half or more at equivalent quality, directly (E1), only with software built on it (E2), only with image capabilities (E3), or not at all (E0)? Reply with exactly one label: E0, E1, E2 or E3.
+  - id: p3_form
+    user: |
+      Task: {task}
+      Occupation: {occupation}
+      Label (E0, E1, E2 or E3):
+labels: [E0, E1, E2, E3]
+why_human_prompt:
+  id: s4_reason
+  user: |
+    Occupation: {occupation}
+    Task: {task}
+
+    Today a person does this task. Choose the one primary reason a human is needed for it now:
+    cost: an AI system could do it, but it costs more than a person;
+    institutions: law, licensing, liability or sign-off require a person;
+    preferences: clients or the public want a person;
+    presence: it needs physical or in-person presence.
+
+    Answer with one word: cost, institutions, preferences or presence.
+why_human_labels: [cost, institutions, preferences, presence]
+title_task: "the typical tasks of a person with the job title \"{title}\""
+generation: {temperature: 0, max_tokens: 8, seed: 20261105}

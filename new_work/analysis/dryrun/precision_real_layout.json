@@ -1,0 +1,43 @@
+{
+ "label": "PROVISIONAL precision on the real layout with simulated counts; replaced by the full real-layout dry run",
+ "reps": 200,
+ "units": 511,
+ "writeins": {
+  "2019": 10437,
+  "2024": 10359
+ },
+ "software_writeins": {
+  "2019": 124,
+  "2024": 144
+ },
+ "cells": {
+  "large_phi1": {
+   "h1_se_median": 0.0327743386892285,
+   "h1_mde": 0.09182010280517053,
+   "h1_mde_over_delta": 0.4115647817354125,
+   "h3_cr1_se_median": 0.12291694820276136,
+   "h3_cr1_mde": 0.3443623051404136
+  },
+  "large_phi3": {
+   "h1_se_median": 0.05559494350737117,
+   "h1_mde": 0.1557539719320766,
+   "h1_mde_over_delta": 0.6981352394983263,
+   "h3_cr1_se_median": 0.16280891136001782,
+   "h3_cr1_mde": 0.45612303944329047
+  },
+  "small_phi1": {
+   "h1_se_median": 0.06697867616578045,
+   "h1_mde": 0.18764646907482588,
+   "h1_mde_over_delta": 0.8410868179059878,
+   "h3_cr1_se_median": 0.1814381607755327,
+   "h3_cr1_mde": 0.5083144692303366
+  },
+  "small_phi3": {
+   "h1_se_median": 0.11591711374657995,
+   "h1_mde": 0.324751672398738,
+   "h1_mde_over_delta": 1.455632776327826,
+   "h3_cr1_se_median": 0.21093534788568255,
+   "h3_cr1_mde": 0.5909533526140448
+  }
+ }
+}

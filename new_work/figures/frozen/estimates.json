@@ -1,0 +1,41 @@
+{
+  "figure": "p2_estimates",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 2,
+    "layer2": 2,
+    "layer3": 5,
+    "layer4": 5,
+    "layer5": 5,
+    "layer6": 5,
+    "layer7": 5
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 23729,
+  "vector_render_s": 0.064,
+  "final_pdf_bytes": 23729,
+  "final_render_s": 0.064,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 4.2,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "p2_estimates.pdf",
+    "png_light": "p2_estimates-light.png",
+    "png_dark": "p2_estimates-dark.png"
+  },
+  "versions": {
+    "R": "4.6.1",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  }
+}
