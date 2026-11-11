@@ -818,3 +818,16 @@ sources:
     version: v1.6.1 (2026-08-22)
     licence: CC BY 4.0
     redistribute: attribution
+  hf_configs_p1b:
+    paper: p1b
+    component: architecture of open-weight models (N_tot, N_act, layers, attention, experts, native format; DC-2)
+    description: >-
+      Hugging Face model repositories, config.json and README.md only, unauthenticated, at most
+      one request a second; each file fetched at the commit named by the X-Repo-Commit header of
+      the unpinned file (resolve/<commit>/...). Gated repositories via public mirrors pinned by
+      commit, else the model card (DC-2). Repositories from the logged crosswalk
+      papers/p1b_compute_cost/analysis/real/arch_crosswalk.yaml only.
+    url_pattern: https://huggingface.co/<repo>/resolve/<commit>/<file>
+    version: pinned by commit per repository (commit in the file name)
+    licence: facts (architecture numbers); cite repository and commit; files not redistributed
+    redistribute: "no"
