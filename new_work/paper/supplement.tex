@@ -1,4 +1,4 @@
-% Paper 2, manuscript draft v5 (2026-11-11), supplement (v4 plus the title-audit results). Render with paper.tex (see its header).
+% Paper 2, manuscript draft v6 (2026-11-12), supplement (v5 critique applied; post-freeze checks of 2026-11-12). Render with paper.tex (see its header).
 % Every number from ../analysis/findings*.yaml and ../analysis/postfreeze/*.json through tables/
 % (make_tables.py), or quoted from ../analysis/RESULTS.md, ../analysis/rater/ (VALIDATION_RESULTS.md,
 % runs.jsonl, author_agreement.json), the preregistration (sections 12 and 13) and docs/decisions.md.
@@ -34,25 +34,23 @@
 \newcommand{\fig}[2]{\includegraphics[width=#1\textwidth,trim=0 0 0 19bp,clip]{../figures/#2.pdf}}
 \newcommand{\figv}[2]{\includegraphics[width=#1\textwidth]{../figures/v2/#2.pdf}}
 
-\title{Supplement to ``Is new work a refuge from AI? Evidence from US job-title responses and newly
-recorded tasks''\\[4pt]\large Draft v5, not for circulation}
+\title{Supplement to ``Is new work a refuge from AI? What public job-title and task data can and can't
+tell us''\\[4pt]\large Draft v6, not for circulation}
 \author{Marek Kolodziej}
-\date{Version 5 (draft), 11 November 2026}
+\date{Version 6 (draft), 12 November 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
 \maketitle
-\noindent The paper asks whether new work can provide a refuge for workers exposed to generative AI. It examines two
-possible signs from separate datasets: whether unmatched job-title responses became more prevalent in highly exposed
-occupations, and whether newly recorded O*NET tasks have lower model-rated AI exposure. Its answer is that these data
-give no reliable basis for counting on a refuge, and they do not establish that new work offers none. This
-supplement documents how the measures were built (Sections~\ref{sec:data}--\ref{sec:rules}), the title audit,
-which found no genuinely new work among unmatched responses (Section~\ref{sec:audit}), how uncertainty was computed (Sections~\ref{sec:recipe}--\ref{sec:sim}), the detail behind each result
-(Sections~\ref{sec:h1detail}--\ref{sec:het}), material moved from the main text (illustrative scale calculations,
-the full frozen-versus-corrected record and the deviations), and the run record.
+\noindent The paper asks whether new work can provide a refuge for workers exposed to generative AI, and finds
+that two public measures cannot yet tell. Unmatched job titles capture wording rather than new work, and the
+newly recorded task comparison is narrow. This supplement documents the measures and both audits
+(Sections~\ref{sec:data}--\ref{sec:pc}), uncertainty and its checks (Sections~\ref{sec:recipe}--\ref{sec:me}),
+the detail behind each result, the technical notes requested by the v5 critique (Section~\ref{sec:tech}), the
+software outcomes, the frozen record and the deviations, and the run record.
 
 Results marked \pf{} are post-freeze analyses specified in \path{docs/decisions.md}
-(2026-11-11) before they ran. References are to the main paper's bibliography. Repository files are
+(2026-11-11 and 2026-11-12) before they ran. References are to the main paper's bibliography. Repository files are
 cited by path under \path{papers/p2_new_work/}.
 \tableofcontents
 
@@ -101,6 +99,36 @@ Occupations & \HtwoG \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Selection funnel of the newly recorded tasks\pf: statements and occupations kept at each stage, those
+removed, and the range of statement dates (\texttt{postfreeze/task\_checks.json}).}\label{tab:funnel}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Stage & Statements & Occupations & Removed & Occ.\ removed & Dates \\
+\midrule
+\tabinput{tables/funnel.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+The held-out split removes about half the post-window occupations at random (seeded), so it changes how many
+statements are eligible, not which kinds. Of the 33 occupations, 20 had no update event since release 20.1, and
+13 had a median of \GapMed{} months since their previous update.
+
+\paragraph{Semantic-novelty audit\pf.} Each of the 59 new statements was compared with every statement in all
+earlier releases, using token\_set\_ratio and TF-IDF cosine (unigrams and bigrams). The pre-set classes were
+near-duplicate (ratio $\geq80$ or cosine $\geq0.6$), related (ratio 60--80 or cosine 0.4--0.6) and none.
+\begin{itemize}
+\item Same occupation, earlier releases: \SemSameDup{} near-duplicate, \SemSameRel{} related, \SemSameNone{} none.
+\item Other occupations: \SemOthDup{} near-duplicate, \SemOthRel{} related, \SemOthNone{} none.
+\item Either: \SemAnyDup{} near-duplicate and \SemAnyRel{} related.
+\end{itemize}
+Matched statements are listed in \path{postfreeze/h2_semantic_novelty.csv}. Lexical and TF-IDF similarity are
+crude proxies for semantic sameness; a human adjudication of these pairs was not done.
 Task type: new tasks \NewCore{} core and \NewSupp{} supplemental; comparators \CompCore{} and \CompSupp. Each
 new task comes from a single update; no occupation contributes more than one update. Similarity threshold
 sensitivity (counts only): 70 gives \ThrSeventy{} incumbent new tasks and 90 gives \ThrNinety. Emerging
@@ -177,14 +205,19 @@ items equals the main result.
 \paragraph{Results.} The weighted composition of unmatched responses is in main-text Table~\ref{M-tab:audit}. No
 item was coded novel: 0 of 212 unmatched and 0 of 88 matched responses. Every stratum (exposure terciles T1--T3
 and software, in both years) therefore has a novel share of zero. The tercile gradient of the novel share and its
-change are zero. The implied genuine gradient change of main-text Table~\ref{M-tab:me} is not identified at
+change are zero. The implied genuine gradient change of Table~\ref{tab:me} is not identified at
 $s=0$, and the prespecified calculation returns an infinite value, reported as such. No item was coded
-unclassifiable. The intervals for zero shares collapse under the prespecified normal approximation. A
-descriptive bound that was not prespecified, the rule of three on the unweighted count, gives a genuine share
-below about 1.4\% at 95\% confidence.
+unclassifiable. The intervals for zero shares collapse to [0, 0] under the prespecified normal
+approximation. They are kept in the record (\path{title_audit.json}) and shown as unavailable in the main text. A
+descriptive bound that was not prespecified, the rule of three on the unweighted count, gives a genuine share below
+about 1.4\%. It is unweighted and is not a design-based bound for the weighted share. Year differences in the
+composition carry 95\% intervals of about $\pm$10 to $\pm$14 points (from the stored standard errors), so the
+audit cannot establish that the composition was stable.
 
-\paragraph{Process, disclosed.} The author coded the items in the chat, 20--30 at a time, seeing the write-in and
-the Census occupation title only. From item 9 the categories were shown in the instructions' tie-break order;
+\paragraph{Process, disclosed.} The author coded the items in the chat, 20--30 at a time, seeing the item number,
+the write-in and the Census occupation title only. Year, match status, exposure tercile and software membership were
+hidden; the author knew the study's hypotheses and its earlier aggregate results. A coordinating assistant presented
+the items and recorded the codes. From item 9 the categories were shown in the instructions' tie-break order;
 before that, ``established'' was listed first. The coordinator prompted rechecks of items 5 and 20, which the
 author recoded, and then stopped prompting to avoid influencing the coder. The coder is the author, a single
 non-independent coder.
@@ -195,6 +228,73 @@ to a nurse practitioner or midwife code. Item 021 is doubtfully coded to nursing
 as a property value assessor. Item 025 is doubtfully coded to driver/sales and truck drivers. Item 138 is
 doubtfully coded to software developers. These notes concern the Census coding of occupations, not the matching
 of titles, and they do not enter any estimate.
+
+%==================================================================================================
+\section{The positive-control audit (built, not yet coded)\pf}\label{sec:pc}
+
+The packet holds 40 items, shuffled with seed 20261113. Sixteen are positive controls: job titles documented as
+emerging after 2019, with a one-line provenance note each (\path{postfreeze/positive_controls.yaml}), all absent
+from the December 2019 index under the corrected matcher. Examples are a prompt engineer, a contact tracer and
+an AI red teamer. The other 24 are ordinary write-ins drawn from 2024 responses that matched the index,
+excluding the first audit's items. The coder sees the item number, the write-in and an occupation title, with
+the same categories and instructions as before. The analysis (\path{postfreeze/positive_control_analysis.py})
+was specified before any coding. It estimates the sensitivity (the share of positive controls coded novel)
+and the false-positive rate, each with an exact 95\% interval. If sensitivity is below 0.5, the first audit's
+zero is uninformative about whether the coding can recognise novelty. The author codes it later; independent
+coders remain the main open limitation.
+
+%==================================================================================================
+\section{The mixture illustration\pf}\label{sec:me}
+
+If the observed unmatched share is $r=g+f$ (genuine and false non-matches), the change in its log gradient is
+$\beta_{\rm obs}\approx s\beta_g+(1-s)\gamma$. That approximation holds only if the shares $s$ and $1-s$ are roughly
+constant across years and occupations, so the table illustrates, and does not correct. The audit puts $s$ near
+zero, where $\beta_g$ is not identified; the prespecified calculation then returns $\pm\infty$.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{The genuine gradient change implied by the corrected estimate (\DHoneB, 90\% \DHoneNinety) under assumed $s$
+and $\gamma$ (first order; illustration).}\label{tab:me}
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+Genuine share $s$ & $\gamma$ & Implied $\beta_g$ & 90\% interval \\
+\midrule
+\tabinput{tables/measurement_error.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Group-clustered sensitivity\pf.} With CR1 clustered by \GrpN{} SOC major groups, the gradient's se
+is \DGrpSE{} (corrected; \DHoneSE{} by occupation) and \FGrpSE{} (frozen; \FHoneSE). The 90\% $t(21)$ intervals are
+\DGrpCI{} and \FGrpCI{}, inside $\pm0.223$ (\path{postfreeze/equiv_group.json}). At the mean unmatched shares of
+\DMeanShare\% (corrected) and \FMeanShare\% (frozen), the margin corresponds to \DMarginAbs{} and \FMarginAbs{}
+percentage points per sd.
+
+%==================================================================================================
+\section{Technical notes requested by the v5 critique}\label{sec:tech}
+
+\begin{enumerate}
+\item \textbf{The drift-net figure.} The two separate fits give $-0.0030-0.0279=-0.0309$. The joint stacked fit
+gives a post coefficient of \DStPost{} on three samples with its own occupation effects and singleton drops,
+hence \DContrast.
+\item \textbf{Software $p$ values across runs.} The frozen runner draws every placebo set from one random stream,
+and deviation 3 changed the number of title placebo sets, so later draws for jobs and pay changed. With 2,000
+draws, the Monte Carlo se of a $p$ near 0.18 is about 0.009, which matches the third-decimal differences.
+\item \textbf{The PPML population.} \HoneUnits{} units with exposure; \DHoneG{} enter the corrected fit
+(\FHoneG{} frozen), and those with no unmatched response in either year drop out. The offset is $\log n_{o,t}$, so
+occupations weigh by released write-ins. Inference is about the released samples.
+\item \textbf{AIOE's double role.} The plan lists AIOE both as an alternative measure and as a pre-generative
+placebo. The two rows share the estimate but have different permutation $p$ values from separate draws. As a
+correlated exposure score, AIOE is not a clean negative control, and the main text shows it once.
+\item \textbf{Multiplicity and labels.} Holm covers the two difference tests; equivalence decisions are made for
+each outcome separately. \lab{Detected} takes precedence over \lab{no difference of practical size} in the frozen
+code, and no result met both.
+\item \textbf{The exposure scale.} E2 = 0.5 follows Eloundou et al.'s $\beta$. Label composition (new / comparator):
+E0 \LcNewEzero\% / \LcCompEzero\%, E1 \LcNewEone\% / \LcCompEone\%, E2 \LcNewEtwo\% / \LcCompEtwo\%.
+\item \textbf{Freeze terminology.} ``Internally frozen analysis plan'' throughout: a git tag in the project
+repository, not a public time-stamped registration. Simulations selected methods; they did not validate them
+independently.
+\end{enumerate}
 
 %==================================================================================================
 \section{Inference recipes}\label{sec:recipe}
@@ -256,6 +356,22 @@ Scenario & True & Equivalence (\%) & MCSE & Mean $\hat\beta$ & Capped (\%) \\
 \paragraph{Terciles} (relative to the lowest exposure third; 90\%). Corrected: middle \DTercTwo, top
 \DTercThree. Frozen: middle \FTercTwo, top \FTercThree.
 
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{The unmatched-response gradient under other exposure measures and placebo treatments (studentised
+permutation $p$). AIOE appears in both roles. $\dagger$Webb rows not for publication until permission.}\label{tab:meas}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.0cm}rlrrlr@{}}
+\toprule
+ & \multicolumn{3}{c}{Corrected matcher} & \multicolumn{3}{c}{Frozen run} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & Estimate & 90\% CI & $p$ & Estimate & 90\% CI & $p$ \\
+\midrule
+\tabinput{tables/h1_robustness.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Relative magnitudes in full\pf.}\label{sec:honest} Coefficient vector $(b_{2009}/2,\ b_{2024})$
 from the stacked fit, with joint covariance (Rubin's rules over 50 allocation draws, seed
 \texttt{[20261111, 5]}; files \path{postfreeze/honest_fit.json}, \path{honest_rm.json}). HonestDiD
@@ -295,6 +411,21 @@ index conventions counted as unmatched.}\label{fig:frozenRate}
 \FloatBarrier
 %==================================================================================================
 \section{The rater}\label{sec:raterdetail}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{$\theta$ under the preregistered robustness rows (identical in both runs; CR3, $t(G-1)$; calibrated rows
+map labels to the human scale by SOC major group). $^{\text{e}}$Comparators with human labels, new tasks with the
+model: different raters.}\label{tab:h2rob}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm}rllrrr@{}}
+\toprule
+ & Estimate & 90\% CI & 95\% CI & $p$ & $N$ & $G$ \\
+\midrule
+\tabinput{tables/h2_robustness.tex}
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Protocol.} Three fixed prompt wordings (\path{analysis/rater/prompts.yaml}, sha256 c2181f7b\ldots).
 The weights are pinned by sha256 (\path{rater/pins.json}). Qwen runs in non-thinking mode with
@@ -474,6 +605,25 @@ reinstatement rate and the title robustness rows, but not $\theta$, jobs, pay, o
 vermillion: frozen run, the record ($\theta$ shown once). 50/90/95\% intervals; placebo-group intervals for the
 software rows.}\label{fig:est}
 \end{figure}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\caption{All preregistered outcomes, corrected matcher and frozen record (the main text shows the two primary
+outcomes, corrected). Software jobs and pay are relative to a descriptive benchmark of exposure and own trend,
+for a broad software-linked group that includes residual manager and business codes. $^{\text{b}}$Conditional on
+the CR1-by-occupation model; descriptive wording.}\label{tab:hypfull}
+\setlength{\tabcolsep}{2.6pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}lrllrrrr>{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+ & Run & Estimate & 90\% CI & 95\% CI & $p$ & Adj. & $\Delta$ & MDE & Label \\
+\midrule
+\tabinput{tables/hypotheses.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
 
 \paragraph{Deviations, each logged before its numbers were computed.} (1) Task identifiers stored as text (no
 estimate changes). (2) A pooling bug left the May 2024 jobs and pay row empty; the fixed code gives \RelevenA{} (90\%

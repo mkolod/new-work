@@ -26,8 +26,9 @@ fig_rate <- function(mode) {
     scale_colour_manual(values = vapply(YEAR_COL, ail_col, "", mode = mode)) +
     facet_wrap(~year, nrow = 1) +
     labs(x = "Occupation exposure E (standardised across occupations)",
-         y = "Unmatched responses per 1,000 write-ins") +
-    theme_ailabor(mode) + theme(legend.position = "none")
+         y = "Unmatched responses per 1,000 write-ins",
+         colour = "Sample year (dots, own fit; thin lines repeat other years' fits)") +
+    theme_ailabor(mode) + theme(legend.position = "bottom")
 }
 
 # ---- every preregistered estimate, both runs ---------------------------------------------------
@@ -58,10 +59,12 @@ fig_est <- function(mode) {
 # ---- the 33 occupation gaps and theta ----------------------------------------------------------
 g <- rd(dd, "gaps.csv"); th <- rd(dd, "theta.csv")
 g <- g[order(g$gap, g$new_tasks), ]
+shorten <- function(x, n = 30) ifelse(nchar(x) > n, paste0(substr(x, 1, n - 1), "…"), x)
+g$occ_title <- shorten(g$occ_title)
 g$y <- seq_len(nrow(g))
 th$y <- nrow(g) + 2
 fig_gap <- function(mode, plain = FALSE) {
-  labs_y <- c(g$occ_title, if (plain) "Average over new tasks" else "θ (average over new tasks)")
+  labs_y <- c(g$occ_title, if (plain) "Average over new tasks" else "θ, average over new tasks (inferential)")
   ggplot() + ail_margin(0.10, mode, axis = "x") +
     geom_point(data = g, aes(gap, y, size = new_tasks), colour = ail_col(OI[["blue"]], mode), alpha = 0.9) +
     ail_pointintervals(transform(th, estimate = theta), OI[["vermillion"]], mode, x = "y", horizontal = TRUE) +
@@ -116,7 +119,7 @@ fig_pop1 <- function(mode) {
 
 ail_save(fig_rate, "p2_unmatched_rate", out, height = 3.3)
 ail_save(fig_est, "p2_estimates_v2", out, height = 3.4)
-ail_save(function(mode) fig_gap(mode), "p2_task_gaps", out, height = 6.2)
+ail_save(function(mode) fig_gap(mode), "p2_task_gaps", out, height = 6.6)
 ail_save(function(mode) fig_gap(mode, plain = TRUE), "popsci_task_gaps", out, height = 6.2)
 ail_save(fig_placebo, "p2_software_placebo_v2", out, height = 4.8)
 ail_save(fig_meas, "p2_measures_v2", out, height = 3.2)

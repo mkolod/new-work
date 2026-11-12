@@ -211,7 +211,7 @@ def main() -> None:
 
     nd = r"\lab{no difference of practical size}\textsuperscript{b}"
     C, R = "corrected", "frozen (record)"
-    body = hrow(r"New-title gradient, per sd", C, M["DHoneB"], M["DHoneNinety"], M["DHoneNinetyFive"], M["DHoneP"],
+    body = hrow(r"Unmatched-response gradient, per sd", C, M["DHoneB"], M["DHoneNinety"], M["DHoneNinetyFive"], M["DHoneP"],
                 M["DHoneHolm"], "0.223", M["DHoneMDE"], nd)
     body += hrow("", R, M["FHoneB"], M["FHoneNinety"], M["FHoneNinetyFive"], M["FHoneP"], M["FHoneHolm"], "0.223",
                  M["FHoneMDE"], nd)
@@ -230,6 +230,11 @@ def main() -> None:
                      M[f"DHfour{k}BH"], dl, "n.c.", rf"\lab{{{lab}}}")
         body += hrow("", R, M[f"FHfour{k}B"], M[f"FHfour{k}Ninety"], M[f"FHfour{k}NinetyFive"], M[f"FHfour{k}P"],
                      M[f"FHfour{k}BH"], dl, "n.c.", rf"\lab{{{lab}}}")
+    slim = hrow(r"Unmatched-response gradient, per sd", "corrected", M["DHoneB"], M["DHoneNinety"], M["DHoneNinetyFive"],
+                M["DHoneP"], M["DHoneHolm"], "0.223", M["DHoneMDE"], r"\lab{no difference of practical size}\textsuperscript{b}")
+    slim += hrow(r"New minus existing tasks, $\theta$", "both", M["HtwoB"], M["HtwoNinety"], M["HtwoNinetyFive"],
+                 M["HtwoP"], M["HtwoHolm"], "0.10", M["HtwoMDE"], r"\lab{inconclusive}")
+    write("hyp_slim.tex", slim)
     assert F["labels"] == D["labels"] == {"H1": "no difference of practical size", "H2": "inconclusive"}
     write("hypotheses.tex", body)
 
@@ -269,6 +274,13 @@ def main() -> None:
     for k, nm in pn.items():
         body += rob(nm, F["placebo_treatments"][k], D["placebo_treatments"][k], 3, "perm")
     write("h1_robustness.tex", body)
+    # v6: split into outcome definitions and exposure measures; AIOE shown once in the main measures table
+    lines = [l for l in body.splitlines(True)]
+    cut = next(i for i, l in enumerate(lines) if "Other exposure measures" in l)
+    write("h1_defs.tex", "".join(lines[:cut]))
+    meas = [l for l in lines[cut:] if not l.startswith("AIOE (pre-generative)")]
+    meas = [l.replace(r"\\addlinespace\\multicolumn{7}{@{}l}{\\emph{Other exposure measures (studentised permutation $p$)}}\\\\", "") for l in meas]
+    write("h1_measures.tex", "".join(meas))
     M["RthirteenF"] = f(F["h1_acss"]["est"], 3, True)
     M["RthirteenD"] = f(D["h1_acss"]["est"], 3, True)
     M["RfourteenF"] = f(a14["est"], 3, True)
@@ -534,6 +546,37 @@ def postfreeze(M: dict, F: dict, D: dict) -> None:
     M.update(AuEst=pc(up["established"]), AuEstCI=pci(up["established"]), AuSpell=pc(up["spelling"]),
              AuSpellCI=pci(up["spelling"]), AuVague=pc(up["vague"]), AuVagueCI=pci(up["vague"]),
              AuNovelN=str(up["novel"]["n"]), AuMatchedN=str(ta["matched_novel_pooled"]["n"]))
+    # v6 post-freeze checks
+    tc = json.loads((PF / "task_checks.json").read_text())
+    rows = ""
+    for r in tc["funnel"]:
+        rows += (f"{r['stage']} & {r['statements']:,} & {r['occupations']:,} & "
+                 f"{r.get('removed_statements', '---') if 'removed_statements' not in r else format(r['removed_statements'], ',')} & "
+                 f"{r.get('removed_occupations', '---')} & {r['date_min']}--{r['date_max']} \\\\\n")
+    write("funnel.tex", rows)
+    sem = tc["semantic"]
+    M.update(SemSameDup=str(sem["same_occupation"].get("near-duplicate", 0)), SemSameRel=str(sem["same_occupation"].get("related", 0)),
+             SemSameNone=str(sem["same_occupation"].get("no close earlier statement", 0)),
+             SemOthDup=str(sem["other_occupations"].get("near-duplicate", 0)), SemOthRel=str(sem["other_occupations"].get("related", 0)),
+             SemOthNone=str(sem["other_occupations"].get("no close earlier statement", 0)),
+             SemAnyDup=str(sem["either"].get("near-duplicate", 0)), SemAnyRel=str(sem["either"].get("related", 0)),
+             SemAnyNone=str(sem["either"].get("no close earlier statement", 0)))
+    ms = tc["months_since_previous_update"]
+    M.update(GapOcc=str(ms["n_occ"]), GapNone=str(ms["no_earlier_update"]), GapMed=f"{ms['median']:.0f}")
+    lc = tc["label_composition"]
+    for g, k in (("new", "LcNew"), ("comparator", "LcComp")):
+        tot = sum(lc[g].values())
+        for lab in ("E0", "E1", "E2"):
+            M[f"{k}" + {"E0": "Ezero", "E1": "Eone", "E2": "Etwo"}[lab]] = f"{100 * lc[g].get(lab, 0) / tot:.0f}"
+    eg = json.loads((PF / "equiv_group.json").read_text())
+    for fit in eg["fits"]:
+        k = "D" if fit["matcher"] == "deviation3" else "F"
+        M[f"{k}GrpSE"] = f(fit["se_group"], 4)
+        M[f"{k}GrpCI"] = ci(fit["ci90_group_t"], 4)
+        M[f"{k}MeanShare"] = f"{100 * fit['mean_unmatched_share']:.0f}"
+        M[f"{k}MarginAbs"] = f"{100 * fit['margin_abs_share_change_per_sd'][0]:.1f} to $+${100 * fit['margin_abs_share_change_per_sd'][1]:.1f}".replace("-", "$-$")
+        M[f"{k}EstAbs"] = f"{100 * fit['estimate_abs_share_change_per_sd']:.2f}".replace("-", "$-$")
+    M["GrpN"] = str(eg["fits"][0]["groups"])
     # tasks (P5)
     au = json.loads((PF / "h2_audit.json").read_text())
     fl, st, wt = au["flow"], au["structure"], au["weighting"]

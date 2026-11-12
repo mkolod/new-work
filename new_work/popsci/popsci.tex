@@ -1,11 +1,11 @@
-% Paper 2, plain-language version, draft v5 (11 November 2026): v4 plus the title-audit results. Every number comes from the manuscript
+% Paper 2, plain-language version, draft v6 (12 November 2026): v5 critique and post-freeze checks of 2026-11-12. Every number comes from the manuscript
 % (../paper/paper.tex), whose numbers come from ../analysis/findings*.yaml and the post-freeze outputs
 % in ../analysis/postfreeze/; nothing here is a new analysis. Percent is 100(e^b - 1) of the stored
 % log-point estimates and interval ends, rounded. Task examples: the first and second fixed-seed draws, as in the paper
 % (postfreeze/h2_audit.json). Figures: ../figures/v2/ (presentation only).
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v5_popsci.pdf. PDFs are never committed.
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v6_popsci.pdf. PDFs are never committed.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{fontspec}
@@ -36,29 +36,33 @@
 \begin{document}
 
 %-------------------------------------------------------------------------------------------------
-{\Huge\bfseries\color{ink} Can new work protect workers from AI? Early evidence leaves the question open\par}
+{\Huge\bfseries\color{ink} Can new work protect workers from AI? Public data can't tell us yet\par}
 \vspace{8pt}
-{\Large\color{muted} A study of unfamiliar job titles and newly recorded tasks finds that its main title
-measure captures almost no new work, and cannot establish whether new tasks offer lasting protection\par}
+{\Large\color{muted} Unfamiliar job titles turn out to capture wording, not new work, and the tasks newly added to
+government job descriptions mostly re-record old ones\par}
 \vspace{10pt}
-{\large Marek Kolodziej}\quad{\color{muted}Version 5 (draft), 11 November 2026}\\[2pt]
-{\small\color{muted} A plain-language version of \emph{Is new work a refuge from AI? Evidence from US
-job-title responses and newly recorded tasks}. Draft, not for circulation.\par}
+{\large Marek Kolodziej}\quad{\color{muted}Version 6 (draft), 12 November 2026}\\[2pt]
+{\small\color{muted} A plain-language version of \emph{Is new work a refuge from AI? What public job-title
+and task data can and can't tell us}. Draft, not for circulation.\par}
 
 \vspace{4pt}
 \section*{In brief}
 
-Can new kinds of work give a refuge to workers whose tasks AI takes over? This study looks for early signs in
-US data. In its main title measure, highly exposed occupations showed little additional change in the share
-of unfamiliar job-title answers between 2019 and 2024. But when the author checked 300 such answers by hand,
-the author judged none of them to be genuinely new work: they were ordinary jobs worded differently, vague answers or
-misspellings. That measure therefore says little about new work. Other ways of identifying new titles, based
-on additions to the Census list, point to more new work in highly exposed occupations. A small sample of newly recorded
-tasks was not clearly less exposed to AI than older tasks.
+Can new kinds of work give a refuge to workers whose tasks AI takes over? Two public US measures cannot yet
+tell. The first counts job titles people write on a Census survey that match nothing in the Bureau's official
+list. When the author checked 300 such answers by hand, without seeing which group each came from, none of the
+212 unmatched ones looked like genuinely new work. They were ordinary jobs worded differently (63\%), vague
+answers (23\%) or misspellings (14\%). So this measure tracks wording, not new work, and its result, little
+change in highly exposed occupations, says little about the question. Other ways of counting new titles, based
+on additions to the Census list, point the other way.
 
-These results do not establish whether new work protects displaced workers. The study does not follow those
-workers, and AI exposure is not a measure of job loss. What they do say is that there is no reliable basis
-yet for counting on new work to absorb people affected by AI. They also do not show that it will fail them.
+The second measure compares tasks newly added to the government's job descriptions with older ones. Most of
+the 59 new tasks closely resemble statements already in earlier versions of the database. Their rated AI
+exposure was slightly higher, not lower, but there are too few to say the two are the same.
+
+Neither measure follows displaced workers. The author's own precautionary view, not a finding of the data, is
+that plans should not assume new work will absorb people affected by AI. Nothing here shows that it will fail
+them either.
 
 %-------------------------------------------------------------------------------------------------
 \section*{Two imperfect clues}
@@ -118,12 +122,17 @@ well the official list covers ordinary wordings, not where new kinds of work app
 coder, who is also the author, and judgements made from the words alone.
 
 %-------------------------------------------------------------------------------------------------
-\section*{New tasks: not clearly lower in rated exposure}
+\section*{New tasks: mostly old work, newly recorded}
+
+The 59 tasks are what remained after strict filters. Of 9,333 statements in recent updates, about half were
+set aside to check the AI rater, and almost all the rest closely matched tasks already listed. Even the 59 mostly resemble statements in earlier versions of the
+database, either in the same occupation or in another one. They are newly recorded, not demonstrably new.
 
 Within the same occupations, the 59 newly recorded tasks were rated about 0.06 points \emph{higher} in AI
 exposure than older tasks, on the study's 0--1 rating scale, with a range from 0.04 lower to 0.15 higher.
-Under the study's main rating method, that range excludes a large reduction in the exposure score. There are
-too few tasks to say the two are the same, and none of this tells us how secure the jobs are. In 18 of the 33
+Read in one direction, that range rules out new tasks being rated much lower in exposure, under the study's
+rating method. There are too few tasks to say the two are the same, and none of this tells us how secure the jobs
+are. In 18 of the 33
 occupations, the average ratings of new and older tasks were identical.
 
 Two pairs drawn at random from the study's list (the same pairs as in the full paper):
@@ -183,14 +192,15 @@ AI's role.
 %-------------------------------------------------------------------------------------------------
 \section*{What it means}
 
-These results leave the bigger question open. The main title measure turned out to contain essentially no
-new work, so it cannot answer the question; other title measures point towards more new work in exposed jobs;
-and a small set of newly recorded tasks shows no clear difference in rated AI exposure. A reasonable planning stance for governments, employers and workers is not to assume that new
-work will absorb the people affected by AI. That is a stance about what can be relied on, not a finding that
-new work cannot protect workers. New work may arrive inside existing job titles, in other occupations, or
-later. Independent checks of job titles, the annual task releases planned for the study's next comparisons,
-and data on job postings will sharpen these tests. On their own they will not show whether displaced workers find
-durable opportunities.
+Public data cannot yet tell whether new work is a refuge from AI. The main title measure captures wording; the
+title measures that do lean towards exposed jobs measure where the Census list grew; and the task comparison is
+small and mostly about old work newly written down. In the author's precautionary judgement, governments,
+employers and workers should not plan on new work absorbing the people affected. That is a judgement about
+what can be relied on, not a finding that new work cannot protect workers.
+
+The next tests are already set up. A second hand-check mixes 16 titles known to have appeared after 2019 with
+ordinary ones, to see whether the coding can recognise new work at all. Independent coders, the annual task
+releases planned for 2027 and 2028, and data on job postings will sharpen these tests further.
 
 \section*{How sure are we?}
 
