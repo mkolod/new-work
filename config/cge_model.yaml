@@ -3,12 +3,29 @@
 # replication was run (2026-11-05); any later change is logged in docs/decisions.md.
 
 solver:                     # E47 (author 2026-11-05, conditional change to D3)
-  path_evaluation_string: never_used
+  path_evaluation_string: never_used   # superseded 2026-11-12: the academic-use grant; the string is read at run time from ~/.config/ai-labor (never stored or printed)
   path_free_limit: {variables: 300, nonzeros: 2000}
   open_source_pair:
     nlsolve: {method: mcpsolve, reformulation: fischer_burmeister, jacobian: exact_forwarddiff, ftol: 1.0e-8}
     ipopt: {formulation: smoothed_fischer_burmeister, mu: 1.0e-8, tol: 1.0e-10}
-  agreement_rel: 1.0e-6     # PROPOSED: max relative difference between the pair on every reported solve
+  agreement_rel: 1.0e-6     # max |z_Ipopt - z_NLsolve| / max(|z_NLsolve|, 1) over all variables (solver policy 2026-11-12)
+  # Solver policy (author, 2026-11-12; replaces Q-R (a)): NLsolve with the adaptive homotopy is primary;
+  # Ipopt and PATH (PATHSolver.jl under the academic-use grant of 2026-11-12, docs/permissions.md) both
+  # cross-check the same fixed random subset; every disagreement is reported.
+  policy: {primary: nlsolve_adaptive_homotopy, crosscheck: [ipopt, path], subset: fixed_random}
+  crosscheck:
+    strata: [model, closure, compute]   # F1, F2 x 4 closures x 2 compute closures = 16 strata
+    per_stratum: 64                     # 1,024 (cell, draw) pairs of the 13a grid (4,032 cells x N = 500)
+    seed: 20261112
+    ipopt_max_cpu_seconds: 900          # per solve, as in cell_batch.jl
+    path_time_limit_seconds: 900        # per solve, cell_path.jl (x86_64 Julia under box64; licence string from a file outside the repo)
+    # PATH on the 16 synthetic dry-run cells (2026-11-12): 1.7-3.5 s a solve after compilation, agreement
+    # with NLsolve <= 1.5e-13; the problems (108-149 free variables, about 4,200-4,800 Jacobian nonzeros)
+    # exceed PATH's free limit, so the licence is needed
+    # sized from the dry-run timings (Ipopt 14-107 s a cell in F2, 94-830 s in F1, one F1 cell > 35 min):
+    # at the 900-s cap every solve, 1,024 x 900 s / 12 cores = 21.3 hours at most; expected about 7 hours
+    # with zero disagreements in 1,024 checks, the 95% upper bound on the disagreement rate is 0.29%
+    budget_hours_worst_case: 21.3
   homotopy_steps: 10        # pre-listed remedy (section 4.5): the experiment applied in 10 equal steps
 
 closures:
@@ -270,6 +287,7 @@ mc:
   seed_satellite: 20261111
   q: 0.6666666666666666          # E20: hypothesis-level share of verdict cells
   size_rule: {f1f2_hours: 48, mmr_hours: 168}
+  n_draws: 500                   # section 12.4 (author, 2026-11-12): about 135 h with NLsolve on 12 cores > 48 h
   distributions:                 # section 12.2 (E22); multipliers apply to the GTAP 10 defaults
     armington_d_serv_elec: {dist: uniform, lo: 0.5, hi: 1.5}     # sigma_D x, services and electronics
     armington_m_serv_elec: {dist: uniform, lo: 0.5, hi: 1.5}     # sigma_M x, services and electronics
@@ -323,3 +341,15 @@ efficiency_trend:
   intercept: -559.5829300884706
   slope: 0.29048153185488906     # log points a year (doubling every 2.4 years)
   start_year: 2018
+
+# Real inputs of the 13a run, pinned before the freeze (pre-tag 2026-11-12): p13_run.check_inputs refuses
+# the run if any file differs. Built by the logged build steps (docs/decisions.md); inputs only.
+inputs_sha256:
+  data/interim/p13/f2_2023_22/model_data.txt: 29dce2a086818eff98c95d63be479e4fd9cd94a0d266377c1939b5dd9e30d364
+  data/interim/p13/satellite_us_22/occupation_weights.csv: f5383be0ad0170b149525f6a721c4e702a9463b53b32421a4ecee6cce04e5dc1
+  data/interim/p13/satellite_us_22/wagebill_group_sector.csv: 54bb5109c62f1b8829293b3b874a125a314e3361e2dd04ce96ef8569a5eb7336
+  data/interim/p13/tasks/tasks.parquet: 12a7c07fb49320fe208a2382042e534d069464d4c986077c2f797a45897bb7d1
+  papers/p1_task_cost/analysis/findings.yaml: 5b9cad5dc7c8ec21eb34812f8a070e18a1a659bb86d43c9661102b3f7a8e33e7
+  data/interim/p13/p1_levels/levels.json: d641f5d7ec094f5a6f82dee9dcf55e5961768a5be3364966384ca3fb0f203029
+  data/interim/p13/p1_tokens/tokens.json: c43ba63ce2cdc0d5e7ea32e791dbaafe7e42509bd364229312593586eb16d3ce
+  data/interim/p13/p11_mu/mu.json: 36abcb5a22d61cb3b34130492f22b1bae2c8dc09dde2eb8356a2bf16edff0c2a
