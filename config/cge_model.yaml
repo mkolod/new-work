@@ -246,7 +246,21 @@ token_components:
 # LBNL 2024 report once it is downloaded by hand (source lbnl_dc_2024_p13); until then null.
 capacity_path:
   source: lbnl_dc_2024_p13
-  scenarios_twh: null        # {low: {year: TWh}, high: {year: TWh}, projection_start: year}, page cited
+  # Read 2026-11-11 from the hand-downloaded PDF (sha256 709618b4...50ac; sources.yaml). The report has
+  # no table of annual totals: 2023 and 2028 are the values stated in the text (report pp. 5-6 and 52:
+  # "reaching 176 TWh by 2023"; "low and high end of roughly 325 and 580 TWh in 2028"); 2024-2027 are
+  # read off Figure ES-1 (report p. 5, PDF p. 7; the same image is Figure 5.5, p. 52) by pixel
+  # measurement of the band's edge lines (axis calibrated on the 100-TWh gridlines; 0.77 px per TWh;
+  # reading error about +-5 TWh: the same method gives 174 for 2023 and 322/574 for 2028), rounded to
+  # 1 TWh. PROVISIONAL (author item): figure-read values for 2024-2027.
+  scenarios_twh:
+    projection_start: 2023
+    low:  {2023: 176, 2024: 184, 2025: 201, 2026: 238, 2027: 279, 2028: 325}
+    high: {2023: 176, 2024: 230, 2025: 303, 2026: 384, 2027: 479, 2028: 580}
+    read:
+      text: {2023: "176 TWh (pp. 5, 52)", 2028: "325 low, 580 high (pp. 6, 52)"}
+      figure_es1_pixels: {low: {2024: 184.4, 2025: 201.3, 2026: 237.7, 2027: 279.2, 2028: 322.1}, high: {2024: 229.9, 2025: 302.6, 2026: 384.4, 2027: 479.2, 2028: 574.0}, 2023: 174.0}
+      check: "report p. 6: at 50% utilization 325-580 TWh is 74-132 GW; CAGR 2023-2028 13%-27% (p. 7)"
   beyond_report: own_average_log_growth   # PROVISIONAL (report ends before 2035)
   units: average_facility_power_over_u    # PROVISIONAL: K-bar/u against GW_t (u cancels)
 

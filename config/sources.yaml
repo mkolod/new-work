@@ -707,9 +707,12 @@ sources:
     component: deployable US compute capacity, low and high scenarios (section 6.3, E13)
     description: Shehabi et al. (2024), 2024 United States Data Center Energy Usage Report, Lawrence Berkeley National Laboratory, LBNL-2001637
     landing: https://escholarship.org/uc/item/32d6m0d1
-    manual: NOT YET DOWNLOADED - the eScholarship PDF answers scripts with a bot challenge (HTTP 202, empty body, 2026-11-10); download by hand into data/raw/manual/lbnl_dc_2024/ (no user-agent spoofing)
-    licence: to be read on the landing page when downloaded (LBNL/University of California publication)
-    redistribute: unknown
+    manual: downloaded BY HAND by the author 2026-11-11 into data/raw/manual/lbnl_dc_2024/lbnl-2024-united-states-data-center-energy-usage-report.pdf (80 pages, created 2024-12-19; the eScholarship PDF answers scripts with a bot challenge, so no script pull; no user-agent spoofing)
+    sha256: 709618b4161a03b859ac6667f821ff98f3f931055c614406bb46efb2b13850ac
+    bytes: 4397827
+    licence: "Copyright Notice: This manuscript has been authored by an author at Lawrence Berkeley National Laboratory under Contract No. DE-AC02-05CH11231 with the U.S. Department of Energy. The U.S. Government retains, and the publisher, by accepting the article for publication, acknowledges, that the U.S. Government retains a non-exclusive, paid-up, irrevocable, worldwide license to publish or reproduce the published form of this manuscript, or allow others to do so, for U.S. Government purposes."
+    redistribute: no   # the PDF is not redistributed (not in the repository or the archive); figures read from it are cited as facts with attribution
+    used: total US data-center electricity use, low and high scenarios (Figure ES-1, report p. 5 = Figure 5.5, p. 52; text pp. 5-6, 52) -> config/p13_model.yaml capacity_path.scenarios_twh
   eia_aeo_p13:
     paper: p13
     component: 13b no-AI baseline, electricity demand and prices, macro cross-check (preregistration section 4.2; E25)
