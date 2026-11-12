@@ -555,6 +555,116 @@ sources:
     redistribute: ask
     caveat: analysis only; derived from WRDS TRACE and FISD; ytm winsorised within date at 0.5/99.5%; bonds within one year of maturity dropped; data may change while the paper is under revision
 
+  edgar_p8b_companyfacts:
+    paper: p8b
+    component: section 19 spending (CAPEX + FLP, F1's map) and C3 R&D; F1 later reads the same files
+    description: SEC EDGAR XBRL company facts JSON of Microsoft, Alphabet, Amazon, Meta and Oracle (CIK 789019, 1652044, 1018724, 1326801, 1341439)
+    urls:
+      pattern: https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json
+    version: pulled 2026-11-11 at the section 19 layout step; facts as filed by the pull date; pinned by sha256
+    licence: US government dissemination of public filings; cite EDGAR and the filing (accession number)
+    redistribute: yes (facts; attribution)
+    access: User-Agent from the SEC_USER_AGENT entry of .env (B8, CQ11), sec.gov hosts only, never printed; endpoints and times in papers/p8b_financing/analysis/layout/requests.jsonl
+    caveat: layout read concept names, units, forms and dates only (no val field read before the tag)
+
+  edgar_p8b_s1_search:
+    paper: p8b
+    component: section 19 S-1 points (CQ10)
+    description: EDGAR full-text search results (JSON) for S-1 and S-1/A filings naming each contender lab, 2022-01-01 to the pull date
+    urls:
+      pattern: https://efts.sec.gov/LATEST/search-index?q=<lab>&forms=S-1,S-1/A&dateRange=custom&startdt=2022-01-01&enddt=<date>
+    version: pulled 2026-11-11; pinned by sha256
+    licence: US government dissemination of public filings; cite EDGAR
+    redistribute: yes (attribution)
+    access: as edgar_p8b_companyfacts
+    caveat: layout read hit counts, entity names, form types and filing dates only
+
+  edgar_p8b_submissions:
+    paper: p8b
+    component: S4 and S5a events (8-K Item 2.02 and acceptance times); FWP and 424B2 lists for F2 and S5b
+    description: SEC EDGAR submissions JSON of the five builders, with every older page listed in filings.files
+    urls:
+      pattern: https://data.sec.gov/submissions/CIK##########.json
+    version: pulled 2026-11-11 (FQ-F step 1); pinned by sha256
+    licence: US government dissemination of public filings; cite EDGAR
+    redistribute: yes (attribution)
+    access: B8 (SEC_USER_AGENT from .env, sec.gov only, never printed; requests logged)
+
+  edgar_p8b_form_index:
+    paper: p8b
+    component: F2 control set (section 4 item 3) from FWP counts
+    description: SEC EDGAR quarterly full-index form.idx, 2015Q1 to 2026Q4
+    urls:
+      pattern: https://www.sec.gov/Archives/edgar/full-index/YYYY/QTRn/form.idx
+    version: pulled 2026-11-11; pinned by sha256
+    licence: US government dissemination of public filings; cite EDGAR
+    redistribute: yes (attribution)
+    access: B8
+
+  edgar_p8b_control_submissions:
+    paper: p8b
+    component: F2 control set (SIC code, name, state of incorporation)
+    description: SEC EDGAR submissions JSON of every filer with at least five FWP filings in 2015-2021 (1,139 filers, 2,323 files with older pages)
+    urls:
+      pattern: https://data.sec.gov/submissions/CIK##########.json
+    version: pulled 2026-11-11; pinned by sha256
+    licence: US government dissemination of public filings; cite EDGAR
+    redistribute: yes (attribution)
+    access: B8
+
+  french_p8b:
+    paper: p8b
+    component: F3 (monthly with and without dividends), S3 and S4 (daily industries, daily 3 factors), M1 d, control-set SIC ranges
+    description: Ken French Data Library, 49 Industry Portfolios monthly (with dividends and Wout_Div), daily; Fama/French 3 Factors monthly and daily; Siccodes49
+    urls:
+      49_Industry_Portfolios_CSV.zip: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_CSV.zip
+      49_Industry_Portfolios_Wout_Div_CSV.zip: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_Wout_Div_CSV.zip
+      49_Industry_Portfolios_daily_CSV.zip: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_daily_CSV.zip
+      F-F_Research_Data_Factors_CSV.zip: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip
+      F-F_Research_Data_Factors_daily_CSV.zip: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip
+      Siccodes49.zip: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Siccodes49.zip
+    landing: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html
+    version: files current on 2026-11-11 (data to 2026-09); not vintaged; pinned by sha256; re-pulled on the tag date
+    licence: none stated; "Copyright Eugene F. Fama and Kenneth R. French" (landing page, read 2026-11-11); CRSP underneath
+    redistribute: ask
+
+  sffed_tfp:
+    paper: p8b
+    component: "F3 technology fundamentals (B5): utilization-adjusted TFP; information-processing capital input"
+    description: Federal Reserve Bank of San Francisco, quarterly utilization-adjusted TFP (Fernald), quarterly_tfp.xlsx
+    urls:
+      quarterly_tfp.xlsx: https://www.frbsf.org/wp-content/uploads/quarterly_tfp.xlsx
+    landing: https://www.frbsf.org/research-and-insights/data-and-indicators/total-factor-productivity-tfp/
+    version: file served 2026-11-11 (page link dated 2026-11-10); pinned by sha256
+    licence: 'Site Policies (read 2026-11-11): reproduction allowed if "not distributed for the purpose of private gain and it is appropriately credited"; cite Fernald (2014)'
+    redistribute: attribution (non-commercial)
+
+  bea_flat_p8b:
+    paper: p8b
+    component: F3 fundamentals (information processing equipment and software investment), F1 GDP robustness, M1 robustness catalogue (fixed assets by type)
+    description: BEA NIPA flat files (NipaDataQ, NipaDataA, SeriesRegister, TablesRegister) and Fixed Assets flat file with its register
+    urls:
+      NipaDataQ.txt: https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt
+      NipaDataA.txt: https://apps.bea.gov/national/Release/TXT/NipaDataA.txt
+      SeriesRegister.txt: https://apps.bea.gov/national/Release/TXT/SeriesRegister.txt
+      TablesRegister.txt: https://apps.bea.gov/national/Release/TXT/TablesRegister.txt
+      FixedAssets.txt: https://apps.bea.gov/national/FixedAssets/Release/TXT/FixedAssets.txt
+      FA_SeriesRegister.txt: https://apps.bea.gov/national/FixedAssets/Release/TXT/SeriesRegister.txt
+    version: current release on 2026-11-11 (no API key); pinned by sha256
+    licence: 'public domain (bea.gov/help/faq/145, read 2026-11-11); "Source: U.S. Bureau of Economic Analysis" appreciated'
+    redistribute: yes
+
+  fed_h15_p8b:
+    paper: p8b
+    component: F2 benchmark checks, S5 upfront conversion, the basis's Treasury leg (RIFLGFCY05_N.B), M3 (RIFLGFCY10_N.B)
+    description: Federal Reserve Board H.15 Selected Interest Rates, full package (SDMX XML) from the Data Download Program
+    urls:
+      h15_package.zip: https://www.federalreserve.gov/datadownload/Output.aspx?rel=H15&filetype=zip
+    landing: https://www.federalreserve.gov/datadownload/Choose.aspx?rel=H15
+    version: package served 2026-11-11 (daily data to 2026-11-09); pinned by sha256
+    licence: public domain (federalreserve.gov/disclaimer.htm, read 2026-11-11); cite the Board
+    redistribute: attribution
+
   # ---- Paper 3b (preregistration/p3b_job_loss.md section 3.1), pulled at the layout check 2026-11-05
   ipums_cps_monthly:
     paper: p3b
