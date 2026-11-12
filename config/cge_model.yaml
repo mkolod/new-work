@@ -345,9 +345,9 @@ efficiency_trend:
 # Real inputs of the 13a run, pinned before the freeze (pre-tag 2026-11-12): p13_run.check_inputs refuses
 # the run if any file differs. Built by the logged build steps (docs/decisions.md); inputs only.
 inputs_sha256:
-  data/interim/p13/f2_2023_22/model_data.txt: 29dce2a086818eff98c95d63be479e4fd9cd94a0d266377c1939b5dd9e30d364
+  data/interim/p13/f2_2023_22/model_data.txt: c0518e4685b2782144cfea7900f64c359b4d9f2b2ea0b75f7193301795700718   # rebuilt with E12 (Q-AB) 2026-11-12
   data/interim/p13/satellite_us_22/occupation_weights.csv: f5383be0ad0170b149525f6a721c4e702a9463b53b32421a4ecee6cce04e5dc1
-  data/interim/p13/satellite_us_22/wagebill_group_sector.csv: 54bb5109c62f1b8829293b3b874a125a314e3361e2dd04ce96ef8569a5eb7336
+  data/interim/p13/satellite_us_22/wagebill_group_sector.csv: c162e5babf25b723ed832f4af8ac08ac5f7f4d861b4cfef5060f8b03a818a64a   # rebuilt with E12
   data/interim/p13/tasks/tasks.parquet: 12a7c07fb49320fe208a2382042e534d069464d4c986077c2f797a45897bb7d1
   papers/p1_task_cost/analysis/findings.yaml: 5b9cad5dc7c8ec21eb34812f8a070e18a1a659bb86d43c9661102b3f7a8e33e7
   data/interim/p13/p1_levels/levels.json: d641f5d7ec094f5a6f82dee9dcf55e5961768a5be3364966384ca3fb0f203029
