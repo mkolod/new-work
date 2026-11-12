@@ -1,4 +1,5 @@
-% Paper 2, manuscript draft v4 (2026-11-11), main text. No new analysis relative to v3: wording,
+% Paper 2, manuscript draft v5 (2026-11-11), main text: v4 plus the title-audit results (post-freeze,
+% specified in docs/decisions.md before any code was seen). v4: no new analysis relative to v3: wording,
 % factual fixes and restructuring after the v3 reviews (critiques/v3_main.md, v3_popsci.md).
 % Render (from this directory):
 %   python make_tables.py
@@ -39,7 +40,7 @@
 
 \title{Is new work a refuge from AI? Evidence from US job-title responses\\
 and newly recorded tasks\\[4pt]
-\large Draft v4, not for circulation (third-party exposure scores pending permission)}
+\large Draft v5, not for circulation (third-party exposure scores pending permission)}
 \author{Marek Kolodziej\thanks{Preregistration \texttt{preregistration/p2\_new\_work.md}, frozen as
 tag \texttt{prereg-p2-v1} (commit bc83316, 9 November 2026), an internal code freeze rather than a
 public time-stamped registration. The analysis plan was frozen before Paper 2 outcomes were computed;
@@ -50,7 +51,7 @@ $\dagger$ use Webb's exposure scores and are not for publication until his permi
 AIOE and routine-task rows use scores without a stated licence. AI disclosure: the author used an AI
 assistant (Claude, Anthropic) for coding and drafting, and open-weight language models as task raters
 (Section~\ref{sec:rater}); he reviewed all content and is responsible for it.}}
-\date{Version 4 (draft), 11 November 2026}
+\date{Version 5 (draft), 11 November 2026}
 
 \externaldocument[S-]{supplement}
 \begin{document}
@@ -62,14 +63,16 @@ signs in US data. The first is whether unmatched job-title responses became more
 exposed occupations between 2019 and 2024. The second is whether tasks newly recorded by O*NET during
 2023--2026 have lower rated AI exposure than existing tasks within the same occupations. Using corrected
 title matching, the change in the exposure gradient was \DHonePct\% per standard deviation of exposure
-(90\% confidence interval: \DHonePctNinety\%; \FHonePct\% in the preregistered run). This tightly estimated result concerns an unvalidated proxy
-for new work, and alternative definitions based on index additions show positive associations with
+(90\% confidence interval: \DHonePctNinety\%; \FHonePct\% in the preregistered run). A blinded audit of 300 responses, coded by the author, found none
+he judged genuinely new: unmatched responses were established titles in other wordings (\AuEst\%), vague
+(\AuVague\%) or misspelled (\AuSpell\%). The tightly estimated title gradient therefore tracks index
+coverage, not new work, while alternative definitions based on index additions show positive associations with
 exposure. Among 59 eligible new tasks in 33 occupations, model-rated exposure averaged 0.055 points higher
 than for existing tasks on a 0--1 scale (90\% confidence interval: $-0.043$ to $+0.154$), establishing
 neither a difference nor equivalence. These descriptive findings provide no reliable basis for assuming
 that new work will absorb AI-displaced workers. They do not establish that it will fail to do so: neither
-measure tracks worker transitions, and AI exposure does not measure employment security. The title audit
-and new O*NET releases will sharpen these tests.
+measure tracks worker transitions, and AI exposure does not measure employment security. Independent coding
+of titles and new O*NET releases will sharpen these tests.
 \end{abstract}
 
 %==================================================================================================
@@ -95,8 +98,10 @@ new work will absorb displaced workers by itself.
 \item \textbf{Job-title responses.} Between 2019 and 2024, the share of write-in title responses unmatched
 to the Census index changed little more in highly exposed occupations than in less-exposed ones. The change
 in the exposure gradient is \DHonePct\% per sd of exposure with corrected matching (90\% \DHonePctNinety\%),
-inside the margin of 20\% lower to 25\% higher fixed in advance. This is a statement about an unvalidated
-proxy. Other definitions based on additions to the Census index show positive associations with exposure
+inside the margin of 20\% lower to 25\% higher fixed in advance. But a blinded audit of 300 responses\pf,
+coded by the author, found no unmatched response he judged genuinely new (0 of \AuNovelN). The proxy
+measures how well the index covers ordinary wordings, so this result says little about new work. Other
+definitions based on additions to the Census index show positive associations with exposure
 (\RthirteenD{} and \RfourteenD{} log points), so the answer depends on how new work is measured
 (Section~\ref{sec:h1}).
 \item \textbf{Newly recorded tasks.} Among 59 tasks meeting the study's eligibility rules, model-rated
@@ -237,22 +242,25 @@ Post-freeze presentation.}\label{fig:rate}
 \subsection{How valid is the proxy?}\label{sec:equiv}
 
 The unmatched responses mix genuinely new titles with established titles in other wordings, misspellings,
-abbreviations and vague answers. After correction about half of all write-ins are unmatched, and their
-composition has not been measured. This is the main threat to what the title result says about new work.
+abbreviations and vague answers. After correction about half of all write-ins are unmatched. Their
+composition is the main threat to what the title result says about new work, and the audit below measures
+it.
 Suppose the observed share is $r=g+f$, with $g$ the genuinely new and $f$ the false non-matches. Then the
 observed change is approximately $s\,\beta_g+(1-s)\,\gamma$, where $s=g/(g+f)$ is the genuine share and
 $\gamma$ the change in the false-non-match gradient. Table~\ref{tab:me} inverts this\pf. If genuine titles
 were a quarter of unmatched responses and the error gradient did not change, the genuine change would lie
 in about $[-0.12,+0.10]$, inside the margin. At a tenth, it would span the margin. A small change in the
 error gradient moves the genuine estimate by $(1-s)/s$ times as much. The registered equivalence label
-therefore holds for the proxy. It holds for genuinely new work only if the genuine share is substantial and
-the error mix did not shift with exposure.
+therefore holds for the proxy. It would hold for genuinely new work only if the genuine share were
+substantial and the error mix did not shift with exposure. The audit puts the genuine share near zero, so
+it does not.
 
 \begin{table}[!htbp]
 \centering\scriptsize
 \caption{What the title result implies for genuinely new titles: the genuine gradient change implied by the
 corrected estimate (\DHoneB, 90\% \DHoneNinety) under assumed genuine shares $s$ and changes $\gamma$ in the
-false-non-match gradient. Analytic, first order\pf; $s$ is unmeasured. For illustration: if genuinely novel
+false-non-match gradient. Analytic, first order\pf. The audit found no genuinely new response ($s$ near
+zero), where $\beta_g$ is not identified. For illustration: if genuinely novel
 responses rose from 5\% to 6\% while false non-matches stayed at 45\%, the observed share would rise 2\% while
 the genuine share rose 20\%.}\label{tab:me}
 \begin{tabular}{@{}rrrl@{}}
@@ -264,14 +272,40 @@ Genuine share $s$ & $\gamma$ & Implied $\beta_g$ & 90\% interval \\
 \end{tabular}
 \end{table}
 
-\paragraph{The audit.} A blinded, stratified 300-item audit is prepared and is being coded by the author.
-It covers 2019 and 2024, matched and unmatched responses, exposure terciles and software. Per year, each
-tercile contributes 30 unmatched and 12 matched items, and software 16 and 8 (\supp{sec:rules}). It is
-designed to estimate the genuine share among unmatched responses and the false-match share, by year and
-pooled. Pooled over a year, a share near 0.2 would carry a 95\% margin of roughly $\pm0.08$. A single
-tercile cell of 30 would carry roughly $\pm0.14$, so the audit can detect only large differences in the
-error mix across exposure or years. It will narrow the range in Table~\ref{tab:me}. It will not settle the
-refuge question, and its single coder is the author.
+\paragraph{The audit\pf.} A blinded, stratified sample of 300 write-ins was coded by the author in the chat,
+20--30 items at a time. It covers 2019 and 2024, matched and unmatched responses, exposure terciles
+and software. Each item was coded as genuinely novel, established but unindexed, spelling or abbreviation,
+vague, or unclassifiable. The analysis was specified before any code was seen (\supp{sec:audit}).
+Table~\ref{tab:audit} gives the weighted composition of unmatched responses. The author judged \emph{none}
+of the \AuNovelN{} unmatched items, and none of the \AuMatchedN{} matched items, to be genuinely new work.
+Of the unmatched responses, \AuEst\% (95\% \AuEstCI) are established titles that the index does not list
+under that wording, \AuVague\% are vague and \AuSpell\% misspelled or abbreviated. The composition is the
+same in 2019 and 2024. The prespecified normal intervals collapse at zero. As a descriptive bound that was
+not prespecified, zero novel items in 212 unmatched draws is consistent with a genuine share of up to about
+1.4\% (the rule of three, unweighted).
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{What unmatched title responses are: the author's blinded coding of 212 unmatched responses (post-freeze,
+specified before coding), percent with 95\% intervals, weighted to the stratum populations. Intervals for zero
+shares collapse under the prespecified normal approximation.}\label{tab:audit}
+\begin{tabular}{@{}lrlllll@{}}
+\toprule
+Year & $n$ & Novel & Established & Spelling & Vague & Unclassifiable \\
+\midrule
+\tabinput{tables/audit.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Read with Table~\ref{tab:me}, the audit means the title gradient tracks changes in how ordinary job titles are
+worded and indexed, not where genuinely new titles appear. The registered result, \lab{no difference of
+practical size}, stands as a statement about unmatched responses. It is not evidence about the first sign of
+a refuge, in either direction. Three cautions apply. The coder is the author, not an independent coder, and
+there was a single pass. ``Novel'' is a judgement about the words as written. And the coding protocol changed
+slightly during coding: from item 9, the categories were shown in the instructions' tie-break order
+(``established'' had been listed first), and the coordinator prompted rechecks of items 5 and 20, which the
+author recoded, before stopping such prompts.
 
 \paragraph{How reliable is the equivalence rule?} The two one-sided tests\pf{} give $p<10^{-15}$. On fresh
 simulations at the margin\pf, the registered rule declared equivalence in \SimAlow--\SimAhigh\% of samples
@@ -399,9 +433,10 @@ arrival limit comparisons over time \citep{blsoews}.
 %==================================================================================================
 \section{What the findings imply, and what they leave unanswered}\label{sec:interp}
 
-The findings constrain two possible signs of a refuge. The main title measure shows no tilt of unmatched
-responses towards exposed occupations. Index-based definitions point the other way, and the proxy's
-composition is unmeasured. The newly recorded tasks show no clearly lower rated exposure, in a sample too
+The findings bear unevenly on the two possible signs of a refuge. The main title measure shows no tilt of
+unmatched responses towards exposed occupations. But the audit found that those responses are ordinary titles
+in unindexed wordings, vague or misspelled, not new work. So the first sign is, in effect, untested by this
+measure, while index-based definitions point towards more new titles in exposed occupations. The newly recorded tasks show no clearly lower rated exposure, in a sample too
 small to establish equivalence. Neither result is evidence that new work will fail displaced workers. A
 refuge could work through channels these measures miss: workers moving between occupations, demand
 growing for exposed but augmented work, or new duties inside old titles \citep{atalay2020}. Two to three
@@ -409,8 +444,8 @@ years is also short for new work to appear in titles held \citep{kalyani2025}.
 
 For decisions, the proportional reading is about what can be relied on. These data give no reliable basis
 for assuming that new work will absorb AI-displaced workers, so plans for displacement should not rest on
-that assumption. Nor do the data show that such plans are needed because new work is failing. The coded
-title audit, the planned annual O*NET replication releases (32.0 and 33.0, between which quarterly releases
+that assumption. Nor do the data show that such plans are needed because new work is failing. Independent
+coding of title responses (and better title data, such as the full restricted write-ins), the planned annual O*NET replication releases (32.0 and 33.0, between which quarterly releases
 also appear) and postings-based measures of new duties \citep{harris2026} will sharpen these tests. None
 of them will directly measure displaced workers' outcomes.
 
@@ -441,8 +476,9 @@ responses or with O*NET task statements, and the two can both hold. Our task res
 %==================================================================================================
 \section{Limitations}\label{sec:limits}
 
-The title outcome is a proxy of unmeasured composition, from small public samples whose designs are partly
-undocumented. The task comparison rests on 59 eligible tasks and one model's labels. The software estimates
+The title outcome is a proxy that, by the author's audit, contains essentially no genuinely new work. It
+comes from small public samples whose designs are partly undocumented, and it was audited by a single,
+non-independent coder. The task comparison rests on 59 eligible tasks and one model's labels. The software estimates
 rest on one treated group and a broad unit. Exposure is potential time savings, not adoption or job loss.
 Rates, the tech correction, the software tax change and COVID overlap with it in time. Illustrative job and
 wage-bill translations, the full frozen-versus-corrected record, the deviations and the simulation history
@@ -453,10 +489,11 @@ are in the supplement (\supp{sec:magnitudes}, \supp{sec:deviations}).
 
 Can new work provide a refuge for workers exposed to generative AI? In US job-title responses and newly
 recorded tasks, we find no reliable sign of one. Unmatched title responses did not tilt towards exposed
-occupations, although index-based definitions do. New tasks are not rated clearly lower in exposure, in a
+occupations. An audit shows they are ordinary titles rather than new work, so they cannot speak to the
+question, while index-based definitions do tilt towards exposure. New tasks are not rated clearly lower in exposure, in a
 sample too small to establish equivalence. These findings do not show that new work will fail displaced
-workers, and they do not justify assuming that it will absorb them. The title audit, independent human task
-ratings, the next annual O*NET releases and the May 2028 OEWS will sharpen these tests.
+workers, and they do not justify assuming that it will absorb them. Independent coding of titles, independent
+human task ratings, the next annual O*NET releases and the May 2028 OEWS will sharpen these tests.
 
 \paragraph{Reproducibility.} Code, run records, post-freeze outputs, the task ledger and the decision record
 are in \path{papers/p2_new_work/} and \path{docs/}.

@@ -1,4 +1,4 @@
-% Paper 2, manuscript draft v4 (2026-11-11), supplement (no new analysis; material moved from the main text). Render with paper.tex (see its header).
+% Paper 2, manuscript draft v5 (2026-11-11), supplement (v4 plus the title-audit results). Render with paper.tex (see its header).
 % Every number from ../analysis/findings*.yaml and ../analysis/postfreeze/*.json through tables/
 % (make_tables.py), or quoted from ../analysis/RESULTS.md, ../analysis/rater/ (VALIDATION_RESULTS.md,
 % runs.jsonl, author_agreement.json), the preregistration (sections 12 and 13) and docs/decisions.md.
@@ -35,9 +35,9 @@
 \newcommand{\figv}[2]{\includegraphics[width=#1\textwidth]{../figures/v2/#2.pdf}}
 
 \title{Supplement to ``Is new work a refuge from AI? Evidence from US job-title responses and newly
-recorded tasks''\\[4pt]\large Draft v4, not for circulation}
+recorded tasks''\\[4pt]\large Draft v5, not for circulation}
 \author{Marek Kolodziej}
-\date{Version 4 (draft), 11 November 2026}
+\date{Version 5 (draft), 11 November 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
@@ -46,8 +46,8 @@ recorded tasks''\\[4pt]\large Draft v4, not for circulation}
 possible signs from separate datasets: whether unmatched job-title responses became more prevalent in highly exposed
 occupations, and whether newly recorded O*NET tasks have lower model-rated AI exposure. Its answer is that these data
 give no reliable basis for counting on a refuge, and they do not establish that new work offers none. This
-supplement documents how the measures were built (Sections~\ref{sec:data}--\ref{sec:rules}, including the title
-audit), how uncertainty was computed (Sections~\ref{sec:recipe}--\ref{sec:sim}), the detail behind each result
+supplement documents how the measures were built (Sections~\ref{sec:data}--\ref{sec:rules}), the title audit,
+which found no genuinely new work among unmatched responses (Section~\ref{sec:audit}), how uncertainty was computed (Sections~\ref{sec:recipe}--\ref{sec:sim}), the detail behind each result
 (Sections~\ref{sec:h1detail}--\ref{sec:het}), material moved from the main text (illustrative scale calculations,
 the full frozen-versus-corrected record and the deviations), and the run record.
 
@@ -162,7 +162,39 @@ covid tester, social distancing, quarantine.
 contributes 30 unmatched and 12 matched items and software 16 and 8. Blinded: the coder sees the write-in and
 the Census occupation title only. Categories: novel; established but unindexed; spelling or abbreviation;
 vague; unclassifiable. The stratum population counts are kept with the key for weighting. Code:
-\path{analysis/postfreeze/title_audit_packet.py}. Not yet coded.
+\path{analysis/postfreeze/title_audit_packet.py}. Coded on 11 November 2026; results in Section~\ref{sec:audit}.
+
+%==================================================================================================
+\section{The title audit: results\pf}\label{sec:audit}
+
+\paragraph{Specification and run.} The analysis (\path{analysis/postfreeze/title_audit_analysis.py}) was specified
+in \path{docs/decisions.md} on 11 November 2026, before any code was seen, and was run once on the completed
+codes. The output is \path{analysis/postfreeze/title_audit.json}. The codes file
+(\path{~/ai-labor-papers/p2_title_audit/author_codes.csv}) has 302 rows for 300 items; items 005 and 020 were
+recoded, and the last row counts. No item was marked unsure, so the prespecified sensitivity without unsure
+items equals the main result.
+
+\paragraph{Results.} The weighted composition of unmatched responses is in main-text Table~\ref{M-tab:audit}. No
+item was coded novel: 0 of 212 unmatched and 0 of 88 matched responses. Every stratum (exposure terciles T1--T3
+and software, in both years) therefore has a novel share of zero. The tercile gradient of the novel share and its
+change are zero. The implied genuine gradient change of main-text Table~\ref{M-tab:me} is not identified at
+$s=0$, and the prespecified calculation returns an infinite value, reported as such. No item was coded
+unclassifiable. The intervals for zero shares collapse under the prespecified normal approximation. A
+descriptive bound that was not prespecified, the rule of three on the unweighted count, gives a genuine share
+below about 1.4\% at 95\% confidence.
+
+\paragraph{Process, disclosed.} The author coded the items in the chat, 20--30 at a time, seeing the write-in and
+the Census occupation title only. From item 9 the categories were shown in the instructions' tie-break order;
+before that, ``established'' was listed first. The coordinator prompted rechecks of items 5 and 20, which the
+author recoded, and then stopped prompting to avoid influencing the coder. The coder is the author, a single
+non-independent coder.
+
+\paragraph{Occupation-code notes (descriptive, not prespecified).} For 5 of the 300 items, the author noted that
+the Census occupation code attached to the write-in looked wrong or doubtful. Item 019 is a tax practitioner coded
+to a nurse practitioner or midwife code. Item 021 is doubtfully coded to nursing assistants. Item 023 would read
+as a property value assessor. Item 025 is doubtfully coded to driver/sales and truck drivers. Item 138 is
+doubtfully coded to software developers. These notes concern the Census coding of occupations, not the matching
+of titles, and they do not enter any estimate.
 
 %==================================================================================================
 \section{Inference recipes}\label{sec:recipe}

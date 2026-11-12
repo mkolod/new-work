@@ -520,6 +520,20 @@ def postfreeze(M: dict, F: dict, D: dict) -> None:
                      ("Usable write-ins on units with exposure", "usable_on_units_with_exposure")):
         rows += lab + " & " + " & ".join(f"{tf[y][key]:,}" if key in tf[y] else "---" for y in ("2009", "2019", "2024")) + " \\\\\n"
     write("title_flow.tex", rows)
+    # title audit (post-freeze, coded by the author 2026-11-11)
+    ta = json.loads((PF / "title_audit.json").read_text())["main"]
+    pc = lambda v: f"{100 * v['est']:.0f}"
+    pci = lambda v: f"[{100 * v['ci95'][0]:.0f}, {100 * v['ci95'][1]:.0f}]"
+    rows = ""
+    for lab, key in (("2019", "unmatched_2019"), ("2024", "unmatched_2024"), ("Pooled", "unmatched_pooled")):
+        x = ta[key]
+        rows += f"{lab} & {x['novel']['n']} & " + " & ".join(f"{pc(x[c])} {pci(x[c])}" for c in
+                                                    ("novel", "established", "spelling", "vague", "unclassifiable")) + " \\\\\n"
+    write("audit.tex", rows)
+    up = ta["unmatched_pooled"]
+    M.update(AuEst=pc(up["established"]), AuEstCI=pci(up["established"]), AuSpell=pc(up["spelling"]),
+             AuSpellCI=pci(up["spelling"]), AuVague=pc(up["vague"]), AuVagueCI=pci(up["vague"]),
+             AuNovelN=str(up["novel"]["n"]), AuMatchedN=str(ta["matched_novel_pooled"]["n"]))
     # tasks (P5)
     au = json.loads((PF / "h2_audit.json").read_text())
     fl, st, wt = au["flow"], au["structure"], au["weighting"]
