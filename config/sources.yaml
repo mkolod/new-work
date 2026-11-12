@@ -1342,6 +1342,19 @@ sources:
     licence: 'IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS'
     redistribute: no
     caveat: 'microdata stay local; analysis code and derived aggregates may be published with citation'
+  p5_naics_descriptions:
+    paper: p5
+    component: 'Paper 5 S5.7 G1 profiles (preregistration 19.3-19.4): the NAICS title and definition of each industry of a group'
+    description: 'US Census Bureau, 2017 NAICS descriptions (one row per code: code, title, description)'
+    landing: https://www.census.gov/naics/?48967
+    urls:
+      2017_NAICS_Descriptions.xlsx: https://www.census.gov/naics/2017NAICS/2017_NAICS_Descriptions.xlsx
+    version: 'file served 2026-11-12 (Last-Modified 2026-07-13)'
+    sha256: {2017_NAICS_Descriptions.xlsx: dbf320991b1ab31e3f8475faa075bd4426dfcdcb0055c2e7c7d45ebe9a6bbb7d}
+    size: '269,385 B'
+    licence: 'US government work (public domain); cite US Census Bureau'
+    redistribute: yes
+    status: 'author OK 2026-11-12 (new source for S5.7); pulled 2026-11-12 with ailabor.utils.io.fetch'
   p7_naics_isic:
     paper: p5
     component: 'Paper 5 industry groups at the EU KLEMS level (G-1): NAICS 2017 -> ISIC Rev. 4 (= NACE Rev. 2 at the division level)'
