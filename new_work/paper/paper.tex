@@ -1,13 +1,12 @@
-% Paper 2, manuscript draft v7 (2026-11-12), main text: v6 plus the positive-control audit result. v6: the v5 critique applied (critiques/v5_main.md) with the
-% author's decisions of 2026-11-11 and the post-freeze checks specified in docs/decisions.md (2026-11-12).
+% Paper 2, manuscript draft v8 (2026-11-12), main text: the v7 critiques applied (critiques/v7_*.md) with the author's
+% decisions and the v8 checks specified in docs/decisions.md (2026-11-12) before they ran.
 % Render (from this directory):
 %   python make_tables.py
 %   ~/.local/bin/tectonic -k supplement.tex && ~/.local/bin/tectonic -k paper.tex   (twice each)
-%   PDFs are gitignored; copies go to ~/ai-labor-papers/ as p2_new_work_v<N>.pdf and _supplement.
-% Every number comes from ../analysis/findings.yaml (frozen run of 2026-11-10, the record of the internally
-% frozen plan), findings_deviation2.yaml or findings_deviation3.yaml through tables/ (make_tables.py checks each
-% record's sha256), from the post-freeze outputs in ../analysis/postfreeze/ (each specified in docs/decisions.md
-% before it ran), or is quoted from ../analysis/RESULTS.md and ../analysis/rater/. Figures: ../figures/v2/.
+% Every number comes from analysis/findings.yaml (frozen run, the record of the internally frozen plan),
+% findings_deviation2.yaml or findings_deviation3.yaml through tables/ (make_tables.py checks each record's sha256),
+% or from the post-freeze outputs in analysis/postfreeze/ (each specified in docs/decisions.md before it ran);
+% papers/p2_new_work/manifest.csv maps every reported result to its input, script, output and status.
 \documentclass[11pt]{article}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{fontspec}
@@ -37,207 +36,175 @@
 
 \title{Is new work a refuge from AI? What public job-title\\
 and task data can and can't tell us\\[4pt]
-\large Draft v7, not for circulation (third-party exposure scores pending permission)}
+\large Draft v8, not for circulation (third-party exposure scores pending permission)}
 \author{Marek Kolodziej\thanks{Internally frozen analysis plan: \texttt{preregistration/p2\_new\_work.md}, tag
 \texttt{prereg-p2-v1} (commit bc83316, 9 November 2026), a git tag in the project repository rather than a
 public time-stamped registration. The plan was frozen before Paper 2 outcomes were computed; later corrections
-and deviations are logged in the repository's decision record. Repository: github.com/mkolod/ai-labor-program,
-\texttt{papers/p2\_new\_work/}; archive DOI pending. Results marked \pf{} are post-freeze analyses, each specified
-in the decision record before it ran. Rows marked $\dagger$ use Webb's exposure scores and are not for
-publication until his permission is obtained; AIOE and routine-task rows use scores without a stated licence.
-AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding and drafting, and open-weight
-language models as task raters (Section~\ref{sec:rater}); the author reviewed all content and is responsible
-for it.}}
-\date{Version 7 (draft), 12 November 2026}
+and deviations are logged in the repository's decision record (timeline in \supp{sec:run}). Repository:
+github.com/mkolod/ai-labor-program, \texttt{papers/p2\_new\_work/}; archive DOI pending. Results marked \pf{} are
+post-freeze analyses, each specified in the decision record before it ran. Rows marked $\dagger$ use Webb's
+exposure scores and are not for publication until his permission is obtained; AIOE and routine-task rows use
+scores without a stated licence. AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding,
+drafting and the historical checks of Section~\ref{sec:validity}, and open-weight language models as task
+raters (Section~\ref{sec:rater}); the author reviewed all content and is responsible for it.}}
+\date{Version 8 (draft), 12 November 2026}
 
 \externaldocument[S-]{supplement}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent Can new work provide a refuge for workers exposed to generative AI? Two public US measures cannot
-yet tell. The first is write-in job titles that match nothing in the Census index. In a blinded audit of 300
-responses coded by the author, \AuEst\% of the 212 unmatched responses were established titles in other
-wordings, \AuVague\% vague and \AuSpell\% misspelled; none was judged genuinely new. But the same coding
-recognised none of 16 titles known to have appeared after 2019 (95\% interval 0--21\%), so the audit cannot
-say whether the measure misses new work. Its change in exposure gradient from 2019 to 2024 (\DHonePct\% per
-standard deviation, 90\% interval \DHonePctNinety\%; \FHonePct\% in the internally frozen run) says little
-about new work. The second measure is narrow. Among 59 eligible tasks newly
-recorded by O*NET in 2023--2026, most closely resemble earlier O*NET statements. Their model-rated exposure
-averaged 0.055 points higher than existing tasks (90\% interval $-0.043$ to $+0.154$): this excludes a 0.10-point
-reduction but establishes neither a difference nor equivalence. As a precautionary judgement rather than an
-estimate, planning should not assume that new work will absorb displaced workers. Independent, time-anchored
-coding of titles and new O*NET releases will sharpen these tests.
+\noindent Can new work provide a refuge for workers exposed to generative AI? Two public-data implementations
+of possible signs of a refuge do not establish an answer. The first uses write-in job titles that match nothing
+in the Census index. In a blinded audit, the author classified \AuEst\% of 212 unmatched responses as established
+titles in other wordings and none as genuinely new. But the same coding classified as established all 9
+positive-control titles that, on our historical check, first appeared after December 2019 (95\% interval for
+recognising them: \RsBroadCI\%). The audit therefore cannot say whether the measure captures or misses new work.
+The measure's change in exposure gradient from 2019 to 2024 (\DHonePct\% per standard deviation, 90\% interval
+\DHonePctNinety\%; \FHonePct\% in the internally frozen run) is a small change in an unvalidated proxy. The second
+uses tasks newly recorded by O*NET in 2023--2026. All 59 eligible tasks resemble earlier O*NET statements, and 30
+were present in the same occupation in an earlier release. Their model-rated exposure averaged 0.055 points
+higher than comparators' (90\% interval $-0.043$ to $+0.154$). Neither indicator follows displaced workers, and
+neither should be used as a calibrated estimate of whether new work absorbs them. Independent coding of titles
+and new O*NET releases will sharpen these tests.
 \end{abstract}
 
 %==================================================================================================
 \section{Introduction}\label{sec:intro}
 
 Can new work provide a refuge for workers exposed to generative AI? In the task framework, new work is the
-reinstatement force beside displacement \citep{acemoglu2018race,acemoglu2019newtasks}. Much of today's
-employment is in titles that did not exist decades ago \citep{autor2024newfrontiers}. Whether new work
-absorbs displaced workers is a question about worker transitions, which public data on job titles and tasks
-do not observe. This paper asks what two such public measures can say.
+reinstatement force beside displacement \citep{acemoglu2018race,acemoglu2019newtasks}, and much of today's
+employment is in titles that did not exist decades ago \citep{autor2024newfrontiers}. Whether new work absorbs
+displaced workers is a question about worker transitions, which public data on job titles and tasks do not
+observe. This paper asks what two public-data implementations of possible signs of a refuge can establish.
 
-\paragraph{The answer: public measures cannot yet tell.} We looked for two possible signs of an emerging
-refuge. The first is new work becoming more prevalent in highly exposed occupations. The second is newly
-recorded tasks having lower rated AI exposure than existing ones. Neither is necessary for a refuge: workers
-can move into new work elsewhere, and exposed work can expand. The two measures also come from different
-datasets and do not trace one process. The main findings are about measurement:
+\paragraph{The answer.} These two implementations do not establish whether new work is a refuge. We looked for
+new work becoming more prevalent in highly exposed occupations, and for newly recorded tasks having lower rated
+AI exposure. Neither is necessary for a refuge, and the two indicators come from different datasets.
 \begin{itemize}
-\item \textbf{Unmatched job titles are mostly ordinary wording, and the audit cannot tell whether they miss new
-work.} The share of Census write-in titles unmatched to the index was our proxy for new titles. In the author's
-blinded audit, \AuEst\% of 212 unmatched responses were established titles in other wordings. None was coded
-genuinely new, but the coding also recognised none of 16 known post-2019 titles in a positive-control check
-(sensitivity 0 of 16; 95\% interval \PcPosCI\%). Its precisely estimated exposure gradient (\DHonePct\% per
-sd, 90\% \DHonePctNinety\%) therefore mainly reflects index coverage, and it cannot show whether new work
-appeared. Definitions based on index additions show positive
-associations with exposure (Section~\ref{sec:h1}).
-\item \textbf{The task comparison is narrow.} The 59 eligible newly recorded O*NET tasks mostly resemble
-statements already in earlier O*NET releases. Their model-rated exposure is \HtwoB{} points higher than that of
-existing tasks (90\% \HtwoNinety). That excludes a 0.10-point reduction but establishes neither a difference
-nor equivalence (Section~\ref{sec:h2}).
+\item \textbf{Unmatched job titles: an unvalidated proxy.} The author classified \AuEst\% of 212 unmatched
+write-ins as established titles in other wordings, and none as new. But the coding also classified as
+established every positive-control title that first appeared after December 2019. So the audit cannot tell
+whether the measure misses new work. The measure's gradient (\DHonePct\% per sd) is a small change in a proxy
+whose meaning is unknown. Index-based definitions show positive associations with exposure (Section~\ref{sec:h1}).
+\item \textbf{Newly recorded tasks: a narrow comparison.} All 59 eligible tasks resemble earlier O*NET statements,
+and 30 are statements reintroduced after a gap. Their model-rated exposure was \HtwoB{} points higher than
+comparators' (90\% \HtwoNinety), which excludes a 0.10-point reduction but establishes neither a difference nor
+equivalence (Section~\ref{sec:h2}).
 \end{itemize}
-So these data neither support nor rule out a refuge. As a precautionary judgement, not an estimate from these
-data, plans for AI-related displacement should not assume that new work will absorb displaced workers. The
-main open step is independent, blinded coding anchored to the 2019 index date: the author's own coding failed
-its positive control, and a recode by the author could no longer be blind (Section~\ref{sec:validity}).
+The supported implication is limited: these indicators should not be used as calibrated estimates of whether new
+work absorbs displaced workers. The main open step is independent coding with a defined, dated novelty target.
 
 \paragraph{What is new.} New work has been measured by new titles
-\citep{lin2011,autor2024newfrontiers,autor2026newwork}, and new titles or posted duties have been classified as
-technology- or AI-related \citep{autor2026newwork,harris2026}. This paper adds two things. One is a
-construct-validation audit of the unmatched-title approach in public samples for 2019--2024. The other is a
-within-occupation comparison of the model-rated exposure of newly recorded O*NET tasks; the closest
-precedent compares task bundles in Chinese postings \citep{chen2026pulse}. It also documents how a matching
-defect created and then removed a striking result.
+\citep{lin2011,autor2024newfrontiers,autor2026newwork}, and new titles or duties have been classified as technology-
+or AI-related \citep{autor2026newwork,harris2026}. This paper validates the unmatched-title approach in public
+samples for 2019--2024 and shows how it fails. It also compares the model-rated exposure of newly recorded O*NET
+tasks with existing tasks within occupation; the closest precedent compares task bundles in Chinese postings
+\citep{chen2026pulse}. And it documents how a matching defect created and then removed a striking result.
 
 %==================================================================================================
 \section{Data and design}\label{sec:design}
 
-\paragraph{Unmatched title responses.} The Census Bureau publishes samples of ACS write-in job titles for
-2009, 2019 and 2024 \citep{census2024writeins}: \HoneN{} usable write-ins in 2019 and \HoneNb{} in 2024. A
-response is \emph{unmatched} when its normalised text matches no title in the Census Alphabetical Index of
-Occupations edition before the sample \citep{census2022index}, following \citet{lin2011} and
-\citet{autor2024newfrontiers}. The outcome counts responses, not distinct titles, entry dates or jobs.
+\paragraph{Unmatched title responses.} The Census Bureau publishes samples of ACS write-in job titles for 2009,
+2019 and 2024 \citep{census2024writeins}: \HoneN{} usable write-ins in 2019 and \HoneNb{} in 2024. A response is
+unmatched when its normalised text matches no title in the Census Alphabetical Index of Occupations edition that
+applies to the sample: September 2016 for 2019 responses and December 2019 for 2024 responses
+\citep{census2022index}. The approach follows \citet{lin2011} and \citet{autor2024newfrontiers}. The outcome counts
+responses, not distinct titles, entry dates or jobs.
 
-\paragraph{Newly recorded tasks.} These are statements in O*NET updates dated 2023 to release 31.0 (August
-2026) \citep{onet31}. Each must have similarity below 80 (rapidfuzz \texttt{token\_set\_ratio}) to every
-statement of the occupation's previous release, be written from incumbent surveys, and belong to an occupation
-outside the half held out to validate the rater. ``Newly recorded'' means new to O*NET's record, not newly
-created. Each new task has two randomly drawn comparators from the previous release, stratified by task type.
+\paragraph{Two novelty targets.} \emph{Index-relative novelty} asks whether a response is new relative to the index
+that applies to its sample. \emph{Emergence} asks whether the underlying work appeared after a common date, here
+December 2019. The outcome measures neither directly: it measures non-matching. Validating it requires coding
+against the applicable index date for each sample.
 
-\paragraph{Exposure.} The treatment is the human-rated $\beta$ of \citet{eloundou2024}, aggregated to
-occupation units with May 2021 employment weights and standardised across units. Task outcomes are rated by a
-pinned open-weight model, Qwen3.5-122B-A10B \citep{qwen35}, on the same rubric.\label{sec:rater} E0 means no
-exposure and scores 0. E1 means AI alone could halve the task's time and scores 1. E2 means it could do so with
-additional software and scores 0.5, the weight \citet{eloundou2024} give E2 in their $\beta$. E3 is folded into
-E2. The rater takes the modal label over three prompt wordings, with the first usable label breaking a
-three-way tie. A 0.10 difference on this scale is a difference in a weighted share of tasks, not in
-time saved or job-loss risk.
+\paragraph{Newly recorded tasks.} These are statements in O*NET updates dated 2023 to release 31.0 (August 2026)
+\citep{onet31}. Each must have similarity below 80 (rapidfuzz \texttt{token\_set\_ratio}) to every statement of its
+occupation's previous release, be written from incumbent surveys, and belong to an occupation outside the
+seeded half held out to validate the rater. For each update, two comparators per new task come from the previous
+release. They are allocated across core and supplemental types in proportion to that release, not matched to the
+new task's type. That rule is as registered, and it yields 77 core and 41 supplemental comparators against 22
+core and 37 supplemental new tasks (\supp{sec:comparators}). The estimand is the average retained statement, not
+workers or task importance.
 
-\paragraph{Estimands and inference.} The \emph{unmatched-response gradient} $\beta_1$ is the change from 2019
-to 2024 in the exposure gradient of the log share of unmatched responses:
+\paragraph{Exposure measure and ratings.} The exposure measure is the human-rated $\beta$ of \citet{eloundou2024},
+aggregated to occupation units with May 2021 employment weights and standardised across units. Task outcomes are
+rated by a pinned open-weight model, Qwen3.5-122B-A10B \citep{qwen35}, on the same rubric:\label{sec:rater} E0 = 0,
+E1 = 1, and E2 = 0.5, with E3 folded into E2, as in the $\beta$ of \citet{eloundou2024}. The rater takes the modal
+label over three prompt wordings. A 0.10 difference is a difference in a weighted category score, not in time saved
+or job-loss risk.
+
+\paragraph{Estimands and inference.} The unmatched-response gradient $\beta_1$ is the change from 2019 to 2024 in
+the exposure gradient of the log unmatched share:
 \begin{equation}\label{eq:h1}
 \mathbb{E}\left[k_{o,t}\mid n_{o,t},E_o\right] = n_{o,t}\,\exp\!\big(\alpha_o + \tau_t + \beta_1\,E_o\,\mathbf{1}[t=2024]\big),
 \end{equation}
-estimated by Poisson pseudo-maximum likelihood \citep{santossilva2006,correia2020}. The population is the released
-samples: \HoneUnits{} occupation units with exposure, of which \DHoneG{} have an unmatched response in some year
-and enter the fit; units with none in either year drop out. The offset $\log n_{o,t}$ means occupations with more
-released write-ins weigh more. Inference targets the released samples, whose design is partly undocumented.
+estimated by Poisson pseudo-maximum likelihood \citep{santossilva2006,correia2020}. Of \FlUnits{} units with
+exposure, \FlBoth{} have write-ins in both years, and \FlFit{} of those have an unmatched response and enter the
+fit. Inference is a model over the released samples, whose design is partly undocumented. The task estimand
+$\theta$ is the within-occupation difference in model-rated exposure. The tests of record are a studentised
+permutation test with a CR1 interval for $\beta_1$, and CR3 with $t(32)$ for $\theta$. Margins were fixed in
+advance: $\log1.25$ for $\beta_1$ and 0.10 for $\theta$.
 
-The task estimand $\theta$ is the within-occupation difference in model-rated exposure. Because each new task
-has two comparators, it equals the average over eligible new statements of their occupation's gap, so the
-target is the average eligible newly recorded statement. That is not weighted by employment or task importance.
-
-Tests of record are a studentised permutation test for $\beta_1$, with a CR1 interval by occupation, and CR3
-standard errors with $t(32)$ for $\theta$. Margins were fixed in advance: $\log1.25\approx0.223$ for $\beta_1$,
-a share 20\% lower to 25\% higher per sd, and 0.10 for $\theta$. Labels follow the internally frozen plan.
-\lab{Detected} means Holm-adjusted $p<0.05$ over the two primary outcomes \citep{holm1979}. \lab{No difference of
-practical size} means the 90\% interval lies inside $\pm\Delta$ \citep{schuirmann1987}; this is decided for each
-outcome separately, not familywise. \lab{Inconclusive} means neither. When both of the first two conditions
-hold, the frozen code gives \lab{detected} precedence; that did not occur here. The approximate detection MDE
-is $2.8\times$se, which assumes a two-sided 5\% test, 80\% power, a normal approximation and a single test.
-
-\paragraph{The matcher correction.} After the frozen run, two implausible magnitudes revealed a defect. The
-matcher compared write-ins with index entries as printed, ignoring the index's own conventions: backslash
-qualifiers (\texttt{Cashier\textbackslash{} ns}), cross-references, education qualifiers and inverted word order.
-The correction (\emph{deviation 3}) added the index's own forms and matched on sorted tokens, under rules fixed
-before any corrected number. It lowered the unmatched shares from \FHoneShareA\%/\FHoneShareB\% to
-\DHoneShareA\%/\DHoneShareB\% (2019/2024). The frozen run remains the record of the internally frozen plan
-and appears in every supplement table. The corrected matcher leads here. Deviations, simulations and
-provenance are in \supp{sec:deviations}.
+\paragraph{The matcher correction.} After the frozen run, implausible magnitudes revealed a defect. The matcher had
+ignored the index's conventions: backslash qualifiers, cross-references, education qualifiers and inverted word
+order. The correction (\emph{deviation 3}) added the index's own forms and matched on sorted tokens, which brings
+false-match risks of its own (\supp{sec:rules}). It lowered the unmatched shares from
+\FHoneShareA\%/\FHoneShareB\% to \DHoneShareA\%/\DHoneShareB\%. The frozen run remains the record of the plan.
 
 %==================================================================================================
 \section{Unmatched title responses}\label{sec:h1}
 
 \subsection{What the measure captures}\label{sec:validity}
 
-\begin{table}[!htbp]
-\centering\scriptsize
-\caption{What unmatched title responses are: the author's coding of the 212 unmatched responses in a stratified
-audit of 300 (post-freeze, specified before coding), percent with 95\% intervals, weighted to the stratum
-populations. ``Novel'' is the author's judgement from the words as written. Intervals for zero shares are
-unavailable under the prespecified normal approximation, which collapses at zero. The collapsed intervals are
-kept in the record (\supp{sec:audit}).}\label{tab:audit}
-\begin{tabular}{@{}lrlllll@{}}
-\toprule
-Year & $n$ & Novel & Established & Spelling & Vague & Unclassifiable \\
-\midrule
-2019 & 106 & 0 (n.a.) & 63 [53, 73] & 14 [7, 21] & 23 [15, 32] & 0 (n.a.) \\
-2024 & 106 & 0 (n.a.) & 63 [53, 73] & 14 [7, 21] & 23 [14, 32] & 0 (n.a.) \\
-Pooled & 212 & 0 (n.a.) & \AuEst{} \AuEstCI & \AuSpell{} \AuSpellCI & \AuVague{} \AuVagueCI & 0 (n.a.) \\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{The first audit.} The author coded a stratified sample of 300 write-ins\pf: 212 unmatched and 88 matched,
+from 2019 and 2024, across exposure terciles and software. The coder saw the item number, the write-in and the
+Census occupation title. The coder did not see year, match status, exposure tercile or software membership, but
+knew the study's hypotheses (\supp{sec:audit}). The author classified \AuEst\% (95\% \AuEstCI) of the unmatched
+responses as established wording, \AuVague\% as vague and \AuSpell\% as misspelled, and none as novel. These are
+the author's classifications; their accuracy is what the next check tests.
 
-Construct validation comes first, because it decides what the coefficient means. The author coded a
-stratified sample of 300 write-ins, 20--30 at a time\pf: 212 unmatched and 88 matched, from 2019 and 2024,
-across exposure terciles and software. The coding was blind in these respects:
+\paragraph{The positive-control check\pf.} A second blinded packet mixed 24 ordinary matched write-ins with 16
+titles intended as post-2019 novelties. The author classified all 16 as established (agreement with the intended
+labels 0 of 16), and none of the 24 ordinary items as novel. The intended labels came from the drafting
+assistant's knowledge, and one was wrong: contact tracers worked in Dallas in 2014 \citep{cdc2015}. So each title
+was then checked against dated public sources\pf. That check was done by the drafting assistant, not
+independently adjudicated (\supp{sec:pc}):
 \begin{itemize}
-\item The coder saw only the item number, the write-in and the Census occupation title of its code.
-\item The year, the match status, the exposure tercile and software membership were hidden.
-\item The coder knew the study's hypotheses and its earlier aggregate results.
-\item A coordinating assistant presented the items and recorded the codes. From item 9, the categories were
-shown in the instructions' tie-break order, after ``established'' had been listed first. The assistant also
-prompted rechecks of items 5 and 20, both recoded, and then stopped prompting.
+\item \RsPrev{} titles were in use before December 2019: contact tracer, AI trainer, chief AI officer, AI red
+teamer, responsible-AI lead, NFT artist and head of remote work. They are ``newly prevalent'', so classifying them
+as established is defensible.
+\item \RsNewTitle{} are new terms after December 2019. Only 2 also have clearly new duties: prompt engineer and
+COVID compliance officer.
+\item All 16 are absent from both indexes.
 \end{itemize}
+The author's existing codes, re-scored without recoding, recognised none of the verified-new titles: 0 of
+\RsBroadN{} (95\% \RsBroadCI\%; 0 of \RsAdqN{} with adequate evidence, \RsAdqCI\%), and 0 of \RsStrictN{} for the
+strict subset. These figures cover only this packet's domain. By the rule fixed before coding (sensitivity below
+0.5), the first audit's zero is uninformative about whether the coding recognises novelty. The \AuEst\%
+``established'' share may also contain new titles.
 
-In the author's classification, no audited response, matched or unmatched, was coded genuinely new
-(Table~\ref{tab:audit}). Of the unmatched responses, \AuEst\% were established titles that the index does not
-list under that wording, \AuVague\% were vague and \AuSpell\% misspelled or abbreviated. The point estimates
-for 2019 and 2024 differ by less than one point. Those differences carry 95\% intervals of about
-$\pm$10 to $\pm$14 points, though, so the audit cannot establish that the composition was stable. As an unweighted descriptive bound that was not
-prespecified, zero novel items in 212 is consistent with a genuine share of up to about 1.4\% (rule of three).
-That is not a design-based bound for the weighted population share.
-
-\paragraph{The positive control failed\pf.} The audit cannot by itself show that unmatched responses contain no
-new work, so a second, blinded audit tested whether the coding can recognise novelty at all. It was built and
-its analysis specified before any coding (\supp{sec:pc}). The packet mixed 16 titles documented as emerging
-after 2019 (for example a prompt engineer, a contact tracer, an AI red teamer), all absent from the December
-2019 index, with 24 ordinary matched write-ins. The author coded none of the 16 positive controls as novel:
-sensitivity 0 of 16 (exact 95\% interval \PcPosCI\%), all coded ``established''. None of the 24 ordinary items
-was coded novel either (false-positive rate 0 of 24, \PcOrdCI\%; \PcOrdEst{} established, \PcOrdVague{} vague).
-By the rule fixed before coding (sensitivity below 0.5), the first audit's zero says nothing about whether the
-coding recognises novelty. It cannot be read as evidence that unmatched responses contain no new work.
-
-\paragraph{A likely cause (interpretation).} The rubric defined ``novel'' as work the index ``would not yet
-list'', without anchoring it to the December 2019 index date that defines the outcome. A coder in 2026 judges
-familiarity today, and titles that emerged after 2019 (contact tracer, prompt engineer) now read as
-established. That is a finding about the measure. Novelty in this design is relative to a dated index, and
-any coding of it must be anchored to that date. What the audit does support is narrower: most unmatched
-responses (\AuEst\%) are ordinary titles in wordings the index does not list. Whether the measure also misses
-new work is open. The next step is independent, blinded coding anchored to the 2019 index date. A recode by
-the author now would not be blind, because the author knows that positive controls exist.
+\paragraph{A likely cause (interpretation).} The rubric asked whether the index ``would not yet list'' a title,
+without a date. A coder in 2026 judges familiarity today, so titles that emerged after the applicable index read as
+established. Validating this measure needs independent coders, the applicable dated index for each sample, and
+a fixed rubric with an ``insufficient information'' option. A recode by the author would not be blind.
 
 \subsection{The unmatched-response gradient}
+
+\begin{figure}[!htbp]
+\centering
+\figv{0.86}{p2_estimates_v2}
+\caption{Every preregistered estimate in units of its margin $\Delta$ (grey). Blue: corrected matcher; vermillion:
+frozen run, the record ($\theta$ shown once). 50/90/95\% intervals; placebo-group intervals for the software rows.
+Post-freeze presentation of stored estimates.}\label{fig:est}
+\end{figure}
 
 \begin{table}[!htbp]
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.12}
-\caption{The two primary outcomes (corrected matcher; the frozen run and the software outcomes are in
-\supp{sec:deviations}). Tests of record: studentised permutation (gradient; CR1 interval) and CR3 with
-$t(32)$ ($\theta$). ``Adj.'' is Holm over the two. MDE: approximate detection MDE ($2.8\times$se).
-$^{\text{b}}$Conditional on the CR1-by-occupation uncertainty model, and worded as descriptive by the pre-trend
+\caption{The two primary outcomes (corrected matcher; the frozen run and software outcomes are in
+\supp{sec:deviations}). Tests: studentised permutation (gradient; CR1 interval) and CR3 with $t(32)$ ($\theta$).
+``Adj.'' is Holm over the two. MDE: approximate detection MDE ($2.8\times$se). $^{\text{b}}$The registered label is
+kept as history; it is conditional on the CR1-by-occupation model and worded as descriptive by the pre-trend
 gate.}\label{tab:hyp}
 \setlength{\tabcolsep}{2.6pt}
 \begin{adjustbox}{max width=\textwidth}
@@ -251,50 +218,27 @@ gate.}\label{tab:hyp}
 \end{adjustbox}
 \end{table}
 
-From 2019 to 2024, the share of unmatched responses changed little more in highly exposed occupations than in
-less-exposed ones. The unmatched-response gradient moved by \DHoneB{} log points per sd (\DHonePct\%; 90\%
-\DHonePctNinety\%; permutation $p=\DHoneP$), and by \FHoneB{} in the frozen run (Table~\ref{tab:hyp}). At the
-corrected mean unmatched share of \DMeanShare\%, that is \DEstAbs{} percentage points per sd. Given the audit,
-this mainly describes changes in how ordinary titles are worded and indexed. Whether it would register new work
-is unknown, because the positive control failed.
+The unmatched-response gradient changed by \DHoneB{} log points per sd from 2019 to 2024 (\DHonePct\%; 90\%
+\DHonePctNinety\%; permutation $p=\DHoneP$), and by \FHoneB{} in the frozen run (Figure~\ref{fig:est},
+Table~\ref{tab:hyp}). This is a small estimated change in an unvalidated proxy. The registered label,
+\lab{no difference of practical size}, is kept as history. Three things qualify it. The margin allows changes of
+\DMarginAbs{} percentage points per sd at the mean share. The gradient was already rising from 2009 to 2019
+(\DPreB{} per five years). And the equivalence rule is liberal under shared shocks: on fresh simulations whose
+pseudo-true coefficient sits at \PseudoMin--\PseudoMax{}, it declared equivalence in \SimAlow--\SimBhigh\% of
+samples against a nominal 5\%\pf{} (\supp{sec:sim}). Figure~\ref{fig:rate} shows the levels descriptively.
 
 \begin{figure}[!htbp]
 \centering
-\figv{0.92}{p2_unmatched_rate}
-\caption{Unmatched responses per 1,000 write-ins by occupation exposure (corrected matcher). Each dot pools the
-write-ins of one of 20 bins with equal numbers of occupations. Lines are separate descriptive Poisson fits for
-each year with 50/90/95\% bands; thin lines repeat the other years' fits. These fits do not reproduce the
-fixed-effects estimand~\eqref{eq:h1}. Post-freeze presentation.}\label{fig:rate}
+\figv{0.86}{p2_unmatched_rate}
+\caption{Descriptive context: unmatched responses per 1,000 write-ins by occupation exposure (corrected matcher).
+Each dot pools one of 20 bins with equal numbers of occupations; lines are separate yearly Poisson fits with
+50/90/95\% bands. They do not reproduce the fixed-effects estimand~\eqref{eq:h1}.}\label{fig:rate}
 \end{figure}
 
-\paragraph{A conditional equivalence label.} The label \lab{no difference of practical size} is conditional on the
-CR1-by-occupation uncertainty model. Three post-freeze checks bear on it\pf:
-\begin{itemize}
-\item \textbf{Shared shocks.} Clustering by \GrpN{} SOC major groups gives a 90\% interval of \DGrpCI{}, using
-$t(21)$ critical values. That is still inside the margin.
-\item \textbf{Calibration.} On fresh simulations with the true change at the margin, the rule declared
-equivalence in \SimAlow--\SimAhigh\% of samples under occupation-level noise and \SimBlow--\SimBhigh\% with
-group-level shocks, against a nominal 5\% (\supp{sec:sim}).
-\item \textbf{Exchangeability.} The permutation test of zero treats exposure as exchangeable across occupations.
-That is an approximation, because exposure is associated with occupational characteristics. It also tests a
-different null from the equivalence decision.
-\end{itemize}
-
-The margin, about $\pm$0.223 per sd, was a design benchmark. At the corrected mean share it allows changes of
-\DMarginAbs{} percentage points per sd. That is large next to the estimate of \DEstAbs. Preregistering the margin
-does not make a change of that size negligible, and the equivalence is a statement about the proxy only.
-
-\paragraph{The earlier drift.} From 2009 to 2019 the same gradient rose by \DPreB{} per five years ($p=\DPreP$),
-so by the gate fixed in advance the result is worded as descriptive. Subtracting this drift from the
-two-sample estimate gives $-0.0309$. The joint stacked fit, which estimates both changes together with their
-covariance, gives \DContrast{} (90\% \DContrastCI)\pf, because its post coefficient is \DStPost{} instead of
-$-0.0030$. Relative-magnitude bounds stay inside the margin (\supp{sec:honest}).
-
-\paragraph{The mixture illustration.} Suppose the observed share mixes genuinely new ($g$) and false ($f$) non-matches.
-To first order, the observed change is then $s\beta_g+(1-s)\gamma$, with $s$ the genuine share and $\gamma$ the
-change in the false-share gradient. That holds only if the mixture shares are roughly constant across years
-and occupations, so the inversion in \supp{sec:me} illustrates the problem and is not a correction. With $s$
-near zero, as the audit suggests, the genuine change is not identified at all.
+\paragraph{The mixture view.} Let $s$ be the share of unmatched responses that are genuinely new. To first order,
+the observed change is $s\,\beta_g+(1-s)\,\gamma$, where $\beta_g$ is the genuine change and $\gamma$ the change in
+the false-share gradient (derivation in \supp{sec:me}). Values of $s$ are assumptions, because the audit cannot
+estimate $s$. At $s=0$, $\beta_g$ is not identified.
 
 \subsection{Alternative definitions are different measurements}
 
@@ -302,15 +246,15 @@ near zero, as the audit suggests, the genuine change is not identified at all.
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.1}
 \caption{Title-based definitions of new work and what each estimates. The 2022 index's content vintage is an
-unresolved metadata issue: it may contain responses up to 2024.}\label{tab:defs}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.0cm}X@{}}
+unresolved metadata issue.}\label{tab:defs}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{3.0cm}X@{}}
 \toprule
 Definition & Denominator & Window & Estimand & Principal threat \\
 \midrule
-Unmatched (primary) & Write-ins of the occupation & 2019 vs 2024 samples & Change in the exposure gradient of the log unmatched share & Mostly ordinary wording (audit); sensitivity to new work unknown (positive control failed) \\
-Matching variants (fuzzy, one index, within code) & Same & Same & Same, other matching rules & Same \\
-Newly indexed \citep{autor2026newwork} & Same & Same & Change in the gradient of responses whose closest index title was added in the latest edition & Measures where the index grew; novelty not audited \\
-2022 index additions & Titles of the Dec 2019 index & Cross-section & Gradient of titles added between editions & Not longitudinal; timing of additions unresolved \\
+Unmatched (primary) & Write-ins of the occupation & 2019 vs 2024 & Change in the exposure gradient of the log unmatched share & Unvalidated; sensitivity to new work unknown \\
+Matching variants & Same & Same & Same, other matching rules & Same \\
+Newly indexed \citep{autor2026newwork} & Same & Same & Gradient of responses whose closest title was newly indexed & Measures index growth; novelty not audited \\
+2022 index additions & Titles of the Dec 2019 index & Cross-section & Gradient of titles added between editions & Not longitudinal; timing unresolved \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -318,9 +262,9 @@ Newly indexed \citep{autor2026newwork} & Same & Same & Change in the gradient of
 \begin{table}[!htbp]
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.06}
-\caption{Title-based outcomes under the definitions of Table~\ref{tab:defs} (corrected matcher first). $p$: CR1 for
-the matching rows and the newly indexed definition, studentised permutation for the main row.
-$^{\text{c}}$Cross-section, 95\% interval, \RfourteenN{} occupations.}\label{tab:h1defs}
+\caption{Title outcomes under the definitions of Table~\ref{tab:defs}. Tests by row: studentised permutation $p$
+(main row); CR1 $p$ (matching rows, newly indexed); HC1 $p$ and 95\% interval for the 2022 additions
+(cross-section, \RfourteenN{} occupations).}\label{tab:h1defs}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.0cm}rlrrlr@{}}
 \toprule
@@ -334,84 +278,74 @@ $^{\text{c}}$Cross-section, 95\% interval, \RfourteenN{} occupations.}\label{tab
 \end{table}
 
 The matching variants give small estimates (Table~\ref{tab:h1defs}). The two index-based definitions lean
-positive. The newly indexed definition gives \RthirteenD{}, imprecisely (90\% from 0.000 to +0.845). Titles added
-to the 2022 index rise with exposure in a cross-section (\RfourteenD). These measure different things: where
-the Census index grew, in one case longitudinally and in the other cross-sectionally. They are not rival
-estimates of the primary gradient, and their novel-title content has not been audited. The primary definition's
-priority comes from the plan, not from evidence that it measures new work better. Five other exposure measures
-and three placebo treatments give gradients within $\pm0.03$ (\supp{sec:h1detail}).
+positive: \RthirteenD{} (newly indexed, imprecise) and \RfourteenD{} (2022 additions, cross-section). They measure
+where the Census index grew, not rival estimates of the primary gradient, and their novelty is unaudited.
 
 %==================================================================================================
 \section{Newly recorded tasks}\label{sec:h2}
 
-\paragraph{What they are\pf.} The selection funnel is steep (\supp{sec:taskflow}):
+\paragraph{What they are\pf.} Of 9,333 statements in post-2022 updates, 4,993 are in eligible occupations. The
+held-out split is random by occupation, and the realized composition is similar: core shares \HoCoreR{}
+retained against \HoCoreH{} held out, incumbent shares \HoIncR{} against \HoIncH. Of those 4,993, 92 pass the
+similarity rule and 59 are incumbent-written. All 59 resemble earlier O*NET statements under preset lexical and
+TF-IDF thresholds:
 \begin{itemize}
-\item Of 9,333 statements in post-2022 updates (445 occupations), 4,993 are in eligible occupations (240).
-\item Of those, 92 pass the similarity rule (57 occupations), and 59 are incumbent-written (33 occupations).
-\item 20 of the 33 occupations had no earlier update since release 20.1. The other 13 waited a median
-\GapMed{} months since their previous one.
+\item 30 match, nearly word for word, a statement the same occupation carried in an earlier release (last
+present in release 28.3 in 29 cases) that was absent from the release just before the update. They are
+reintroductions after a gap.
+\item 20 have a near-duplicate in another occupation, \NvBoth{} of them also among the 30.
+\item The remainder are related.
 \end{itemize}
-Against all earlier O*NET releases, \SemAnyDup{} of the 59 statements have a near-duplicate (a lexical or TF-IDF
-match above preset thresholds) and the other \SemAnyRel{} have a related statement. \SemSameDup{} near-duplicates
-are in the same occupation, so they were re-added, and \SemOthDup{} are in another occupation. None lacks a
-close earlier statement. So most newly recorded statements are re-recordings, transfers or paraphrases of work
-already described, not demonstrably new activities. No new task or comparator names an AI technology. That
-does not mean the tasks are free of AI-related change, because generic wording can omit the technology.
+Lexical resemblance is not proof that the duties are the same; the pairs have not been human-adjudicated
+(\supp{sec:taskflow}). No statement names an AI technology. That is not evidence of no AI-related change, because
+generic wording can omit the technology.
 
-\paragraph{The result.} Model-rated exposure of the 59 eligible newly recorded tasks averaged \HtwoB{} points
-higher than for comparators (CR3 se \HtwoSE; 90\% \HtwoNinety; Holm $p=\HtwoHolm$). Read directionally, the
-interval excludes a reduction of 0.10 while admitting a small reduction and appreciable increases. Under the
-registered two-sided rule it is \lab{inconclusive}: it is neither different from zero nor equivalent, because
-its upper end passes $+0.10$. This holds conditional on this sample, the model ratings and the inference
-model. It is not an economy-wide bound. The labels shift slightly upwards for new tasks: \LcNewEzero\% E0,
-\LcNewEone\% E1 and \LcNewEtwo\% E2, against \LcCompEzero\%, \LcCompEone\% and \LcCompEtwo\% for comparators. Holding the
-reported standard error fixed and assuming a true difference of zero, the conditional power to establish
-equivalence is \TtwoPow, about 2\%\pf. The approximate detection MDE is \HtwoMDE.
+\paragraph{The result.} Model-rated exposure of the 59 tasks averaged \HtwoB{} points higher than comparators'
+(CR3 se \HtwoSE; 90\% \HtwoNinety; Holm $p=\HtwoHolm$). Read directionally, the interval excludes a 0.10
+reduction. Under the registered rule it is \lab{inconclusive}: neither different from zero nor equivalent.
+This is conditional on this sample, the ratings and the inference model; the CR3 interval reflects sampling, not
+rubric or rater uncertainty. Three sensitivity checks\pf:
+\begin{itemize}
+\item Weighting comparators to the new tasks' type mix within occupation gives \ThTypeB{} (90\% \ThTypeCI).
+\item The stored rerun labels, in which 4 labels change, give \ThRerunB.
+\item Conditional on the reported standard error and a true value of zero, the power to establish equivalence is
+\TtwoPow.
+\end{itemize}
+Figure~\ref{fig:theta} shows the aggregate. The occupation-level gaps are in \supp{sec:raterdetail}.
 
 \begin{figure}[!htbp]
 \centering
-\figv{0.82}{p2_task_gaps}
-\caption{Mean model-rated exposure of each occupation's newly recorded tasks minus its comparators (dots, descriptive;
-size = number of new tasks; long names shortened, full names in \texttt{h2\_occupations.csv}). Top: $\theta$, the
-average over new tasks, with 50/90/95\% CR3 intervals (inferential). Grey: $\pm0.10$, the margin set in advance.
-\GapZero{} occupations have identical average ratings. Post-freeze presentation.}\label{fig:gap}
+\figv{0.80}{popsci_theta}
+\caption{Model-rated exposure of newly recorded minus comparator tasks (0--1 scale): $\theta$ with 90\% (thick)
+and 95\% (thin) CR3 intervals. Post-freeze presentation.}\label{fig:theta}
 \end{figure}
 
-\paragraph{Examples.} The first two of a fixed-seed random draw of new tasks, with rater labels:
-\begin{itemize}[leftmargin=*]
-\item \emph{\ExAOcc.} New: ``\ExANew'' [\ExANewLab]. Comparator: ``\ExAComp'' [\ExACompLab].
-\item \emph{\ExBOcc.} New: ``\ExBNew'' [\ExBNewLab]. Comparator: ``\ExBComp'' [\ExBCompLab].
-\end{itemize}
-Both new statements describe long-standing activities, consistent with the novelty audit.
+\paragraph{Examples.} The first two of a fixed-seed random draw: \emph{\ExAOcc}, new ``\ExANew'' [\ExANewLab],
+comparator ``\ExAComp'' [\ExACompLab]; \emph{\ExBOcc}, new ``\ExBNew'' [\ExBNewLab], comparator ``\ExBComp''
+[\ExBCompLab].
 
-\paragraph{Rating validity.} The rater agrees with human labels at $\kappa=0.451$ on 9,689 validation tasks (task
-level; GPT-4's own labels agree with the same human labels at 0.439). It agrees more with GPT-4's published
-labels ($\kappa$ 0.585). That raises a specific worry: model--human discrepancies could differ between
-comparators, many of which are in the published set, and new tasks, which are not. We have not measured
-whether they do. The author's blind rating of 150 tasks after the freeze is a diagnostic: a first pass was
-discarded after a rubric misreading, and agreement in the retained pass was low ($\kappa=0.129$). Robustness rows
-appear in \supp{sec:raterdetail}. The model's account of why people still do tasks is another model output, not
-corroboration.
+\paragraph{Rating validity: the main limitation.} The study did not establish that rating errors are the same for
+new and comparator tasks. Agreement with human labels on 9,689 validation tasks is moderate ($\kappa=0.451$), and
+the rater agrees more with GPT-4's published labels (0.585), which many comparators but not the new tasks belong
+to. Against the author's blind ratings\pf, the model-minus-author error is \PeNew{} for new tasks and \PeComp{} for
+comparators, a difference of \PeDiff{}. The author is not ground truth. The disagreement centres on 32 tasks the
+author rated E3 (image capability) and the model rated E0 (\supp{sec:raterdetail}).
 
 %==================================================================================================
 \section{Software: an illustration of the matcher defect}\label{sec:software}
 
-In the frozen run, software occupations, a highly exposed professional group, showed a large shortfall of
-unmatched titles (\FHthreeB{} log points). Most of it disappeared after correcting the matcher: the corrected
-estimate is \DHthreeB{} (90\% \DHthreeNinety), inside the spread of size-matched placebo sets. Employment and
-pay estimates for a broad software-linked occupation group are in \supp{sec:deviations}. They are inconclusive
-and do not bear on either measurement question.
+In the frozen run, software occupations showed a large shortfall of unmatched titles (\FHthreeB{}). After the
+matcher correction it is \DHthreeB{} (90\% \DHthreeNinety), inside the placebo spread. Employment and pay are in
+\supp{sec:deviations}.
 
 %==================================================================================================
 \section{What the findings mean}\label{sec:interp}
 
-The two public measures cannot yet tell whether new work is a refuge. The title measure, as audited, is mostly
-ordinary wording, and its ability to register new work is unknown. The task comparison covers 59 statements that mostly re-record earlier work, rated
-by one model. Neither follows displaced workers, so neither can show whether they find work.
-
-The policy statement in this paper is a precautionary judgement by the author, not an estimate. Because these
-data give no reliable basis for counting on new work to absorb displaced workers, plans should not rest on that
-assumption. Equally, nothing here shows that new work is failing them.
+These two public-data implementations do not establish whether new work is a refuge. The title measure's
+sensitivity to new work is unknown. The task comparison covers 59 statements that resemble earlier O*NET
+statements, with model ratings whose new-versus-old errors are unvalidated. Neither follows displaced workers.
+The directly supported implication is to avoid using these indicators as calibrated estimates of displaced-worker
+absorption.
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -422,10 +356,10 @@ tested against ours.}\label{tab:prior}
 \toprule
 Study & Their finding & Ours \\
 \midrule
-\citet{autor2024newfrontiers,autor2026newwork} & New titles 1940--2023 from restricted ACS text & Public samples 2019--2024; unmatched titles audited as mostly ordinary wording; novelty coding failed a positive control \\
-\citet{harris2026} & In postings, new work in the most AI-using third of occupations rose about fivefold, from 0.5 to 2.6 per 100 duty lines, 2022--2026; mostly work on AI itself & Different unit (duty lines advertised); not comparable with title shares or O*NET tasks \\
-\citet{chen2026pulse} & Emerging Chinese posting bundles 0.11 less exposed than incumbent bundles (between sets) & Within-occupation O*NET statements; a different population and design \\
-\citet{gan2026}; \citet{espinal2026} & Correlation 0.81 of model task scores with human ratings (task level); 0.93 of a model consensus with an exposure index (occupation level) & Different metrics: $\kappa$ 0.451 (task level, three categories); occupation-level correlation 0.901 \\
+\citet{autor2024newfrontiers,autor2026newwork} & New titles 1940--2023 from restricted ACS text & Public samples 2019--2024; novelty coding failed a positive control \\
+\citet{harris2026} & In postings, new work in the most AI-using third of occupations rose about fivefold, from 0.5 to 2.6 per 100 duty lines, 2022--2026 & Different unit (duty lines advertised) \\
+\citet{chen2026pulse} & Emerging Chinese posting bundles 0.11 less exposed than incumbent bundles & Within-occupation O*NET statements; different design \\
+\citet{gan2026}; \citet{espinal2026} & 0.81 (task scores vs humans); 0.93 (model consensus vs an exposure index, occupation level) & Different metrics: $\kappa$ 0.451 (task level); occupation-level correlation 0.901 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -433,45 +367,32 @@ Study & Their finding & Ours \\
 %==================================================================================================
 \section{Limitations and reproducibility}\label{sec:limits}
 
-Both audits were coded by the author, a single non-independent coder, and the novelty coding failed its
-positive control. The title samples are small and partly
-undocumented. The task comparison rests on 59 statements and one model's labels, and no independent human
-validation of the new-versus-old contrast exists. Exposure is potential time savings, not adoption or job loss.
-
-The repository holds, for reproduction, the following:
-\begin{itemize}
-\item the internally frozen plan (tag \texttt{prereg-p2-v1}) and the decision record;
-\item the three run records and the post-freeze outputs;
-\item the matcher rules and keyword lists;
-\item the rater prompts, pins and run ledger;
-\item the seeds (in the decision record);
-\item the task ledger and the semantic-novelty file;
-\item the title-audit protocol, packets and analysis scripts.
-\end{itemize}
-The audit keys are in the supplement or the repository's data folder; write-in text is in the packets. A stable archive with a DOI is pending.
+Both audits were coded by the author. The positive controls were verified by the drafting assistant, not
+independently. The title samples are small and partly undocumented. The task comparison rests on 59 statements
+and one model's labels. Exposure is potential time savings, not adoption or job loss. The repository manifest
+(\texttt{papers/p2\_new\_work/manifest.csv}) maps every reported result to its input, script, output and status
+(frozen, corrected or post-freeze), with archive-relative paths. Write-in text appears only in the audit packets
+and the supplement's key. A stable archive with a DOI is pending.
 
 %==================================================================================================
 \section{Conclusion}
 
-Public job-title non-matches are an uncertain measure of new work in these samples. An author-coded audit
-found most unmatched responses to be ordinary titles in unindexed wordings, but the same coding recognised
-none of 16 known post-2019 titles, so the audit cannot say whether the measure misses new work. Among 59
-eligible tasks newly recorded by O*NET, model-rated exposure was on average 0.055 points higher than for existing
-comparator tasks, with a 90\% interval from $-0.043$ to $+0.154$. Conditional on this measurement and inference
-framework, the task comparison excludes a 0.10-point reduction but establishes neither a difference from zero
-nor equivalence. These results describe the limits of two available indicators. They do not determine whether
-new work absorbs workers displaced by AI. Independent coding anchored to the 2019 index date, and new O*NET
-releases, will sharpen these tests.
+Public job-title non-matches are an unvalidated measure of new work in these samples. The author classified most
+unmatched responses as established wording, but the same coding did not recognise any verified post-2019 title,
+so the audit cannot say whether the measure misses new work. Among 59 eligible newly recorded O*NET tasks, all
+resembling earlier statements, model-rated exposure was on average 0.055 points higher than comparators', with a
+90\% interval from $-0.043$ to $+0.154$. These results describe the limits of two indicators, not whether new work
+absorbs workers displaced by AI. Independent, time-anchored coding and new O*NET releases will sharpen these
+tests.
 
 \appendix
 \section{How the methods were chosen}\label{app:sims}
 
-Estimators were selected on simulated outcomes by rules written before each check and before the freeze. This
-was method selection, not independent validation. The title test of record became a studentised permutation
-after the raw permutation over-rejected. The software title estimate became descriptive after its power proved
-unusable. $\theta$ uses CR3, which passed bias and coverage checks. The raters were changed to Qwen3.5-122B-A10B
-and gpt-oss-120b before validation. Post-freeze fresh-seed checks of the equivalence rule are in
-\supp{sec:sim}, and the scenario table is in \supp{sec:dryrun}.
+Estimators were selected on simulated outcomes by rules written before the freeze; this was method selection,
+not independent validation. The title test became a studentised permutation after the raw permutation
+over-rejected. The software title estimate became descriptive after its power proved unusable. $\theta$ uses
+CR3. The raters were changed to Qwen3.5-122B-A10B and gpt-oss-120b before validation. Post-freeze checks are in
+\supp{sec:sim}.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

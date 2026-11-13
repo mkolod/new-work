@@ -1,11 +1,11 @@
-% Paper 2, plain-language version, draft v7 (12 November 2026): v6 plus the positive-control result. Every number comes from the manuscript
+% Paper 2, plain-language version, draft v8 (12 November 2026): rewritten from the v7 critique. Every number comes from the manuscript
 % (../paper/paper.tex), whose numbers come from ../analysis/findings*.yaml and the post-freeze outputs
 % in ../analysis/postfreeze/; nothing here is a new analysis. Percent is 100(e^b - 1) of the stored
 % log-point estimates and interval ends, rounded. Task examples: the first and second fixed-seed draws, as in the paper
 % (postfreeze/h2_audit.json). Figures: ../figures/v2/ (presentation only).
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v7_popsci.pdf. PDFs are never committed.
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v8_popsci.pdf. PDFs are never committed.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{fontspec}
@@ -27,8 +27,8 @@
 \definecolor{accent}{HTML}{0072B2}
 \definecolor{muted}{HTML}{4A4A4A}
 \definecolor{boxbg}{HTML}{F2F5F8}
-\linespread{1.1}
-\setlength{\parskip}{6pt}
+\linespread{1.07}
+\setlength{\parskip}{5pt}
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{1.5em}
 \newcommand{\figv}[2]{\includegraphics[width=#1\textwidth]{../figures/v2/#2.pdf}}
@@ -36,204 +36,147 @@
 \begin{document}
 
 %-------------------------------------------------------------------------------------------------
-{\Huge\bfseries\color{ink} Can new work protect workers from AI? Public data can't tell us yet\par}
+{\Huge\bfseries\color{ink} Can new work protect workers from AI? Two public measures can't answer that yet\par}
 \vspace{8pt}
-{\Large\color{muted} Unfamiliar job titles turn out to be mostly ordinary wording, a check on spotting new titles
-failed, and the tasks newly added to government job descriptions mostly re-record old ones\par}
+{\Large\color{muted} Ordinary job titles can look new to a computer, a check on spotting new titles did not work as
+intended, and the tasks newly recorded in a government database often resemble old ones\par}
 \vspace{10pt}
-{\large Marek Kolodziej}\quad{\color{muted}Version 7 (draft), 12 November 2026}\\[2pt]
+{\large Marek Kolodziej}\quad{\color{muted}Version 8 (draft), 12 November 2026}\\[2pt]
 {\small\color{muted} A plain-language version of \emph{Is new work a refuge from AI? What public job-title
 and task data can and can't tell us}. Draft, not for circulation.\par}
 
-\vspace{4pt}
-\section*{In brief}
+\vspace{2pt}
+A job can look new in a database even when people have done it for decades. A familiar title may be written
+differently from the government's official list, and an old task may enter a database years after workers
+started doing it.
 
-Can new kinds of work give a refuge to workers whose tasks AI takes over? Two public US measures cannot yet
-tell. The first counts job titles people write on a Census survey that match nothing in the Bureau's official
-list. When the author checked 300 such answers by hand, without seeing which group each came from, none of the
-212 unmatched ones looked like genuinely new work. They were ordinary jobs worded differently (63\%), vague
-answers (23\%) or misspellings (14\%). But a second check then failed. Mixed in with ordinary titles, 16 job
-titles known to have appeared since 2019, such as contact tracer and prompt engineer, were all coded as
-established too. So the hand check cannot tell whether the measure misses new work. What it shows is that most
-unfamiliar answers are ordinary wording, and the measure's result, little change in highly exposed
-occupations, says little about the question.
-
-
-The second measure compares tasks newly added to the government's job descriptions with older ones. Most of
-the 59 new tasks closely resemble statements already in earlier versions of the database. Their rated AI
-exposure was slightly higher, not lower, but there are too few to say the two are the same.
-
-Neither measure follows displaced workers. The author's own precautionary view, not a finding of the data, is
-that plans should not assume new work will absorb people affected by AI. Nothing here shows that it will fail
-them either.
+This study examined two public sources for clues about whether new work could help people affected by AI. It
+found that neither measure, as used here, can answer that question. The title-matching results were sensitive to
+how the official list was read, and the tasks newly recorded in O*NET often resembled earlier descriptions.
+Neither dataset followed displaced workers into new jobs.
 
 %-------------------------------------------------------------------------------------------------
-\section*{Two imperfect clues}
+\section*{The question, and what the data record}
 
-The study looks for two possible signs of an emerging refuge. The first is new kinds of work becoming more
-common in highly exposed occupations. The second is newly recorded tasks being less exposed to AI than
-older tasks. Neither is required for a refuge: people can also find new work in other occupations, or keep
-jobs that AI makes more productive. The two clues come from separate datasets and are not a direct test of
-whether displaced workers find new jobs.
+Economists expect new kinds of work to appear as technology takes over old tasks, and much of today's work is
+in jobs that did not exist decades ago. Whether that new work absorbs the people AI displaces is a question about
+workers moving between jobs. Neither source here observes that. They record something narrower: the job titles
+people write on a survey, and the task descriptions a government database adds. A new record is not the same as
+newly created work.
+
+%-------------------------------------------------------------------------------------------------
+\section*{Unmatched job titles}
+
+The first measure uses \emph{unmatched title responses}: job titles people wrote on the Census Bureau's
+American Community Survey that match no entry in the Bureau's official list of titles. Some could describe
+genuinely new work. Many are established jobs written another way.
+
+The first computer matching made this worse than it needed to be. The official list prints many ordinary titles
+in its own style, such as ``Engineer, acoustical'', so the computer counted plain answers like ``cashier'' or
+``nurse'' as unmatched: three in four answers came out that way. A fix, with rules written down before any
+corrected number was computed, brought that to about half. An apparently striking result for software
+occupations largely disappeared with it.
+
+The researchers asked whether unmatched title responses became more common in occupations with higher AI
+exposure. They found little change in that relationship: about $-0.3$\% relative to the share's level per step
+of exposure, with a 90\% range of about 3\% lower to 2.5\% higher (Figure~1). Because unmatched titles are not a
+validated measure of new work, this does not establish whether new work grew in those occupations. Comparing
+occupations also cannot detect a rise shared by all of them.
+
+\begin{figure}[H]
+\centering
+\figv{0.86}{popsci_gradient}
+\caption{The relative change, from 2019 to 2024, in the share of unmatched title responses for each step (one
+standard deviation) of AI exposure, in percent of the share, not percentage points. Thick lines: 90\% ranges;
+thin: 95\%.}
+\end{figure}
+
+The author then classified a blinded sample of 212 unmatched responses by hand: 63\% as ordinary jobs worded
+differently, 23\% as too vague to tell and 14\% as misspellings, and none as new work. Those are judgements,
+and independent checking is needed to know how accurate they are.
+
+A follow-up check also raised questions. The author classified as established all 16 titles selected as examples
+of new work. A later historical check found that only 9 of them, such as prompt engineer and COVID compliance
+officer, first appeared after 2019; the others were older titles that became more common. The author's coding
+had classed all 9 as established. That historical check was done by the AI assistant, not independently, and the
+coding instructions had not specified the relevant date. The check therefore does not establish how well the
+method recognises genuinely new work.
+
+%-------------------------------------------------------------------------------------------------
+\section*{Newly recorded tasks}
+
+The second measure compares tasks newly recorded in O*NET, the Labor Department's database of what each
+occupation does, with two older tasks of the same occupation. Strict filters left 59 newly recorded tasks from
+2023 to 2026, in 33 occupations. All 59 resemble statements in earlier versions of the database, and 30 had
+appeared in the same occupation before, dropped out and come back.
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Real estate brokers.} Newly recorded: ``Develop, sell, or lease property used for industry or
+manufacturing.'' Older: ``Check work completed by loan officers, attorneys, or other professionals to ensure that
+it is performed properly.'' Both were rated exposed with additional software.
+\item \textbf{Broadcast technicians.} Newly recorded: ``Produce educational and training films and videotapes by
+performing activities, such as selecting equipment and preparing scripts.'' Older: ``Play and record broadcast
+programs, using automation systems.'' Only the newly recorded task was rated exposed.
+\end{itemize}
+
+On the study's rating scale, the newly recorded tasks averaged about 0.06 points higher in exposure. The 90\%
+statistical interval ran from about 0.04 lower to 0.15 higher (Figure~2). Under this model and sampling method,
+that excludes a 0.10-point reduction. It does not establish that the groups differ, that they are equivalent, or
+that the jobs are secure. The range also does not capture every possible error in the ratings.
+
+\begin{figure}[H]
+\centering
+\figv{0.72}{popsci_theta}
+\caption{The average exposure rating of newly recorded tasks minus that of older tasks in the same occupations,
+on the study's 0--1 scale. Thick line: 90\% range; thin: 95\%.}
+\end{figure}
+
+%-------------------------------------------------------------------------------------------------
+\section*{What remains unknown}
+
+These two public-data measures cannot answer whether new work is a refuge from AI. In the author's precautionary
+judgement, plans should not rely on these indicators as forecasts that new work will absorb people affected by
+AI. That is a judgement, not a finding: nothing here shows that new work will fail them either.
+
+The author plans to repeat the task comparison as O*NET publishes new releases. More tasks will narrow the
+range, but they will not settle whether the ratings are right or whether a newly recorded task is new work. For
+titles, the plan is coding by independent coders who judge each response against the dated official list that
+applies to it (September 2016 for 2019 answers, December 2019 for 2024 answers) and who do not know the study's
+aims.
 
 \begin{center}
 \fcolorbox{muted}{boxbg}{\begin{minipage}{0.94\textwidth}
 \vspace{4pt}
-{\bfseries\color{ink} What the study measures}\par\vspace{2pt}
+{\bfseries\color{ink} How the study worked}\par\vspace{2pt}
 \small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.67\textwidth}@{}}
-\toprule
-\textbf{Unfamiliar job-title responses} & Job titles that people wrote on the Census Bureau's American Community Survey (about 10,400 answers in each of 2019 and 2024) that match no title in the Bureau's official list. Some are genuinely new work. Many are established jobs worded differently, misspellings or vague answers. \\
-\textbf{Newly recorded tasks} & 59 task descriptions added to O*NET, the Labor Department's database of what each occupation does, from January 2023 to August 2026, that met the study's selection rules, in 33 occupations. Each is compared with two older tasks of the same occupation. ``Newly recorded'' does not always mean newly invented. \\
-\textbf{AI exposure} & Whether AI could cut the time a task takes by at least half without losing quality. That can change a job without eliminating it. It is not a measure of job loss or job security. \\
-\textbf{Rating the tasks} & A language model rated every task with the same rubric, without being told which tasks were new. \\
-\bottomrule
-\end{tabular}
-\vspace{4pt}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{AI exposure} means AI could cut the time a task takes by at least half without losing quality. It
+is not job loss or job security. The rating scale is a weighted category score, not a share of time saved.
+\item \textbf{The AI rater.} A language model with public weights (Qwen3.5-122B-A10B, checked against
+gpt-oss-120b) rated every task without knowing which tasks were newly recorded. Its agreement with human ratings
+was imperfect, and the study did not establish that its errors cancel between newly recorded and older tasks. On
+150 tasks the author rated blind, agreement was low. In the author's interpretation, much of the disagreement
+concerns tasks the rubric counts as exposed only with image tools: the author put 39 items there, and the model
+rated 32 of them unexposed.
+\item \textbf{Comparison threshold chosen before analysis.} The study fixed in advance how large a change would
+count as small for each indicator. That is a judgement about the indicator, not a line between meaningful and
+meaningless change in jobs.
+\item \textbf{The plan came first.} The analysis plan was frozen in the project's code repository, not an
+independent registry, before the outcomes were computed; later corrections were logged there before their
+numbers were run.
+\item \textbf{Ranges.} A 90\% range describes the method's uncertainty; it is not a 90\% chance that the truth is
+inside this particular one.
+\end{itemize}
+\vspace{2pt}
 \end{minipage}}
 \end{center}
 
-%-------------------------------------------------------------------------------------------------
-\section*{Unfamiliar job titles: little change towards highly exposed jobs}
-
-If new kinds of work were forming where AI is most capable, highly exposed occupations should show a rising
-share of unfamiliar job-title answers. In the main measure they did not. A ``step'' of AI exposure is one
-standard deviation of the exposure score across occupations. Per step, the share of unfamiliar answers
-changed by about $-0.3$\% relative to its level, with a range from about 3\% lower to 2.5\% higher, well
-inside the range the study chose in advance as a small difference. The study compares occupations, so it
-cannot see a rise in new work shared by all of them.
-
-\begin{figure}[H]
-\centering
-\figv{0.9}{popsci_gradient}
-\caption{The relative change in the share of unfamiliar title answers per step (one standard deviation) of
-AI exposure, 2019 to 2024, with uncertainty ranges (thick: 90\%, thin: 95\%). The grey band is the range the
-study chose in advance as a small difference. The corrected and the original matching both give a change
-close to zero.}
-\end{figure}
-
-Other ways of identifying new titles, based on additions to the Census list, point towards more new work in
-highly exposed occupations. They measure something different, and their timing is less clear, so the answer
-depends partly on how new work is defined.
-
-The pattern was already drifting before 2019, so the study does not credit or blame AI for the small change.
-More importantly, a hand check showed what the unfamiliar answers are. The author coded a random, stratified
-sample of 300 answers without knowing which group each came from. About 63\% of the unfamiliar answers were
-ordinary jobs worded in a way the Census list does not include, 23\% were too vague to classify and 14\% were
-misspellings or abbreviations. None was judged genuinely new work, in either year.
-
-The check itself was then tested. A second packet mixed 16 titles known to have appeared after 2019 with 24
-ordinary ones, without saying which was which. The author coded all 16 as established. The likely reason is
-that the instructions asked whether the official list would ``not yet'' include a title, without fixing the
-date. Judged from today, a 2020 title like ``contact tracer'' feels familiar. So the hand check cannot tell
-whether this measure misses new work. It does show that most unfamiliar answers are ordinary wording. A
-proper check needs independent coders asked to judge titles as of 2019.
-
-%-------------------------------------------------------------------------------------------------
-\section*{New tasks: mostly old work, newly recorded}
-
-The 59 tasks are what remained after strict filters. Of 9,333 statements in recent updates, about half were
-set aside to check the AI rater, and almost all the rest closely matched tasks already listed. Even the 59 mostly resemble statements in earlier versions of the
-database, either in the same occupation or in another one. They are newly recorded, not demonstrably new.
-
-Within the same occupations, the 59 newly recorded tasks were rated about 0.06 points \emph{higher} in AI
-exposure than older tasks, on the study's 0--1 rating scale, with a range from 0.04 lower to 0.15 higher.
-Read in one direction, that range rules out new tasks being rated much lower in exposure, under the study's
-rating method. There are too few tasks to say the two are the same, and none of this tells us how secure the jobs
-are. In 18 of the 33
-occupations, the average ratings of new and older tasks were identical.
-
-Two pairs drawn at random from the study's list (the same pairs as in the full paper):
-\begin{itemize}[leftmargin=*]
-\item \textbf{Real estate brokers.} New: ``Develop, sell, or lease property used for industry or
-manufacturing.'' Older: ``Check work completed by loan officers, attorneys, or other professionals to ensure
-that it is performed properly.'' Both were rated exposed with additional software.
-\item \textbf{Broadcast technicians.} New: ``Produce educational and training films and videotapes by
-performing activities, such as selecting equipment and preparing scripts.'' Older: ``Play and record
-broadcast programs, using automation systems.'' The new task was rated exposed with additional software; the
-model judged the older one unlikely to be completed substantially faster with the AI tools covered by the
-rubric.
-\end{itemize}
-
-\begin{figure}[H]
-\centering
-\figv{0.8}{popsci_task_gaps}
-\caption{Each dot is one of the 33 occupations: how much higher (right) or lower (left) its new tasks' average
-AI-exposure rating was than its older tasks'; bigger dots have more new tasks. Top: the average with its
-uncertainty range. The grey band is the range the study chose in advance as a small difference, a judgement
-made before the data, not a line between safe and unsafe work.}
-\end{figure}
-
-\begin{center}
-\fcolorbox{muted}{boxbg}{\begin{minipage}{0.94\textwidth}
-\vspace{4pt}
-{\bfseries\color{ink} Can an AI judge AI exposure?}\par\vspace{2pt}
-\small
-On thousands of tasks with human ratings, the AI rater agreed with the humans about as well as GPT-4 did. It
-agreed even more with GPT-4's own published ratings, which may mean AI models share a view of what AI can do,
-or that they learned from those ratings. The author also rated 150 tasks without seeing the AI's answers,
-after discarding a first attempt. This is a diagnostic, not an independent check. The two agreed little,
-mostly over tasks that need image tools. That may reflect different readings of the rubric; it does not show
-who is right.
-\vspace{4pt}
-\end{minipage}}
-\end{center}
-
-%-------------------------------------------------------------------------------------------------
-\section*{A striking result that was mostly a measuring error}
-
-The first run found that software occupations, a highly exposed professional group, produced about half as
-many unfamiliar titles as their AI exposure predicted. The cause was mostly the matching. The Census list
-prints many ordinary titles in its own style, such as ``Cashier\textbackslash{} ns'' or ``Engineer
-acoustical'', so the computer counted ``cashier'', ``nurse'' and ``teacher'' as unfamiliar. Three in four
-answers came out unfamiliar. The fix accounted for the list's formatting conventions and for differences in
-word order, under rules written down before any corrected number was computed. After it, half the answers
-count as unfamiliar. Most of the apparent software shortfall disappeared: the corrected estimate is about 16\%
-fewer (range: 37\% fewer to 13\% more), inside what look-alike groups of jobs show.
-
-In the Labor Department's occupational survey, a broad group of occupations linked to software (it also
-contains some general manager and business-specialist categories) grew about 18\% more from 2019 to 2025
-than the study's statistical benchmark, which accounts for exposure and the group's earlier trend. Narrowly
-defined software jobs grew about 11\% more. Both figures are very uncertain, and neither says anything about
-AI's role.
-
-%-------------------------------------------------------------------------------------------------
-\section*{What it means}
-
-Public data cannot yet tell whether new work is a refuge from AI. The main title measure is mostly ordinary
-wording, and whether it would catch new work is unknown; the title measures that do lean towards exposed jobs measure where the Census list grew; and the task comparison is
-small and mostly about old work newly written down. In the author's precautionary judgement, governments,
-employers and workers should not plan on new work absorbing the people affected. That is a judgement about
-what can be relied on, not a finding that new work cannot protect workers.
-
-The next step is independent coders who judge titles as of 2019, without knowing the study's aims. With the
-annual task releases planned for 2027 and 2028 and data on job postings, that will sharpen these tests.
-
-\section*{How sure are we?}
-
-\begin{minipage}{\textwidth}
-\begin{itemize}[leftmargin=*]
-\item \textbf{The plan came first.} The main analysis plan was frozen before the study outcomes were computed.
-Later corrections were recorded, in the project's code repository rather than an independent registry.
-\item \textbf{Ranges, not verdicts.} The ranges describe the method's uncertainty; a 90\% range is not a
-90\% chance that the truth is inside this particular one.
-\item \textbf{It is early.} The job-title samples end in 2024, about two years after ChatGPT; the task
-data run to August 2026. New kinds of work can take years to show up in what people call their jobs.
-\item \textbf{Other things changed at the same time.} Interest rates, the end of the pandemic tech boom and a
-2022 tax change for software spending (reversed for tax years from 2025, after the study's data end) all hit
-AI-exposed jobs around 2022.
-\item \textbf{What comes next.} The task comparison will be repeated on the annual O*NET releases planned
-for 2027 and 2028; independent coders judging titles as of 2019 would test what the author's coding could not.
-\end{itemize}
-\end{minipage}
-
-{\small\color{muted} The author used an AI assistant (Claude, Anthropic) for coding and drafting, and
-language models with publicly released weights (Qwen3.5-122B-A10B and gpt-oss-120b) to rate tasks; all
-content was reviewed by the author, who is responsible for it. Data: US Census Bureau (American Community
-Survey write-ins and microdata, Alphabetical Index of Occupations), O*NET (US Department of Labor, CC BY
-4.0), Bureau of Labor Statistics. AI exposure scores: Eloundou, Manning, Mishkin and Rock, ``GPTs are
-GPTs'' (\emph{Science}, 2024). Code, the full paper and its supplement:
-\href{https://github.com/mkolod/ai-labor-program}{github.com/mkolod/ai-labor-program},
+{\small\color{muted} The author used an AI assistant (Claude, Anthropic) for coding, drafting and the historical
+checks, and language models with publicly released weights to rate tasks; the author reviewed all content and is
+responsible for it. Data: US Census Bureau (American Community Survey write-ins, Alphabetical Index of
+Occupations), O*NET (US Department of Labor, CC BY 4.0). Exposure scores: Eloundou, Manning, Mishkin and Rock,
+``GPTs are GPTs'' (\emph{Science}, 2024). Paper, supplement and code:
+\href{https://github.com/mkolod/ai-labor-program/tree/main/papers/p2_new_work}{github.com/mkolod/ai-labor-program},
 papers/p2\_new\_work; archive DOI pending.\par}
 
 \end{document}

@@ -356,7 +356,7 @@ def main() -> None:
         sh4 = {x["is_new"]: x for x in s4[k]["shares"]}
         dif = s4[k]["difference"]
         s4rows += (f"{nm} & {share(sh4[1]['share'])} & {share(sh4[0]['share'])} & "
-                   f"{f(dif['est'], 3, True)} & {ci(dif['ci95'])} \\\\\n")
+                   f"{f(100 * dif['est'], 1, True)} & [{f(100 * dif['ci95'][0], 1, True)}, {f(100 * dif['ci95'][1], 1, True)}] \\\\\n")
         M[f"Sfour{k.capitalize()}"] = f"{share(sh4[1]['share'], 0)}\\% against {share(sh4[0]['share'], 0)}\\%"
     write("s4.tex", s4rows)
     s5 = F["s5"]
@@ -441,6 +441,13 @@ def tex(x: str) -> str:
     return x
 
 
+def _pc_title(t):
+    """Title case with acronyms kept upper case (AI, LLM, NFT, COVID)."""
+    up = {"ai": "AI", "llm": "LLM", "nft": "NFT", "covid": "COVID"}
+    small = {"of"}
+    return " ".join(up.get(w, w if w in small else w.capitalize()) for w in t.lower().split())
+
+
 def postfreeze(M: dict, F: dict, D: dict) -> None:
     """v2 (2026-11-11): macros and tables from the post-freeze outputs in ../analysis/postfreeze/
     (each labelled post-freeze in the text; docs/decisions.md 2026-11-11 specifies them)."""
@@ -474,6 +481,22 @@ def postfreeze(M: dict, F: dict, D: dict) -> None:
         rows += (f"{sc} & {b} & {100 * c['equiv_rate']:.1f} & {100 * c['mcse']:.1f} & {f(c['mean_est'], 3, True)} & "
                  f"{100 * c['capped_share']:.1f} \\\\\n")
     write("tost_sim.tex", rows)
+    pt = {(c["set"], c["sigma_u"], c["sigma_v"], c["beta"]): c for c in json.loads((PF / "sim_pseudotrue.json").read_text())["cells"]}
+    ab, cc = "", ""
+    for c in sim["cells"]:
+        b = "$+\\Delta$" if c["beta"] > 0 else "$-\\Delta$"
+        if c["set"] in ("A", "B"):
+            q = pt[(c["set"], c["sigma_u"], c["sigma_v"], c["beta"])]
+            lab = f"A: $\\sigma_u={c['sigma_u']:.2f}$" if c["set"] == "A" else f"B: $\\sigma_u=0.10$, $\\sigma_v={c['sigma_v']:.2f}$"
+            ab += (f"{lab} & {b} & {f(q['pseudo_true_capped'], 3, True)} & {100 * c['equiv_rate']:.1f} & {100 * c['mcse']:.1f} & "
+                   f"{f(c['mean_est'], 3, True)} \\\\\n")
+        else:
+            lab = f"$s={c['share']:.2f}$, $\\gamma={c['gamma']:+.2f}$".replace("+", "{+}").replace("-", "{-}")
+            cc += f"{lab} & {b} & {f(c['mean_est'], 3, True)} & {100 * c['equiv_rate']:.1f} \\\\\n"
+    write("tost_sim_ab.tex", ab)
+    write("tost_sim_c.tex", cc)
+    ptv = [abs(v["pseudo_true_capped"]) for v in pt.values()]
+    M["PseudoMin"], M["PseudoMax"] = f(min(ptv), 3), f(max(ptv), 3)
     A_ = [c for c in sim["cells"] if c["set"] == "A"]
     B_ = [c for c in sim["cells"] if c["set"] == "B"]
     C_ = [c for c in sim["cells"] if c["set"] == "C"]
@@ -595,6 +618,56 @@ def postfreeze(M: dict, F: dict, D: dict) -> None:
     t = t.sort_values(["group", "item"], ascending=[False, True])
     rows = "".join(f"{r.item} & {r.group} & {tex(str(r.write_in))} & {tex(str(r.occupation))} & {r.category} \\\\\n" for r in t.itertuples())
     write("pc_key.tex", rows)
+    # v8 checks
+    rs = json.loads((PF / "positive_control_rescore.json").read_text())
+    pci_ = lambda c: f"{100 * c[0]:.0f}--{100 * c[1]:.0f}"
+    M.update(RsStrictK=str(rs["sensitivity_strict"]["k"]), RsStrictN=str(rs["sensitivity_strict"]["n"]), RsStrictCI=pci_(rs["sensitivity_strict"]["ci95"]),
+             RsBroadK=str(rs["sensitivity_broad"]["k"]), RsBroadN=str(rs["sensitivity_broad"]["n"]), RsBroadCI=pci_(rs["sensitivity_broad"]["ci95"]),
+             RsAdqN=str(rs["sensitivity_broad_adequate_evidence"]["n"]), RsAdqCI=pci_(rs["sensitivity_broad_adequate_evidence"]["ci95"]),
+             RsNewTitle=str(rs["labels"].get("new title", 0)), RsPrev=str(rs["labels"].get("newly prevalent", 0)))
+    import yaml as _y
+    ver = _y.safe_load((PF / "positive_controls_verified.yaml").read_text())
+    codes_by = {it["write_in"]: it["category"] for it in rs["items"]}
+    rows = ""
+    for v in ver:
+        dn = {True: "yes", False: "no"}.get(v["duties_new"], v["duties_new"])
+        fu = v["first_use"].split(" (")[0]
+        rows += f"{tex(_pc_title(v['write_in']))} & {tex(fu)} & {dn} & {v['label']}{' (weak evidence)' if v.get('evidence') == 'weak' else ''} & {codes_by.get(v['write_in'], '')} \\\\\n"
+    write("pc_verified.tex", rows)
+    v8 = json.loads((PF / "v8_checks.json").read_text())
+    co = v8["comparators"]
+    M.update(CoExpCore=f"{co['expected_comp_core_under_rule']:.1f}", CoMatched=str(co["pairs_type_matched"]),
+             CoRepeat=str(co["repeat_rows"]), CoBeyond=str(co["updates_with_draw_beyond_pool"]), CoUpdates=str(co["updates"]))
+    ts = v8["theta_type_standardised"]
+    M.update(ThTypeB=f(ts["est"], 3, True), ThTypeCI=ci(ts["ci90"]), ThTypeN=str(ts["N"]), ThTypeUnadj=str(ts["occupations_unadjusted"]))
+    tr = v8["theta_rerun_labels"]
+    M.update(ThRerunB=f(tr["est"], 3, True), ThRerunCI=ci(tr["ci90"]), ThRerunChanged=str(tr["labels_changed"]))
+    pe = v8["paired_errors_vs_author"]
+    M.update(PeNew=f(pe["new"]["mean_model_minus_author"], 3, True), PeNewSE=f(pe["new"]["se"], 3),
+             PeComp=f(pe["comparator"]["mean_model_minus_author"], 3, True), PeCompSE=f(pe["comparator"]["se"], 3),
+             PeDiff=f(pe["difference_new_minus_comparator"], 3, True))
+    ct = v8["author_rater_crosstab"]
+    rows = "".join(f"Author {a} & " + " & ".join(str(ct[a].get(b, 0)) for b in ("E0", "E1", "E2")) + " \\\\\n" for a in ("E0", "E2", "E3"))
+    write("author_crosstab.tex", rows)
+    fl = v8["ppml_flow"]
+    M.update(FlUnits=str(fl["units_with_exposure"]), FlBoth=str(fl["write_ins_in_both_years"]), FlMiss=str(fl["missing_a_year"]),
+             FlFit=str(fl["with_unmatched_response"]), FlZero=str(fl["all_zero_unmatched"]))
+    nv = v8["novelty"]
+    M.update(NvBoth=str(nv["near_dup_both"]))
+    ho = v8["held_out_composition"]
+    M.update(HoCoreR=f"{ho['retained']['core_share']:.2f}", HoCoreH=f"{ho['held_out']['core_share']:.2f}",
+             HoIncR=f"{ho['retained']['incumbent_share']:.2f}", HoIncH=f"{ho['held_out']['incumbent_share']:.2f}",
+             HoNewR=f"{ho['retained']['new_by_similarity_share']:.3f}", HoNewH=f"{ho['held_out']['new_by_similarity_share']:.3f}")
+    nd = pd.read_csv(PF / "h2_novelty_dated.csv", comment="#", dtype=str)
+    rel_ = dict()
+    ri = nd[nd.same_class == "near-duplicate"]
+    rows = ""
+    short = lambda x, n=62: tex(x if len(x) <= n else x[: n - 1] + "…")
+    rr = pd.read_csv(PF / "reintro_releases.csv", dtype=str).set_index("task_id")
+    for r in ri.itertuples():
+        rows += (f"{r.release} & {rr.at[r.task_id, 'prev_release']} & {rr.at[r.task_id, 'match_last_release']} & "
+                 f"{short(r.text, 52)} & {short(r.same_match_text, 52)} & {float(r.same_tsr):.0f} \\\\\n")
+    write("reintro.tex", rows)
     # tasks (P5)
     au = json.loads((PF / "h2_audit.json").read_text())
     fl, st, wt = au["flow"], au["structure"], au["weighting"]

@@ -107,14 +107,63 @@ pg$y <- factor(pg$run, levels = rev(pg$run))
 fig_pop1 <- function(mode) {
   m <- ail_mode(mode)
   ggplot() +
-    annotate("rect", ymin = -Inf, ymax = Inf, xmin = -20, xmax = 25, fill = ail_mix(m$ink, m$paper, 0.09)) +
     geom_vline(xintercept = 0, colour = ail_mix(m$ink, m$paper, 0.5), linewidth = 0.3) +
     ail_pointintervals(pg, OI[["blue"]], mode, x = "y", horizontal = TRUE, levels = c(0.9, 0.95)) +
-    annotate("text", x = -19.5, y = 0.55, label = "grey: the range the study chose in advance as a small difference",
-             hjust = 0, size = 8, size.unit = "pt", family = ail_font(), colour = ink_mix(mode, 0.7)) +
-    scale_x_continuous(limits = c(-25, 30)) + scale_y_discrete(expand = expansion(add = c(0.8, 0.5))) +
-    labs(x = "Change in the share of unfamiliar title answers, per step of AI exposure (%)", y = NULL) +
+    scale_x_continuous(limits = c(-5, 5)) + scale_y_discrete(expand = expansion(add = c(0.6, 0.6))) +
+    labs(x = "Relative change in the share of unmatched title answers per step of AI exposure, 2019 to 2024 (%)", y = NULL) +
     theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+}
+
+# popsci figure 2: the task contrast only (aggregate interval)
+fig_pop2 <- function(mode) {
+  m <- ail_mode(mode)
+  d <- transform(th, y = "Newly recorded minus older tasks", estimate = theta)
+  ggplot() +
+    geom_vline(xintercept = 0, colour = ail_mix(m$ink, m$paper, 0.5), linewidth = 0.3) +
+    ail_pointintervals(d, OI[["vermillion"]], mode, x = "y", horizontal = TRUE, levels = c(0.9, 0.95)) +
+    scale_x_continuous(limits = c(-0.2, 0.25)) +
+    labs(x = "Difference in rated AI exposure (0-1 rating scale)", y = NULL) +
+    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+}
+
+# frozen-run rate figure, redrawn without embedded annotations (supplement)
+v1f <- "papers/p2_new_work/analysis/figures/data_frozen"
+f1pf <- rd(v1f, "fig1_points.csv"); f1bf <- rd(v1f, "fig1_bands.csv")
+f1pf$year <- as.character(f1pf$year); f1bf$year <- as.character(f1bf$year)
+fig_rate_frozen <- function(mode) {
+  p <- ggplot()
+  for (y in names(YEAR_COL)) {
+    b <- f1bf[f1bf$year == y, ]
+    if (!nrow(b)) next
+    p <- p + ail_bands(b, YEAR_COL[[y]], mode, median = unique(data.frame(x = b$x, y = b$fit)))
+  }
+  p + geom_point(data = f1pf, aes(E, rate, colour = year), size = 1.6) +
+    scale_colour_manual(values = vapply(YEAR_COL, ail_col, "", mode = mode)) +
+    facet_wrap(~year, nrow = 1) +
+    labs(x = "Occupation exposure E (standardised across occupations)",
+         y = "Unmatched responses per 1,000 write-ins", colour = "Sample year") +
+    theme_ailabor(mode) + theme(legend.position = "bottom")
+}
+
+# software industries, redrawn without embedded annotations (supplement)
+f5o <- rd(v1, "fig5_observed.csv"); f5p <- rd(v1, "fig5_paths.csv")
+qdate <- function(q) as.Date(paste0(substr(q, 1, 4), "-", sprintf("%02d", (as.integer(substr(q, 6, 6)) - 1) * 3 + 2), "-15"))
+f5o$date <- qdate(f5o$quarter); f5p$date <- qdate(f5p$quarter)
+SER5 <- c("5415" = "NAICS 5415 computer systems design", "54_excl_5415" = "NAICS 54 excluding 5415",
+          "software_publishers" = "Software publishers (not spliced)", "data_processing_518" = "Data processing, 518 (not spliced)")
+f5o$panel <- factor(SER5[f5o$series], levels = SER5); f5p$panel <- factor(SER5[f5p$series], levels = SER5)
+f5o$grp <- paste(f5o$series, f5o$segment)
+fig_ind <- function(mode) {
+  p <- ggplot() + ail_recessions(mode, from = "2010-01-01")
+  for (br in c("trend-stationary", "random walk")) {
+    b <- f5p[f5p$branch == br, ]
+    col <- if (br == "trend-stationary") OI[["blue"]] else OI[["green"]]
+    if (br == "trend-stationary") p <- p + ail_bands(transform(b, x = date), col, mode)
+    p <- p + geom_line(data = unique(b[, c("date", "fit", "panel", "series")]), aes(date, fit, group = series),
+                       colour = ail_col(col, mode), linewidth = ail_lw(0.9), linetype = if (br == "random walk") "22" else "solid")
+  }
+  p + geom_line(data = f5o, aes(date, log_emp, group = grp), colour = ail_mode(mode)$ink, linewidth = ail_lw(0.9)) +
+    facet_wrap(~panel, ncol = 2, scales = "free_y") + labs(x = NULL, y = "log employment") + theme_ailabor(mode)
 }
 
 ail_save(fig_rate, "p2_unmatched_rate", out, height = 3.3)
@@ -123,4 +172,7 @@ ail_save(function(mode) fig_gap(mode), "p2_task_gaps", out, height = 6.6)
 ail_save(function(mode) fig_gap(mode, plain = TRUE), "popsci_task_gaps", out, height = 6.2)
 ail_save(fig_placebo, "p2_software_placebo_v2", out, height = 4.8)
 ail_save(fig_meas, "p2_measures_v2", out, height = 3.2)
-ail_save(fig_pop1, "popsci_gradient", out, height = 2.0)
+ail_save(fig_pop1, "popsci_gradient", out, height = 1.8)
+ail_save(fig_pop2, "popsci_theta", out, height = 1.3)
+ail_save(fig_rate_frozen, "p2_unmatched_rate_frozen", out, height = 3.3)
+ail_save(fig_ind, "p2_software_industries_v2", out, height = 4.6)
