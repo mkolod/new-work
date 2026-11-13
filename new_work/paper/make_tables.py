@@ -577,6 +577,24 @@ def postfreeze(M: dict, F: dict, D: dict) -> None:
         M[f"{k}MarginAbs"] = f"{100 * fit['margin_abs_share_change_per_sd'][0]:.1f} to $+${100 * fit['margin_abs_share_change_per_sd'][1]:.1f}".replace("-", "$-$")
         M[f"{k}EstAbs"] = f"{100 * fit['estimate_abs_share_change_per_sd']:.2f}".replace("-", "$-$")
     M["GrpN"] = str(eg["fits"][0]["groups"])
+    pcj = json.loads((PF / "positive_control.json").read_text())
+    for g, k in (("positive", "PcPos"), ("ordinary", "PcOrd")):
+        x = pcj[g]
+        M[f"{k}K"], M[f"{k}N"] = str(x["novel"]), str(x["n"])
+        M[f"{k}CI"] = f"{100 * x['ci95'][0]:.0f}--{100 * x['ci95'][1]:.0f}"
+        M[f"{k}Est"] = str(x["composition"]["established"])
+        M[f"{k}Vague"] = str(x["composition"]["vague"])
+    # positive-control key and codes (shown after the analysis was run and logged, author decision 2026-11-12)
+    import pandas as pd
+    key = pd.read_parquet(HERE.parents[2] / "data" / "interim" / "p2" / "title_audit" / "pc_key.parquet")
+    pk = pd.read_csv(Path.home() / "ai-labor-papers" / "p2_title_audit" / "positive_controls" / "packet.csv", dtype={"item": str})
+    cd = pd.read_csv(Path.home() / "ai-labor-papers" / "p2_title_audit" / "positive_controls" / "pc_codes.csv",
+                     dtype={"item": str}).drop_duplicates("item", keep="last")
+    cd["item"] = cd.item.str.zfill(2)
+    t = key[["item", "group"]].merge(pk[["item", "write_in", "occupation"]], on="item").merge(cd[["item", "category"]], on="item")
+    t = t.sort_values(["group", "item"], ascending=[False, True])
+    rows = "".join(f"{r.item} & {r.group} & {tex(str(r.write_in))} & {tex(str(r.occupation))} & {r.category} \\\\\n" for r in t.itertuples())
+    write("pc_key.tex", rows)
     # tasks (P5)
     au = json.loads((PF / "h2_audit.json").read_text())
     fl, st, wt = au["flow"], au["structure"], au["weighting"]

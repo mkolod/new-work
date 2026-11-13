@@ -1,4 +1,4 @@
-% Paper 2, manuscript draft v6 (2026-11-12), supplement (v5 critique applied; post-freeze checks of 2026-11-12). Render with paper.tex (see its header).
+% Paper 2, manuscript draft v7 (2026-11-12), supplement (v6 plus the positive-control audit result and key). Render with paper.tex (see its header).
 % Every number from ../analysis/findings*.yaml and ../analysis/postfreeze/*.json through tables/
 % (make_tables.py), or quoted from ../analysis/RESULTS.md, ../analysis/rater/ (VALIDATION_RESULTS.md,
 % runs.jsonl, author_agreement.json), the preregistration (sections 12 and 13) and docs/decisions.md.
@@ -19,6 +19,7 @@
 \setlist{itemsep=2pt,topsep=3pt}
 \usepackage{xurl}
 \usepackage{adjustbox}
+\usepackage{longtable}
 \usepackage[section]{placeins}
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetable}{S\arabic{table}}
@@ -35,16 +36,16 @@
 \newcommand{\figv}[2]{\includegraphics[width=#1\textwidth]{../figures/v2/#2.pdf}}
 
 \title{Supplement to ``Is new work a refuge from AI? What public job-title and task data can and can't
-tell us''\\[4pt]\large Draft v6, not for circulation}
+tell us''\\[4pt]\large Draft v7, not for circulation}
 \author{Marek Kolodziej}
-\date{Version 6 (draft), 12 November 2026}
+\date{Version 7 (draft), 12 November 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
 \maketitle
 \noindent The paper asks whether new work can provide a refuge for workers exposed to generative AI, and finds
-that two public measures cannot yet tell. Unmatched job titles capture wording rather than new work, and the
-newly recorded task comparison is narrow. This supplement documents the measures and both audits
+that two public measures cannot yet tell. Unmatched job titles are mostly ordinary wording, and a failed
+positive control leaves open whether they miss new work. The newly recorded task comparison is narrow. This supplement documents the measures and both audits
 (Sections~\ref{sec:data}--\ref{sec:pc}), uncertainty and its checks (Sections~\ref{sec:recipe}--\ref{sec:me}),
 the detail behind each result, the technical notes requested by the v5 critique (Section~\ref{sec:tech}), the
 software outcomes, the frozen record and the deviations, and the run record.
@@ -230,18 +231,44 @@ doubtfully coded to software developers. These notes concern the Census coding o
 of titles, and they do not enter any estimate.
 
 %==================================================================================================
-\section{The positive-control audit (built, not yet coded)\pf}\label{sec:pc}
+\section{The positive-control audit\pf}\label{sec:pc}
 
-The packet holds 40 items, shuffled with seed 20261113. Sixteen are positive controls: job titles documented as
-emerging after 2019, with a one-line provenance note each (\path{postfreeze/positive_controls.yaml}), all absent
-from the December 2019 index under the corrected matcher. Examples are a prompt engineer, a contact tracer and
-an AI red teamer. The other 24 are ordinary write-ins drawn from 2024 responses that matched the index,
-excluding the first audit's items. The coder sees the item number, the write-in and an occupation title, with
-the same categories and instructions as before. The analysis (\path{postfreeze/positive_control_analysis.py})
-was specified before any coding. It estimates the sensitivity (the share of positive controls coded novel)
-and the false-positive rate, each with an exact 95\% interval. If sensitivity is below 0.5, the first audit's
-zero is uninformative about whether the coding can recognise novelty. The author codes it later; independent
-coders remain the main open limitation.
+\paragraph{Design.} The packet and its analysis were specified in the decision record (12 November 2026)
+before any coding. The packet holds 40 items, shuffled with seed 20261113. Sixteen are positive controls: job
+titles documented as emerging after 2019, with a one-line provenance note each from the drafter's knowledge
+(\path{postfreeze/positive_controls.yaml}), all absent from the December 2019 index under the corrected matcher.
+The other 24 are ordinary write-ins drawn from 2024 responses that matched the index, excluding the first
+audit's items. The coder saw the item number, the write-in and an occupation title, with the first audit's
+categories and instructions. The analysis is \path{postfreeze/positive_control_analysis.py}; its output is
+\path{positive_control.json}.
+
+\paragraph{Codes and result.} The author coded all 40 items in the chat. The codes file (\path{pc_codes.csv},
+40 rows, no duplicates) has sha256 8c37ed47e286abb79e3fc341e18ac77723db0944faee0d9d01d7ed56e6c186ec.
+\begin{itemize}
+\item Sensitivity: \PcPosK{} of \PcPosN{} positive controls coded novel (exact 95\% interval \PcPosCI\%). All 16
+were coded ``established''.
+\item False-positive rate: \PcOrdK{} of \PcOrdN{} (\PcOrdCI\%). The ordinary items were \PcOrdEst{} established and
+\PcOrdVague{} vague.
+\end{itemize}
+By the rule fixed in advance, sensitivity below 0.5 means the first audit's zero is uninformative about whether the
+coding can recognise novelty.
+
+\paragraph{Likely cause (interpretation).} ``Novel'' was defined as work the index ``would not yet list'', not
+anchored to the December 2019 index date. A coder in 2026 judges familiarity today, so post-2019 titles read as
+established. Independent, blinded coding anchored to that date is the next step; the author cannot recode
+blind now.
+
+\paragraph{The key} (shown after the analysis was run and logged; the write-ins of ordinary items are Census public-use
+text):
+{\scriptsize
+\begin{longtable}{@{}llp{5.0cm}p{5.0cm}l@{}}
+\toprule
+Item & Group & Write-in & Occupation shown & Code \\
+\midrule
+\endhead
+\tabinput{tables/pc_key.tex}
+\bottomrule
+\end{longtable}}
 
 %==================================================================================================
 \section{The mixture illustration\pf}\label{sec:me}

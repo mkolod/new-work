@@ -1,11 +1,11 @@
-% Paper 2, plain-language version, draft v6 (12 November 2026): v5 critique and post-freeze checks of 2026-11-12. Every number comes from the manuscript
+% Paper 2, plain-language version, draft v7 (12 November 2026): v6 plus the positive-control result. Every number comes from the manuscript
 % (../paper/paper.tex), whose numbers come from ../analysis/findings*.yaml and the post-freeze outputs
 % in ../analysis/postfreeze/; nothing here is a new analysis. Percent is 100(e^b - 1) of the stored
 % log-point estimates and interval ends, rounded. Task examples: the first and second fixed-seed draws, as in the paper
 % (postfreeze/h2_audit.json). Figures: ../figures/v2/ (presentation only).
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v6_popsci.pdf. PDFs are never committed.
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v7_popsci.pdf. PDFs are never committed.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{fontspec}
@@ -38,10 +38,10 @@
 %-------------------------------------------------------------------------------------------------
 {\Huge\bfseries\color{ink} Can new work protect workers from AI? Public data can't tell us yet\par}
 \vspace{8pt}
-{\Large\color{muted} Unfamiliar job titles turn out to capture wording, not new work, and the tasks newly added to
-government job descriptions mostly re-record old ones\par}
+{\Large\color{muted} Unfamiliar job titles turn out to be mostly ordinary wording, a check on spotting new titles
+failed, and the tasks newly added to government job descriptions mostly re-record old ones\par}
 \vspace{10pt}
-{\large Marek Kolodziej}\quad{\color{muted}Version 6 (draft), 12 November 2026}\\[2pt]
+{\large Marek Kolodziej}\quad{\color{muted}Version 7 (draft), 12 November 2026}\\[2pt]
 {\small\color{muted} A plain-language version of \emph{Is new work a refuge from AI? What public job-title
 and task data can and can't tell us}. Draft, not for circulation.\par}
 
@@ -52,8 +52,11 @@ Can new kinds of work give a refuge to workers whose tasks AI takes over? Two pu
 tell. The first counts job titles people write on a Census survey that match nothing in the Bureau's official
 list. When the author checked 300 such answers by hand, without seeing which group each came from, none of the
 212 unmatched ones looked like genuinely new work. They were ordinary jobs worded differently (63\%), vague
-answers (23\%) or misspellings (14\%). So this measure tracks wording, not new work, and its result, little
-change in highly exposed occupations, says little about the question.
+answers (23\%) or misspellings (14\%). But a second check then failed. Mixed in with ordinary titles, 16 job
+titles known to have appeared since 2019, such as contact tracer and prompt engineer, were all coded as
+established too. So the hand check cannot tell whether the measure misses new work. What it shows is that most
+unfamiliar answers are ordinary wording, and the measure's result, little change in highly exposed
+occupations, says little about the question.
 
 
 The second measure compares tasks newly added to the government's job descriptions with older ones. Most of
@@ -117,9 +120,14 @@ The pattern was already drifting before 2019, so the study does not credit or bl
 More importantly, a hand check showed what the unfamiliar answers are. The author coded a random, stratified
 sample of 300 answers without knowing which group each came from. About 63\% of the unfamiliar answers were
 ordinary jobs worded in a way the Census list does not include, 23\% were too vague to classify and 14\% were
-misspellings or abbreviations. None was judged genuinely new work, in either year. So this measure tracks how
-well the official list covers ordinary wordings, not where new kinds of work appear. The check has limits: one
-coder, who is also the author, and judgements made from the words alone.
+misspellings or abbreviations. None was judged genuinely new work, in either year.
+
+The check itself was then tested. A second packet mixed 16 titles known to have appeared after 2019 with 24
+ordinary ones, without saying which was which. The author coded all 16 as established. The likely reason is
+that the instructions asked whether the official list would ``not yet'' include a title, without fixing the
+date. Judged from today, a 2020 title like ``contact tracer'' feels familiar. So the hand check cannot tell
+whether this measure misses new work. It does show that most unfamiliar answers are ordinary wording. A
+proper check needs independent coders asked to judge titles as of 2019.
 
 %-------------------------------------------------------------------------------------------------
 \section*{New tasks: mostly old work, newly recorded}
@@ -192,15 +200,14 @@ AI's role.
 %-------------------------------------------------------------------------------------------------
 \section*{What it means}
 
-Public data cannot yet tell whether new work is a refuge from AI. The main title measure captures wording; the
-title measures that do lean towards exposed jobs measure where the Census list grew; and the task comparison is
+Public data cannot yet tell whether new work is a refuge from AI. The main title measure is mostly ordinary
+wording, and whether it would catch new work is unknown; the title measures that do lean towards exposed jobs measure where the Census list grew; and the task comparison is
 small and mostly about old work newly written down. In the author's precautionary judgement, governments,
 employers and workers should not plan on new work absorbing the people affected. That is a judgement about
 what can be relied on, not a finding that new work cannot protect workers.
 
-The next tests are already set up. A second hand-check mixes 16 titles known to have appeared after 2019 with
-ordinary ones, to see whether the coding can recognise new work at all. Independent coders, the annual task
-releases planned for 2027 and 2028, and data on job postings will sharpen these tests further.
+The next step is independent coders who judge titles as of 2019, without knowing the study's aims. With the
+annual task releases planned for 2027 and 2028 and data on job postings, that will sharpen these tests.
 
 \section*{How sure are we?}
 
@@ -216,7 +223,7 @@ data run to August 2026. New kinds of work can take years to show up in what peo
 2022 tax change for software spending (reversed for tax years from 2025, after the study's data end) all hit
 AI-exposed jobs around 2022.
 \item \textbf{What comes next.} The task comparison will be repeated on the annual O*NET releases planned
-for 2027 and 2028; a second, independent coder of the 300 titles would test the author's judgements.
+for 2027 and 2028; independent coders judging titles as of 2019 would test what the author's coding could not.
 \end{itemize}
 \end{minipage}
 
