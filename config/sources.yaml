@@ -713,6 +713,16 @@ sources:
     licence: "Copyright Notice: This manuscript has been authored by an author at Lawrence Berkeley National Laboratory under Contract No. DE-AC02-05CH11231 with the U.S. Department of Energy. The U.S. Government retains, and the publisher, by accepting the article for publication, acknowledges, that the U.S. Government retains a non-exclusive, paid-up, irrevocable, worldwide license to publish or reproduce the published form of this manuscript, or allow others to do so, for U.S. Government purposes."
     redistribute: no   # the PDF is not redistributed (not in the repository or the archive); figures read from it are cited as facts with attribution
     used: total US data-center electricity use, low and high scenarios (Figure ES-1, report p. 5 = Figure 5.5, p. 52; text pp. 5-6, 52) -> config/p13_model.yaml capacity_path.scenarios_twh
+  eia860m_p13:
+    paper: p13
+    component: cap on the expansion of electric power's generating capital in the capital-adjusting closure (section 6.4, E17)
+    description: EIA-860M, Preliminary Monthly Electric Generator Inventory, September 2026 file (operating, planned and retired generators; net summer capacity)
+    landing: https://www.eia.gov/electricity/data/eia860m/
+    files: {september_generator2026.xlsx: https://www.eia.gov/electricity/data/eia860m/xls/september_generator2026.xlsx}
+    sha256: bcef74e1af991680731aeecfda967f5950db4ce739bb584edd8b8774c7e6da17
+    version: the latest complete monthly file on the pull date (2026-11-13; the October and December links returned web pages)
+    licence: US government work (public domain); cite EIA
+    redistribute: yes
   eia_aeo_p13:
     paper: p13
     component: 13b no-AI baseline, electricity demand and prices, macro cross-check (preregistration section 4.2; E25)

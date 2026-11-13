@@ -353,10 +353,11 @@ inputs_sha256:
   data/interim/p13/p1_levels/levels.json: d641f5d7ec094f5a6f82dee9dcf55e5961768a5be3364966384ca3fb0f203029
   data/interim/p13/p1_tokens/tokens.json: c43ba63ce2cdc0d5e7ea32e791dbaafe7e42509bd364229312593586eb16d3ce
   data/interim/p13/p11_mu/mu.json: 36abcb5a22d61cb3b34130492f22b1bae2c8dc09dde2eb8356a2bf16edff0c2a
+  data/interim/p13/eia860m/cap.json: cdda27f189156a59247c2017200440d102a4987b801c87f1bda657083e028d10   # E17 cap on generating capital (ailabor.build.p13_eia860m)
   data/interim/p13/satellite_us_22/oews_prse.csv: 9ccf46830ec6928214e748da9aefa8dd596c59cce6a2909edcb4c30ee86162db   # OEWS May 2024 EMP_PRSE (Q-P item 8), ailabor.build.p13_prse
 
 # The raw-data view of the run (author, 2026-11-12): only these data/raw entries, as they exist at the
 # freeze (list refreshed on the tag day); p13_pipeline.make_raw_view refuses anything else. The run itself
 # reads only the pinned inputs above.
 raw_view:
-  entries: [bea_fa61_p13, bea_io_import, bea_it_capital_p13, bea_ita_p13, census_popproj_p13, census_trade_p13, eia_aeo_p13, fed_z1_p13, ilostat_p13, jgea_vdm2018_p13, manual, pwt_p13, wdi_p13]
+  entries: [bea_fa61_p13, eia860m_p13, bea_io_import, bea_it_capital_p13, bea_ita_p13, census_popproj_p13, census_trade_p13, eia_aeo_p13, fed_z1_p13, ilostat_p13, jgea_vdm2018_p13, manual, pwt_p13, wdi_p13]
