@@ -192,6 +192,7 @@ ai_shock:
   diffusion:                   # section 5.3 (E10): d(t) = 1 - (1 - d0)(1 - kappa)^(t - t0)
     d0: {value: 0.10, label: "scenario value (BTOS-based anchor that Korinek et al. also use)"}
     t0: 2026.5
+    zero_before_anchor: true   # 6b (author, 2026-11-14): no AI before the anchor (d = 0 for t < t0)
     half_life_years: {slow: 10.0, central: 5.0, fast: 2.5}   # central: Paper 7's prior median (scenario value, Paper 7 not run)
     half_life_label: "central 5 years = scenario value, supplier (Paper 7) not yet run"
   open_weight_lag_months:      # M-MR only: regional adoption starts at the US date plus this lag
@@ -264,6 +265,11 @@ token_components:
 # LBNL 2024 report once it is downloaded by hand (source lbnl_dc_2024_p13); until then null.
 capacity_path:
   source: lbnl_dc_2024_p13
+  # 5a (author, 2026-11-14): capacity for AI tasks = K-bar (1 - nu) - legacy load; legacy = the 2023 load (176 TWh =
+  # 20.08 GW of average power) grown with real GDP (CBO, the 13b baseline targets; held at its 2035 level after)
+  legacy_2023_twh: 176
+  # 5b sensitivity: the delayed-expansion path, the band shifted later by this many years
+  delayed_expansion_years: 2
   # Read 2026-11-11 from the hand-downloaded PDF (sha256 709618b4...50ac; sources.yaml). The report has
   # no table of annual totals: 2023 and 2028 are the values stated in the text (report pp. 5-6 and 52:
   # "reaching 176 TWh by 2023"; "low and high end of roughly 325 and 580 TWh in 2028"); 2024-2027 are
@@ -325,6 +331,9 @@ h13_3_groups:
 # Paper 11's import content mu (E24), computed with Paper 11's frozen functions on its pinned inputs
 # (ailabor.build.p13_p11mu; tag prereg-p11-v2; a read outside findings.yaml): the 2023 mean of each
 # variant; low/primary/high = min/IO/max. The HS variant is the mean of its GPU-code alternatives.
+# 3a (author, 2026-11-14): the leaked share of the AI-service price is mu x the capital share of compute cost
+# (an AI-service dollar pays for compute capital at that share; Paper 11's mu is the import content of that capital)
+mu_service_capital_share: 0.843   # E12 / Q-AB (Barroso et al. 2019, case A)
 mu:
   low: 0.4902        # HS variant
   primary: 0.8053    # IO variant
