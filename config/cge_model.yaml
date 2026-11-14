@@ -18,6 +18,7 @@ solver:                     # E47 (author 2026-11-05, conditional change to D3)
     per_stratum: 64                     # 1,024 (cell, draw) pairs of the 13a grid (4,032 cells x N = 500)
     seed: 20261112
     ipopt_max_cpu_seconds: 900          # per solve, as in cell_batch.jl
+    path_retry_time_limit_seconds: 120  # 13b's PATH retry of a failed path year (Q-AI addendum, author 2026-11-14)
     path_time_limit_seconds: 900        # per solve, cell_path.jl (x86_64 Julia under box64; licence string from a file outside the repo)
     # PATH on the 16 synthetic dry-run cells (2026-11-12): 1.7-3.5 s a solve after compilation, agreement
     # with NLsolve <= 1.5e-13; the problems (108-149 free variables, about 4,200-4,800 Jacobian nonzeros)
