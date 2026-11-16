@@ -1,0 +1,220 @@
+{
+ "label": "post-freeze V9-7 (docs/decisions.md 2026-11-16)",
+ "counts": {
+  "2019_matched": {
+   "novel": 0,
+   "established": 34,
+   "spelling": 0,
+   "vague": 10,
+   "unclassifiable": 0
+  },
+  "2019_unmatched": {
+   "novel": 0,
+   "established": 67,
+   "spelling": 13,
+   "vague": 26,
+   "unclassifiable": 0
+  },
+  "2024_matched": {
+   "novel": 0,
+   "established": 35,
+   "spelling": 1,
+   "vague": 8,
+   "unclassifiable": 0
+  },
+  "2024_unmatched": {
+   "novel": 0,
+   "established": 68,
+   "spelling": 14,
+   "vague": 24,
+   "unclassifiable": 0
+  }
+ },
+ "strata": [
+  {
+   "year": 2019,
+   "stratum": "T1",
+   "status": "matched",
+   "N_h": 1218,
+   "n_h": 12,
+   "weight": 101.5
+  },
+  {
+   "year": 2019,
+   "stratum": "T1",
+   "status": "unmatched",
+   "N_h": 1329,
+   "n_h": 30,
+   "weight": 44.3
+  },
+  {
+   "year": 2019,
+   "stratum": "T2",
+   "status": "matched",
+   "N_h": 2207,
+   "n_h": 12,
+   "weight": 183.91666666666666
+  },
+  {
+   "year": 2019,
+   "stratum": "T2",
+   "status": "unmatched",
+   "N_h": 1985,
+   "n_h": 30,
+   "weight": 66.16666666666667
+  },
+  {
+   "year": 2019,
+   "stratum": "T3",
+   "status": "matched",
+   "N_h": 1599,
+   "n_h": 12,
+   "weight": 133.25
+  },
+  {
+   "year": 2019,
+   "stratum": "T3",
+   "status": "unmatched",
+   "N_h": 1949,
+   "n_h": 30,
+   "weight": 64.96666666666667
+  },
+  {
+   "year": 2019,
+   "stratum": "software",
+   "status": "matched",
+   "N_h": 75,
+   "n_h": 8,
+   "weight": 9.375
+  },
+  {
+   "year": 2019,
+   "stratum": "software",
+   "status": "unmatched",
+   "N_h": 49,
+   "n_h": 16,
+   "weight": 3.0625
+  },
+  {
+   "year": 2024,
+   "stratum": "T1",
+   "status": "matched",
+   "N_h": 1191,
+   "n_h": 12,
+   "weight": 99.25
+  },
+  {
+   "year": 2024,
+   "stratum": "T1",
+   "status": "unmatched",
+   "N_h": 1212,
+   "n_h": 30,
+   "weight": 40.4
+  },
+  {
+   "year": 2024,
+   "stratum": "T2",
+   "status": "matched",
+   "N_h": 2255,
+   "n_h": 12,
+   "weight": 187.91666666666666
+  },
+  {
+   "year": 2024,
+   "stratum": "T2",
+   "status": "unmatched",
+   "N_h": 1861,
+   "n_h": 30,
+   "weight": 62.03333333333333
+  },
+  {
+   "year": 2024,
+   "stratum": "T3",
+   "status": "matched",
+   "N_h": 1660,
+   "n_h": 12,
+   "weight": 138.33333333333334
+  },
+  {
+   "year": 2024,
+   "stratum": "T3",
+   "status": "unmatched",
+   "N_h": 2009,
+   "n_h": 30,
+   "weight": 66.96666666666667
+  },
+  {
+   "year": 2024,
+   "stratum": "software",
+   "status": "matched",
+   "N_h": 96,
+   "n_h": 8,
+   "weight": 12.0
+  },
+  {
+   "year": 2024,
+   "stratum": "software",
+   "status": "unmatched",
+   "N_h": 48,
+   "n_h": 16,
+   "weight": 3.0
+  }
+ ],
+ "recoded_items": {
+  "005": {
+   "first": "established",
+   "last": "vague"
+  },
+  "020": {
+   "first": "established",
+   "last": "spelling"
+  }
+ },
+ "recode_sensitivity_first_codes_pooled_unmatched": {
+  "novel": {
+   "est": 0.0,
+   "se": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 212
+  },
+  "established": {
+   "est": 0.6363487997190832,
+   "se": 0.03597840288970304,
+   "ci95": [
+    0.5658311300552652,
+    0.7068664693829012
+   ],
+   "n": 212
+  },
+  "spelling": {
+   "est": 0.13245866053757266,
+   "se": 0.02529335735482054,
+   "ci95": [
+    0.08288368012212441,
+    0.1820336409530209
+   ],
+   "n": 212
+  },
+  "vague": {
+   "est": 0.2311925397433442,
+   "se": 0.03166731858378008,
+   "ci95": [
+    0.16912459531913523,
+    0.2932604841675531
+   ],
+   "n": 212
+  },
+  "unclassifiable": {
+   "est": 0.0,
+   "se": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 212
+  }
+ }
+}
