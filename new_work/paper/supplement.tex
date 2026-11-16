@@ -37,23 +37,24 @@
 \newcommand{\figv}[2]{\includegraphics[width=#1\textwidth]{../figures/v2/#2.pdf}}
 
 \title{Supplement to ``Measuring new work in public job-title and task data: two validation case
-studies''\\[4pt]\large Draft v10.2}
+studies''\\[4pt]\large Draft v10.3}
 \author{Marek Kolodziej}
-\date{Version 10.2 (draft), 16 November 2026}
+\date{Version 10.3 (draft), 16 November 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
 \maketitle
-\noindent The paper documents two mechanisms that manufacture apparent new work in public data, index notation in
-title matching and a retention rule in O*NET, and reports a title-audit validation that was inconclusive. This
-supplement holds the current evidence first (Sections~\ref{sec:data} to \ref{sec:raterdetail}), then the historical
-record: the frozen run and deviations, the run record and the pre-freeze estimator search (Sections~\ref{sec:deviations}
-to \ref{sec:dryrun}). The rater rubric closes it. Historical outputs are kept for
-provenance and are not of equal standing with the current evidence. Results marked \pf{} are post-freeze
-exploratory analyses. On chronology, the decision record (\path{docs/decisions.md}) \emph{reports} that each was
-specified before it ran; commit order \emph{proves} only that each specification was stored before its outputs;
-execution logs prove run order for deviations 2 and 3 only (Section~\ref{sec:run}). All were chosen after the
-frozen results were known. Paths are relative to the repository archive.
+\noindent The paper documents two ways that public records can create the appearance of new work: index notation can
+prevent ordinary titles from matching, and an O*NET retention rule can make old tasks appear newly recorded. It also
+reports an inconclusive attempt to validate the title measure. This supplement presents the current evidence first
+(Sections~\ref{sec:data} to \ref{sec:raterdetail}), followed by the historical record: the frozen run and deviations,
+the run record, and the pre-freeze estimator search (Sections~\ref{sec:deviations} to \ref{sec:dryrun}). The rater
+rubric appears last. Historical outputs are retained for provenance and do not have the same standing as the
+current evidence. Paths are relative to the repository archive. Results marked \pf{} are post-freeze exploratory
+analyses, all chosen after the frozen results were known. The chronology requires a distinction between three kinds
+of evidence. The decision record (\path{docs/decisions.md}) \emph{reports} that each analysis was specified before it
+ran. Commit order \emph{proves} only that each specification was stored before its outputs. Execution logs establish
+run order for deviations 2 and 3 only (Section~\ref{sec:run}).
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -180,11 +181,12 @@ related, then none. \NvBoth{} tasks have near-duplicates both within and outside
 vectorizer was fitted with vocabulary from releases after each task's previous release, its inverse-document
 weights are retrospective: the screen is a descriptive audit, not one available at each historical date.
 
-\paragraph{Prior-record flags\pf.} With the same near-duplicate rule (and, separately, the same Task ID): a prior
-record for the same 2019 occupation in releases 25.1 and later, \PfSame{} (\PfSameId{} by Task ID); for a predecessor
-2010 occupation mapped to it by the O*NET crosswalk, in releases 20.1--25.0, \PfPred{} (\PfPredId); anywhere,
-\PfAny{} (\PfAnyId). Pre-25.1 releases are mapped to 2019 codes through the crosswalk, listing a 2010 code under each
-of its 2019 codes. Every task with a predecessor record also has a same-occupation one.
+\paragraph{Prior-record flags\pf.} The near-duplicate rule identifies \PfSame{} tasks with a prior record for the same
+2019 occupation in releases 25.1 and later; all \PfSameId{} also match by Task ID. It identifies \PfPred{} with a prior
+record for a predecessor 2010 occupation in releases 20.1--25.0, of which \PfPredId{} match by Task ID. Across all
+occupations, the corresponding counts are \PfAny{} by the near-duplicate rule and \PfAnyId{} by Task ID. Pre-25.1
+releases are mapped to 2019 codes through the O*NET crosswalk, listing each 2010 code under all its corresponding
+2019 codes. Every task with a predecessor record also has a same-occupation record.
 
 All 30 same-occupation near-duplicates pass the ratio $\geq80$. A token-set ratio of 100 does not mean identical
 text (it ignores word order and duplicated tokens), so Table~\ref{tab:reintro} adds an exact-equality flag after
@@ -211,7 +213,7 @@ Occupation & Task ID & New & Prev. & Last (text) & Last (ID) & New statement & R
 \bottomrule
 \end{longtable}}
 
-\paragraph{Why release 28.3\pf.}\label{sec:release29} O*NET 29.0 (August 2024) raised the relevance rating a task
+\paragraph{Why the records disappear after release 28.3\pf.}\label{sec:release29} O*NET 29.0 (August 2024) raised the relevance rating a task
 statement needs to be retained on an occupation's list from 10\% to 25\%; its data dictionary reports the change for
 the 80 occupations with new task ratings and for ``466 task statements across an additional 228 occupations''
 \citep{onet29updates}. The counts depend on the counting unit (Table~\ref{tab:recon}). By (occupation, Task ID), the
@@ -276,9 +278,10 @@ Sample & New & Comparators & $G$ & $\theta$ (CR3 se) & 90\% CI \\
 \bottomrule
 \end{tabular}
 \end{center}
-The restorations sit in \NrOcc{} occupations, \NrOnly{} of which have no other new task, so (a) and (b) change the
-occupations as well as the tasks: a different, smaller target. They carry the same rating caveat as the primary
-estimate (Section~\ref{sec:raterdetail}), and the remaining pairs are not human-adjudicated.
+The restored tasks belong to \NrOcc{} occupations, \NrOnly{} of which have no other selected new task. Samples (a) and
+(b) therefore change both the tasks and the occupations, producing a different, smaller target population. Both
+estimates carry the same rating caveat as the primary estimate (Section~\ref{sec:raterdetail}), and the remaining
+pairs have not been adjudicated by humans.
 
 \paragraph{Held-out composition.} The validation half is a seeded random split of occupations. Random allocation
 avoids systematic selection in expectation, and the realized composition is similar: core shares \HoCoreR{} (retained)
@@ -308,11 +311,12 @@ successive-difference replicates. Exposure terciles are cut once on the H1 units
 %==================================================================================================
 \section{Comparator audit\pf}\label{sec:comparators}
 
-\paragraph{The rule} (as registered; \path{src/ailabor/analysis/p2_text.py}, \texttt{draw\_comparators}). For each
-update (occupation $\times$ previous release), there are 2 comparators per new task. They are allocated across core
-and supplemental types in proportion to the previous release's type shares (largest remainder), drawn without
-replacement within a type while it lasts and with replacement after. The draw is shuffled and assigned to the new
-tasks in order, so a comparator's type is not matched to its new task's type. Each row has weight 1 in the OLS fit.
+\paragraph{The registered rule.} For each update (occupation $\times$ previous release), there are 2 comparators per new
+task. They are allocated across core and supplemental types in proportion to the previous release's type shares
+(largest remainder), drawn without replacement within each type until its pool is exhausted, then with replacement.
+The draw is shuffled and assigned to the new tasks in order, so a comparator's type is not matched to its new task's
+type. Each row has weight 1 in the OLS fit. The implementation is \texttt{draw\_comparators} in
+\path{src/ailabor/analysis/p2_text.py}.
 
 \paragraph{Pair-level audit} (\path{postfreeze/comparator_pairs.csv}, \CoUpdates{} updates).
 \begin{itemize}
@@ -353,20 +357,20 @@ Fully supported 28 occupations, type-weighted & \TsSupTN & \TsSupTG & \TsSupTB{}
 \bottomrule
 \end{tabular}
 \end{center}
-All of these condition on the one realized comparator draw, which stays primary. How much $\theta$ varies from draw to
-draw was not measured: repeated draws under the registered rule, or using every eligible comparator (650 statements
+All these estimates condition on the single realized comparator draw, which remains primary. Variation in $\theta$
+across draws was not measured: repeated draws under the registered rule, or using every eligible comparator (650 statements
 in the 33 pools), would need GPU ratings of 539 statements not yet rated. The supported subset changes the target (it drops five occupations). Neither weighting is a clean correction for
 task-type composition, and none of these intervals is confirmatory evidence.
 
 %==================================================================================================
 \section{Title rules in full}\label{sec:rules}
 
-\paragraph{Normaliser} (fixed before the freeze, \path{config/p2_prereg.yaml}). Lower case; punctuation and
-parenthetical text removed. Abbreviations expanded: sr senior, mgr manager, eng engineer, dev developer, qa
+\paragraph{Normalizer.} The rules were fixed before the freeze in \path{config/p2_prereg.yaml}. Text is converted to
+lower case, and punctuation and parenthetical text are removed. Abbreviations expanded: sr senior, mgr manager, eng engineer, dev developer, qa
 quality assurance, ml machine learning, ai artificial intelligence, jr junior, asst assistant, assoc associate,
 admin administrator, tech technician, rep representative, supv supervisor, coord coordinator, dir director,
 exec executive, mgmt management, svc service, svcs services, acct accountant. Dropped words: senior, junior,
-lead, principal, staff, associate, trainee, i, ii, iii, iv, 1--4. The last word is singularised, except for
+lead, principal, staff, associate, trainee, i, ii, iii, iv, 1--4. The last word is singularized, except for
 a fixed list of words that are not plurals (sales, news, series, analysis, statistics, services, systems and
 others; full list in the configuration). Blank, illegible and ``same as above'' entries are dropped.
 
@@ -380,8 +384,8 @@ titles: 8 of 12 fail on the frozen matcher and all pass on the fix. Sorting toke
 differ only in word order, such as ``director program'' and ``program director''. Such merges are matches the
 index would accept under its own inverted convention.
 
-\paragraph{False-match risks} (not audited on real data; the 12 synthetic tests are regression tests, not an accuracy
-audit).
+\paragraph{False-match risks.} The following risks have not been audited on real data. The 12 synthetic tests check
+the implementation; they do not establish matching accuracy.
 \begin{itemize}
 \item Removing parenthetical text and the drop words (senior, lead, I--IV) can merge titles that differ in level or
 specialty.
@@ -447,7 +451,7 @@ language processing, computer vision, prompt engineering, data annotation, model
 contact tracing, vaccinator, vaccine clinic, temperature screener, temperature checker, health screener,
 covid tester, social distancing, quarantine.
 
-\paragraph{The title audit\pf.} 300 write-ins (seed 20261112), stratified by year $\times$ matched status
+\paragraph{The title audit\pf.} The sample contains 300 write-ins (seed 20261112), stratified by year $\times$ matched status
 (corrected matcher) $\times$ stratum (exposure terciles without software; software). Per year, each tercile
 contributes 30 unmatched and 12 matched items and software 16 and 8. Blinded: the coder sees the write-in and
 the Census occupation title only. Categories: novel; established but unindexed; spelling or abbreviation;
@@ -458,8 +462,8 @@ vague; unclassifiable. The stratum population counts are kept with the key for w
 \section{The title audit: results\pf}\label{sec:audit}
 
 \paragraph{Specification and run.} The analysis (\path{analysis/postfreeze/title_audit_analysis.py}) was specified
-in \path{docs/decisions.md} on 11 November 2026, before any code was seen, and was run once on the completed
-codes. The output is \path{analysis/postfreeze/title_audit.json}. The codes file
+in \path{docs/decisions.md} on 11 November 2026, before any coding responses were seen, and was run once on the
+completed responses. The output is \path{analysis/postfreeze/title_audit.json}. The codes file
 (\path{p2_title_audit/author_codes.csv}) has 302 rows for 300 items; items 005 and 020 were
 recoded, and the last row counts. No item was marked unsure, so the prespecified sensitivity without unsure
 items equals the main result.
@@ -512,7 +516,7 @@ prompting; and two items were recoded after those prompts. The sensitivity above
 kind of work that the Census index of job titles would not yet list'', and it carried no date. For 2019 responses
 the applicable index is September 2016, and for 2024 responses December 2019; the coder was given neither.
 
-\paragraph{Process, disclosed.} The author coded the items in the chat, 20--30 at a time, seeing the item number,
+\paragraph{Coding process and blinding.} The author coded the items in the chat, 20--30 at a time, seeing the item number,
 the write-in and the Census occupation title only. Year, match status, exposure tercile and software membership were
 hidden; the author knew the study's hypotheses and its earlier aggregate results. A coordinating assistant presented
 the items and recorded the codes. From item 9 the categories were shown in the instructions' tie-break order;
@@ -601,8 +605,8 @@ controls to both index dates and keep separate frozen labels for index absence, 
 duties.
 
 \paragraph{Likely cause (interpretation).} ``Novel'' was defined as work the index ``would not yet list'', with no
-date, while the outcome is relative to the applicable index (September 2016 or December 2019). A coder in 2026 judges familiarity today, so post-2019 titles read as
-established. Independent, blinded coding anchored to that date is the next step; the author cannot recode
+date, while the outcome is relative to the applicable index (September 2016 or December 2019). A coder judging familiarity in 2026 may therefore
+read post-2019 titles as established. Independent, blinded coding anchored to that date is the next step; the author cannot recode
 blind now.
 
 \paragraph{The key.} The item-level key (group, write-in, occupation shown, code) is in \path{p2_title_audit/positive_controls/} and \path{data/interim/p2/title_audit/pc_key.parquet}; the evidence ledger above covers the 16 controls.
@@ -818,7 +822,7 @@ evidence of correct coverage.
 %==================================================================================================
 \section{The title gradient in detail}\label{sec:h1detail}
 
-\paragraph{Beside the test of record.} The CR1 $p$ values are \DHoneCRp{} (corrected) and \FHoneCRp{}
+\paragraph{Additional tests for comparison.} The CR1 $p$ values are \DHoneCRp{} (corrected) and \FHoneCRp{}
 (frozen). The unstudentised permutation $p$ values, not of record, are \DHonePu{} and \FHonePu.
 
 \paragraph{Terciles} (relative to the lowest exposure third; 90\%). Corrected: middle \DTercTwo, top
@@ -880,11 +884,11 @@ they do not reproduce the fixed-effects estimand.}\label{fig:rateS}
 %==================================================================================================
 \section{The rater}\label{sec:raterdetail}
 
-\paragraph{The main limitation.} The ratings that carry $\theta$ come from one language model whose agreement with
+\paragraph{The main limitation.} The ratings used to estimate $\theta$ come from one language model whose agreement with
 the author's blind check is poor ($\kappa_3$ 0.129), and that check is one person's, not an expert panel's. $\theta$
 is therefore a comparison of model ratings, and its validity as a comparison of exposure is unestablished. The
-checks below test whether the model's errors, measured against the author, differ between new and comparator
-tasks; that difference, not the overall error level, is what could bias $\theta$.
+checks below ask whether disagreement with the author differs between new and comparator tasks. Such a difference
+could bias $\theta$ even when the overall average error is small.
 
 \paragraph{Paired errors, aligned with the estimator\pf.} The raw mean model-minus-author score is \PeNew{} (se
 \PeNewSE, 59 new tasks) and \PeComp{} (se \PeCompSE, 75 comparators); their difference, \PeDiff, is a descriptive
@@ -905,9 +909,10 @@ Error contrast (model $-$ author) & \AlErrB{} (\AlErrSE) & \AlErrCI \\
 \end{center}
 \emph{Selection.} The 75 comparators are a simple random sample, without replacement, of the 118 comparator rows
 (seeded; the rated set matches the stored draw), not stratified by occupation. Which comparators lack an author label
-is therefore random by design, so missingness is unrelated to their unseen errors. What remains: the sample is
-small, one occupation loses its contrast, the subsample's fixed-effects weights differ from the full fit's, and
-carrying the contrast to all 177 rows would need a design-aware estimator with its own uncertainty. Above all, the
+is therefore random by design, so missingness is unrelated to their unseen errors. Several limitations remain. The
+sample is small, one occupation loses its contrast, and the subsample's fixed-effects weights differ from those in
+the full fit. Extending the contrast to all 177 rows would require an estimator that accounts for the sampling
+design, with its own uncertainty. Above all, the
 author's labels are not a validated reference. The \AlRepRows{} rows repeating \AlRepSt{} statements are kept as
 drawn; the author rated \AlRepAlike{} of the \AlRepSt{} alike. The data support a measurement-disagreement diagnosis, not
 a bias-adjusted exposure estimate.
@@ -1092,7 +1097,7 @@ V9-7 title-audit additions & 3f7e39f, 16 Nov 08:00 & 1b1284a, 16 Nov 08:00 & v9\
 \bottomrule
 \end{tabular}
 \end{center}
-Three kinds of evidence differ. The decision record \emph{reports} that each set was specified before it ran.
+The chronology rests on three distinct kinds of evidence. The decision record \emph{reports} that each set was specified before it ran.
 Commit order \emph{proves} only that each specification was stored before its outputs; git cannot show that the
 outputs were not computed earlier and committed later, and for the v2 and v6 sets the gaps are minutes. Execution
 logs (the guarded runner's diff-hash check) \emph{prove} run order only for deviations 2 and 3. v10's analyses

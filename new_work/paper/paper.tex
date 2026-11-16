@@ -36,7 +36,7 @@
 
 \title{Measuring new work in public job-title and task data:\\
 two validation case studies\\[4pt]
-\large Draft v10.2}
+\large Draft v10.3}
 \author{Marek Kolodziej\thanks{Internally frozen analysis plan: \texttt{preregistration/p2\_new\_work.md}, tag
 \texttt{prereg-p2-v1} (commit bc83316, 9 November 2026), a git tag in the project repository rather than a
 public time-stamped registration. The plan was frozen before Paper 2 outcomes were computed. Every later
@@ -49,42 +49,44 @@ which are not redistributed here (they are available from his data page), the AI
 Autor--Dorn task measures \citep{autordorn2013}; none of these files is republished. AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding, drafting
 and the historical searches of Section~\ref{sec:audit}, and open-weight language models as task raters
 (Section~\ref{sec:rater}); the author reviewed all content and is responsible for it.}}
-\date{Version 10.2 (draft), 16 November 2026}
+\date{Version 10.3 (draft), 16 November 2026}
 
 \externaldocument[S-]{supplement}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent Whether new work can absorb workers exposed to generative AI depends first on measuring new work. We
-examined two public-data measures and document two mechanisms that manufacture apparent novelty. First, index
-formatting: the Census index prints titles with qualifiers, cross-references and inverted word order, and a
-matcher that ignored these conventions left 78\% of 2019 write-in titles unmatched; correcting the identified
-formatting defects lowers this to 51\%. Second, a database retention rule: 30 of the 59 O*NET task records our
-rule selected as new in 2023--2026 had been listed for the same occupations before. All 30 had relevance ratings
-below 25\%, dropped out in release 29.0, when O*NET raised its retention threshold from 10\% to 25\%, and returned
-after resurveys (29 traced by identical text, the thirtieth by its Task ID after a punctuation edit). An
-author-coded audit labeled no unmatched title as new, but ambiguously dated instructions and unverified candidate
-novelty labels left its sensitivity unknown: that validation is inconclusive. The exposure comparisons are
-secondary and describe unvalidated measures: the unmatched-title exposure gradient changed by \DHonePct\% per
-standard deviation from 2019 to 2024 (90\% interval \DHonePctNinety\%), and model-rated exposure of the 59 task
-records averaged 0.055 points above comparators' ($-0.043$ to $+0.154$). For the refuge question, both mechanisms
-push toward an optimistic reading: used naively, the two measures would make new work look more plentiful and,
-for tasks, more sheltered from AI than the cleaner evidence suggests. Neither follows workers, so neither shows
-whether displaced workers moved into new work.
+\noindent Can new work absorb workers exposed to generative AI? Answering that question first requires a reliable
+measure of new work. We examine two public-data measures and document two mechanisms that create apparent novelty.
+The first is index formatting. The Census index prints titles with qualifiers, cross-references and inverted word
+order; a matcher that ignored these conventions left 78\% of 2019 write-in titles unmatched. Correcting the
+identified formatting defects lowers that share to 51\%. The second is a database retention rule. Of the 59 O*NET
+task records our rule selected as new in 2023--2026, 30 had previously been listed for the same occupations. All 30
+had relevance ratings below 25\%, disappeared in release 29.0 when O*NET raised its retention threshold from 10\% to
+25\%, and returned after resurveys. We trace 29 by identical text and the thirtieth by its Task ID after a
+punctuation edit. An author-coded audit labeled no unmatched title as new, but ambiguously dated instructions and
+unverified candidate novelty labels left its sensitivity unknown; the validation is therefore inconclusive.
+Secondary exposure comparisons describe these unvalidated measures: the unmatched-title exposure gradient changed by
+\DHonePct\% per standard deviation from 2019 to 2024 (90\% interval \DHonePctNinety\%), and model-rated exposure of the
+59 task records averaged 0.055 points above comparators' ($-0.043$ to $+0.154$). Used naively, both measures would
+encourage an optimistic reading of new work as a refuge: index errors make it appear more plentiful, while restored
+tasks make it appear more sheltered from AI than the cleaner evidence suggests. Neither measure follows workers, so
+neither establishes whether displaced workers moved into new work.
 \end{abstract}
 
 %==================================================================================================
 \section{Introduction}\label{sec:intro}
 
-Can new work provide a refuge for workers exposed to generative AI? In the task framework, new work is the
-reinstatement force beside displacement \citep{acemoglu2018race,acemoglu2019newtasks}, and many workers today
-hold job titles that did not exist decades ago \citep{autor2024newfrontiers}. Answering the question needs two
-things public data do not supply together: a valid measure of new work, and observations of displaced workers
-moving into it. This paper is about the first. It examines two public-data measures, one built from write-in job
-titles and one from task records, and reports what made each look like it was finding new work.
+Can new work provide a refuge for workers exposed to generative AI? In the task framework, new work can restore
+demand for labor as automation displaces existing tasks \citep{acemoglu2018race,acemoglu2019newtasks}. Many workers
+today also hold job titles that did not exist decades ago \citep{autor2024newfrontiers}. To establish whether new
+work provides a refuge, however, we need both a valid measure of new work and observations of displaced workers
+moving into it. Public data do not supply the two together. This paper addresses the measurement problem through
+two case studies: write-in job titles and newly recorded task statements. In each, we ask whether an apparent
+addition to the data represents a new kind of work.
 
-\paragraph{What we find.} Two mechanisms are demonstrated; other questions remain open (Table~\ref{tab:claims}).
+\paragraph{What we find.} Both measures can mistake changes in the records for changes in work itself. We document
+two mechanisms (Table~\ref{tab:claims}).
 \begin{itemize}
 \item \textbf{Index formatting.} The Census index prints ``Head cook\textbackslash{} ns'' where a respondent writes
 ``head cook''. Matching that ignores the index's notation counts ordinary titles as unmatched. Adding the four
@@ -95,30 +97,32 @@ statements that O*NET had dropped and then restored. Release 29.0 raised the rel
 listed \citep{onet29updates}; all 30 restored statements in our sample fell below the new threshold and came back
 after resurveys (Section~\ref{sec:mech2}).
 \end{itemize}
-What remains open: whether the remaining unmatched titles or the 29 other selected tasks are new work. The title
-audit could not settle the first, because its control labels were unverified (Section~\ref{sec:audit}). The
-exposure comparisons in Section~\ref{sec:exposure} describe these unvalidated measures, and neither measure bears
-on whether new work absorbs displaced workers.
+The unresolved question is whether the remaining unmatched titles or the 29 other selected tasks represent new work.
+The title audit could not settle the first, because its control labels were unverified (Section~\ref{sec:audit}).
+The exposure comparisons in Section~\ref{sec:exposure} describe these unvalidated measures, and neither measure
+bears on whether new work absorbs displaced workers.
 
-\paragraph{What this means for the refuge question.} Both errors push toward an optimistic answer. The matcher
-defect left \FHoneShareA\% of 2019 titles unmatched, so new work would have looked far more common than it is; the
-corrected matcher gives \DHoneShareA\%, and that remaining share is not validated new work. Half of the selected
-``new'' O*NET tasks were old tasks restored after a rule change, and mixing them in pulled the exposure contrast
-toward zero: \HtwoB{} (90\% \HtwoNinety) with the restorations, against an exploratory \NrAB{} (90\% \NrACI) without
-them. That second figure covers a different, smaller set (12 occupations drop out) whose tasks are not verified as
-new duties, and both rest on unvalidated model ratings; read with those hedges, the contaminated measure made new
-work look less exposed to AI, more like a refuge, than the cleaner subset suggests. Neither measure follows
-workers, so the paper cannot say whether displaced workers moved into new work. What it shows is that these two
-common shortcuts, used naively, would bias a resilience conclusion toward ``new work is plentiful and
-sheltered''.
+\paragraph{Why these errors matter.} Both errors favor an optimistic answer to the refuge question. The matcher
+defect left \FHoneShareA\% of 2019 titles unmatched, compared with \DHoneShareA\% after correction. Treating unmatched
+titles as new work would therefore inflate its apparent prevalence; even the corrected share is not validated new
+work.
+
+The task error affects the apparent shelter from AI. Half of the selected ``new'' O*NET tasks were old tasks
+restored after a rule change. Including them pulled the exposure contrast toward zero: \HtwoB{} (90\% \HtwoNinety),
+compared with an exploratory \NrAB{} (90\% \NrACI) after their removal. The latter estimate covers a different,
+smaller set: 12 occupations drop out, and the remaining tasks have not been verified as new duties. Both estimates
+also rely on unvalidated model ratings. Subject to those qualifications, including restored tasks made new work
+appear less exposed to AI, and thus more like a refuge, than the cleaner subset suggests. These two shortcuts can
+tilt the interpretation toward ``new work is plentiful and sheltered'' without establishing either that the work is
+new or that displaced workers move into it.
 
 \paragraph{Relation to prior work.} New work has been measured by new titles
 \citep{lin2011,autor2024newfrontiers,autor2026newwork}, and new titles or duties have been classified as
 technology- or AI-related \citep{autor2026newwork,harris2026}. This paper examines the unmatched-title approach on
 the public ACS write-in samples for 2019--2024, which the restricted-data studies do not use, and newly recorded
 O*NET task statements, with the closest precedent for the exposure comparison in Chinese postings
-\citep{chen2026pulse}. Its contribution is methodological: two concrete ways that index notation and database
-maintenance generate apparent novelty, and what a validation would need.
+\citep{chen2026pulse}. Its methodological contribution is to show how index notation and database maintenance
+generate apparent novelty, and to specify what is needed to validate these measures.
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -176,9 +180,9 @@ category score, not in time saved or job-loss risk.
 The matcher of the internally frozen plan compared each normalised write-in with each normalised index entry as
 printed. The index prints many entries with its own notation: a backslash and a qualifier (``Head cook\textbackslash{}
 ns''), a cross-reference (``Owner and operator See "Owner"''), an education qualifier (``Dentist bachelors degree or
-higher''), or inverted word order (``Manager marketing''). After implausible magnitudes in the frozen run, a
-correction (\emph{deviation 3}) added the index's own forms for the first three and matched on sorted tokens for the
-fourth. We call the result the matcher \emph{corrected for the identified formatting defects}; it is not validated
+higher''), or inverted word order (``Manager marketing''). Implausible magnitudes in the frozen run prompted a
+correction (\emph{deviation 3}). It added the index's own forms for the first three conventions and matched on sorted
+tokens for the fourth. We call the result the matcher \emph{corrected for the identified formatting defects}; it is not validated
 for accuracy.
 
 \begin{table}[!htbp]
@@ -196,14 +200,16 @@ Rules & 2019 & \% & 2024 & \% & Newly matched & Gradient \\
 \end{table}
 
 Table~\ref{tab:ablation} separates the rules. Backslash qualifiers carry most of the change. The \AbDemo{} responses
-matched by rules 1--3 are demonstrably wrong old non-matches: the index lists exactly that title once only its
-notation is removed. The \AbRuleFour{} matched by word order are plausible, since the index inverts titles, but not
-demonstrable: sorted tokens can also merge titles the index keeps apart. Real examples are in
+matched by rules 1--3 were demonstrably misclassified as unmatched by the original matcher: the index lists exactly
+that title once only its notation is removed. The \AbRuleFour{} matches obtained by reordering words are plausible,
+since the index inverts titles, but are not demonstrably correct: sorted tokens can also merge titles the index keeps apart. Real examples are in
 \supp{sec:rules}. The flips are not uniform across exposure terciles, so a matching error of this kind could
 create or hide an exposure gradient; here, the gradient stays within $\pm0.005$ at every step. In the frozen run,
 software occupations showed a large shortfall of unmatched titles (\FHthreeB); with the corrected matcher it is
 \DHthreeB{} (90\% \DHthreeNinety), inside its placebo spread. The frozen run is kept as provenance
-(\supp{sec:deviations}). No audit of accepted matches was run, so the corrected matcher's false-match rate is
+(\supp{sec:deviations}).
+
+No audit of accepted matches was run, so the corrected matcher's false-match rate is
 unknown.
 
 %==================================================================================================
@@ -225,7 +231,7 @@ by text, there are \RecTxtUnch{}, because one statement kept its ID but changed 
 were last listed in release 28.3 with relevance \RelLastLo--\RelLastHi\%, have no rating in 29.0, and returned in
 30.0 or 31.0 with relevance \RelRetLo--\RelRetHi\% from surveys dated August 2025 or August 2026 (\supp{sec:release29}).
 Twenty-nine are identical after normalisation; the thirtieth had a comma added in 26.0 and is traced by its Task ID.
-Value and timing support the threshold explanation; no O*NET record states the reason for an individual statement.
+The relevance ratings and timing support the threshold explanation; no O*NET record states the reason for an individual statement.
 The previous-release rule read the restorations as new. A rule that checks all earlier releases in the archive (20.1--31.0)
 would exclude them, but it would not validate the remaining 29.
 
@@ -235,17 +241,17 @@ would exclude them, but it would not validate the remaining 29.
 The author coded a stratified sample of 300 write-ins\pf, blind to year, match status, exposure and software
 membership but aware of the study's hypotheses (\supp{sec:audit}). Of the 212 unmatched responses, none was labeled
 new; the weighted shares labeled established wording, vague and misspelled were \AuEst\%, \AuVague\% and \AuSpell\%
-(unweighted \AuRawEst\%, \AuRawVague\% and \AuRawSpell\%). These describe one coder's labels for this released
-sample under this protocol, not the composition of unmatched responses.
+(unweighted \AuRawEst\%, \AuRawVague\% and \AuRawSpell\%). These shares describe one coder's labels for the released
+sample under this protocol; they do not establish the true composition of unmatched responses.
 
 To test the audit, a second blinded packet mixed 24 ordinary matched titles with 16 titles the drafting assistant
 expected to be post-2019 novelties. The author labeled all 16 established, and none of the 24 new. The control
-labels, however, were never verified. Rebuilt around what the cited evidence actually dates\pf, only \EvAfter{}
-candidates have the exact title attested after 2019 (prompt engineer, social distancing ambassador), \EvBefore{} are
+labels, however, were never verified. A reconstruction based on what the cited evidence actually dates\pf{} finds
+that only \EvAfter{} candidates have the exact title attested after 2019 (prompt engineer, social distancing ambassador), \EvBefore{} are
 attested earlier, and \EvUnres{} are unresolved: their evidence dates an institution, an activity, related wording
 or job postings rather than the title (\supp{sec:pc}). The rubric also asked whether the index ``would not yet list''
-a title, without a date. With unverified candidate novelty labels and an undated rubric, the exercise could not
-estimate the audit's sensitivity: the validation is inconclusive, not evidence of low sensitivity. The earlier
+a title, without a date. Because the candidate novelty labels were unverified and the rubric was undated, the exercise
+could not estimate the audit's sensitivity. The validation is inconclusive; it does not establish low sensitivity. The earlier
 counts (0 of 9 by earliest located use; 0 of 2 with clearly new duties) are kept as history. Re-coding by the
 now-informed author would not restore blinding.
 
@@ -270,7 +276,9 @@ estimated by Poisson pseudo-maximum likelihood \citep{santossilva2006,correia202
 \DHonePctNinety\%). It is the change in an exposure gradient of a released-sample share: a rise common to all
 occupations leaves it unchanged, and it is not national new-work growth or an AI effect. The interval describes
 how well this released sample pins down the gradient under the model; it does not include uncertainty about how
-the samples were selected or what the proxy measures. The gradient was already rising from 2009 to 2019
+the samples were selected or what the proxy measures.
+
+The gradient was already rising from 2009 to 2019
 (\DPreB{} per five years), a warning against any causal reading. The studentised permutation $p$ of record
 (\DHoneP) is a descriptive reference calculation: observational exposure is not randomly assigned. The registered
 equivalence label and its calibration under shared shocks are in \supp{sec:sim}. The mixture view (\supp{sec:me})
@@ -279,8 +287,9 @@ holds the genuine share of unmatched responses fixed; at a share of zero the gen
 \paragraph{Task records.} Model-rated exposure of the 59 selected records averaged \HtwoB{} points above
 comparators' (CR3 se \HtwoSE; 90\% \HtwoNinety). The estimand is the average selected statement, with occupations
 weighted by their selected statements; the CR3 interval treats occupations as the sampled units and conditions on
-the selection rules and the one realized comparator draw, which is primary. How much $\theta$ varies from draw to
-draw was not measured: that needs GPU ratings of 539 further statements. Three samples side by side\pf:
+the selection rules and the one realized comparator draw, which is primary. Variation in $\theta$ across comparator
+draws was not measured; doing so would require GPU ratings of 539 additional statements. The following table
+compares three samples\pf:
 \begin{center}\small
 \begin{tabular}{@{}lrrll@{}}
 \toprule
@@ -292,15 +301,17 @@ Without the 30 restorations & \NrAN & \NrAG & 29 unadjudicated & \NrAB{} \NrACI 
 \bottomrule
 \end{tabular}
 \end{center}
-Dropping the restorations also drops 12 whole occupations, so it is a different target, not an estimate for
-genuine new work; type weighting adjusts one aspect of composition only (\supp{sec:comparators}). The
-interval excludes a 0.10-point reduction only conditional on the model's ratings, whose errors for new and older
+Removing the restorations also removes 12 whole occupations, changing the target population. The resulting
+estimate is therefore not an estimate for genuine new work. Type weighting addresses only one aspect of composition
+(\supp{sec:comparators}).
+
+The interval excludes a 0.10-point reduction only conditional on the model's ratings, whose errors for new and older
 records were not validated: refitting on the 133 rows the author also rated gives an error contrast of \AlErrB{}
 (90\% \AlErrCI), a wide interval that diagnoses disagreement, not a bias of known sign; the author's labels changed
 between passes and are not ground truth (\supp{sec:raterdetail}).
 
 %==================================================================================================
-\section{What a credible validation needs}\label{sec:interp}
+\section{What would establish whether the work is new?}\label{sec:interp}
 
 \begin{itemize}
 \item \textbf{Titles:} an audit of accepted and rejected matches, oversampling the responses each rule changed and
@@ -310,8 +321,8 @@ information'' option.
 \item \textbf{Tasks:} an eligibility rule that checks all earlier releases in the archive and tracks retention-rule
 changes such as 29.0's; human adjudication of the remaining records; independent ratings of new and older tasks
 under one dated capability rubric, with the image-capability cases adjudicated.
-\item \textbf{Workers:} even valid measures of new titles and duties do not show who moves into them. That needs
-worker histories.
+\item \textbf{Workers:} worker histories are needed to establish who moves into new roles. Valid measures of new
+titles and duties alone cannot answer that part of the refuge question.
 \end{itemize}
 
 \begin{table}[!htbp]
