@@ -11,9 +11,9 @@
   "rasterised_layers": [],
   "raster_dpi": null,
   "vector_pdf_bytes": 9966,
-  "vector_render_s": 0.029,
+  "vector_render_s": 0.025,
   "final_pdf_bytes": 9966,
-  "final_render_s": 0.029,
+  "final_render_s": 0.025,
   "thresholds": {
     "max_marks": 30000,
     "max_pdf_bytes": 1000000,

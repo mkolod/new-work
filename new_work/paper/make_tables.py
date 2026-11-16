@@ -219,7 +219,7 @@ def main() -> None:
     body += hrow(r"New minus existing tasks, $\theta$", "both", M["HtwoB"], M["HtwoNinety"], M["HtwoNinetyFive"],
                  M["HtwoP"], M["HtwoHolm"], "0.10", M["HtwoMDE"], r"\lab{inconclusive}")
     body += r"\midrule" + "\n"
-    body += hrow(r"Software new titles", C, M["DHthreeB"], M["DHthreeNinety"], M["DHthreeNinetyFive"], M["DHthreeP"], "---",
+    body += hrow(r"Software unmatched responses", C, M["DHthreeB"], M["DHthreeNinety"], M["DHthreeNinetyFive"], M["DHthreeP"], "---",
                  "0.223", "n.c.", r"\lab{descriptive}")
     body += hrow("", R, M["FHthreeB"], M["FHthreeNinety"], M["FHthreeNinetyFive"], M["FHthreeP"], "---", "0.223", "n.c.",
                  r"\lab{descriptive}")
@@ -230,10 +230,13 @@ def main() -> None:
                      M[f"DHfour{k}BH"], dl, "n.c.", rf"\lab{{{lab}}}")
         body += hrow("", R, M[f"FHfour{k}B"], M[f"FHfour{k}Ninety"], M[f"FHfour{k}NinetyFive"], M[f"FHfour{k}P"],
                      M[f"FHfour{k}BH"], dl, "n.c.", rf"\lab{{{lab}}}")
-    slim = hrow(r"Unmatched-response gradient, per sd", "corrected", M["DHoneB"], M["DHoneNinety"], M["DHoneNinetyFive"],
-                M["DHoneP"], M["DHoneHolm"], "0.223", M["DHoneMDE"], r"\lab{no difference of practical size}\textsuperscript{b}")
-    slim += hrow(r"New minus existing tasks, $\theta$", "both", M["HtwoB"], M["HtwoNinety"], M["HtwoNinetyFive"],
-                 M["HtwoP"], M["HtwoHolm"], "0.10", M["HtwoMDE"], r"\lab{inconclusive}")
+    # v9: the main table shows a descriptive reading; the registered labels, p values and MDEs are in Table S-full
+    srow = lambda name, run, est, c90, c95, delta, reading: f"{name} & {run} & {est} & {c90} & {c95} & {delta} & {reading} \\\\\n"
+    slim = srow(r"Unmatched-response gradient, per sd", "corrected", M["DHoneB"], M["DHoneNinety"], M["DHoneNinetyFive"],
+                "0.223", r"Small change in an unvalidated proxy; pre-trend present")
+    slim += srow("", "frozen (record)", M["FHoneB"], M["FHoneNinety"], M["FHoneNinetyFive"], "0.223", "As above, defective matcher")
+    slim += srow(r"New minus comparator tasks, $\theta$", "both", M["HtwoB"], M["HtwoNinety"], M["HtwoNinetyFive"],
+                 "0.10", r"Neither a difference nor equivalence shown; rating errors unvalidated")
     write("hyp_slim.tex", slim)
     assert F["labels"] == D["labels"] == {"H1": "no difference of practical size", "H2": "inconclusive"}
     write("hypotheses.tex", body)
@@ -252,7 +255,7 @@ def main() -> None:
     body += rob("One index (2016) for both samples", F["h1_one_index"], D["h1_one_index"])
     body += rob("Matching within the occupation code", F["h1_within_code"], D["h1_within_code"])
     body += rob("Drop COVID-keyword titles", F["h1_no_covid"], D["h1_no_covid"], 4)
-    body += rob(r"Definition of \citet{autor2026newwork}", F["h1_acss"], D["h1_acss"])
+    body += rob(r"Adaptation of \citet{autor2026newwork}\textsuperscript{e}", F["h1_acss"], D["h1_acss"])
     a14, d14 = F["additions_2022"], D["additions_2022"]
     body += (r"2022-index additions on exposure\textsuperscript{c} & "
              f"{f(d14['est'], 3, True)} & {ci(d14['ci95'])} & {pval(d14['p'])} & "
@@ -631,8 +634,11 @@ def postfreeze(M: dict, F: dict, D: dict) -> None:
     rows = ""
     for v in ver:
         dn = {True: "yes", False: "no"}.get(v["duties_new"], v["duties_new"])
-        fu = v["first_use"].split(" (")[0]
-        rows += f"{tex(_pc_title(v['write_in']))} & {tex(fu)} & {dn} & {v['label']}{' (weak evidence)' if v.get('evidence') == 'weak' else ''} & {codes_by.get(v['write_in'], '')} \\\\\n"
+        from urllib.parse import urlparse
+        hosts = "; ".join(dict.fromkeys(urlparse(u).netloc.removeprefix("www.") for u in v.get("sources", [])))
+        lab = {"new title": "term after 2019", "newly prevalent": "term before 2019"}.get(v["label"], v["label"])
+        rows += (f"{tex(_pc_title(v['write_in']))} & {tex(v['first_use'])} & {tex(hosts)} & {dn} & "
+                 f"{lab}{' (weak evidence)' if v.get('evidence') == 'weak' else ''} & {codes_by.get(v['write_in'], '')} \\\\\n")
     write("pc_verified.tex", rows)
     v8 = json.loads((PF / "v8_checks.json").read_text())
     co = v8["comparators"]
@@ -664,9 +670,11 @@ def postfreeze(M: dict, F: dict, D: dict) -> None:
     rows = ""
     short = lambda x, n=62: tex(x if len(x) <= n else x[: n - 1] + "…")
     rr = pd.read_csv(PF / "reintro_releases.csv", dtype=str).set_index("task_id")
+    rl = pd.read_csv(PF / "reintro_ledger.csv", dtype=str).set_index("task_id_new")
     for r in ri.itertuples():
-        rows += (f"{r.release} & {rr.at[r.task_id, 'prev_release']} & {rr.at[r.task_id, 'match_last_release']} & "
-                 f"{short(r.text, 52)} & {short(r.same_match_text, 52)} & {float(r.same_tsr):.0f} \\\\\n")
+        ex_ = "yes" if rl.at[r.task_id, "exact_equal_default_process"] == "True" else "no"
+        rows += (f"{r.occ} & {r.task_id} & {r.release} & {rr.at[r.task_id, 'prev_release']} & {rr.at[r.task_id, 'match_last_release']} & "
+                 f"{short(r.text, 44)} & {short(r.same_match_text, 44)} & {float(r.same_tsr):.0f} & {ex_} \\\\\n")
     write("reintro.tex", rows)
     # tasks (P5)
     au = json.loads((PF / "h2_audit.json").read_text())
@@ -696,9 +704,78 @@ def postfreeze(M: dict, F: dict, D: dict) -> None:
         for h in ("E0", "E1", "E2"):
             rows += f"{lab if h == 'E0' else ''} & human {h} & " + " & ".join(f"{cm[h][r]:,}" for r in ("E0", "E1", "E2")) + " \\\\\n"
     write("confusion.tex", rows)
+    v9(M)
+
+
+def v9(M: dict) -> None:
+    """v9 (docs/decisions.md 2026-11-16): macros and tables from the v9 post-freeze outputs."""
+    import json
+    PF = AN / "postfreeze"
+    v = json.loads((PF / "v9_checks.json").read_text())
+    def th(x, k):
+        M[f"{k}B"] = f(x["est"], 3, True); M[f"{k}SE"] = f(x["se"], 3); M[f"{k}CI"] = ci(x["ci90"])
+        M[f"{k}CIff"] = ci(x["ci95"]); M[f"{k}N"] = str(x["N"]); M[f"{k}G"] = str(x["G"])
+        M[f"{k}New"] = str(x["new"]); M[f"{k}Comp"] = str(x["comp"])
+    w = v["without_reintroductions"]
+    th(w["a_paired_comparators"], "NrA"); th(w["b_all_comparators_of_remaining_occupations"], "NrB")
+    th(w["c_reintroductions_only_paired"], "NrC")
+    M["NrOcc"] = str(w["occupations_with_a_reintroduction"]); M["NrOnly"] = str(w["occupations_with_only_reintroductions"])
+    pe = v["paired_errors_aligned"]
+    th(pe["theta_model_scores"], "AlMod"); th(pe["theta_author_scores"], "AlAut"); th(pe["error_regression"], "AlErr")
+    th(pe["error_regression_repeats_dropped"], "AlErrRep")
+    sel = pe["selection"]
+    M.update(AlOccNone=str(sel["occupations_without_a_sampled_comparator"]), AlRepRows=str(sel["repeated_statement_rows_among_75"]),
+             AlRepSt=str(sel["repeated_statements_among_75"]), AlRepAlike=str(sel["repeats_rated_alike_by_author"]))
+    ta = v["type_standardised_account"]
+    M.update(TsZero=str(ta["rows_zero_weight"]), TsZeroCore=str(ta["zero_weight_rows_by_type"].get("Core", 0)),
+             TsZeroSupp=str(ta["zero_weight_rows_by_type"].get("Supplemental", 0)), TsZeroOcc=str(ta["zero_weight_rows_occupations"]),
+             TsUnsup=", ".join(u["occ"] for u in ta["unsupported_occupations"]))
+    th(ta["supported_subset_primary_estimator"], "TsSupP"); th(ta["supported_subset_type_standardised"], "TsSupT")
+    rc = json.loads((PF / "reintro_cause.json").read_text())
+    tr = {(t["from"], t["to"]): t for t in rc["transitions"]}
+    t29 = tr[("28.3", "29.0")]
+    M.update(RcDrop=str(t29["dropped"]), RcDropOcc=str(rc["drop_28_3_to_29_0"]["occupations"]),
+             RcDropUnch=str(t29["dropped_in_occupations_with_unchanged_dates"]), RcDropRet=str(t29["dropped_that_return_later_same_occupation"]),
+             RcUpdOcc=str(t29["occupations_dates_changed"]),
+             RcOtherRetMax=str(max(t["dropped_that_return_later_same_occupation"] for k, t in tr.items() if k != ("28.3", "29.0"))),
+             RcSameId=str(rc["per_reintroduction"]["same_task_id"]), RcExact=str(rc["per_reintroduction"]["exact_equal_default_process"]))
+    rows = ""
+    for t in rc["transitions"]:
+        rows += (f"{t['from']} $\\to$ {t['to']} & {t['statements_from']:,} & {t['dropped']} & {t['dropped_in_occupations_with_unchanged_dates']} & "
+                 f"{t['occupations_dates_changed']} & {t['dropped_that_return_later_same_occupation']} \\\\\n")
+    write("transitions.tex", rows)
+    sb = json.loads((PF / "sim_boundary.json").read_text())
+    rows = ""
+    for c in sb["cells"]:
+        lab = f"A: $\\sigma_u={c['sigma_u']:.2f}$" if c["set"] == "A" else f"B: $\\sigma_u=0.10$, $\\sigma_v={c['sigma_v']:.2f}$"
+        sg = "$+$" if c["sign"] > 0 else "$-$"
+        rows += (f"{lab} & {sg} & {f(c['beta_input'], 4, True)} & {100 * c['equiv_rate']:.1f} ({100 * c['mcse']:.1f}) & "
+                 f"{c['coverage90_marginal']:.3f} & {c['coverage90_conditional']:.3f} & {c['sd_est']:.4f} & {c['mean_se']:.4f} & "
+                 f"{100 * c['share_conditional_target_inside']:.0f} & {100 * c['equiv_rate_given_conditional_outside']:.1f} \\\\\n")
+    write("sim_boundary.tex", rows)
+    A_ = [c for c in sb["cells"] if c["set"] == "A"]; B_ = [c for c in sb["cells"] if c["set"] == "B"]
+    rg = lambda cs: f"{100 * min(c['equiv_rate'] for c in cs):.1f}--{100 * max(c['equiv_rate'] for c in cs):.1f}"
+    M.update(SbA=rg(A_), SbBlow=rg([c for c in B_ if c["sigma_v"] == 0.05]), SbBhigh=rg([c for c in B_ if c["sigma_v"] == 0.10]),
+             SbCovB=f"{min(c['coverage90_marginal'] for c in B_):.2f}--{max(c['coverage90_marginal'] for c in B_):.2f}",
+             SbCovA=f"{min(c['coverage90_marginal'] for c in A_):.2f}--{max(c['coverage90_marginal'] for c in A_):.2f}",
+             SbRatioB=f"{min(c['se_over_sd'] for c in B_):.2f}--{max(c['se_over_sd'] for c in B_):.2f}",
+             SbShift=f"{max(abs(abs(c['beta_input']) - D1) for c in sb['cells']):.4f}")
+    st = json.loads((PF / "sim_theta_realized.json").read_text())
+    rows = ""
+    for c in st["cells"]:
+        lab = ("boundary: " if c.get("boundary") else "") + f"{c['theta_true']:+.3f}".replace("+", "$+$").replace("-", "$-$")
+        rows += (f"{lab} & {f(c['rated_target'], 3, True)} & {f(c['bias'], 4, True)} & {c['sd']:.4f} & {c['mean_se']:.4f} & "
+                 f"{c['coverage90']:.3f} & {c['coverage95']:.3f} & {100 * c['share_p_below_0_05']:.1f} & {100 * c['equiv_rate']:.1f} \\\\\n")
+    write("sim_theta.tex", rows)
+    cz = st["cells"][0]; bd = [c for c in st["cells"] if c.get("boundary")]
+    M.update(StSize=f"{100 * cz['share_p_below_0_05']:.1f}", StEqZero=f"{100 * cz['equiv_rate']:.1f}",
+             StEqBd=f"{100 * min(c['equiv_rate'] for c in bd):.1f}--{100 * max(c['equiv_rate'] for c in bd):.1f}",
+             StCov=f"{min(c['coverage90'] for c in st['cells']):.3f}--{max(c['coverage90'] for c in st['cells']):.3f}",
+             StRatio=f"{min(c['se_over_sd'] for c in st['cells']):.2f}--{max(c['se_over_sd'] for c in st['cells']):.2f}")
 
 
 Z90 = 1.6448536269514722
+D1 = math.log(1.25)
 
 
 if __name__ == "__main__":

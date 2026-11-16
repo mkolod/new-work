@@ -1,4 +1,4 @@
-% Paper 2, manuscript draft v8 (2026-11-12), supplement (v7 critiques applied; v8 checks). Render with paper.tex (see its header).
+% Paper 2, manuscript draft v9 (2026-11-16), supplement (v8 critiques applied; v9 analyses). Render with paper.tex (see its header).
 % Every number from ../analysis/findings*.yaml and ../analysis/postfreeze/*.json through tables/
 % (make_tables.py), or quoted from ../analysis/RESULTS.md, ../analysis/rater/ (VALIDATION_RESULTS.md,
 % runs.jsonl, author_agreement.json), the preregistration (sections 12 and 13) and docs/decisions.md.
@@ -35,24 +35,45 @@
 \newcommand{\fig}[2]{\includegraphics[width=#1\textwidth,trim=0 0 0 19bp,clip]{../figures/#2.pdf}}
 \newcommand{\figv}[2]{\includegraphics[width=#1\textwidth]{../figures/v2/#2.pdf}}
 
-\title{Supplement to ``Is new work a refuge from AI? What public job-title and task data can and can't
-tell us''\\[4pt]\large Draft v8, not for circulation}
+\title{Supplement to ``Measuring new work in public job-title and task data: two validation case
+studies''\\[4pt]\large Draft v9, not for circulation}
 \author{Marek Kolodziej}
-\date{Version 8 (draft), 12 November 2026}
+\date{Version 9 (draft), 16 November 2026}
 
 \externaldocument[M-]{paper}
 \begin{document}
 \maketitle
-\noindent The paper finds that two public-data implementations of possible signs of a refuge from AI do not
-establish an answer. This supplement is organised as follows. Data and sample flows come first, including the
-newly recorded task funnel and the comparator audit (Sections~\ref{sec:data} and \ref{sec:comparators}). Then come
-the measures and their validation: the title rules, the two audits and the mixture view (Sections~\ref{sec:rules}
-to \ref{sec:me}). Next are estimators, inference and the simulation checks (Sections~\ref{sec:tech} to
-\ref{sec:sim}), and the detail behind each result (Sections~\ref{sec:h1detail} to \ref{sec:het}). The frozen
-record and the deviations, the run record and timeline, the estimator search and a historical appendix close it.
-Results marked \pf{} are post-freeze analyses specified in \path{docs/decisions.md} before they ran. Paths are
-relative to the repository archive; audit packets are in the archive folder \path{p2_title_audit/}.
-\path{papers/p2_new_work/manifest.csv} maps every result to its input, script, output and status.
+\noindent The paper reports two attempts to validate public-data measures of new work; neither succeeded. This
+supplement holds the current measurement and inference evidence first (Sections~\ref{sec:data} to \ref{sec:het}),
+then the historical record: the frozen run and the deviations, legacy scale calculations, the run record with an
+inventory of specifications and outputs, and the pre-freeze estimator search (Sections~\ref{sec:deviations} to
+\ref{sec:dryrun}). The historical outputs are kept for provenance; they are not of equal standing with the
+corrected evidence. Results marked \pf{} are post-freeze exploratory analyses specified in
+\path{docs/decisions.md} before they ran. Paths are relative to the repository archive; audit packets are in the
+archive folder \path{p2_title_audit/}. \path{papers/p2_new_work/manifest.csv} maps every result to its input,
+script, output and status.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\caption{Status of the checks.}\label{tab:status}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}X@{}}
+\toprule
+Status & Checks \\
+\midrule
+Completed & Matcher correction (deviation 3) with regression tests; title audit and candidate-control audit (one coder);
+dated searches for the 16 controls; task funnel, semantic-novelty audit and the release-29.0 cause of 29
+restorations; comparator audit and type-weighted sensitivity; aligned paired-error refit; boundary-recalibrated
+equivalence simulations; $\theta$ simulation on the realized layout \\
+Failed & The title audit as a validation: 0 of 9 candidate post-2019 titles recognised; the task selection rule:
+30 of 59 ``new'' tasks are restored old statements \\
+Unresolved & Whether unmatched responses measure new work; whether rating errors differ between new and older
+tasks; whether the 29 non-restored tasks are new duties; the cause of the one restoration last present in 25.3 \\
+Not run & Independent coding and adjudication; audit of accepted matches; dated-index novelty audit; an
+all-earlier-releases eligibility rule \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \tableofcontents
 
@@ -135,23 +156,73 @@ ones. The candidates for each new task are statements in releases up to its prev
 text. Classes are exclusive and assigned in order: near-duplicate first (ratio $\geq80$ or cosine $\geq0.6$), then
 related, then none. \NvBoth{} tasks have near-duplicates both within and outside their occupation.
 
-All 30 same-occupation near-duplicates pass the ratio $\geq80$, most of them verbatim. Each matched statement was last
-present in an earlier release (28.3 in 29 cases, 25.3 in 1) and absent from the release immediately before the
-update, which is why the previous-release rule did not exclude it. They are reintroductions after a gap
-(\path{postfreeze/reintro_releases.csv}). Lexical similarity is a proxy for sameness of duties, and these pairs
-have not been human-adjudicated.
+All 30 same-occupation near-duplicates pass the ratio $\geq80$. A token-set ratio of 100 does not mean identical
+text (it ignores word order and duplicated tokens), so Table~\ref{tab:reintro} adds an exact-equality flag after
+rapidfuzz's default processing (lower case, punctuation stripped): \RcExact{} of the 30 are identical. All 30 carry
+the same O*NET Task ID as the earlier statement (\path{postfreeze/reintro_ledger.csv} lists both IDs, the
+presence of the statement in every release from 25.1 and both statements' type, source and date). Each matched
+statement was last present in an earlier release (28.3 in 29 cases, 25.3 in 1) and absent from the release just
+before the update, which is why the previous-release rule did not exclude it. A near-duplicate in another
+occupation does not make a statement old for its receiving occupation: within-occupation and economy-wide novelty
+differ, and the all-59 result concerns the preset lexical rules, not a human judgement that no duties are new.
 
 {\scriptsize
-\begin{longtable}{@{}lllp{4.7cm}p{4.7cm}r@{}}
-\caption{The 30 same-occupation reintroductions: the new statement's release, its previous release, the last release
-holding the matched statement, the two texts (shortened) and the ratio.}\label{tab:reintro}\\
+\begin{longtable}{@{}lllllp{3.4cm}p{3.4cm}rl@{}}
+\caption{The 30 same-occupation restorations: occupation, O*NET Task ID (the same for the new and the earlier
+statement), the new statement's release, its previous release, the last release holding the matched statement,
+the two texts (shortened), the token-set ratio and exact equality after normalisation.}\label{tab:reintro}\\
 \toprule
-New & Prev. & Last & New statement & Earlier statement & Ratio \\
+Occupation & Task ID & New & Prev. & Last & New statement & Earlier statement & Ratio & Exact \\
 \midrule
 \endhead
 \tabinput{tables/reintro.tex}
 \bottomrule
 \end{longtable}}
+
+\paragraph{Why release 28.3\pf.}\label{sec:release29} Specified before it ran (V9-2). O*NET 29.0 (August 2024)
+raised the relevance rating a task statement needs to be retained on an occupation's list from 10\% to 25\%. Its
+data dictionary reports the change for the 80 occupations with new task ratings and for ``466 task statements
+across an additional 228 occupations'' \citep{onet29updates}. The files agree (Table~\ref{tab:trans}): the 28.3 to
+29.0 transition dropped \RcDrop{} statements in \RcDropOcc{} occupations, \RcDropUnch{} of them in occupations
+whose update dates did not change; 497 of the 503 dropped Task IDs are supplemental, and none survives in any
+other 29.0 task table (ratings, work-activity links, emerging tasks). \RcDropRet{} of them later return to the same
+occupation, against at most \RcOtherRetMax{} at every other adjacent transition from 25.1 to 31.0. Parse checks for
+releases 28.3--31.0 find raw rows equal to parsed rows and no replacement characters. The 29 restorations were
+therefore removed by the new threshold without new data and restored, with their Task IDs, when their occupations
+were resurveyed (30.0, 31.0). The remaining case was last present in 25.3 and dropped at 26.0; its cause is
+unresolved. An eligibility rule that checks all earlier releases, not only the previous one, would exclude such
+restorations.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Statements (occupation, text) dropped between adjacent releases\pf: total, those in occupations whose
+update dates did not change, occupations with changed dates, and dropped statements that later return to the same
+occupation (\texttt{postfreeze/reintro\_cause.json}).}\label{tab:trans}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Transition & Statements & Dropped & In unchanged occupations & Occupations updated & Return later \\
+\midrule
+\tabinput{tables/transitions.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{$\theta$ without the restorations\pf.} Specified before it ran (V9-1), exploratory. The estimator of
+record on three samples:
+\begin{center}\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Sample & New & Comparators & $G$ & $\theta$ (CR3 se) & 90\% CI \\
+\midrule
+(a) 29 non-restored, paired comparators & \NrANew & \NrAComp & \NrAG & \NrAB{} (\NrASE) & \NrACI \\
+(b) 29 non-restored, all comparators of their occupations & \NrBNew & \NrBComp & \NrBG & \NrBB{} (\NrBSE) & \NrBCI \\
+(c) the 30 restorations, paired comparators & \NrCNew & \NrCComp & \NrCG & \NrCB{} (\NrCSE) & \NrCCI \\
+\bottomrule
+\end{tabular}
+\end{center}
+The restorations sit in \NrOcc{} occupations, \NrOnly{} of which have no other new task, so (a) and (b) change the
+occupations as well as the tasks: a different, smaller target. They carry the same rating caveat as the primary
+estimate (Section~\ref{sec:raterdetail}), and the remaining pairs are not human-adjudicated.
 
 \paragraph{Held-out composition.} The validation half is a seeded random split of occupations. Random allocation
 avoids systematic selection in expectation, and the realized composition is similar: core shares \HoCoreR{} (retained)
@@ -205,9 +276,29 @@ and $w_o\propto n_o\cdot\tfrac{1}{3}\cdot\tfrac{2}{3}\cdot 3 \propto n_o$, the n
 primary sample. In robustness samples that drop items the ratio can differ, and the weights follow the
 within-occupation variance of the new-task indicator.
 
-\paragraph{Type-standardised sensitivity.} Within each occupation, comparators are weighted so that their type mix
-equals the new tasks' mix; 5 occupations whose comparators lack a needed type keep weight 1. The WLS with occupation
-effects and CR3 gives $\theta$ = \ThTypeB{} (90\% \ThTypeCI; $N$ \ThTypeN, 33 occupations).
+\paragraph{Type-standardised sensitivity, row by row\pf.} Within each occupation, each comparator gets weight
+(new tasks' share of its type)/(comparators' share of its type), so the comparators' type mix equals the new
+tasks'. The fit's $N$ falls from 177 to \ThTypeN{} because \TsZero{} comparator rows (\TsZeroCore{} core and
+\TsZeroSupp{} supplemental, in \TsZeroOcc{} occupations) are of a type absent from their occupation's new tasks and
+get weight 0; they are dropped before the fit. Five occupations (\TsUnsup) each have one supplemental new task and
+two core comparators. No comparator of the needed type exists there, so they keep weight 1, and the estimate mixes
+standardised and unstandardised contrasts. In every occupation the comparator weights sum to the comparator count,
+so the WLS keeps the primary estimand's occupation weights exactly; only the comparison within occupations
+changes. Every row's weight is in \path{postfreeze/v9_typeweights.csv}.
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Sample and weighting & $N$ & $G$ & $\theta$ (90\% CI) \\
+\midrule
+All occupations, primary (unweighted) & 177 & 33 & \HtwoB{} \HtwoNinety \\
+All occupations, type-weighted (hybrid) & \ThTypeN & 33 & \ThTypeB{} \ThTypeCI \\
+Fully supported 28 occupations, unweighted & \TsSupPN & \TsSupPG & \TsSupPB{} \TsSupPCI \\
+Fully supported 28 occupations, type-weighted & \TsSupTN & \TsSupTG & \TsSupTB{} \TsSupTCI \\
+\bottomrule
+\end{tabular}
+\end{center}
+The supported subset changes the target (it drops five occupations). Neither weighting is a clean correction for
+task-type composition, and none of these intervals is confirmatory evidence.
 
 %==================================================================================================
 \section{Title rules in full}\label{sec:rules}
@@ -245,9 +336,18 @@ linear rescaling of Autor et al.'s 0.5 on a different similarity function, not a
 
 \paragraph{Robustness definitions.} Fuzzy: rapidfuzz \texttt{token\_set\_ratio} $\geq90$ against any title
 of $R(t)$, ties irrelevant (any match counts). One index: the 2016 edition for both samples. Within code:
-an exact match within the write-in's unit. Newly indexed (after Autor, Chin, Salomons and Seegmiller): link
-the write-in to its closest $R(t)$ title within its own unit (\texttt{token\_set\_ratio}, threshold 50, a
-linear translation of their 0.5); the response is new if that title is absent from the edition before $R(t)$.
+an exact match within the write-in's unit. Newly indexed, an \emph{adaptation} of Autor, Chin, Salomons and
+Seegmiller: link the write-in to its closest $R(t)$ title within its own unit (\texttt{token\_set\_ratio} on the
+matching key; ties go to the first title in alphabetical order); the response is new if that score is at least 50
+and the title is absent from the edition before $R(t)$ (2010 for the 2019 sample, 2016 for the 2024 sample). A
+write-in whose unit has no title, or whose best score is below 50, is not new. Their threshold of 0.5 is on a
+different similarity function; 50 is a linear translation, not empirically calibrated, so this is not a
+reproduction of their definition.
+
+\paragraph{The matcher was not audited on real data.} The audit in Section~\ref{sec:audit} coded matched and
+unmatched responses for novelty; it did not check whether accepted matches are correct. An audit of accepted and
+rejected matches against dated reference labels, estimating false matches as well as false non-matches, was not
+run.
 
 \paragraph{Keyword lists.} AI titles: artificial intelligence, machine learning, deep learning, llm, large
 language model, prompt, generative, gpt, chatbot, neural network, data annotation, model training, mlops (whole
@@ -301,6 +401,21 @@ Pooled & 212 & 0 (n.a.) & \AuEst{} \AuEstCI & \AuSpell{} \AuSpellCI & \AuVague{}
 \end{tabular}
 \end{table}
 
+\paragraph{Counts, strata and the recodes\pf.} Specified before they ran (V9-7;
+\path{postfreeze/v9_title_audit.json}). Raw counts (novel / established / spelling / vague): unmatched 2019 0 / 67
+/ 13 / 26 and 2024 0 / 68 / 14 / 24; matched 2019 0 / 34 / 0 / 10 and 2024 0 / 35 / 1 / 8. The 16 strata (year
+$\times$ exposure tercile or software $\times$ match status) draw 30 unmatched and 12 matched items per tercile and
+16 and 8 for software; their populations $N_h$ and weights $N_h/n_h$ (3.0 to 188) are in the output file. The two
+prompted recodes were item 005 (2024, matched; established to vague) and item 020 (2024, unmatched; established
+to spelling). With the first codes, the pooled unmatched shares are established 64\% and spelling 13\% (stored 63\%
+and 14\%); vague is unchanged. A machine-readable status layer (\path{postfreeze/title_audit_status.json})
+marks each collapsed [0, 0] interval as not available and each implied-gradient row as not identified; the
+historical outputs are unchanged.
+
+\paragraph{Protocol changes.} Three changes during coding are recorded as protocol changes, not footnotes: the
+category order shown changed at item 9; the coordinator prompted rechecks of items 5 and 20 and then stopped
+prompting; and two items were recoded after those prompts. The sensitivity above reverts the recodes.
+
 \paragraph{Rubric shown to the coder.} The rubric is in \path{p2_title_audit/INSTRUCTIONS.md}: novel meant ``a new
 kind of work that the Census index of job titles would not yet list'', and it carried no date. For 2019 responses
 the applicable index is September 2016, and for 2024 responses December 2019; the coder was given neither.
@@ -322,10 +437,10 @@ doubtfully coded to software developers. These notes concern the Census coding o
 of titles, and they do not enter any estimate.
 
 %==================================================================================================
-\section{The positive-control audit\pf}\label{sec:pc}
+\section{The candidate-control audit\pf}\label{sec:pc}
 
 \paragraph{Design.} The packet and its analysis were specified in the decision record (12 November 2026)
-before any coding. The packet holds 40 items, shuffled with seed 20261113. Sixteen were intended as positive controls:
+before any coding. The packet holds 40 items, shuffled with seed 20261113. Sixteen were intended as controls for new titles:
 titles the drafting assistant believed emerged after 2019, with a one-line note each from its own knowledge
 (\path{postfreeze/positive_controls.yaml}), not from sources. One was demonstrably wrong (contact tracer).
 The other 24 are ordinary write-ins drawn from 2024 responses that matched the index, excluding the first
@@ -338,45 +453,50 @@ categories and instructions. The analysis is \path{postfreeze/positive_control_a
 \begin{itemize}
 \item Agreement with the intended labels: \PcPosK{} of \PcPosN{} (exact 95\% interval \PcPosCI\%). All 16 were coded
 ``established''.
-\item False-positive rate: \PcOrdK{} of \PcOrdN{} (\PcOrdCI\%). The ordinary items were \PcOrdEst{} established and
-\PcOrdVague{} vague.
+\item False-positive frequency in this control packet: \PcOrdK{} of \PcOrdN{} (\PcOrdCI\%). The ordinary items are
+matched titles, some of them vague, so this is not a general specificity. The ordinary items were \PcOrdEst{}
+established and \PcOrdVague{} vague.
 \end{itemize}
-\paragraph{Verification and re-scoring\pf.} Specified before it ran, each title was checked against public web sources
-on 12 November 2026 (no accounts, no user-agent changes) for (a) the first dated use found, (b) whether the duties are
-new, adapted or old, and (c) absence from the September 2016 and December 2019 indexes, checked with the corrected
-matcher. The verification was done by the drafting assistant. It is not independent adjudication, and ``first use''
-is the earliest dated source found, not a proven origin. Sources are in
-\path{postfreeze/positive_controls_verified.yaml}. Labels are relative to the 2024 responses' index (December 2019):
-\begin{itemize}
-\item ``new title'': the term emerged after December 2019;
-\item ``newly prevalent'': in use before that date and expanded later;
-\item ``new duties'': an older title with substantially new duties (none in this packet);
-\item ``old-unindexed'': in use before the index date but absent from it, which here coincides with newly
-prevalent.
-\end{itemize}
+\paragraph{Dated searches and re-scoring\pf.} Specified before they ran, the drafting assistant searched public
+web sources on 12 November 2026 (no accounts, no user-agent changes) for each title: (a) the earliest dated use it
+could locate, (b) whether the duties are new, adapted or old, and (c) absence from the September 2016 and December
+2019 indexes, checked with the corrected matcher. Search scope: open web search engines and the sources' own
+sites, in English; no archives behind logins, no newspaper databases. Adjudication status: none of the 16 has been
+independently adjudicated. An earliest located use is not a proven origin, and finding an older use shows prior
+existence, not later growth in prevalence. Sources are in \path{postfreeze/positive_controls_verified.yaml}; the
+table gives the evidence summary and source sites. Labels are relative to the 2024 responses' index (December
+2019): ``term after 2019'' (earliest located use after December 2019; stored label ``new title'') and ``term before
+2019'' (a located use before it; stored label ``newly prevalent''). No item was an older title with substantially
+new duties.
 
-\begin{table}[!htbp]
-\centering\scriptsize
-\caption{Verified labels of the 16 intended positive controls and the author's existing codes (no recoding). All 16
-are absent from both indexes.}\label{tab:pcver}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.2cm}llll@{}}
+{\scriptsize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{2.4cm}lp{1.5cm}l@{}}
+\caption{The 16 candidate controls: earliest located use (evidence summary), source sites, whether the duties are
+new, the dating label and the author's existing code (no recoding). All 16 are absent from both indexes. Not
+independently adjudicated.}\label{tab:pcver}\\
 \toprule
-Title & First dated use found & Duties new & Label & Author's code \\
+Title & Earliest located use & Sources & Duties new & Label & Code \\
 \midrule
+\endhead
 \tabinput{tables/pc_verified.tex}
 \bottomrule
-\end{tabular}
-\end{table}
+\end{longtable}}
 
-Re-scored with exact Clopper--Pearson 95\% intervals, and covering this packet's domain only:
+Two targets are scored separately, covering this packet only:
 \begin{itemize}
-\item strict verified-new subset (term and duties new after December 2019): \RsStrictK{} of \RsStrictN{}
-(\RsStrictCI\%);
-\item broad subset (term new): \RsBroadK{} of \RsBroadN{} (\RsBroadCI\%), and \RsBroadK{} of \RsAdqN{}
-(\RsAdqCI\%) excluding two weak-evidence items.
+\item \emph{new terminology} (earliest located use of the term after December 2019): \RsBroadK{} of \RsBroadN{}
+recognised (\RsBroadCI\%), and \RsBroadK{} of \RsAdqN{} (\RsAdqCI\%) excluding two weak-evidence items;
+\item \emph{new duties} (term and duties new after December 2019): \RsStrictK{} of \RsStrictN{} (\RsStrictCI\%).
 \end{itemize}
-By the rule fixed in advance, sensitivity below 0.5 means the first audit's zero is uninformative about whether the
-coding can recognise novelty.
+The exact Clopper--Pearson intervals assume a working model of independent trials with one recognition probability
+for the items of each target. The controls were assembled purposively, so the intervals describe that model, not
+a population of new titles, and they ignore uncertainty in the reference labels. The strict interval reaches 84\%,
+so it does not establish recognition below one half. The rubric's target was a new \emph{kind of work}; seven of
+the nine broad controls lack clearly new duties, so not calling them new is not necessarily a coding error. The
+rule fixed in advance (recognition below 0.5 makes the first audit's zero uninformative) is recorded as a
+procedural decision, not as statistical evidence about population sensitivity. A future audit should anchor
+controls to both index dates and keep separate frozen labels for index absence, first documented term use and new
+duties.
 
 \paragraph{Likely cause (interpretation).} ``Novel'' was defined as work the index ``would not yet list'', with no
 date, while the outcome is relative to the applicable index (September 2016 or December 2019). A coder in 2026 judges familiarity today, so post-2019 titles read as
@@ -398,19 +518,27 @@ Item & Group & Write-in & Occupation shown & Code \\
 %==================================================================================================
 \section{The mixture illustration\pf}\label{sec:me}
 
-Let $r_{o,t}=g_{o,t}+f_{o,t}$ be the unmatched share of occupation $o$ in year $t$, the sum of genuinely new
-responses $g$ and false non-matches $f$, and let $s_{o,t}=g_{o,t}/r_{o,t}$ be the share of unmatched responses that
-are genuinely new. Then $\partial\log r/\partial E = s\,\partial\log g/\partial E+(1-s)\,\partial\log f/\partial E$
-holds exactly at each point. Differencing between years and holding $s$ fixed gives the first-order approximation
-$\beta_{\rm obs}\approx s\,\beta_g+(1-s)\,\gamma$, with $\beta_g$ the change in the genuine gradient and $\gamma$ the
-change in the false-share gradient. When $s$ varies with exposure or over time, additional terms in $\Delta s$ and its
-covariance with $E$ enter. The table therefore illustrates over \emph{assumed} values of $s$; the audit cannot
-estimate $s$. At $s=0$, $\beta_g$ is not identified.
+Let $r_{o,t}=g_{o,t}+f_{o,t}$ be the unmatched share of occupation $o$ in year $t$, the sum of \emph{genuine novelty
+among unmatched responses} $g$ and false non-matches $f$, and let $s=g/r$. Genuine new work among \emph{matched}
+responses (new duties under an existing title, or a new title matched to an old one by normalisation) is outside
+this decomposition, so even known $s$ and $\gamma$ would not identify the gradient of all new work. With
+$A_t=\partial\log g_t/\partial E$ and $B_t=\partial\log f_t/\partial E$, the pointwise identity
+$\partial\log r_t/\partial E=s_t A_t+(1-s_t)B_t$ differences exactly to
+\begin{equation*}
+\Delta\!\left[\frac{\partial\log r}{\partial E}\right] = s_0\,\Delta A + (1-s_0)\,\Delta B + \Delta s\,(A_1-B_1).
+\end{equation*}
+Holding $s$ fixed ($\Delta s=0$) gives $\beta_{\rm obs}\approx s\,\beta_g+(1-s)\,\gamma$. Two further steps are
+approximations: the fitted PPML interaction aggregates this pointwise derivative over occupations and exposure
+levels with the estimator's weights, and $s$ may vary with exposure. Table~\ref{tab:me} is therefore an
+illustrative sensitivity calculation over \emph{assumed} $s$ and $\gamma$, not an identified correction or a
+bound; its intervals are conditional transformed intervals that treat $s$ and $\gamma$ as known. The audit cannot
+estimate $s$; at $s=0$, $\beta_g$ is not identified.
 
-\begin{table}[!htbp]
+\begin{table}[!h]
 \centering\scriptsize
 \caption{The genuine gradient change implied by the corrected estimate (\DHoneB, 90\% \DHoneNinety) under assumed
-values of $s$ and $\gamma$ (first order; illustration). $s$ is an assumption, not an estimate.}\label{tab:me}
+values of $s$ and $\gamma$ (first order; illustration). $s$ is an assumption, not an estimate; the intervals are
+conditional on $s$ and $\gamma$.}\label{tab:me}
 \begin{tabular}{@{}rrrl@{}}
 \toprule
 Genuine share $s$ & $\gamma$ & Implied $\beta_g$ & 90\% interval \\
@@ -442,9 +570,16 @@ occupations weigh by released write-ins. Inference is about the released samples
 \item \textbf{AIOE's double role.} The plan lists AIOE both as an alternative measure and as a pre-generative
 placebo. The two rows share the estimate but have different permutation $p$ values from separate draws. As a
 correlated exposure score, AIOE is not a clean negative control, and the main text shows it once.
-\item \textbf{Multiplicity and labels.} Holm covers the two difference tests; equivalence decisions are made for
-each outcome separately. \lab{Detected} takes precedence over \lab{no difference of practical size} in the frozen
+\item \textbf{Multiplicity and labels.} Registered: Holm covers the two difference tests, and equivalence decisions
+are made for each outcome separately. Post-freeze only: the Holm-adjusted equivalence $p$ values of
+Section~\ref{sec:recipe}. \lab{Detected} takes precedence over \lab{no difference of practical size} in the frozen
 code, and no result met both.
+\item \textbf{Two inferential constructions for the gradient.} Its test of record is a studentised permutation
+$p$; its interval and equivalence rule use CR1. Permuting exposure across observational occupations gives a
+useful reference distribution only if, under the null, exposure is exchangeable across units given the model,
+which observational exposure need not be; studentisation and the simulations (which kept exposure fixed and
+drew counts with occupation and, in set B, major-group shocks) do not create random assignment. The two are used
+descriptively, side by side.
 \item \textbf{The exposure scale.} E2 = 0.5 follows Eloundou et al.'s $\beta$. Label composition (new / comparator):
 E0 \LcNewEzero\% / \LcCompEzero\%, E1 \LcNewEone\% / \LcCompEone\%, E2 \LcNewEtwo\% / \LcCompEtwo\%.
 \item \textbf{Freeze terminology.} ``Internally frozen analysis plan'' throughout: a git tag in the project
@@ -468,12 +603,12 @@ $\theta$ & 177 statements, 33 occupations & OLS with occupation effects, CR3 (py
 Pre-trend & 2009 and 2019 samples, 50 allocation draws & Binomial-form PPML per draw, CR1, Rubin's rules, scaled $\times\frac12$ & Gate only \\
 Software titles $\beta_3$ & As $\beta_1$, plus group terms & Placebo: all same-major-group triples and 2,000 random triples of non-group donors whose summed 2019 count is within a factor 2; $p$ = share with $|\beta^*|\geq|\hat\beta|$; interval by exact inversion & None (descriptive) \\
 Software jobs, pay $\beta_4$ & 776 / 772 units & WLS (May 2019 employment); 2,000 donor triples (May 2019 employment $\geq$50,000; summed within a factor 2; all group units excluded from donors; distinct members, triples drawn uniformly with replacement); exact inversion & BH over the pair \\
-Industries (S5) & QCEW 2010Q1--2026Q1 & Trend branch: OLS of $y$ on a trend, quarter effects and a post dummy over 2015Q1--2019Q4 and 2023Q1--2026Q1 (the dummy is the mean deviation); Newey--West, Bartlett, $S=1.3\sqrt T$, simulated fixed-$b$ critical values. Random walk: drift and quarter effects from first differences in the fit window, level extrapolated from 2019Q4, variance from their long-run variance, normal. Pretest ADF/KPSS on 2010Q1--2019Q4 & BH within branch \\
+Industries (\ref{sec:s5}) & QCEW 2010Q1--2026Q1 & Trend branch: OLS of $y$ on a trend, quarter effects and a post dummy over 2015Q1--2019Q4 and 2023Q1--2026Q1 (the dummy is the mean deviation); Newey--West, Bartlett, $S=1.3\sqrt T$, simulated fixed-$b$ critical values. Random walk: drift and quarter effects from first differences in the fit window, level extrapolated from 2019Q4, variance from their long-run variance, normal. Pretest ADF/KPSS on 2010Q1--2019Q4 & BH within branch \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\paragraph{Equivalence\pf.} From the stored estimates and standard errors (\path{postfreeze/equivalence.json}).
+\paragraph{Equivalence\pf{} (post-freeze calculations).} From the stored estimates and standard errors (\path{postfreeze/equivalence.json}).
 Title gradient, both runs: $p<10^{-15}$ (z-tests), Holm over the confirmatory pair the same, and power at 0
 equal to \DTonePow. $\theta$: $p=\TtwoPlo$ against $-0.10$ and $\TtwoPhi$ against $+0.10$ ($t(32)$), so the
 TOST $p$ is \TtwoP{} (Holm \TtwoHolm). The acceptance half-width is \TtwoHalf{} and the power at 0 is
@@ -481,20 +616,56 @@ TOST $p$ is \TtwoP{} (Holm \TtwoHolm). The acceptance half-width is \TtwoHalf{} 
 heterogeneity family.
 
 %==================================================================================================
-\section{Equivalence at the margin: fresh simulations\pf}\label{sec:sim}
+\section{Calibration of the equivalence rules: fresh simulations\pf}\label{sec:sim}
 
-\paragraph{Calibration (A, B).} On the real units and write-in totals, $\log p = \log0.5 + a_o + u_{o,t} + v_{g,t} \pm
+\paragraph{Design (A, B).} On the real units and write-in totals, $\log p = \log0.5 + a_o + u_{o,t} + v_{g,t} \pm
 (\beta/2)E_o$, with $a_o\sim N(0,0.2^2)$, occupation-year noise $u\sim N(0,\sigma_u^2)$, SOC-major-group $\times$ year
-shocks $v\sim N(0,\sigma_v^2)$ and $p$ capped at 0.97. There are 2,000 replications per cell, with seeds
-\texttt{[20261111, cell]}. The pseudo-true column is the coefficient fitted to expected counts under the capped
-process, averaged over 500 noise draws (\texttt{sim\_pseudotrue.json}). Capping moves the target at most 0.010
-inside the margin, so the rates are close to the rule's size at the boundary. They exceed the nominal 5\%,
-especially with shared group shocks.
+shocks $v\sim N(0,\sigma_v^2)$ and $p$ capped at 0.97.
+
+\paragraph{The target.} Capping and shocks move the fitted coefficient away from the input $\beta$. The
+\emph{marginal} target is the mean over shock draws of the binomial PPML fitted to the capped expected counts; the
+\emph{conditional} target of one replication is that fit given its own realised shocks. Declaring equivalence when
+the target lies inside the margin is not an error, so the rule's size must be read with the target exactly at the
+margin.
+
+\paragraph{At the boundary (V9-3).} Specified before it ran. For each cell, the input $\beta^*$ was solved so that
+the marginal target (500 draws, common random numbers) equals $\pm\log1.25$; $\beta^*$ lies within \SbShift{} of
+the margin, and a second definition of the marginal target (one fit to the shock-averaged expected counts) differs
+by at most 0.0003. Then 2,000 fresh replications per cell (\path{postfreeze/sim_boundary.json}):
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\caption{Rate (percent) at which the registered rule (90\% CR1 interval inside $\pm\log1.25$) declares equivalence
-when the input change is at the margin.}\label{tab:sim}
+\caption{The registered rule (90\% CR1 interval inside $\pm\log1.25$) with the marginal target exactly at the
+margin: input $\beta^*$, equivalence rate (MCSE), 90\% coverage of the marginal and of each replication's
+conditional target, estimator sd and mean CR1 se, the percentage of replications whose conditional target is
+inside the margin, and the equivalence rate among those whose conditional target is outside it.}\label{tab:simbd}
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Scenario & Sign & $\beta^*$ & Equiv.\ \% & Cov.\ marg. & Cov.\ cond. & sd & Mean se & Cond.\ inside \% & Equiv.\ $|$ outside \% \\
+\midrule
+\tabinput{tables/sim_boundary.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+With occupation-year noise only (A), the rule declares equivalence in \SbA\% of samples, close to the nominal 5\%,
+though coverage of the marginal target is \SbCovA. With shared major-group shocks (B) it declares equivalence in
+\SbBlow\% ($\sigma_v=0.05$) and \SbBhigh\% ($\sigma_v=0.10$): the occupation-clustered se understates the
+estimator's sd (ratio \SbRatioB), and marginal coverage falls to \SbCovB. Conditional on each replication's
+shocks, the interval over-covers, and when the conditional target lies outside the margin the rule almost never
+declares equivalence (0--1\%). The calibration concern is therefore specific to shared shocks across occupations.
+
+\paragraph{Near-boundary operating characteristics (v2 scenarios).} The earlier cells, with the input (not the
+target) at the margin, are kept as labelled scenarios; their pseudo-true targets sit 0.002--0.010 inside the
+margin, so these rates are not sizes.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Near-boundary operating characteristics: the input change at the margin, its pseudo-true target and the
+rate at which the rule declares equivalence, scenario by scenario.}\label{tab:sim}
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
 Scenario & Input & Pseudo-true & Equivalence (\%) & MCSE & Mean $\hat\beta$ \\
@@ -506,8 +677,8 @@ Scenario & Input & Pseudo-true & Equivalence (\%) & MCSE & Mean $\hat\beta$ \\
 
 \paragraph{Construct validity (C).} Here the observed share is $g+f$, with genuine responses at share $s$ whose gradient
 changes by $\pm\Delta$, and false non-matches whose gradient changes by $\gamma$. The proxy's own change is diluted
-inside the margin, so declaring equivalence is correct \emph{for the proxy}. The point is that equivalence of the
-proxy says nothing about the genuine change.
+inside the margin, so declaring equivalence is correct \emph{for the proxy}; equivalence of the proxy says nothing
+about the genuine change.
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -521,9 +692,33 @@ Scenario & Genuine change & Mean proxy $\hat\beta$ & Proxy declared equivalent (
 \end{tabular}
 \end{table}
 
+\paragraph{$\theta$ on the realized layout (V9-4).} Specified on 12 November and made concrete before it ran. The
+177 realized rows (59 new tasks, 118 comparators, 33 occupations, the actual pairing), the dry run's latent label
+model with occupation heterogeneity, and a rater that keeps the true label with probability 0.45; 2,000 replications
+per cell (\path{postfreeze/sim_theta_realized.json}). The rated target is 0.45 times the true-label $\theta$.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{CR3 with $t(32)$ on the realized layout: true-label $\theta$, rated target, bias, sd, mean se, 90\% and
+95\% coverage, the percentage with $p<0.05$ and the equivalence rate (90\% interval inside $\pm0.10$). Boundary
+cells put the rated target at $\pm0.10$.}\label{tab:simth}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+True $\theta$ & Target & Bias & sd & Mean se & Cov.\ 90 & Cov.\ 95 & $p<0.05$ (\%) & Equiv.\ (\%) \\
+\midrule
+\tabinput{tables/sim_theta.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+On this layout and model the CR3 interval is close to nominal (90\% coverage \StCov; se/sd \StRatio), the
+difference test's size at zero is \StSize\%, and the equivalence rule is conservative at its margin (\StEqBd\%). At a
+true $\theta$ of zero the rule declares equivalence in only \StEqZero\% of samples: the sample could rarely show
+equivalence. These results depend on the assumed label model and rater noise; they do not address differential
+rating error between new and older tasks.
+
 The empirical major-group-clustered interval (Section~\ref{sec:me}) is narrower than the occupation one. That is not
-evidence of correct coverage. A fresh check of $\theta$'s inference on the realized structure (59 new tasks, 33
-occupations) is specified in the decision record and not yet run.
+evidence of correct coverage.
 
 %==================================================================================================
 \section{The title gradient in detail}\label{sec:h1detail}
@@ -537,7 +732,7 @@ occupations) is specified in the decision record and not yet run.
 \begin{table}[!htbp]
 \centering\scriptsize
 \caption{The unmatched-response gradient under other exposure measures and placebo treatments (studentised
-permutation $p$). AIOE appears in both roles. $\dagger$Webb rows not for publication until permission.}\label{tab:meas}
+permutation $p$; intervals CR1). AIOE appears in both roles. $\dagger$Webb rows not for publication until permission.}\label{tab:meas}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.0cm}rlrrlr@{}}
 \toprule
@@ -597,10 +792,29 @@ is therefore a comparison of model ratings, and its validity as a comparison of 
 checks below test whether the model's errors, measured against the author, differ between new and comparator
 tasks; that difference, not the overall error level, is what could bias $\theta$.
 
-\paragraph{Paired errors\pf.} On the author's items, the mean model-minus-author score is \PeNew{} (se \PeNewSE, 59 new
-tasks) and \PeComp{} (se \PeCompSE, 75 comparators). The new-minus-comparator difference, \PeDiff, is the bias
-it would imply in $\theta$ if the author's labels were correct, with the caveat that their own reliability is
-unknown.
+\paragraph{Paired errors, aligned with the estimator\pf.} The raw mean model-minus-author score is \PeNew{} (se
+\PeNewSE, 59 new tasks) and \PeComp{} (se \PeCompSE, 75 comparators); their difference, \PeDiff, is a descriptive
+difference in average errors. It uses different rows and weights from $\theta$ (59 and 118 rows with occupation
+effects), so V9-5 (specified before it ran) refits the estimator of record on the jointly rated rows. One
+occupation's single new task has no sampled comparator, leaving \AlErrN{} rows in \AlErrG{} occupations:
+\begin{center}\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Outcome on the same \AlErrN{} rows & Estimate (CR3 se) & 90\% CI \\
+\midrule
+$\theta$ with the model's scores & \AlModB{} (\AlModSE) & \AlModCI \\
+$\theta$ with the author's scores & \AlAutB{} (\AlAutSE) & \AlAutCI \\
+Error contrast (model $-$ author) & \AlErrB{} (\AlErrSE) & \AlErrCI \\
+\quad repeated comparator rows dropped & \AlErrRepB{} (\AlErrRepSE) & \AlErrRepCI \\
+\bottomrule
+\end{tabular}
+\end{center}
+\emph{Selection.} The 75 comparators are a simple random sample, without replacement, of the 118 comparator rows
+(seeded), not stratified by occupation. They contain \AlRepRows{} rows that repeat \AlRepSt{} statements within an
+occupation; the author rated \AlRepAlike{} of the \AlRepSt{} alike. Carrying the contrast to all 177 rows would
+require the errors of the 43 unsampled comparators to be missing at random given occupation and task type, and the
+author's labels to be correct; neither is established. The data support a measurement-disagreement diagnosis, not
+a bias-adjusted exposure estimate.
 
 \paragraph{Rerun labels\pf.} Replacing the first-pass labels by the seeded rerun's modal labels changes
 \ThRerunChanged{} of 177 items. $\theta$ becomes \ThRerunB{} (90\% \ThRerunCI), against \HtwoB{} as estimated.
@@ -629,7 +843,7 @@ weight in proportion to their new tasks.}\label{fig:gaps}
 
 \begin{table}[!htbp]
 \centering\scriptsize
-\caption{$\theta$ under the preregistered robustness rows (identical in both runs; CR3, $t(G-1)$; calibrated rows
+\caption{$\theta$ under the registered robustness rows (identical in both runs; CR3, $t(G-1)$; calibrated rows
 map labels to the human scale by SOC major group). $^{\text{e}}$Comparators with human labels, new tasks with the
 model: different raters.}\label{tab:h2rob}
 \setlength{\tabcolsep}{4pt}
@@ -674,7 +888,8 @@ for these shares of items: Qwen exposure 0.977, why-human 0.989, expert statemen
 10 November 2026. A first pass of 44 items, saved at 07:47, was discarded at the author's request; the log says
 the rubric had been misread but does not say which part, or whether instructions changed. The retained pass
 of 150 items was saved at 09:51, rated in the chat one task at a time with occupation and task text only. The
-44 items reappeared, and \AuthorChanged{} changed label. Both files are kept. Agreement with the primary rater,
+44 items reappeared, and \AuthorChanged{} changed label. The instruction change behind the
+discarded pass cannot be reconstructed from the record. Both files are kept. Agreement with the primary rater,
 $\kappa_3$: all 150, 0.129 [$-0.001$, 0.261]; $\theta$'s 134 items, 0.118. The 75 ``new'' items combine the
 59 incumbent new tasks and 16 Emerging Tasks: 0.178. The 75 existing items give 0.044. The author used E3 for
 39 items and E1 for none.
@@ -805,7 +1020,7 @@ equivalence label is added after the fact.}\label{tab:het}
 \end{table}
 
 %==================================================================================================
-\section{Frozen and corrected runs, and the deviations}\label{sec:deviations}
+\section{Historical record: frozen and corrected runs, and the deviations}\label{sec:deviations}
 
 \paragraph{Why there are two runs.} Two implausible magnitudes in the frozen run (about 280 unmatched responses per
 1,000 a year, and a wage bill of unmatched responses in the trillions of dollars) led to the matching defect. The four
@@ -815,16 +1030,16 @@ reinstatement rate and the title robustness rows, but not $\theta$, jobs, pay, o
 \begin{figure}[!htbp]
 \centering
 \figv{0.84}{p2_estimates_v2}
-\caption{Every preregistered estimate in units of its margin $\Delta$ (grey). Blue: corrected matcher;
-vermillion: frozen run, the record ($\theta$ shown once). 50/90/95\% intervals; placebo-group intervals for the
-software rows.}\label{fig:est}
+\caption{Every registered estimate in units of its margin $\Delta$ (grey). Blue: corrected matcher;
+vermillion: frozen run (defective matcher; the record of the internally frozen plan; $\theta$ shown once).
+50/90/95\% intervals; placebo-group intervals for the software rows.}\label{fig:est}
 \end{figure}
 
 \begin{table}[!htbp]
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.12}
-\caption{All preregistered outcomes, corrected matcher and frozen record (the main text shows the two primary
-outcomes, corrected). Software jobs and pay are relative to a descriptive benchmark of exposure and own trend,
+\caption{All registered outcomes with their registered labels, kept as history (corrected matcher and frozen
+record). Software jobs and pay are relative to a descriptive benchmark of exposure and own trend,
 for a broad software-linked group that includes residual manager and business codes. $^{\text{b}}$Conditional on
 the CR1-by-occupation model; descriptive wording.}\label{tab:hypfull}
 \setlength{\tabcolsep}{2.6pt}
@@ -876,7 +1091,7 @@ of exposure and own trend. Log points; placebo-triple 90\% intervals and randomi
 \begin{figure}[!htbp]
 \centering
 \figv{0.78}{p2_software_placebo_v2}
-\caption{The software estimates (vermilion) against their placebo distributions (grey): new titles (corrected
+\caption{The software estimates (vermilion) against their placebo distributions (grey): unmatched responses (corrected
 matcher), and the broad software-linked group's jobs and real mean wage.}\label{fig:placebo}
 \end{figure}
 
@@ -886,10 +1101,11 @@ software titles. NAICS 5415 employment depends on the extrapolation model (Secti
 group grew from \SsevenA{} to \SsevenB{} million, 2019--2024.
 
 %==================================================================================================
-\section{Historical appendix: legacy scale calculations}\label{sec:magnitudes}
+\section{Historical appendix: legacy scale calculations (unvalidated)}\label{sec:magnitudes}
 
-The preregistration asked for translations into jobs and pay. They are illustrative scale calculations, not jobs
-absorbed, created, displaced or protected. They use the exact formulas of the frozen code.
+\noindent\textbf{Historical and unvalidated. None of these numbers is an estimate of jobs created, absorbed,
+displaced or protected, and none should be reused as one.} The internally frozen plan asked for translations into
+jobs and pay; they are kept here because the plan asked for them, using the exact formulas of the frozen code.
 \begin{itemize}
 \item Broad software-linked group, jobs: $J=E_{19}(e^{\hat\beta_{4a}}-1)$, with $E_{19}$ = \MagEmpNineteen{} million
 (May 2019), gives \MagJobs{} (95\% \MagJobsCI). This scales the residual log change to the 2019 level. It is not the
@@ -897,7 +1113,7 @@ gap between actual and predicted 2025 employment.
 \item Wage bill: $W=J\bar w_{19}+E_{19}\bar w_{19}(e^{\hat\beta_{4b}}-1)$, with $\bar w_{19}$ = \$\MagWage, gives
 \$\MagBill{} billion a year. The range \MagBillCI{} spans the four corners of the two 95\% intervals; it ignores their
 covariance and is not a joint interval.
-\item Title-based translations inherit the proxy's limits. They are the software new-title jobs (frozen \MagHthreeF;
+\item Title-based translations inherit the proxy's limits. They are the software unmatched-response jobs (frozen \MagHthreeF;
 corrected \MagHthreeD), the gradient's jobs by tercile (corrected \DMagTerc) and the wage bill of all unmatched
 responses (\$\DMagWB{} trillion above and below median exposure). The registered ``reinstatement rate'' of
 unmatched responses per 1,000 a year is \DNuA{} (2019) and \DNuB{} (2024). It needs a stock-to-flow model, and none
@@ -942,6 +1158,29 @@ logging.
 \item The author's check: 10 November, 07:31--09:51.
 \end{itemize}
 The claim ``logged before its numbers were computed'' holds on these records for deviations 2 and 3.
+
+\paragraph{Inventory of post-freeze specifications and outputs.} Commit times (Pacific) of the decision-record
+entry that specified each set and of the commit that first stored its outputs; output hashes are in the decision
+record and \path{manifest.csv}.
+\begin{center}\scriptsize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Set & Specified & Outputs stored & Main outputs \\
+\midrule
+v2 checks (P1--P7, deviation 5) & e6a8c4a, 11 Nov 13:08 & 1bd0c07, 11 Nov 13:29 & equivalence, tost\_size\_sim, honest\_*, h2\_audit \\
+Title audit analysis & b1b259b, 11 Nov 13:32 & da6d41f, 11 Nov 21:10 & title\_audit \\
+v6 checks & e83c3da, 12 Nov 07:54 & b3eaee3, 12 Nov 07:58 & task\_checks, equiv\_group \\
+Candidate-control audit & e83c3da, 12 Nov 07:54 & 16e280b, 12 Nov 18:19 & positive\_control \\
+v8 checks & d4363a3, 12 Nov 18:38 & a5587d8, 12 Nov 18:44 & v8\_checks, rescore, sim\_pseudotrue \\
+v9 analyses (V9-1 to V9-6) & c451b8d, 16 Nov 07:51 & fa82bf0, 16 Nov 07:55 & v9\_checks, reintro\_cause, sim\_boundary, sim\_theta\_realized \\
+V9-7 title-audit additions & 3f7e39f, 16 Nov 08:00 & 1b1284a, 16 Nov 08:00 & v9\_title\_audit, title\_audit\_status \\
+\bottomrule
+\end{tabular}
+\end{center}
+Commit order shows that each specification was stored before its outputs were stored; git cannot show that the
+outputs were not computed earlier and committed later, and for the v2 and v6 sets the gaps are minutes. Logged
+before a run is also not the same as chosen without knowledge of earlier results: every post-freeze analysis was
+specified after the frozen results were known.
 
 \paragraph{The shared random stream.} The frozen runner draws every placebo set from one generator in sequence.
 Deviation 3 changed the number of software title placebo sets from \FHthreeSets{} to \DHthreeSets. That

@@ -18,8 +18,8 @@ from scipy import stats
 AN = Path("papers/p2_new_work/analysis")
 OUT = Path("papers/p2_new_work/figures/v2/data")
 D1 = math.log(1.25)
-NAMES = {"H1": "New-title gradient, per sd", "H2": "New minus existing tasks (θ)",
-         "H3": "Software new titles", "H4a": "Broad software-linked group: jobs",
+NAMES = {"H1": "Unmatched-response gradient, per sd", "H2": "New minus existing tasks (θ)",
+         "H3": "Software unmatched responses", "H4a": "Broad software-linked group: jobs",
          "H4b": "Broad software-linked group: real pay"}
 MEAS = {"eloundou_human_beta (primary)": "Human-rated β (primary)", "eloundou_gpt4_beta": "GPT-4-rated β",
         "elotask_pre2022_human_beta": "Human β, pre-2022 tasks", "aioe": "AIOE",
@@ -42,7 +42,7 @@ def main() -> None:
     # estimates, both runs, substantive names
     rows = []
     for run, folder in (("Corrected matcher (deviation 3)", "data_deviation3"),
-                        ("Frozen run (preregistered record)", "data_frozen")):
+                        ("Frozen run (internally frozen plan; record)", "data_frozen")):
         f = pd.read_csv(AN / "figures" / folder / "fig3_estimates.csv")
         for _, r in f.iterrows():
             if run.startswith("Frozen") and r.hyp == "H2":
@@ -90,6 +90,25 @@ def main() -> None:
         row["lower_0.5"] = row["upper_0.5"] = row["estimate"]
         pp.append(row)
     pd.DataFrame(pp).to_csv(OUT / "popsci_gradient.csv", index=False)
+    # v9 (docs/decisions.md 2026-11-16): the two primary outcomes in their own units, for separate panels
+    es = pd.DataFrame(rows)
+    pr = es[es.hyp.isin(["H1", "H2"])].copy()
+    for c in ["estimate", "lower_0.5", "upper_0.5", "lower_0.9", "upper_0.9", "lower_0.95", "upper_0.95"]:
+        pr[c] = pr[c] * pr["delta"]
+    pr.to_csv(OUT / "primary_native.csv", index=False)
+    # popsci v9: unmatched shares by matcher and year (stored counts), and what the 59 newly recorded tasks are
+    sh = []
+    for lab, r in (("Original matching", F), ("Corrected matching", D)):
+        for y, k, n in (("2019", "K19", "N19"), ("2024", "K24", "N24")):
+            sh.append({"matching": lab, "year": y, "share": 100 * r["h1"][k] / r["h1"][n]})
+    pd.DataFrame(sh).to_csv(OUT / "popsci_shares.csv", index=False)
+    nd = pd.read_csv(AN / "postfreeze" / "h2_novelty_dated.csv", comment="#", dtype=str)
+    same = nd.same_class == "near-duplicate"
+    other = (nd.other_class == "near-duplicate") & ~same
+    comp = [{"group": "Returned after a gap: carried by the same occupation in an earlier release", "n": int(same.sum())},
+            {"group": "Near-copy of a statement listed for another occupation", "n": int(other.sum())},
+            {"group": "Related to earlier statements, no near-copy", "n": int((~same & ~other).sum())}]
+    pd.DataFrame(comp).to_csv(OUT / "popsci_tasks.csv", index=False)
     print("wrote", sorted(p.name for p in OUT.iterdir()))
 
 

@@ -33,12 +33,12 @@ fig_rate <- function(mode) {
 
 # ---- every preregistered estimate, both runs ---------------------------------------------------
 es <- rd(dd, "estimates.csv")
-ORDER <- c("New-title gradient, per sd", "New minus existing tasks (θ)", "Software new titles",
+ORDER <- c("Unmatched-response gradient, per sd", "New minus existing tasks (θ)", "Software unmatched responses",
            "Broad software-linked group: jobs", "Broad software-linked group: real pay")
 es$yn <- match(es$name, ORDER)
-es$y <- -es$yn + ifelse(es$run == "Frozen run (preregistered record)", -0.18, 0.18)
+es$y <- -es$yn + ifelse(es$run == "Frozen run (internally frozen plan; record)", -0.18, 0.18)
 es$y[es$name == ORDER[2]] <- -2
-RUNCOL <- c("Corrected matcher (deviation 3)" = OI[["blue"]], "Frozen run (preregistered record)" = OI[["vermillion"]])
+RUNCOL <- c("Corrected matcher (deviation 3)" = OI[["blue"]], "Frozen run (internally frozen plan; record)" = OI[["vermillion"]])
 fig_est <- function(mode) {
   p <- ggplot() + ail_margin(1, mode, axis = "x")
   for (r in names(RUNCOL)) {
@@ -79,7 +79,7 @@ fig_gap <- function(mode, plain = FALSE) {
 
 # ---- the software estimates against their placebo groups (no projection line) -------------------
 pl <- rd(dd, "placebo.csv"); mk <- rd(dd, "placebo_marks.csv")
-PAN <- c(H3 = "Software new titles (placebo sets of three occupations)",
+PAN <- c(H3 = "Software unmatched responses (placebo sets of three occupations)",
          H4a = "Broad software-linked group: jobs (placebo triples)",
          H4b = "Broad software-linked group: real mean wage (placebo triples)")
 pl$panel <- factor(PAN[pl$panel], levels = PAN); mk$panel <- factor(PAN[mk$panel], levels = PAN)
@@ -97,7 +97,7 @@ ms$y <- factor(ms$measure, levels = rev(ms$measure))
 fig_meas <- function(mode) {
   ggplot() + ail_margin(1, mode, axis = "x") +
     ail_pointintervals(ms, OI[["blue"]], mode, x = "y", horizontal = TRUE) +
-    labs(x = "New-title gradient in units of Δ = log 1.25 (grey: −Δ to +Δ)", y = NULL) +
+    labs(x = "Unmatched-response gradient in units of Δ = log 1.25 (grey: −Δ to +Δ)", y = NULL) +
     theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
 }
 
@@ -166,6 +166,55 @@ fig_ind <- function(mode) {
     facet_wrap(~panel, ncol = 2, scales = "free_y") + labs(x = NULL, y = "log employment") + theme_ailabor(mode)
 }
 
+# ---- v9 main Figure 1: the two primary outcomes, each on its own scale (docs/decisions.md 2026-11-16) ----
+pn <- rd(dd, "primary_native.csv")
+PNL <- c(H1 = "Unmatched-response gradient (log points per sd; grey ±log 1.25)",
+         H2 = "Newly recorded minus comparator tasks, θ (0–1 score; grey ±0.10)")
+pn$panel <- factor(PNL[pn$hyp], levels = PNL)
+pn$y <- ifelse(pn$hyp == "H2", "Model ratings", ifelse(grepl("^Frozen", pn$run), "Frozen run (record)", "Corrected matcher"))
+pn$y <- factor(pn$y, levels = rev(c("Corrected matcher", "Frozen run (record)", "Model ratings")))
+mg <- data.frame(panel = factor(PNL, levels = PNL), d = c(log(1.25), 0.10))
+fig_primary <- function(mode) {
+  m <- ail_mode(mode)
+  p <- ggplot() +
+    geom_rect(data = mg, aes(xmin = -d, xmax = d, ymin = -Inf, ymax = Inf), fill = ail_mix(m$ink, m$paper, 0.09), inherit.aes = FALSE) +
+    geom_vline(xintercept = 0, colour = ail_mix(m$ink, m$paper, 0.5), linewidth = 0.3)
+  for (r in unique(pn$run)) {
+    d <- pn[pn$run == r, ]
+    col <- if (grepl("^Frozen", r)) OI[["vermillion"]] else OI[["blue"]]
+    p <- p + ail_pointintervals(d, col, mode, x = "y", horizontal = TRUE)
+  }
+  p + facet_wrap(~panel, ncol = 1, scales = "free") + labs(x = NULL, y = NULL) +
+    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+}
+
+# ---- v9 popsci Figure 1: unmatched shares before and after the matching correction -------------------
+ps <- rd(dd, "popsci_shares.csv")
+ps$matching <- factor(ps$matching, levels = rev(c("Original matching", "Corrected matching")))
+ps$year <- as.character(ps$year)
+fig_pop_shares <- function(mode) {
+  ggplot(ps, aes(share, matching, fill = year)) +
+    geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+    geom_text(aes(label = paste0(year, ": ", round(share), "%")), position = position_dodge(width = 0.75),
+              hjust = -0.08, size = 8, size.unit = "pt", family = ail_font(), colour = ail_mode(mode)$ink) +
+    scale_fill_manual(values = vapply(YEAR_COL[c("2019", "2024")], ail_col, "", mode = mode), guide = "none") +
+    scale_x_continuous(limits = c(0, 100), expand = expansion(mult = c(0, 0.02))) +
+    labs(x = "Share of write-in job titles that matched no title in the Census index (%)", y = NULL) +
+    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+}
+
+# ---- v9 popsci Figure 2: what the 59 newly recorded tasks turned out to be --------------------------------
+pt9 <- rd(dd, "popsci_tasks.csv")
+pt9$group <- factor(pt9$group, levels = rev(pt9$group))
+fig_pop_tasks <- function(mode) {
+  ggplot(pt9, aes(n, group)) + geom_col(fill = ail_col(OI[["vermillion"]], mode), width = 0.6) +
+    geom_text(aes(label = n), hjust = -0.3, size = 8, size.unit = "pt", family = ail_font(), colour = ail_mode(mode)$ink) +
+    scale_x_continuous(limits = c(0, 34), expand = expansion(mult = c(0, 0.02))) +
+    scale_y_discrete(labels = function(x) vapply(strwrap(x, 34, simplify = FALSE), paste, "", collapse = "\n")) +
+    labs(x = "Newly recorded O*NET tasks (59 in all)", y = NULL) +
+    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+}
+
 ail_save(fig_rate, "p2_unmatched_rate", out, height = 3.3)
 ail_save(fig_est, "p2_estimates_v2", out, height = 3.4)
 ail_save(function(mode) fig_gap(mode), "p2_task_gaps", out, height = 6.6)
@@ -176,3 +225,6 @@ ail_save(fig_pop1, "popsci_gradient", out, height = 1.8)
 ail_save(fig_pop2, "popsci_theta", out, height = 1.3)
 ail_save(fig_rate_frozen, "p2_unmatched_rate_frozen", out, height = 3.3)
 ail_save(fig_ind, "p2_software_industries_v2", out, height = 4.6)
+ail_save(fig_primary, "p2_primary_v9", out, height = 2.6)
+ail_save(fig_pop_shares, "popsci_shares_v9", out, height = 1.9)
+ail_save(fig_pop_tasks, "popsci_tasks_v9", out, height = 1.9)
