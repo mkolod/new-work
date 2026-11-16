@@ -263,8 +263,8 @@ def main() -> None:
     body += r"\addlinespace\multicolumn{7}{@{}l}{\emph{Other exposure measures (studentised permutation $p$)}}\\" + "\n"
     names = {"eloundou_gpt4_beta": "GPT-4-rated $\\beta$ \\citep{eloundou2024}",
              "elotask_pre2022_human_beta": "Human $\\beta$, pre-2022 tasks only",
-             "aioe": "AIOE \\citep{felten2021}\\textsuperscript{d}", "sml": "SML \\citep{brynjolfsson2018sml}",
-             "webb_ai": "Webb AI \\citep{webb2020}\\textsuperscript{d}"}
+             "aioe": "AIOE \\citep{felten2021}", "sml": "SML \\citep{brynjolfsson2018sml}",
+             "webb_ai": "Webb AI \\citep{webb2020}"}
     for k, nm in names.items():
         body += rob(nm, F["r12_measures"][k], D["r12_measures"][k], 3, "perm")
     bhF = sorted({round(v, 3) for v in F["bh_measures"].values()})
@@ -272,8 +272,8 @@ def main() -> None:
     M["BHmeasF"] = "--".join(f"{x:.2f}" for x in (bhF[0], bhF[-1])) if len(bhF) > 1 else f"{bhF[0]:.2f}"
     M["BHmeasD"] = "--".join(f"{x:.2f}" for x in (bhD[0], bhD[-1]))
     body += r"\addlinespace\multicolumn{7}{@{}l}{\emph{Placebo treatments (studentised permutation $p$)}}\\" + "\n"
-    pn = {"webb_robot": "Webb robots\\textsuperscript{d}", "webb_software": "Webb software\\textsuperscript{d}",
-          "ad_rti": "Routine task intensity\\textsuperscript{d}", "aioe": "AIOE (pre-generative)\\textsuperscript{d}"}
+    pn = {"webb_robot": "Webb robots \\citep{webb2020}", "webb_software": "Webb software \\citep{webb2020}",
+          "ad_rti": "Routine task intensity \\citep{autordorn2013}", "aioe": "AIOE (pre-generative) \\citep{felten2021}"}
     for k, nm in pn.items():
         body += rob(nm, F["placebo_treatments"][k], D["placebo_treatments"][k], 3, "perm")
     write("h1_robustness.tex", body)
@@ -673,8 +673,12 @@ def postfreeze(M: dict, F: dict, D: dict) -> None:
     rl = pd.read_csv(PF / "reintro_ledger.csv", dtype=str).set_index("task_id_new")
     for r in ri.itertuples():
         ex_ = "yes" if rl.at[r.task_id, "exact_equal_default_process"] == "True" else "no"
-        rows += (f"{r.occ} & {r.task_id} & {r.release} & {rr.at[r.task_id, 'prev_release']} & {rr.at[r.task_id, 'match_last_release']} & "
-                 f"{short(r.text, 44)} & {short(r.same_match_text, 44)} & {float(r.same_tsr):.0f} & {ex_} \\\\\n")
+        rv = pd.read_csv(PF / "reintro_relevance.csv", dtype=str).set_index("task_id") if (PF / "reintro_relevance.csv").exists() else None
+        rt = (f"{float(rv.at[r.task_id, 'rt_at_last_by_id']):.1f} & {float(rv.at[r.task_id, 'rt_return']):.1f} & {rv.at[r.task_id, 'rt_date_return']}"
+              if rv is not None else "& &")
+        lid = rv.at[r.task_id, "last_release_by_id"] if rv is not None else ""
+        rows += (f"{r.occ} & {r.task_id} & {r.release} & {rr.at[r.task_id, 'prev_release']} & {rr.at[r.task_id, 'match_last_release']} & {lid} & "
+                 f"{short(r.text, 58)} & {float(r.same_tsr):.0f} & {ex_} & {rt} \\\\\n")
     write("reintro.tex", rows)
     # tasks (P5)
     au = json.loads((PF / "h2_audit.json").read_text())

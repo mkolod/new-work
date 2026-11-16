@@ -36,7 +36,7 @@
 
 \title{Measuring new work in public job-title and task data:\\
 two validation case studies\\[4pt]
-\large Draft v10, not for circulation (third-party exposure scores pending permission)}
+\large Draft v10.1}
 \author{Marek Kolodziej\thanks{Internally frozen analysis plan: \texttt{preregistration/p2\_new\_work.md}, tag
 \texttt{prereg-p2-v1} (commit bc83316, 9 November 2026), a git tag in the project repository rather than a
 public time-stamped registration. The plan was frozen before Paper 2 outcomes were computed. Every later
@@ -44,12 +44,12 @@ analysis was chosen after those results were known. On chronology, three kinds o
 record reports that each post-freeze analysis (marked \pf) was specified before it ran; commit order proves only
 that each specification was stored before its outputs; and execution logs of the guarded runner prove run order
 for deviations 2 and 3 only (\supp{sec:run}). Repository: github.com/mkolod/ai-labor-program,
-\texttt{papers/p2\_new\_work/}; archive DOI pending. Rows marked $\dagger$ use Webb's exposure scores and are not
-for publication until his permission is obtained; AIOE and routine-task rows use scores without a stated licence
-(permission requested). AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding, drafting
+\texttt{papers/p2\_new\_work/}; archive DOI pending. Third-party exposure scores are used with their authors' permission: Webb's patent-based scores \citep{webb2020},
+which are not redistributed here (they are available from his data page), the AIOE scores \citep{felten2021} and the
+Autor--Dorn task measures \citep{autordorn2013}; none of these files is republished. AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding, drafting
 and the historical searches of Section~\ref{sec:audit}, and open-weight language models as task raters
 (Section~\ref{sec:rater}); the author reviewed all content and is responsible for it.}}
-\date{Version 10 (draft), 16 November 2026}
+\date{Version 10.1 (draft), 16 November 2026}
 
 \externaldocument[S-]{supplement}
 \begin{document}
@@ -264,8 +264,8 @@ holds the genuine share of unmatched responses fixed; at a share of zero the gen
 \paragraph{Task records.} Model-rated exposure of the 59 selected records averaged \HtwoB{} points above
 comparators' (CR3 se \HtwoSE; 90\% \HtwoNinety). The estimand is the average selected statement, with occupations
 weighted by their selected statements; the CR3 interval treats occupations as the sampled units and conditions on
-the selection rules and the one realized comparator draw. Repeating the comparator draw, or using every eligible
-comparator, would need new model ratings of 539 statements and was not run. Three samples side by side\pf:
+the selection rules and the one realized comparator draw, which is primary. How much $\theta$ varies from draw to
+draw was not measured: that needs GPU ratings of 539 further statements. Three samples side by side\pf:
 \begin{center}\small
 \begin{tabular}{@{}lrrll@{}}
 \toprule
@@ -320,7 +320,7 @@ Study & Their measure & Relation to ours \\
 Both audits were coded by the author. The candidate controls were dated by the drafting assistant's searches and
 are unverified. The historical screen covers releases 20.1--31.0. The task comparison rests on 59 records and one
 model's labels. Exposure is potential time savings, not adoption or job loss. Not run, and needed: independent
-coding and adjudication, an audit of accepted matches, repeated comparator draws, and a dated-index novelty audit.
+coding and adjudication, an audit of accepted matches, the draw-to-draw variation of the comparator sample, and a dated-index novelty audit.
 The repository manifest (\texttt{papers/p2\_new\_work/manifest.csv}) and the supplement's claim-to-evidence index map
 every reported result to its input, script, output and status. A stable archive with a DOI is pending.
 
