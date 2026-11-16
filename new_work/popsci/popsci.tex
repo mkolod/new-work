@@ -5,7 +5,7 @@
 % (postfreeze/h2_audit.json). Figures: ../figures/v2/ (presentation only).
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v10.1_popsci.pdf. PDFs are never committed.
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v10.2_popsci.pdf. PDFs are never committed.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{fontspec}
@@ -40,7 +40,7 @@
 {\Large\color{muted} Two public datasets show why it is hard to tell whether new work helps workers displaced by
 AI.\par}
 \vspace{10pt}
-{\large Marek Kolodziej}\quad{\color{muted}Version 10.1 (draft), 16 November 2026}\\[2pt]
+{\large Marek Kolodziej}\quad{\color{muted}Version 10.2 (draft), 16 November 2026}\\[2pt]
 {\small\color{muted} A plain-language version of \emph{Measuring new work in public job-title and task data: two
 validation case studies}. Draft.\par}
 
@@ -53,6 +53,16 @@ That matters because new work is one way workers might find opportunities as AI 
 anyone can ask whether new work helps displaced workers, they need to tell new duties apart from old ones
 returning to a list. The study tested two ways of using public records to identify new work and found that
 neither had been validated. Neither source follows workers from displaced jobs into new ones.
+
+\textbf{What this means for the refuge question.} Both problems push toward an optimistic answer. A computer error
+made about three quarters of job titles look unrecognized, so new work would have seemed far more common than
+it is; after the fix it is about half, and even that half is not confirmed new work. And because half of the
+``new'' tasks were old ones coming back, the new tasks looked about as exposed to AI as older tasks; leaving the
+returns out, the remaining tasks scored noticeably higher on exposure.\textsuperscript{3} That comparison covers a
+smaller, different set of occupations, its tasks are not confirmed as new duties, and the AI ratings themselves
+are unverified, so it is a warning sign rather than a finding. The study cannot say whether displaced workers
+moved into new work. What it shows is that these two shortcuts, used naively, would tilt the answer toward ``new
+work is plentiful and sheltered from AI''.
 
 %-------------------------------------------------------------------------------------------------
 \section*{Tasks that come back}
@@ -145,7 +155,9 @@ claims the archived records support.
 \textsuperscript{1} Of 212 audited unmatched titles, the author labeled about 63\% established wording, 23\% too vague
 to tell and 14\% misspellings (weighted to the sample design); these are one coder's labels.\quad
 \textsuperscript{2} On a 0--1 category score, selected minus older tasks: $+0.06$, 90\% range about $-0.04$ to
-$+0.15$. This is a difference in model scores, not a six-percent change in risk.\par}
+$+0.15$. This is a difference in model scores, not a six-percent change in risk.\quad
+\textsuperscript{3} Without the 30 returning tasks: about $+0.13$, 90\% range about $+0.06$ to $+0.20$; an
+exploratory check on a smaller set of occupations (12 drop out), with tasks not verified as new duties.\par}
 \vspace{2pt}
 \end{minipage}}
 \end{center}
