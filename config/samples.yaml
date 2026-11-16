@@ -86,3 +86,19 @@ p9_dws_extract:
      DWWKSUN, DWJOBSINCE, DWHINOW, DWWEEKC, DWWAGEC, DWHRSWKC, DWSUPPWT,
      CPSIDP, MISH, WTFINL, EARNWT, AGE, SEX, RACE, HISPAN, EDUC, MARST, EMPSTAT, LABFORCE, CLASSWKR,
      OCC, OCC2010, IND, IND1990, UHRSWORKT, EARNWEEK, STATEFIP, METRO]
+
+# Paper 7: CPS ASEC 2010-2019 (labour-block flows, cell wages, S1 matched panel; preregistration
+# section 3.1). Author decision 2026-11-10: Claude submits it with the author's IPUMS key.
+# Fixed-width, rectangular person, no case selection. The ASEC oversample flag's IPUMS name is
+# tried from `oversample_candidates` in order (the CPS metadata API is not available); the one
+# accepted is logged in extract.json and docs/decisions.md.
+p7_asec_extract:
+  collection: cps
+  description: "Paper 7 ASEC 2010-2019"
+  samples: [cps2010_03s, cps2011_03s, cps2012_03s, cps2013_03s, cps2014_03s, cps2015_03s,
+            cps2016_03s, cps2017_03s, cps2018_03s, cps2019_03s]
+  variables: [YEAR, SERIAL, MONTH, CPSID, CPSIDP, PERNUM, LINENO, MISH, ASECFLAG, HFLAG, ASECWT,
+              STATEFIP, MIGSTA1, MIGRATE1, AGE, SEX, RACE, HISPAN, EMPSTAT, LABFORCE, CLASSWKR,
+              OCC, OCC2010, IND, WORKLY, CLASSWLY, OCCLY, OCC10LY, INDLY, WKSWORK1, UHRSWORKLY,
+              INCWAGE]
+  oversample_candidates: [ASECOVERP, ASECOVERH]
