@@ -109,6 +109,22 @@ def main() -> None:
             {"group": "Near-copy of a statement listed for another occupation", "n": int(other.sum())},
             {"group": "Related to earlier statements, no near-copy", "n": int((~same & ~other).sum())}]
     pd.DataFrame(comp).to_csv(OUT / "popsci_tasks.csv", index=False)
+    # v10 diagnostic figure (docs/decisions.md 2026-11-16): matcher ladder, task funnel, restorations
+    import json
+    ab = json.loads((AN / "postfreeze" / "matcher_ablation.json").read_text())
+    lad = []
+    lab = ["Original matcher", "+ See-references", "+ backslash qualifiers", "+ education qualifiers", "+ word order (corrected)"]
+    for i, st in enumerate(ab["steps"]):
+        for y, k in (("2019", "share19"), ("2024", "share24")):
+            lad.append({"step": lab[i], "order": i, "year": y, "share": 100 * st[k]})
+    pd.DataFrame(lad).to_csv(OUT / "diag_ladder.csv", index=False)
+    fl = json.loads((AN / "postfreeze" / "h2_audit.json").read_text())["flow"]
+    fun = [("Statements in 2023-2026 updates", fl["statements_in_post_window_updates"]),
+           ("In eligible occupations", fl["post_in_h2_half"]),
+           ("Unlike the previous release", fl["post_h2_new_by_similarity"]),
+           ("Incumbent-written: selected", fl["post_h2_new_incumbent"]),
+           ("Left after removing the 30 returns", fl["post_h2_new_incumbent"] - 30)]
+    pd.DataFrame([{"stage": a, "order": i, "n": b} for i, (a, b) in enumerate(fun)]).to_csv(OUT / "diag_funnel.csv", index=False)
     print("wrote", sorted(p.name for p in OUT.iterdir()))
 
 

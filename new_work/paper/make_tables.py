@@ -249,15 +249,15 @@ def main() -> None:
             return f"{f(x['est'], d, True)} & {ci(c, d) if c else '---'} & {pval(p)}"
         return f"{name} & {one(b)} & {one(a)} \\\\\n"   # v2: corrected matcher first
 
-    body = rob(r"Main specification (permutation $p$)", F["h1"]["fepois"] | {"permutation": F["h1"]["permutation"]},
+    body = rob(r"Main specification (permutation $p$; CR1 interval)", F["h1"]["fepois"] | {"permutation": F["h1"]["permutation"]},
                D["h1"]["fepois"] | {"permutation": D["h1"]["permutation"]}, 4, "perm")
-    body += rob("Fuzzy matching (score $\\geq 90$)", F["h1_fuzzy"], D["h1_fuzzy"])
-    body += rob("One index (2016) for both samples", F["h1_one_index"], D["h1_one_index"])
-    body += rob("Matching within the occupation code", F["h1_within_code"], D["h1_within_code"])
-    body += rob("Drop COVID-keyword titles", F["h1_no_covid"], D["h1_no_covid"], 4)
-    body += rob(r"Adaptation of \citet{autor2026newwork}\textsuperscript{e}", F["h1_acss"], D["h1_acss"])
+    body += rob("Fuzzy matching (score $\\geq 90$; CR1)", F["h1_fuzzy"], D["h1_fuzzy"])
+    body += rob("One index (2016) for both samples (CR1)", F["h1_one_index"], D["h1_one_index"])
+    body += rob("Matching within the occupation code (CR1)", F["h1_within_code"], D["h1_within_code"])
+    body += rob("Drop COVID-keyword titles (CR1)", F["h1_no_covid"], D["h1_no_covid"], 4)
+    body += rob(r"Adaptation of \citet{autor2026newwork}\textsuperscript{e} (CR1)", F["h1_acss"], D["h1_acss"])
     a14, d14 = F["additions_2022"], D["additions_2022"]
-    body += (r"2022-index additions on exposure\textsuperscript{c} & "
+    body += (r"2022-index additions, cross-section (95\% HC1 interval) & "
              f"{f(d14['est'], 3, True)} & {ci(d14['ci95'])} & {pval(d14['p'])} & "
              f"{f(a14['est'], 3, True)} & {ci(a14['ci95'])} & {pval(a14['p'])} \\\\\n")
     body += r"\addlinespace\multicolumn{7}{@{}l}{\emph{Other exposure measures (studentised permutation $p$)}}\\" + "\n"
@@ -772,6 +772,68 @@ def v9(M: dict) -> None:
              StEqBd=f"{100 * min(c['equiv_rate'] for c in bd):.1f}--{100 * max(c['equiv_rate'] for c in bd):.1f}",
              StCov=f"{min(c['coverage90'] for c in st['cells']):.3f}--{max(c['coverage90'] for c in st['cells']):.3f}",
              StRatio=f"{min(c['se_over_sd'] for c in st['cells']):.2f}--{max(c['se_over_sd'] for c in st['cells']):.2f}")
+    v10(M)
+
+
+def v10(M: dict) -> None:
+    """v10 (docs/decisions.md 2026-11-16): V10-1 to V10-5 outputs."""
+    import json
+    import yaml as _y
+    import pandas as pd
+    PF = AN / "postfreeze"
+    rc = json.loads((PF / "reintro_reconcile.json").read_text())
+    M.update(RecIdUnch=str(rc["occ_taskid_pairs_dropped"]["in_unchanged_occupations"]),
+             RecIdUnchOcc=str(rc["occ_taskid_pairs_dropped"]["unchanged_occupations"]),
+             RecTxtUnch=str(rc["occ_text_pairs_dropped"]["in_unchanged_occupations"]),
+             RecTxtUnchOcc=str(rc["occ_text_pairs_dropped"]["unchanged_occupations"]),
+             RecTxtAll=str(rc["occ_text_pairs_dropped"]["all"]), RecIdAll=str(rc["occ_taskid_pairs_dropped"]["all"]),
+             RecEdited=str(rc["task_ids_kept_with_edited_text"]))
+    r = rc["restorations_28_3"]
+    M.update(RelLastLo=f"{r['rt_last_range'][0]:.1f}", RelLastHi=f"{r['rt_last_range'][1]:.2f}",
+             RelRetLo=f"{r['rt_return_range'][0]:.2f}", RelRetHi=f"{r['rt_return_range'][1]:.1f}")
+    rows = ""
+    for lab, k in (("(occupation, text) pairs", "occ_text_pairs_dropped"), ("(occupation, Task ID) pairs", "occ_taskid_pairs_dropped")):
+        x = rc[k]
+        rows += f"{lab} & {x['all']} & {x['occupations']} & {x['in_unchanged_occupations']} & {x['unchanged_occupations']} \\\\\n"
+    write("reconcile.tex", rows)
+    rl = pd.read_csv(PF / "reintro_relevance.csv", dtype=str)
+    rows = "".join(f"{x.occ} & {x.task_id} & {x.last_release_by_id} & {float(x.rt_at_last_by_id):.1f} & {x.return_release} & "
+                   f"{float(x.rt_return):.1f} & {x.rt_date_return} \\\\\n" for x in rl.itertuples())
+    write("relevance.tex", rows)
+    ab = json.loads((PF / "matcher_ablation.json").read_text())
+    nm = ["None (original matcher)", "+1 See-references", "+2 backslash qualifiers", "+3 education/residual qualifiers",
+          "+4 sorted tokens (corrected)"]
+    fk = list(ab["flips"].values())
+    rows = ""
+    for i, st in enumerate(ab["steps"]):
+        fl = "---" if i == 0 else f"{fk[i - 1]['total']:,}"
+        g = st["gradient"]
+        rows += (f"{nm[i]} & {st['K19']:,} & {100 * st['share19']:.1f} & {st['K24']:,} & {100 * st['share24']:.1f} & {fl} & "
+                 f"{f(g['est'], 4, True)} {ci(g['ci90'], 4)} \\\\\n")
+    write("ablation.tex", rows)
+    M.update(AbDemo=f"{ab['demonstrably_wrong_old_nonmatches']:,}", AbRuleFour=f"{ab['plausible_not_demonstrable_rule4']:,}",
+             AbRuleTwo=f"{fk[1]['total']:,}")
+    mp = pd.read_csv(PF / "matcher_mappings.csv", dtype=str)
+    rows = "".join(f"{x.rule} & {x.year} & {tex(x.write_in)} & {tex(x.index_entry_as_printed)} & {'yes' if x.demonstrable == 'True' else 'no'} \\\\\n"
+                   for x in mp.itertuples())
+    write("mappings.tex", rows)
+    ev = _y.safe_load((PF / "positive_controls_evidence.yaml").read_text())
+    rs = json.loads((PF / "positive_control_rescore.json").read_text())
+    codes_by = {it["write_in"]: it["category"] for it in rs["items"]}
+    rows = "".join(f"{tex(_pc_title(e['write_in']))} & {tex(str(e['exact_phrase']))} & {e['object']} & {tex(str(e['source']))} & "
+                   f"{e['source_date']} & {tex(str(e['claimed_date']))} & {({True: 'yes', False: 'no'}).get(e['duties'], e['duties'])} & {e['status']} & {codes_by.get(e['write_in'], '')} \\\\\n"
+                   for e in ev)
+    write("pc_evidence.tex", rows)
+    import collections
+    c = collections.Counter(e["status"] for e in ev)
+    M.update(EvAfter=str(c["attested after 2019"]), EvBefore=str(c["attested before 2020"]), EvUnres=str(c["unresolved"]))
+    pfl = json.loads((PF / "prior_flags.json").read_text())["counts"]
+    M.update(PfSame=str(pfl["same_2019_neardup"]), PfPred=str(pfl["predecessor_2010_neardup"]), PfAny=str(pfl["anywhere_neardup"]),
+             PfSameId=str(pfl["same_2019_id"]), PfPredId=str(pfl["predecessor_2010_id"]), PfAnyId=str(pfl["anywhere_id"]))
+    ta = json.loads((PF / "v9_title_audit.json").read_text())["counts"]
+    un = {c_: ta["2019_unmatched"][c_] + ta["2024_unmatched"][c_] for c_ in ("established", "spelling", "vague")}
+    M.update(AuRawEst=f"{100 * un['established'] / 212:.0f}", AuRawSpell=f"{100 * un['spelling'] / 212:.0f}",
+             AuRawVague=f"{100 * un['vague'] / 212:.0f}")
 
 
 Z90 = 1.6448536269514722

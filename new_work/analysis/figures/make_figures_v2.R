@@ -196,23 +196,24 @@ fig_pop_shares <- function(mode) {
   ggplot(ps, aes(share, matching, fill = year)) +
     geom_col(position = position_dodge(width = 0.75), width = 0.7) +
     geom_text(aes(label = paste0(year, ": ", round(share), "%")), position = position_dodge(width = 0.75),
-              hjust = -0.08, size = 8, size.unit = "pt", family = ail_font(), colour = ail_mode(mode)$ink) +
+              hjust = -0.08, size = 10, size.unit = "pt", family = ail_font(), colour = ail_mode(mode)$ink) +
     scale_fill_manual(values = vapply(YEAR_COL[c("2019", "2024")], ail_col, "", mode = mode), guide = "none") +
     scale_x_continuous(limits = c(0, 100), expand = expansion(mult = c(0, 0.02))) +
-    labs(x = "Share of write-in job titles that matched no title in the Census index (%)", y = NULL) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    labs(x = "Share of sampled write-in titles that matched no title in the Census index (%)", y = NULL) +
+    theme_ailabor(mode, base_size = 11) + theme(panel.grid.major.y = element_blank())
 }
 
 # ---- v9 popsci Figure 2: what the 59 newly recorded tasks turned out to be --------------------------------
 pt9 <- rd(dd, "popsci_tasks.csv")
+pt9$group <- c("Returned: listed for the same occupation in an earlier release (30)", "Near-copy of a task listed for another occupation, excluding the 30 (13)", "Related wording only, no near-copy (16)")
 pt9$group <- factor(pt9$group, levels = rev(pt9$group))
 fig_pop_tasks <- function(mode) {
   ggplot(pt9, aes(n, group)) + geom_col(fill = ail_col(OI[["vermillion"]], mode), width = 0.6) +
-    geom_text(aes(label = n), hjust = -0.3, size = 8, size.unit = "pt", family = ail_font(), colour = ail_mode(mode)$ink) +
+    geom_text(aes(label = n), hjust = -0.3, size = 10, size.unit = "pt", family = ail_font(), colour = ail_mode(mode)$ink) +
     scale_x_continuous(limits = c(0, 34), expand = expansion(mult = c(0, 0.02))) +
-    scale_y_discrete(labels = function(x) vapply(strwrap(x, 34, simplify = FALSE), paste, "", collapse = "\n")) +
-    labs(x = "Newly recorded O*NET tasks (59 in all)", y = NULL) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    scale_y_discrete(labels = function(x) vapply(strwrap(x, 30, simplify = FALSE), paste, "", collapse = "\n")) +
+    labs(x = "Task records selected as new (59 in all)", y = NULL) +
+    theme_ailabor(mode, base_size = 11) + theme(panel.grid.major.y = element_blank())
 }
 
 ail_save(fig_rate, "p2_unmatched_rate", out, height = 3.3)
@@ -228,3 +229,41 @@ ail_save(fig_ind, "p2_software_industries_v2", out, height = 4.6)
 ail_save(fig_primary, "p2_primary_v9", out, height = 2.6)
 ail_save(fig_pop_shares, "popsci_shares_v9", out, height = 1.9)
 ail_save(fig_pop_tasks, "popsci_tasks_v9", out, height = 1.9)
+
+# ---- v10 main Figure 1: the diagnostics first (matcher ladder, task funnel, restorations) ----------------------
+dl <- rd(dd, "diag_ladder.csv"); dl$step <- factor(dl$step, levels = rev(unique(dl$step[order(dl$order)]))); dl$year <- as.character(dl$year)
+df <- rd(dd, "diag_funnel.csv"); df$stage <- factor(df$stage, levels = rev(df$stage[order(df$order)]))
+fig_diag <- function(mode) {
+  a <- ggplot(dl, aes(share, step, colour = year)) + geom_point(size = 2.2) +
+    scale_colour_manual(values = vapply(YEAR_COL[c("2019", "2024")], ail_col, "", mode = mode), name = NULL) +
+    scale_x_continuous(limits = c(45, 80)) +
+    labs(x = "Unmatched write-ins (%), rules added in order", y = NULL, title = "A. Title matcher") +
+    theme_ailabor(mode) + theme(legend.position = "bottom", panel.grid.major.y = element_blank())
+  b <- ggplot(df, aes(n, stage)) + geom_segment(aes(x = 10, xend = n, yend = stage), colour = ail_col(OI[["blue"]], mode), linewidth = 4.2) +
+    geom_text(aes(label = format(n, big.mark = ",")), hjust = -0.15, size = 8, size.unit = "pt", family = ail_font(), colour = ail_mode(mode)$ink) +
+    scale_x_log10(limits = c(10, 40000)) +
+    labs(x = "O*NET task statements (log scale)", y = NULL, title = "B. Task selection") +
+    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+  c <- ggplot(pt9, aes(n, group)) + geom_col(fill = ail_col(OI[["vermillion"]], mode), width = 0.6) +
+    geom_text(aes(label = n), hjust = -0.3, size = 8, size.unit = "pt", family = ail_font(), colour = ail_mode(mode)$ink) +
+    scale_x_continuous(limits = c(0, 34)) +
+    scale_y_discrete(labels = function(x) vapply(strwrap(x, 34, simplify = FALSE), paste, "", collapse = "\n")) +
+    labs(x = "Selected task records (59)", y = NULL, title = "C. Prior records, releases 20.1–31.0") +
+    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+  patchwork::wrap_plots(a, b, c, ncol = 1, heights = c(1.1, 1, 0.9))
+}
+ail_save(fig_diag, "p2_diagnostics_v10", out, height = 6.4)
+ail_save(fig_pop_shares, "popsci_shares_v9", out, height = 2.0)
+ail_save(fig_pop_tasks, "popsci_tasks_v9", out, height = 2.3)
+# v10: the exposure comparisons, current evidence only (the frozen matcher's row moves to provenance)
+fig_primary10 <- function(mode) {
+  keep <- pn[!grepl("^Frozen", pn$run), ]
+  keep$y <- factor(ifelse(keep$hyp == "H2", "Model ratings", "Corrected matcher"))
+  m <- ail_mode(mode)
+  p <- ggplot() + geom_rect(data = mg, aes(xmin = -d, xmax = d, ymin = -Inf, ymax = Inf), fill = ail_mix(m$ink, m$paper, 0.05), inherit.aes = FALSE) +
+    geom_vline(xintercept = 0, colour = ail_mix(m$ink, m$paper, 0.5), linewidth = 0.3)
+  p + ail_pointintervals(keep, OI[["blue"]], mode, x = "y", horizontal = TRUE) +
+    facet_wrap(~panel, ncol = 1, scales = "free") + labs(x = NULL, y = NULL) +
+    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+}
+ail_save(fig_primary10, "p2_primary_v10", out, height = 2.2)

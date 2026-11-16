@@ -1,0 +1,39 @@
+{
+  "figure": "p2_diagnostics_v10",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 10,
+    "layer2": 5,
+    "layer3": 5,
+    "layer4": 3,
+    "layer5": 3
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 24009,
+  "vector_render_s": 0.092,
+  "final_pdf_bytes": 24009,
+  "final_render_s": 0.092,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 6.4,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "p2_diagnostics_v10.pdf",
+    "png_light": "p2_diagnostics_v10-light.png",
+    "png_dark": "p2_diagnostics_v10-dark.png"
+  },
+  "versions": {
+    "R": "4.6.1",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  }
+}
