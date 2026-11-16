@@ -7,7 +7,7 @@ solver:                     # E47 (author 2026-11-05, conditional change to D3)
   path_free_limit: {variables: 300, nonzeros: 2000}
   open_source_pair:
     nlsolve: {method: mcpsolve, reformulation: fischer_burmeister, jacobian: exact_forwarddiff, ftol: 1.0e-8}
-    ipopt: {formulation: smoothed_fischer_burmeister, mu: 1.0e-8, tol: 1.0e-10}
+    ipopt: {formulation: smoothed_fischer_burmeister, mu: 1.0e-9, tol: 1.0e-11}   # as cell_batch.jl (mu <= 1e-8, E47); remedy: scaled mu continuation 1e-2 ... 1e-8
   agreement_rel: 1.0e-6     # max |z_Ipopt - z_NLsolve| / max(|z_NLsolve|, 1) over all variables (solver policy 2026-11-12)
   # Solver policy (author, 2026-11-12; replaces Q-R (a)): NLsolve with the adaptive homotopy is primary;
   # Ipopt and PATH (PATHSolver.jl under the academic-use grant of 2026-11-12, docs/permissions.md) both
@@ -18,16 +18,25 @@ solver:                     # E47 (author 2026-11-05, conditional change to D3)
     per_stratum: 64                     # 1,024 (cell, draw) pairs of the 13a grid (4,032 cells x N = 500)
     seed: 20261112
     ipopt_max_cpu_seconds: 900          # per solve, as in cell_batch.jl
-    path_retry_time_limit_seconds: 120  # 13b's PATH retry of a failed path year (Q-AI addendum, author 2026-11-14)
+    path_retry_time_limit_seconds: 120  # the PATH retry of an unsolved 13a cell or a failed 13b path year (Q-AI addendum 2026-11-14; 13a from 2026-11-16, A)
     path_time_limit_seconds: 900        # per solve, cell_path.jl (x86_64 Julia under box64; licence string from a file outside the repo)
     # PATH on the 16 synthetic dry-run cells (2026-11-12): 1.7-3.5 s a solve after compilation, agreement
     # with NLsolve <= 1.5e-13; the problems (108-149 free variables, about 4,200-4,800 Jacobian nonzeros)
     # exceed PATH's free limit, so the licence is needed
     # sized from the dry-run timings (Ipopt 14-107 s a cell in F2, 94-830 s in F1, one F1 cell > 35 min):
-    # at the 900-s cap every solve, 1,024 x 900 s / 12 cores = 21.3 hours at most; expected about 7 hours
+    # worst case (2026-11-14, Q-AE): the first attempt and up to 7 remedy stages of 900 s each, 8 x 900 s a pair;
+    # at N = 250 the subset is unchanged (1,024 pairs); typical 20-45 s a pair in the dry runs
     # with zero disagreements in 1,024 checks, the 95% upper bound on the disagreement rate is 0.29%
-    budget_hours_worst_case: 21.3
+    budget_hours_worst_case: 171
+    # A (author, 2026-11-16): x86 retries and checks in shards across the cores. Sample check 2026-11-16 (12 retry
+    # cells, one process vs 6 shards of 2): every solved cell identical (z, residual, PATH iterations); the 4 cells
+    # stopped by the 120-s cap differ in iteration counts (a wall-clock cap is load-dependent). Reported, not applied:
+    shard_size: null                    # cells or paths per x86 process; null = one process per (model, draw)
+    x86_parallel: false                 # true runs the x86 processes concurrently on 5-9, then 0, 1
   homotopy_steps: 10        # pre-listed remedy (section 4.5): the experiment applied in 10 equal steps
+  # PROPOSED (2026-11-16, B4 diagnosis), not adopted: when the homotopy fails under step adoption, the adoption-set
+  # fixed point as a start, then the model itself at the same tolerance (cell_common.jl fixed_point_start)
+  fixed_point_start: false
 
 closures:
   sticky_real_wage: floor   # E49: the real wage cannot fall below benchmark, can rise
@@ -294,7 +303,7 @@ mc:
   seed_satellite: 20261111
   q: 0.6666666666666666          # E20: hypothesis-level share of verdict cells
   size_rule: {f1f2_hours: 48, mmr_hours: 168}
-  n_draws: 500                   # section 12.4 (author, 2026-11-12): about 135 h with NLsolve on 12 cores > 48 h
+  n_draws: 250                   # author 2026-11-16 (A): run time; was 500 (2026-11-12)
   distributions:                 # section 12.2 (E22); multipliers apply to the GTAP 10 defaults
     armington_d_serv_elec: {dist: uniform, lo: 0.5, hi: 1.5}     # sigma_D x, services and electronics
     armington_m_serv_elec: {dist: uniform, lo: 0.5, hi: 1.5}     # sigma_M x, services and electronics
@@ -322,6 +331,18 @@ mc:
 # exposure file and OEWS only (no solve, no AI outcome): wage-bill-weighted Eloundou E1 (alpha) score by
 # group over the US satellite's occupations (98.8% of the wage bill matched). Rater: human (the program's
 # primary rater, PROVISIONAL); the GPT-4 rater and the beta rubric give the same pair.
+kj_c135:                         # C13.5 (section 10.6; built 2026-11-16, B5): Korinek et al. 2030 m d a by scenario
+  mda_2030: {modest: 0.012, substantial: 0.054, extreme: 0.24}
+  # 13b's paths (their eq. 8 and Table A.2, pp. 11 and 45): m and d logistic with ceilings 0.624 and 1 through the
+  # mid-2026 anchors and the start-of-2030 values (slopes 0.14/0.33/0.75 and 0.23/0.51/0.74 follow), a linear;
+  # year t of a path takes the value at the start of t, so 2030 equals the static cell
+  anchor: {t: 2026.5, m: 0.14, d: 0.10}
+  ceilings: {m: 0.624, d: 1.0}
+  scenarios:
+    modest: {m2030: 0.2, d2030: 0.2, a2026: 0.30, a2030: 0.30}
+    substantial: {m2030: 0.3, d2030: 0.4, a2026: 0.35, a2030: 0.45}
+    extreme: {m2030: 0.5, d2030: 0.6, a2026: 0.45, a2030: 0.80}
+  cognitive_soc_majors: [11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 41, 43]
 h13_3_groups:
   most: clerks
   least: ag_othlowsk
