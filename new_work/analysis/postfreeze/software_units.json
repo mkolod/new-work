@@ -1,0 +1,302 @@
+{
+ "label": "post-freeze P7 (docs/decisions.md 2026-11-11)",
+ "broad_members": {
+  "2013": [
+   {
+    "code": "11-9199",
+    "title": "Managers, All Other",
+    "emp": 345390.0,
+    "share": 0.11123635672670941
+   },
+   {
+    "code": "13-1199",
+    "title": "Business Operations Specialists, All Other",
+    "emp": 938480.0,
+    "share": 0.30224701369721835
+   },
+   {
+    "code": "15-1131",
+    "title": "Computer Programmers",
+    "emp": 312340.0,
+    "share": 0.10059226862393358
+   },
+   {
+    "code": "15-1132",
+    "title": "Software Developers, Applications",
+    "emp": 643830.0,
+    "share": 0.20735198920454362
+   },
+   {
+    "code": "15-1133",
+    "title": "Software Developers, Systems Software",
+    "emp": 373510.0,
+    "share": 0.12029268826831475
+   },
+   {
+    "code": "15-1134",
+    "title": "Web Developers",
+    "emp": 112820.0,
+    "share": 0.036334826618915884
+   },
+   {
+    "code": "15-1141",
+    "title": "Database Administrators",
+    "emp": 114910.0,
+    "share": 0.03700793234160277
+   },
+   {
+    "code": "15-1199",
+    "title": "Computer Occupations, All Other",
+    "emp": 196280.0,
+    "share": 0.06321396710477584
+   },
+   {
+    "code": "43-9011",
+    "title": "Computer Operators",
+    "emp": 67450.0,
+    "share": 0.021722957413985784
+   }
+  ],
+  "2019": [
+   {
+    "code": "11-9198",
+    "title": "Personal Service Managers, All Other; Entertainment and Recreation Managers, Except Gambling; and Managers, All Other",
+    "emp": 472060.0,
+    "share": 0.1172872327209664
+   },
+   {
+    "code": "13-1198",
+    "title": "Project Management Specialists and Business Operations Specialists, All Other",
+    "emp": 1279390.0,
+    "share": 0.31787508509697326
+   },
+   {
+    "code": "15-1245",
+    "title": "Database Administrators and Architects",
+    "emp": 125460.0,
+    "share": 0.031171580343965694
+   },
+   {
+    "code": "15-1251",
+    "title": "Computer Programmers",
+    "emp": 199540.0,
+    "share": 0.04957737240423174
+   },
+   {
+    "code": "15-1256",
+    "title": "Software Developers and Software Quality Assurance Analysts and Testers",
+    "emp": 1406870.0,
+    "share": 0.3495485512395585
+   },
+   {
+    "code": "15-1257",
+    "title": "Web Developers and Digital Interface Designers",
+    "emp": 148340.0,
+    "share": 0.03685630661743879
+   },
+   {
+    "code": "15-1299",
+    "title": "Computer Occupations, All Other",
+    "emp": 393160.0,
+    "share": 0.09768387157686555
+   }
+  ],
+  "2025": [
+   {
+    "code": "11-9072",
+    "title": "Entertainment and Recreation Managers, Except Gambling",
+    "emp": 37980.0,
+    "share": 0.006846623378028071
+   },
+   {
+    "code": "11-9179",
+    "title": "Personal Service Managers, All Other",
+    "emp": 10450.0,
+    "share": 0.0018838129094363703
+   },
+   {
+    "code": "11-9199",
+    "title": "Managers, All Other",
+    "emp": 622190.0,
+    "share": 0.11216167982030768
+   },
+   {
+    "code": "13-1082",
+    "title": "Project Management Specialists",
+    "emp": 1066670.0,
+    "share": 0.19228772402952088
+   },
+   {
+    "code": "13-1199",
+    "title": "Business Operations Specialists, All Other",
+    "emp": 1087090.0,
+    "share": 0.1959688206429841
+   },
+   {
+    "code": "15-1242",
+    "title": "Database Administrators",
+    "emp": 69990.0,
+    "share": 0.012617039763775269
+   },
+   {
+    "code": "15-1243",
+    "title": "Database Architects",
+    "emp": 67140.0,
+    "share": 0.01210327260665626
+   },
+   {
+    "code": "15-1251",
+    "title": "Computer Programmers",
+    "emp": 92230.0,
+    "share": 0.01662622628108291
+   },
+   {
+    "code": "15-1252",
+    "title": "Software Developers",
+    "emp": 1687890.0,
+    "share": 0.30427454274723015
+   },
+   {
+    "code": "15-1253",
+    "title": "Software Quality Assurance Analysts and Testers",
+    "emp": 186740.0,
+    "share": 0.03366346628786104
+   },
+   {
+    "code": "15-1254",
+    "title": "Web Developers",
+    "emp": 70190.0,
+    "share": 0.012653093599362569
+   },
+   {
+    "code": "15-1255",
+    "title": "Web and Digital Interface Designers",
+    "emp": 113330.0,
+    "share": 0.020429905935542954
+   },
+   {
+    "code": "15-1299",
+    "title": "Computer Occupations, All Other",
+    "emp": 435370.0,
+    "share": 0.07848379199821173
+   }
+  ]
+ },
+ "narrow_members": {
+  "2013": [
+   {
+    "code": "15-1131",
+    "title": "Computer Programmers",
+    "emp": 312340.0,
+    "share": 0.23489862222489621
+   },
+   {
+    "code": "15-1132",
+    "title": "Software Developers, Applications",
+    "emp": 643830.0,
+    "share": 0.48419920582395765
+   },
+   {
+    "code": "15-1133",
+    "title": "Software Developers, Systems Software",
+    "emp": 373510.0,
+    "share": 0.28090217195114614
+   }
+  ],
+  "2019": [
+   {
+    "code": "15-1251",
+    "title": "Computer Programmers",
+    "emp": 199540.0,
+    "share": 0.12421486420029756
+   },
+   {
+    "code": "15-1256",
+    "title": "Software Developers and Software Quality Assurance Analysts and Testers",
+    "emp": 1406870.0,
+    "share": 0.8757851357997024
+   }
+  ],
+  "2025": [
+   {
+    "code": "15-1251",
+    "title": "Computer Programmers",
+    "emp": 92230.0,
+    "share": 0.046892000447413644
+   },
+   {
+    "code": "15-1252",
+    "title": "Software Developers",
+    "emp": 1687890.0,
+    "share": 0.8581647905799091
+   },
+   {
+    "code": "15-1253",
+    "title": "Software Quality Assurance Analysts and Testers",
+    "emp": 186740.0,
+    "share": 0.09494320897267726
+   }
+  ]
+ },
+ "tech_share_software": {
+  "registered": 0.25403372076266767,
+  "upper": 0.25403372076266767,
+  "unreleased_cells": 25,
+  "fill_total": 173220.0,
+  "unreleased_occupations": 24
+ },
+ "r10_bounds": {
+  "registered_share_fresh_draws": {
+   "H4a": {
+    "est": 0.16067949493356473,
+    "ci90": [
+     -0.05690928920761376,
+     0.37826827907474325
+    ],
+    "ci95": [
+     -0.09324402500124632,
+     0.4146030148683758
+    ],
+    "p": 0.203
+   },
+   "H4b": {
+    "est": 0.0388805573037341,
+    "ci90": [
+     -0.03381864890545769,
+     0.1115797635129259
+    ],
+    "ci95": [
+     -0.046364182611871974,
+     0.12412529721934018
+    ],
+    "p": 0.348
+   }
+  },
+  "upper_bound_share": {
+   "H4a": {
+    "est": 0.16854266313670552,
+    "ci90": [
+     -0.04935582824895507,
+     0.3864411545223661
+    ],
+    "ci95": [
+     -0.08578434718513867,
+     0.4228696734585497
+    ],
+    "p": 0.178
+   },
+   "H4b": {
+    "est": 0.037410660181906565,
+    "ci90": [
+     -0.03541491114624152,
+     0.11023623151005466
+    ],
+    "ci95": [
+     -0.04786180853513366,
+     0.12268312889894678
+    ],
+    "p": 0.3655
+   }
+  }
+ }
+}

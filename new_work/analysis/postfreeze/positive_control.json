@@ -1,0 +1,38 @@
+{
+ "label": "post-freeze positive-control audit (docs/decisions.md 2026-11-12); single coder (the author)",
+ "positive": {
+  "n": 16,
+  "novel": 0,
+  "share_novel": 0.0,
+  "ci95": [
+   0.0,
+   0.2059072142078227
+  ],
+  "composition": {
+   "novel": 0,
+   "established": 16,
+   "spelling": 0,
+   "vague": 0,
+   "unclassifiable": 0
+  }
+ },
+ "ordinary": {
+  "n": 24,
+  "novel": 0,
+  "share_novel": 0.0,
+  "ci95": [
+   0.0,
+   0.14247359772252563
+  ],
+  "composition": {
+   "novel": 0,
+   "established": 18,
+   "spelling": 0,
+   "vague": 6,
+   "unclassifiable": 0
+  }
+ },
+ "sensitivity": 0.0,
+ "false_positive_rate": 0.0,
+ "reading": "first audit's zero uninformative about recognising novelty"
+}

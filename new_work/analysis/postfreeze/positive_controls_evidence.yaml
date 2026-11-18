@@ -1,0 +1,24 @@
+# Paper 2, V10-4 (docs/decisions.md 2026-11-16): evidence ledger for the 16 candidate controls. Classified by the drafting
+# assistant from the evidence summaries stored in positive_controls_verified.yaml (searches of 2026-11-12); no new search;
+# not adjudicated. Fields: exact_phrase = the exact title (inflections allowed) is attested in the cited evidence (yes /
+# related wording / no); object = what the cited evidence dates (title, role, institution, activity, postings);
+# source_date = publication date of the cited source as recorded ("not recorded" if absent from the summary);
+# claimed_date = the date the source gives for the use; duties = duties_new as recorded. Status rule (fixed before
+# counting): "attested after 2019" only if exact_phrase = yes and claimed_date is after December 2019; "attested before
+# 2020" by the same standard with an earlier date; otherwise "unresolved".
+- {write_in: PROMPT ENGINEER, exact_phrase: "yes (via a secondary blog summarizing the Washington Post)", object: title, source: "Washington Post (Harwell), as summarized at simonwillison.net", source_date: 2023-02-25, claimed_date: "2022", duties: yes, adjudication: none, status: attested after 2019}
+- {write_in: CONTACT TRACER, exact_phrase: "related wording (contact tracing)", object: activity, source: "CDC MMWR 64(5)", source_date: 2015-02, claimed_date: "2014", duties: no, adjudication: none, status: unresolved}
+- {write_in: COVID SCREENER, exact_phrase: "related wording (entrance screeners)", object: role, source: "SHRM; VUMC News", source_date: 2020-06, claimed_date: "2020-03", duties: adapted, adjudication: none, status: unresolved}
+- {write_in: VACCINE NAVIGATOR, exact_phrase: "related wording (vaccine scheduling navigator; pandemic health navigator)", object: role, source: "Connecticut DPH guide; WTTW", source_date: 2021-04-27, claimed_date: "2021", duties: no, adjudication: none, status: unresolved}
+- {write_in: COVID COMPLIANCE OFFICER, exact_phrase: "related wording (COVID-19 compliance supervisor)", object: role, source: "Return to Work Agreement (SAG-AFTRA); Law360", source_date: 2020-09, claimed_date: "2020-09", duties: yes, adjudication: none, status: unresolved}
+- {write_in: SOCIAL DISTANCING AMBASSADOR, exact_phrase: "yes (social distancing ambassadors)", object: title, source: "City of Philadelphia", source_date: 2020-06-18, claimed_date: "2020-04 to 2020-06", duties: adapted, adjudication: none, status: attested after 2019}
+- {write_in: COVID TESTING TECHNICIAN, exact_phrase: "related wording (COVID-19 testers)", object: role, source: "SHRM", source_date: 2020-06, claimed_date: "2020", duties: adapted, adjudication: none, status: unresolved}
+- {write_in: AI TRAINER, exact_phrase: "yes (AI Trainers)", object: title, source: "HireArt alumni account; Vault", source_date: not recorded, claimed_date: "2017", duties: no, adjudication: none, status: attested before 2020}
+- {write_in: GENERATIVE AI SPECIALIST, exact_phrase: "no (no title-specific dated source)", object: postings, source: "Forbes Australia; Indeed Hiring Lab", source_date: 2024-11-21, claimed_date: "2023", duties: adapted, adjudication: none, status: unresolved}
+- {write_in: LLM ENGINEER, exact_phrase: "yes, secondary source only", object: title, source: "a 2026 job-title guide (secondary)", source_date: 2026, claimed_date: "2023 (undated in the source)", duties: adapted, adjudication: none, status: unresolved}
+- {write_in: AI RED TEAMER, exact_phrase: "no (AI Red Team)", object: institution, source: "Microsoft Security blog; arXiv 2501.07238", source_date: 2025-01, claimed_date: "2018", duties: no, adjudication: none, status: unresolved}
+- {write_in: CHIEF AI OFFICER, exact_phrase: "yes", object: title, source: "CIO Dive; OMB M-24-10", source_date: not recorded, claimed_date: "2016", duties: no, adjudication: none, status: attested before 2020}
+- {write_in: RESPONSIBLE AI LEAD, exact_phrase: "no (Office of Responsible AI)", object: institution, source: "Microsoft On the Issues blog", source_date: 2021-01-19, claimed_date: "2019", duties: no, adjudication: none, status: unresolved}
+- {write_in: NFT ARTIST, exact_phrase: "no (NFT projects)", object: activity, source: "The Block", source_date: not recorded, claimed_date: "2017", duties: no, adjudication: none, status: unresolved}
+- {write_in: METAVERSE DEVELOPER, exact_phrase: "related wording (metaverse job postings)", object: postings, source: "Allwork.Space; Revelio Labs", source_date: 2022-03, claimed_date: "2021-10 to 2022-01", duties: adapted, adjudication: none, status: unresolved}
+- {write_in: HEAD OF REMOTE WORK, exact_phrase: "related wording (Head of Remote)", object: title, source: "TechTarget", source_date: not recorded, claimed_date: "2019-07", duties: no, adjudication: none, status: unresolved}

@@ -1,0 +1,11 @@
+step,order,year,share
+Original matcher,0,2019,78.31140140236289
+Original matcher,0,2024,75.29036004645761
++ See-references,1,2019,78.31140140236289
++ See-references,1,2024,75.28068137824235
++ backslash qualifiers,2,2019,57.85227163576986
++ backslash qualifiers,2,2024,56.16531165311653
++ education qualifiers,3,2019,57.66977235616175
++ education qualifiers,3,2024,56.06852497096399
++ word order (corrected),4,2019,51.022956488329655
++ word order (corrected),4,2024,49.65156794425087

@@ -1,0 +1,83 @@
+{
+ "label": "post-freeze task checks (docs/decisions.md 2026-11-12)",
+ "funnel": [
+  {
+   "stage": "statements in update events, releases 20.1-31.0",
+   "statements": 26863,
+   "occupations": 876,
+   "date_min": "2016-07",
+   "date_max": "2026-08"
+  },
+  {
+   "stage": "post window (dated 2023 or later)",
+   "statements": 9333,
+   "occupations": 445,
+   "date_min": "2023-08",
+   "date_max": "2026-08",
+   "removed_statements": 17530,
+   "removed_occupations": 431
+  },
+  {
+   "stage": "eligible (non-validation) occupations",
+   "statements": 4993,
+   "occupations": 240,
+   "date_min": "2023-08",
+   "date_max": "2026-08",
+   "removed_statements": 4340,
+   "removed_occupations": 205
+  },
+  {
+   "stage": "similarity below 80",
+   "statements": 92,
+   "occupations": 57,
+   "date_min": "2023-08",
+   "date_max": "2026-08",
+   "removed_statements": 4901,
+   "removed_occupations": 183
+  },
+  {
+   "stage": "incumbent source",
+   "statements": 59,
+   "occupations": 33,
+   "date_min": "2023-08",
+   "date_max": "2026-08",
+   "removed_statements": 33,
+   "removed_occupations": 24
+  }
+ ],
+ "months_since_previous_update": {
+  "n_occ": 13,
+  "no_earlier_update": 20,
+  "median": 85.0,
+  "p25": 84.0,
+  "p75": 97.0
+ },
+ "semantic": {
+  "same_occupation": {
+   "near-duplicate": 30,
+   "no close earlier statement": 20,
+   "related": 9
+  },
+  "other_occupations": {
+   "related": 38,
+   "near-duplicate": 20,
+   "no close earlier statement": 1
+  },
+  "either": {
+   "near-duplicate": 43,
+   "related": 16
+  }
+ },
+ "label_composition": {
+  "comparator": {
+   "E0": 92,
+   "E1": 9,
+   "E2": 17
+  },
+  "new": {
+   "E0": 41,
+   "E1": 6,
+   "E2": 12
+  }
+ }
+}

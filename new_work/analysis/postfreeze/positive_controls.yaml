@@ -1,0 +1,20 @@
+# Paper 2, positive-control audit (docs/decisions.md, 2026-11-12): job titles documented as emerging after 2019,
+# written before the packet is built. Each has the write-in as a respondent might write it (upper case, as in the
+# ACS public write-in files), a plausible Census occupation title, and a one-line provenance note (the drafter's
+# knowledge; listed for the author's review, not verified against a primary source).
+- {write_in: "PROMPT ENGINEER", occupation: "Software developers", note: "role named after ChatGPT (late 2022-2023)"}
+- {write_in: "CONTACT TRACER", occupation: "Community health workers", note: "COVID-19 public-health hiring, 2020"}
+- {write_in: "COVID SCREENER", occupation: "Healthcare support workers, all other", note: "entrance health screening, 2020-21"}
+- {write_in: "VACCINE NAVIGATOR", occupation: "Community health workers", note: "COVID-19 vaccine roll-out, 2021"}
+- {write_in: "COVID COMPLIANCE OFFICER", occupation: "Compliance officers", note: "film and TV production safety role, 2020"}
+- {write_in: "SOCIAL DISTANCING AMBASSADOR", occupation: "Ushers, lobby attendants, and ticket takers", note: "venue and retail role, 2020"}
+- {write_in: "COVID TESTING TECHNICIAN", occupation: "Clinical laboratory technologists and technicians", note: "mass testing sites, 2020-22"}
+- {write_in: "AI TRAINER", occupation: "Computer occupations, all other", note: "writing and rating data for large language models, 2023"}
+- {write_in: "GENERATIVE AI SPECIALIST", occupation: "Computer occupations, all other", note: "generative AI adoption roles, 2023"}
+- {write_in: "LLM ENGINEER", occupation: "Software developers", note: "large-language-model engineering, 2023"}
+- {write_in: "AI RED TEAMER", occupation: "Information security analysts", note: "adversarial testing of AI models, 2023"}
+- {write_in: "CHIEF AI OFFICER", occupation: "Chief executives", note: "executive role spreading 2023-24"}
+- {write_in: "RESPONSIBLE AI LEAD", occupation: "Computer and information systems managers", note: "AI governance roles, 2021 onward"}
+- {write_in: "NFT ARTIST", occupation: "Artists and related workers", note: "non-fungible token art market, 2021"}
+- {write_in: "METAVERSE DEVELOPER", occupation: "Software developers", note: "metaverse investment wave, 2021-22"}
+- {write_in: "HEAD OF REMOTE WORK", occupation: "Human resources managers", note: "remote-work programme roles, 2020-21"}

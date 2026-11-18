@@ -1,0 +1,27 @@
+{
+ "2009": {
+  "rows": 9860,
+  "dropped_blank_or_invalid": 80,
+  "usable": 9780,
+  "unique_normalised": 4435,
+  "codes": 441
+ },
+ "2019": {
+  "rows": 10449,
+  "dropped_blank_or_invalid": 26,
+  "usable": 10423,
+  "unique_normalised": 4611,
+  "codes": 496,
+  "units_with_exposure": 491,
+  "usable_on_units_with_exposure": 10411
+ },
+ "2024": {
+  "rows": 10381,
+  "dropped_blank_or_invalid": 27,
+  "usable": 10354,
+  "unique_normalised": 4539,
+  "codes": 484,
+  "units_with_exposure": 479,
+  "usable_on_units_with_exposure": 10332
+ }
+}

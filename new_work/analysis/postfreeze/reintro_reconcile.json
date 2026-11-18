@@ -1,0 +1,86 @@
+{
+ "label": "post-freeze V10-1 (docs/decisions.md 2026-11-16), diagnostic",
+ "occ_text_pairs_dropped": {
+  "all": 504,
+  "in_unchanged_occupations": 467,
+  "occupations": 245,
+  "unchanged_occupations": 229
+ },
+ "occ_taskid_pairs_dropped": {
+  "all": 503,
+  "in_unchanged_occupations": 466,
+  "occupations": 244,
+  "unchanged_occupations": 228
+ },
+ "distinct_task_ids_dropped_anywhere": 503,
+ "task_ids_kept_with_edited_text": 1,
+ "edited_text_in_unchanged_occupations": 1,
+ "duplicate_text_within_occupation_28_3": 0,
+ "official": {
+  "statements": 466,
+  "additional_occupations": 228,
+  "updated_occupations": 80
+ },
+ "occupations_dates_changed": 80,
+ "restorations_28_3": {
+  "n": 29,
+  "rt_last_below_25": 29,
+  "rt_last_10_to_25": 29,
+  "rt_last_missing": 0,
+  "rt_return_at_least_25": 29,
+  "rt_return_missing": 0,
+  "supports_threshold_attribution": 29,
+  "rt_last_range": [
+   11.7,
+   24.96
+  ],
+  "rt_return_range": [
+   25.26,
+   70.12
+  ],
+  "rt_dates_last": {
+   "07/2015": 8,
+   "06/2008": 8,
+   "07/2017": 5,
+   "08/2019": 2,
+   "07/2016": 2,
+   "08/2018": 1,
+   "12/2005": 1,
+   "07/2014": 1,
+   "11/2020": 1
+  },
+  "rt_dates_return": {
+   "08/2026": 25,
+   "08/2025": 4
+  }
+ },
+ "case_25_3": [
+  {
+   "task_id": "3751",
+   "occ": "19-4021.00",
+   "last_release": "25.3",
+   "drop_release": "26.0",
+   "return_release": "31.0",
+   "rt_last": 17.11,
+   "rt_n_last": "73",
+   "rt_date_last": "07/2017",
+   "rt_row_in_drop_release": true,
+   "rt_return": 37.1,
+   "rt_n_return": "48",
+   "rt_date_return": "08/2026"
+  }
+ ],
+ "by_task_id": {
+  "last_release": {
+   "28.3": 30
+  },
+  "rt_below_25_at_last": 30,
+  "case_3751": [
+   {
+    "task_id": "3751",
+    "last_release_by_id": "28.3",
+    "rt_at_last_by_id": 17.11
+   }
+  ]
+ }
+}
