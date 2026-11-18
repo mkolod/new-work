@@ -33,8 +33,8 @@ title_normaliser:
   # Section 4.1, from the preregistration.
   drop_words: [senior, junior, lead, principal, staff, associate, trainee,
                i, ii, iii, iv, "1", "2", "3", "4"]
-  # Location or employer names "where the index convention drops them": [layout], empty until
-  # the layout check shows the index convention.
+  # Location or employer names "where the index convention drops them": the index documentation
+  # states no convention (layout check 2026-11-05); empty by author decision 2026-11-05 (b).
   drop_names: []
   # Last words that are not plurals (left unchanged by the singulariser); accepted 2026-10-29.
   singular_exceptions: [sales, news, series, species, analysis, basis, chassis, physics,
@@ -47,16 +47,20 @@ title_normaliser:
 
 title_matching:
   fuzzy_threshold: 90          # 4.1 (a): token_set_ratio >= 90 counts as a match
-  # 4.1 (d): Autor-Chin-Salomons-Seegmiller threshold 0.5 on their scale; the rapidfuzz
-  # equivalent is fixed at the layout check, before outcomes. Placeholder until then.
-  acss_threshold: null
+  # 4.1 (d): Autor-Chin-Salomons-Seegmiller accept a character fuzzy match scoring >= 0.5 on a
+  # 0-1 scale (NBER w34986); its linear equivalent on rapidfuzz's 0-100 token_set_ratio scale is 50
+  # (author decision 2026-11-05 (c); the scorers differ in kind, disclosed with the result).
+  acss_threshold: 50
 
 task_diff:
   threshold: 80                # 4.2 [Q9]: new if max token_set_ratio to the previous release < 80
   domain_source_primary: [Incumbent]
   # 4.2: excluded from H2, reported separately (any other non-incumbent value found at layout is
   # added before the freeze)
-  domain_source_excluded: [Occupational Expert, Analyst, AI/SME]
+  # "Analyst - Transition" (Task Statements from release 25.1) was found at the layout check
+  # (2026-11-05) and added by the rule of 4.2 ("any other non-incumbent value the layout table
+  # finds")
+  domain_source_excluded: [Occupational Expert, Analyst, AI/SME, Analyst - Transition]
   pre_window: ["2016-01", "2022-11"]
   post_window_start: "2023-01"
   excluded_month: "2022-12"
@@ -101,6 +105,11 @@ inference:
   alpha: 0.05
   bh_q: 0.10
   h1_permutations: 999         # 7
+  # 7: H1's p-value of record is the studentised permutation test (each permuted fit's b / CR1
+  # se against the observed t; same 999 draws), author decision 2026-11-05 after the real-layout
+  # diagnosis (dryrun/PERMUTATION_DIAGNOSIS.md); it replaces the raw-coefficient permutation of
+  # D-2.8, whose p is still computed on the same draws and shown, not of record.
+  h1_p_record: studentised_permutation
   h3_random_sets: 2000         # 6.3 [Q6]
   h4_random_sets: 2000         # 6.4 gives no number; H3's 2,000 (accepted 2026-10-29)
   h4_min_employment: 50000     # 6.4 [Q6]
@@ -108,9 +117,202 @@ inference:
   allocation_draws: 50         # 8
   s5_bandwidth_coef: 1.3       # 10.5: S = 1.3 sqrt(T)
 
-# Software and related Census codes (6.3) [layout: confirm codes]
+# Software and related codes (6.3), checked at the layout step (2026-11-05) against the 2018 ACS
+# PUMS occupation code list, the unit of the write-in samples (2019 and 2024 carry PUMS codes):
+# 1010 programmers (15-1251), 1021 developers (15-1252), 1022 QA analysts and testers (15-1253),
+# 1005 computer and information research scientists (15-1221). Data scientists (15-2051) have no
+# code of their own: PUMS 1240 "Other mathematical science occupations" combines 15-2021
+# mathematicians, 15-2041 statisticians, 15-2051 data scientists and 15-2099. The draft value
+# "1220" was operations research analysts (15-2031). 1240, disclosed as mixed, by author decision
+# 2026-11-05 (a).
 groups:
   software_census: ["1010", "1021", "1022"]
-  data_scientists_census: ["1220"]
-  research_scientists_census: ["1005"]   # [layout] placeholder, not given in the text
+  data_scientists_census: ["1240"]
+  research_scientists_census: ["1005"]
   software_soc: ["15-1251", "15-1252", "15-1253"]
+  data_scientists_soc: ["15-2051"]       # S6 (10.6), H4 for each group separately
+  research_scientists_soc: ["15-1221"]
+
+# Section 3.2 / 6.4: the H4 software unit is the STRICT consistent unit (the connected component
+# of the structure-file links holding 15-1251, 15-1252, 15-1253 and hybrid 15-1256), author
+# decision 2026-11-05: 9 codes in May 2013, 7 in May 2019, 13 in May 2025, widened by the link
+# 2010 15-1199 -> 2018 15-1253; disclosed with every H4 result. The placebo-date unit (2007, 2013,
+# 2019) is narrow by construction.
+h4:
+  software_unit: strict
+  # Robustness (author decision 2026-11-06): the narrow software-only unit, dropping the 2010
+  # 15-1199 -> 2018 15-1253 link for this group only; the strict units' other codes are left out
+  # of that run. By May 2021 employment only 36% of the strict unit (1.71 of 4.68 million) is
+  # software occupations.
+  narrow_software:
+    "2013": ["15-1131", "15-1132", "15-1133"]
+    "2019": ["15-1251", "15-1256"]
+    "2025": ["15-1251", "15-1252", "15-1253"]
+  # S6 research scientists (15-1221): no donor triple qualifies under the 50,000 floor and the
+  # factor-2 size rule, so H4 reports the point estimate (and HC1 se) without randomisation
+  # inference (author decision 2026-11-06). The rule is unchanged for every other group.
+  no_inference_groups: [research_scientists]
+  # Robustness 10 (6.5, section 9 item 10; author decision 2026-11-07): the occupation's May 2019
+  # employment share in the S5 industry set, from the OEWS May 2019 4-digit industry file
+  # (oesm19in4.zip, nat4d), as a covariate in the long difference (main years, all three
+  # groups). NAICS 2017 codes: software publishers 5112 (513210 in NAICS 2022; not in the 2019
+  # file), 518 = 5182, and 5415. Industry cells whose employment is not released ('**') count as 0
+  # (counted with the result).
+  tech_share:
+    source: oesm19in4.zip/nat4d_M2019_dl.xlsx
+    naics: ["511200", "518200", "541500"]
+    not_released: zero_counted
+
+# Section 10.5 (S5) and Q12: QCEW national, private ownership (own 5), NSA, quarterly. No dual-coded
+# quarter exists (layout 2026-11-05), so Q12's fallback applies: 5415 is the industry series (both
+# pretest branches); software publishers (5112 to 2021Q4, 513210 from 2022Q1) and 518 are reported
+# pre-2022 and post-2022 separately, never spliced (series only, no deviation estimate); NAICS 54
+# excluding 5415 is shown as the comparison (both branches, outside the BH family). Implementation
+# choices (2026-11-07, for the author's confirmation): real wages deflated by the quarterly mean of
+# CPI-U NSA; an undisclosed quarter is dropped from its series and counted; the BH family "S5
+# industries" is {5415 employment, 5415 wages}, taken within each branch.
+s5:
+  own: "5"
+  series: ["5415"]
+  comparison: {name: "54_excl_5415", total: "54", minus: "5415"}
+  segments:
+    software_publishers: {pre: "5112", post: "513210", break: "2022Q1"}
+    data_processing_518: {pre: "518", post: "518", break: "2022Q1"}
+  fit: ["2015Q1", "2019Q4"]
+  pretest: ["2010Q1", "2019Q4"]
+  post_start: "2023Q1"
+
+# Section 10.7 (S7): ACS PUMS 2019 and 2024, employed persons (ESR 1, 2, 4, 5), PWGTP with the 80
+# SDR replicate weights. Groups: the software group (PUMS 1010, 1021, 1022) and the top tercile of
+# exposure E among the H1 units (unweighted terciles across units, as level_by_tercile).
+# Categories below are implementation choices (2026-11-07, for the author's confirmation): ages
+# outside the three preregistered bins form "other"; education from SCHL; race and Hispanic origin
+# as Hispanic (HISP > 1), then non-Hispanic by RAC1P; census division from DIVISION.
+s7:
+  age_bins: {"22-29": [22, 29], "30-44": [30, 44], "45-64": [45, 64]}
+  education: {less_than_hs: [1, 15], hs: [16, 17], some_college: [18, 20], bachelors: [21, 21],
+              graduate: [22, 24]}
+  race: {white_nh: [1], black_nh: [2], asian_nh: [6], other_nh: [3, 4, 5, 7, 8, 9]}
+
+# Section 4.1 [Q5]: reference index R(t) for each sample, and for rule (d) the edition before R(t).
+reference_index:
+  R: {2009: "2002", 2019: "2016", 2024: "2019"}
+  before_R: {2019: "2010", 2024: "2016"}
+
+# Section 10.9: years from the reference index to the sample, for nu (new titles per 1,000
+# write-ins per year): September 2016 -> 2019 sample (mid-2019) 2.8 years; December 2019 ->
+# 2024 sample (mid-2024) 4.5 years (the dry run's value). Accepted by the author 2026-11-05 (g).
+nu_years: {"2019": 2.8, "2024": 4.5}
+
+# Section 4.4 [Q8]: the rater. Models chosen by the author 2026-11-07 (docs/decisions.md, replacing
+# the 2026-11-05 pair Qwen3-30B-A3B-Instruct-2507 / Gemma 3 27B IT and the bake-off): Qwen3.5-122B-A10B
+# primary, gpt-oss-120b the check (different developer); validation on all 9,689 tasks of the
+# held-out half (29,067 calls per model). GGUF files pinned by sha256 in pins_file (computed from
+# the local Hugging Face cache, 2026-11-07). validation_seed draws the held-out half of O*NET
+# occupations (fixed 2026-11-05). The GPU run waits until the author says the GPU is free.
+rater:
+  models: [Qwen3.5-122B-A10B, gpt-oss-120b]
+  primary: Qwen3.5-122B-A10B
+  check: gpt-oss-120b
+  validation_set: all_heldout_half
+  prompts: 3
+  validation_seed: 20261105
+  determinism_items: 200       # seeded rerun inside each validate run (digest compared, reported)
+  prompts_file: papers/p2_new_work/analysis/rater/prompts.yaml   # approved for validation 2026-11-07
+  pins_file: papers/p2_new_work/analysis/rater/pins.json         # GGUF sha256, 2026-11-07
+  # A call cut at max_tokens (finish_reason "length") or whose final answer has no single label
+  # counts as missing for that wording (pre-declared 2026-11-07). Author decision 2026-11-09: the
+  # modal label is taken over the wordings with a usable label (the first usable one with no mode);
+  # an item is missing only if no wording gives a label (p2_secondary.modal_label); counted and
+  # reported, never resampled. Replaces "an item missing any wording has no modal label".
+  missing_rule: modal_over_usable_wordings
+  # Level calibration (preregistration 4.4; author decision 2026-11-09): a sensitivity, raw labels
+  # primary. Per SOC major group, OLS across validation occupations of the human occupation-mean
+  # beta on the rater's; groups below min_occ validation occupations (or slope <= 0, or no
+  # validation occupation) use the map pooled over all validation occupations. The ten
+  # specification choices were confirmed by the author 2026-11-09 (docs/decisions.md); code
+  # p2_calibration, run by p2_analysis.calibrated_all in the guarded run only.
+  calibration:
+    group: soc_major            # first two digits of the O*NET-SOC code
+    fit: ols_occ_mean_human_on_rater_unweighted
+    min_occ: 10
+    fallback: pooled_all_validation_occupations
+    clip: false
+    bootstrap_draws: 2000       # validation occupations resampled within group (map uncertainty)
+    bootstrap_seed: 20261110
+  weights:
+    Qwen3.5-122B-A10B:
+      repo: unsloth/Qwen3.5-122B-A10B-GGUF
+      revision: 51eab4d59d53f573fb9206cb3ce613f1d0aa392b
+      quant: UD-IQ4_XS          # chosen so that >= 40 GB of the 128 GB stays free (author rule)
+      glob: UD-IQ4_XS/*.gguf
+      model_file: UD-IQ4_XS/Qwen3.5-122B-A10B-UD-IQ4_XS-00001-of-00003.gguf
+      license: apache-2.0
+    gpt-oss-120b:
+      repo: ggml-org/gpt-oss-120b-GGUF
+      revision: 7200b74bea78b0a2964ef9f3897eefa401e890ff
+      quant: MXFP4              # the released precision of the MoE weights
+      glob: "*.gguf"
+      model_file: gpt-oss-120b-MXFP4.gguf
+      license: apache-2.0
+  # The program's own llama.cpp build (never Rocky's ~/rocky_on_jetson/.local/llama.cpp).
+  llama_cpp:
+    path: ~/ai-labor-program/.local/llama.cpp
+    repo: https://github.com/ggml-org/llama.cpp
+    commit: 372dc5ca157276beb6c67b2e92477e8d662e964a
+    build: "cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121 -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF; cmake --build build --target llama-server llama-cli -j 12 (CUDA 13.0)"
+  # llama-server, one model at a time; -c = n_parallel x ctx_per_slot (per-slot KV, not unified).
+  # ctx_per_slot >= max_tokens + 2,048 (the prompt, system + user, is about 1,300 tokens).
+  serving:
+    Qwen3.5-122B-A10B:
+      n_parallel: 8
+      ctx_per_slot: 4096         # non-thinking: prompt about 1,300 tokens + the label
+      flags: [-ngl, all, -fa, "on", --jinja, --load-mode, none, --no-kv-unified, --fit, "off",
+              --reasoning-format, deepseek, --reasoning-budget, "-1", --cache-ram, "0", --no-webui, --metrics]
+    gpt-oss-120b:
+      n_parallel: 32             # author 2026-11-07: 16-32 slots, chosen by a timing test
+      ctx_per_slot: 8192
+      flags: [-ngl, all, -fa, "on", --jinja, --load-mode, none, --no-kv-unified, --fit, "off",
+              --reasoning-format, deepseek, --reasoning-budget, "-1", --cache-ram, "0", --no-webui, --metrics]
+  # Generation, fixed 2026-11-07 before any validation output was seen; each model card's
+  # recommended default for this kind of task (sources in docs/decisions.md). Supersedes the
+  # `generation` block of prompts.yaml (temperature 0, 8 tokens: written for non-thinking models).
+  # Keys are llama-server request fields; top_k 0 and min_p 0 switch those samplers off.
+  generation:
+    Qwen3.5-122B-A10B:
+      # Author decision 2026-11-07 ~22:05 PT (thinking projected about 560 h): non-thinking mode.
+      mode: non-thinking (author decision 2026-11-07)
+      chat_template_kwargs: {enable_thinking: false}
+      temperature: 0.7
+      top_p: 0.8
+      top_k: 20
+      min_p: 0.0
+      presence_penalty: 1.5
+      repeat_penalty: 1.0
+      max_tokens: 8              # author 2026-11-08: label only, as the original design (8 tokens)
+      seed: 20261105
+      # Author decision 2026-11-08: a llama.cpp grammar (GBNF, request field `grammar`) on all
+      # three exposure wordings, so only E0, E1, E2 or E3 can be produced (prompts unchanged).
+      exposure_grammar: 'root ::= "E0" | "E1" | "E2" | "E3"'
+      source: "unsloth/Qwen3.5-122B-A10B-GGUF README at 51eab4d: 'Disable thinking via --chat-template-kwargs {\"enable_thinking\":false}'; Qwen card: 'Instruct (or non-thinking) mode for general tasks: temperature=0.7, top_p=0.8, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0', its non-thinking API example passes chat_template_kwargs {enable_thinking: False}. Grammar and max_tokens 8: author decision 2026-11-08"
+    gpt-oss-120b:
+      mode: reasoning effort medium (the chat template's default)
+      chat_template_kwargs: {reasoning_effort: medium}
+      temperature: 1.0
+      top_p: 1.0
+      top_k: 0
+      min_p: 0.0
+      presence_penalty: 0.0
+      repeat_penalty: 1.0
+      max_tokens: 6144           # fits the 8,192-token slot with the prompt; observed max 747
+      seed: 20261105
+      source: "github.com/openai/gpt-oss README: 'We recommend sampling with temperature=1.0 and top_p=1.0'; openai/gpt-oss-120b card: reasoning levels low/medium/high set in the system prompt; the GGUF's chat template: 'reasoning_effort ... defaults to \"medium\"'. No output-length recommendation on the card. Slots and max_tokens revised 2026-11-07 (author: 16-32 slots, >= 8k per slot)"
+
+# Items the freeze needs from the author (p2_analysis.config_complete refuses while any remain).
+pending: {}
+# Decided by the author 2026-11-05 (docs/decisions.md): data_scientists_acs (1240, disclosed),
+# drop_names (empty), acss_threshold (50; confirmed specifically 2026-11-05), rater models and
+# validation set (2026-11-05; models revised 2026-11-07), F1-F10 secondary choices (all option a, 2026-11-07), nu_years, sample_design (disclosed as limitations,
+# design unchanged), implementation choices 1-8, the real-layout dry run (run 2026-11-05), H1's
+# p-value of record (studentised permutation) and the strict H4 software unit (2026-11-05); rater roles, missing rule, determinism reporting and
+# the ten level-calibration choices (2026-11-09).

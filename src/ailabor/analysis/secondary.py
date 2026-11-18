@@ -149,14 +149,27 @@ def beta_score(label: str) -> float:
     return BETA_SCORE[label]
 
 
-def modal_label(labels: list[str]) -> str:
-    """Section 4.4: modal label across the three prompt wordings. With three different labels (no
-    mode), the label of the first prompt is used (decision 2026-10-29: the text does not say)."""
-    labs = [("E2" if x == "E3" else x) for x in labels]
+def usable(label) -> bool:
+    """A usable label: one of E0-E3 (parse_label gives one only when the answer holds exactly one
+    distinct label; None, NaN or anything else is not usable)."""
+    return isinstance(label, str) and label in BETA_SCORE
+
+
+def modal_label(labels: list) -> str | None:
+    """Section 4.4: modal label across the prompt wordings (author decision 2026-11-09). The mode
+    is taken over the wordings that produced a usable label (exactly one distinct E0-E3 label);
+    with no mode among them, the first usable wording's label (as the first-wording fallback of
+    decision 2026-10-29); None only if no wording gives a usable label. E3 folds into E2. With
+    more than three labels a tie between modes goes to the mode that comes first. This replaces
+    the rule under which any missing wording made the item missing (2026-11-07)."""
+    labs = [("E2" if x == "E3" else x) for x in labels if usable(x)]
+    if not labs:
+        return None
     vals, cnt = np.unique(labs, return_counts=True)
     if cnt.max() == 1:
         return labs[0]
-    return str(vals[np.argmax(cnt)])
+    top = set(vals[cnt == cnt.max()])
+    return next(x for x in labs if x in top)
 
 
 def cohen_kappa(a: list[str], b: list[str]) -> float:

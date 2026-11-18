@@ -1,0 +1,52 @@
+Batch 5 of 6. Answer with CSV only (header id,label), one line per task, same order.
+
+v06557 | Milling and Planing Machine Setters, Operators, and Tenders, Metal and Plastic | Move controls to set cutting specifications, to position cutting tools and workpieces in relation to each other, and to start machines.
+v06569 | Explosives Workers, Ordnance Handling Experts, and Blasters | Connect electrical wire to primers, and cover charges or fill blast holes with clay, drill chips, sand, or other material.
+v06578 | Light Truck Drivers | Turn in receipts and money received from deliveries.
+v06600 | Chemical Plant and System Operators | Notify maintenance, stationary engineering, or other auxiliary personnel to correct equipment malfunctions or to adjust power, steam, water, or air supplies.
+v06624 | Door-to-Door Sales Workers, News and Street Vendors, and Related Workers | Distribute product samples or literature that details products or services.
+v06626 | Urban and Regional Planners | Assess the feasibility of land use proposals and identify necessary changes.
+v06657 | Chiropractors | Recommend and arrange for diagnostic procedures, such as blood chemistry tests, saliva tests, x-rays, or other imaging procedures.
+v06682 | Sales Managers | Direct clerical staff to keep records of export correspondence, bid requests, and credit collections, and to maintain current information on tariffs, licenses, and restrictions.
+v06812 | Cargo and Freight Agents | Attach address labels, identification codes, and shipping instructions to containers.
+v06839 | Property, Real Estate, and Community Association Managers | Maintain records of sales, rental or usage activity, special permits issued, maintenance and operating costs, or property availability.
+v06857 | Petroleum Engineers | Write technical reports for engineering and management personnel.
+v06886 | Survey Researchers | Direct and review the work of staff members, including survey support staff and interviewers who gather survey data.
+v06893 | Industrial Ecologists | Analyze changes designed to improve the environmental performance of complex systems and avoid unintended negative consequences.
+v06911 | Sociology Teachers, Postsecondary | Plan, evaluate, and revise curricula, course content, course materials, and methods of instruction.
+v06913 | First-Line Supervisors of Correctional Officers | Conduct evaluations of employees' performance.
+v06935 | Tellers | Sort and file deposit slips and checks.
+v06940 | Audio and Video Technicians | Control the lights and sound of events, such as live concerts, before and after performances, and during intermissions.
+v06964 | Crossing Guards and Flaggers | Direct traffic movement or warn of hazards, using signs, flags, lanterns, and hand signals.
+v07038 | Surgical Technologists | Observe patients' vital signs to assess physical condition.
+v07063 | Radiation Therapists | Store, sterilize, or prepare the special applicators containing the radioactive substance implanted by the physician.
+v07066 | Wellhead Pumpers | Gauge oil and gas production.
+v07070 | Adult Basic Education, Adult Secondary Education, and English as a Second Language Instructors | Guide and counsel students with adjustment or academic problems or special academic interests.
+v07091 | Office Clerks, General | Answer telephones, direct calls, and take messages.
+v07105 | Mechanical Door Repairers | Remove or disassemble defective automatic mechanical door closers, using hand tools.
+v07108 | Speech-Language Pathologists | Evaluate oral motor function in infants.
+v07110 | Carpenters | Bore boltholes in timber, masonry or concrete walls, using power drill.
+v07118 | Music Therapists | Plan or structure music therapy sessions to achieve appropriate transitions, pacing, sequencing, energy level, or intensity in accordance with treatment plans.
+v07136 | Water Resource Specialists | Provide technical expertise to assist communities in the development or implementation of storm water monitoring or other water programs.
+v07141 | Natural Sciences Managers | Develop client relationships and communicate with clients to explain proposals, present research findings, establish specifications, or discuss project status.
+v07165 | Community Health Workers | Conduct home visits for pregnant women, newborn infants, or other high-risk individuals to monitor their progress or assess their needs.
+v07220 | Web and Digital Interface Designers | Maintain understanding of current Web technologies or programming practices through continuing education, reading, or participation in professional conferences, workshops, or groups.
+v07240 | Door-to-Door Sales Workers, News and Street Vendors, and Related Workers | Stock carts or stands.
+v07252 | Chief Sustainability Officers | Evaluate and approve proposals for sustainability projects, considering factors such as cost effectiveness, technical feasibility, and integration with other initiatives.
+v07253 | Retail Salespersons | Demonstrate use or operation of merchandise.
+v07254 | Orderlies | Clean equipment, such as wheelchairs, hospital beds, or portable medical equipment, documenting needed repairs or maintenance.
+v07345 | School Bus Monitors | Assist disabled children or children with psychological, emotional, or behavioral issues with boarding and exiting the school bus.
+v07348 | Securities, Commodities, and Financial Services Sales Agents | Calculate costs for billings or commissions.
+v07416 | Librarians and Media Collections Specialists | Respond to customer complaints, taking action as necessary.
+v07421 | Library Assistants, Clerical | Open and close library during specified hours and secure library equipment, such as computers and audio-visual equipment.
+v07422 | Mechanical Engineers | Investigate equipment failures or difficulties to diagnose faulty operation and recommend remedial actions.
+v07445 | Photographers | Direct activities of workers setting up photographic equipment.
+v07521 | Appraisers and Assessors of Real Estate | Review information about transfers of property to ensure its accuracy, checking basic information on buyers, sellers, and sales prices and making corrections as necessary.
+v07562 | General Internal Medicine Physicians | Conduct research to develop or test medications, treatments, or procedures to prevent or control disease or injury.
+v07563 | Helpers--Electricians | Trace out short circuits in wiring, using test meter.
+v07570 | Transportation Planners | Recommend transportation system improvements or projects, based on economic, population, land-use, or traffic projections.
+v07622 | Tool and Die Makers | Set up and operate conventional or computer numerically controlled machine tools such as lathes, milling machines, or grinders to cut, bore, grind, or otherwise shape parts to prescribed dimensions and finishes.
+v07637 | Textile Cutting Machine Setters, Operators, and Tenders | Adjust cutting techniques to types of fabrics and styles of garments.
+v07701 | Legal Secretaries and Administrative Assistants | Prepare, proofread, or process legal documents, such as summonses, subpoenas, complaints, appeals, motions, or pretrial agreements.
+v07721 | Environmental Scientists and Specialists, Including Health | Evaluate violations or problems discovered during inspections to determine appropriate regulatory actions or to provide advice on the development and prosecution of regulatory cases.
+v07729 | Tree Trimmers and Pruners | Collect debris and refuse from tree trimming and removal operations into piles, using shovels, rakes, or other tools.

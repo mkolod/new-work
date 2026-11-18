@@ -1,0 +1,158 @@
+{
+ "label": "SIMULATED outcomes on the real layout; H1 p-value of record = studentised permutation (999 draws); 5% two-sided",
+ "delta": 0.22314355131420976,
+ "cells": {
+  "large_phi1": {
+   "mde_cr1_record": 0.097,
+   "mde_studentised_perm": 0.10058478260869566,
+   "mde_studentised_perm_probit": 0.10096436166766423,
+   "mde_over_delta": 0.45076266831955913,
+   "ratio_to_cr1_mde": 1.0369565217391306,
+   "power_grid": {
+    "0.0970": {
+     "power": 0.766,
+     "n": 2000,
+     "mcse": 0.00946688966873492
+    },
+    "0.1019": {
+     "power": 0.812,
+     "n": 2000,
+     "mcse": 0.008736589723685094
+    },
+    "0.1067": {
+     "power": 0.8375,
+     "n": 2000,
+     "mcse": 0.00824905297594821
+    },
+    "0.1115": {
+     "power": 0.871,
+     "n": 2000,
+     "mcse": 0.007495298526409739
+    },
+    "0.1164": {
+     "power": 0.8965,
+     "n": 2000,
+     "mcse": 0.006811304941052046
+    }
+   },
+   "power_plus_delta": 1.0,
+   "power_minus_delta": 1.0,
+   "n_delta": 1000,
+   "mean_b1_bias_at_grid": -0.0018030758414736689
+  },
+  "large_phi3": {
+   "mde_cr1_record": 0.164,
+   "mde_studentised_perm": 0.17580800000000005,
+   "mde_studentised_perm_probit": 0.17533168574254254,
+   "mde_over_delta": 0.7878695080569178,
+   "ratio_to_cr1_mde": 1.0720000000000003,
+   "power_grid": {
+    "0.1640": {
+     "power": 0.745,
+     "n": 2000,
+     "mcse": 0.009746153087244218
+    },
+    "0.1722": {
+     "power": 0.7725,
+     "n": 2000,
+     "mcse": 0.009373999946660978
+    },
+    "0.1804": {
+     "power": 0.835,
+     "n": 2000,
+     "mcse": 0.008299849396224006
+    },
+    "0.1886": {
+     "power": 0.8575,
+     "n": 2000,
+     "mcse": 0.007816449001944552
+    },
+    "0.1968": {
+     "power": 0.883,
+     "n": 2000,
+     "mcse": 0.007187176079657434
+    }
+   },
+   "power_plus_delta": 0.95,
+   "power_minus_delta": 0.927,
+   "n_delta": 1000,
+   "mean_b1_bias_at_grid": -0.004665203121413492
+  },
+  "small_phi1": {
+   "mde_cr1_record": 0.194,
+   "mde_studentised_perm": 0.20350000000000001,
+   "mde_studentised_perm_probit": 0.20285197131078292,
+   "mde_over_delta": 0.9119689939569459,
+   "ratio_to_cr1_mde": 1.0489690721649485,
+   "power_grid": {
+    "0.1940": {
+     "power": 0.7525,
+     "n": 2000,
+     "mcse": 0.009649967616525975
+    },
+    "0.2037": {
+     "power": 0.801,
+     "n": 2000,
+     "mcse": 0.008927457644816915
+    },
+    "0.2134": {
+     "power": 0.857,
+     "n": 2000,
+     "mcse": 0.007827866886962246
+    },
+    "0.2231": {
+     "power": 0.88,
+     "n": 2000,
+     "mcse": 0.0072663608498339805
+    },
+    "0.2328": {
+     "power": 0.9085,
+     "n": 2000,
+     "mcse": 0.006447005118657811
+    }
+   },
+   "power_plus_delta": 0.86,
+   "power_minus_delta": 0.847,
+   "n_delta": 1000,
+   "mean_b1_bias_at_grid": 0.001874282709418545
+  },
+  "small_phi3": {
+   "mde_cr1_record": 0.332,
+   "mde_studentised_perm": 0.3461707317073171,
+   "mde_studentised_perm_probit": 0.3470891631196115,
+   "mde_over_delta": 1.5513364812405985,
+   "ratio_to_cr1_mde": 1.0426829268292683,
+   "power_grid": {
+    "0.3320": {
+     "power": 0.765,
+     "n": 2000,
+     "mcse": 0.009480901855836289
+    },
+    "0.3486": {
+     "power": 0.806,
+     "n": 2000,
+     "mcse": 0.008842058583836684
+    },
+    "0.3652": {
+     "power": 0.831,
+     "n": 2000,
+     "mcse": 0.008379707632131328
+    },
+    "0.3818": {
+     "power": 0.873,
+     "n": 2000,
+     "mcse": 0.007445501997850783
+    },
+    "0.3984": {
+     "power": 0.8975,
+     "n": 2000,
+     "mcse": 0.006782099601155973
+    }
+   },
+   "power_plus_delta": 0.411,
+   "power_minus_delta": 0.411,
+   "n_delta": 1000,
+   "mean_b1_bias_at_grid": 0.0032831555559956712
+  }
+ }
+}

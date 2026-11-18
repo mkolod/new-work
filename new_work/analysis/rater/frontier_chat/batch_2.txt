@@ -1,0 +1,52 @@
+Batch 2 of 6. Answer with CSV only (header id,label), one line per task, same order.
+
+v01658 | Nuclear Power Reactor Operators | Dispatch orders or instructions to personnel through radiotelephone or intercommunication systems to coordinate auxiliary equipment operation.
+v01672 | Medical Records Specialists | Schedule medical appointments for patients.
+v01688 | Information Security Engineers | Develop response and recovery strategies for security breaches.
+v01722 | Automotive Engineers | Read current literature, attend meetings or conferences, or talk with colleagues to stay abreast of new automotive technology or competitive products.
+v01734 | Transportation Inspectors | Prepare and submit reports after completion of freight shipments.
+v01768 | Hairdressers, Hairstylists, and Cosmetologists | Shape eyebrows and remove facial hair, using depilatory cream, tweezers, electrolysis or wax.
+v01782 | Foresters | Study different tree species' classification, life history, light and soil requirements, adaptation to new environmental conditions and resistance to disease and insects.
+v01938 | Supply Chain Managers | Forecast material costs or develop standard cost lists.
+v01940 | Refuse and Recyclable Material Collectors | Organize schedules for refuse collection.
+v01957 | Door-to-Door Sales Workers, News and Street Vendors, and Related Workers | Circulate among potential customers or travel by foot, truck, automobile, or bicycle to deliver or sell merchandise or services.
+v02001 | Coroners | Interview persons present at death scenes to obtain information useful in determining the manner of death.
+v02053 | Solar Thermal Installers and Technicians | Demonstrate start-up, shut-down, maintenance, diagnostic, and safety procedures to thermal system owners.
+v02088 | Chiropractors | Obtain and record patients' medical histories.
+v02110 | Choreographers | Choose the music, sound effects, or spoken narrative to accompany a dance.
+v02120 | Anesthesiologists | Conduct medical research to aid in controlling and curing disease, to investigate new medications, and to develop and test new medical techniques.
+v02145 | Outdoor Power Equipment and Other Small Engine Mechanics | Remove engines from equipment, and position and bolt engines to repair stands.
+v02161 | Social and Human Service Assistants | Develop and implement behavioral management and care plans for clients.
+v02195 | Geneticists | Verify that cytogenetic, molecular genetic, and related equipment and instrumentation is maintained in working condition to ensure accuracy and quality of experimental results.
+v02233 | Water/Wastewater Engineers | Perform mathematical modeling of underground or surface water resources, such as floodplains, ocean coastlines, streams, rivers, or wetlands.
+v02247 | Cashiers | Supervise others and provide on-the-job training.
+v02248 | Crane and Tower Operators | Direct helpers engaged in placing blocking or outrigging under cranes.
+v02269 | Tutors | Identify, develop, or implement intervention strategies, tutoring plans, or individualized education plans (IEPs) for students.
+v02290 | Photographers | Perform general office duties, such as scheduling appointments, keeping books, and ordering supplies.
+v02322 | Education Teachers, Postsecondary | Maintain student attendance records, grades, and other required records.
+v02336 | Property, Real Estate, and Community Association Managers | Confer regularly with community association members to ensure their needs are being met.
+v02378 | Electrical and Electronics Installers and Repairers, Transportation Equipment | Install fixtures, outlets, terminal boards, switches, and wall boxes, using hand tools.
+v02413 | Adult Basic Education, Adult Secondary Education, and English as a Second Language Instructors | Assign and grade class work and homework.
+v02431 | Music Directors and Composers | Plan and schedule rehearsals and performances, and arrange details such as locations, accompanists, and instrumentalists.
+v02434 | Cement Masons and Concrete Finishers | Produce rough concrete surface, using broom.
+v02455 | Commercial Divers | Salvage wrecked ships or their cargo, using pneumatic power velocity and hydraulic tools and explosive charges, when necessary.
+v02511 | Fire Inspectors and Investigators | Instruct children about the dangers of fire.
+v02523 | Machine Feeders and Offbearers | Inspect materials and products for defects, and to ensure conformance to specifications.
+v02525 | Telephone Operators | Offer special assistance to persons such as those who are unable to dial or who are in emergency situations.
+v02530 | Passenger Attendants | Open and close doors for passengers.
+v02534 | Entertainment and Recreation Managers, Except Gambling | Store and retrieve equipment, such as vehicles, radios, and ride components.
+v02560 | Mechanical Engineers | Apply engineering principles or practices to emerging fields, such as robotics, waste management, or biomedical engineering.
+v02595 | Pourers and Casters, Metal | Assemble and embed cores in casting frames, using hand tools and equipment.
+v02604 | Loss Prevention Managers | Advise retail managers on compliance with applicable codes, laws, regulations, or standards.
+v02613 | First-Line Supervisors of Mechanics, Installers, and Repairers | Inspect and monitor work areas, examine tools and equipment, and provide employee safety training to prevent, detect, and correct unsafe conditions or violations of procedures and safety rules.
+v02659 | Detectives and Criminal Investigators | Record progress of investigation, maintain informational files on suspects, and submit reports to commanding officer or magistrate to authorize warrants.
+v02660 | Psychiatric Technicians | Encourage patients to develop work skills and to participate in social, recreational, or other therapeutic activities that enhance interpersonal skills or develop social relationships.
+v02672 | Mobile Heavy Equipment Mechanics, Except Engines | Fabricate needed parts or items from sheet metal.
+v02686 | Office Machine Operators, Except Computer | Sort, assemble, and proof completed work.
+v02767 | Preschool Teachers, Except Special Education | Attend staff meetings and serve on committees as required.
+v02814 | Purchasing Managers | Review, evaluate, and approve specifications for issuing and awarding bids.
+v02833 | Special Education Teachers, Middle School | Prepare, administer, and grade tests and assignments to evaluate students' progress.
+v02864 | Service Unit Operators, Oil and Gas | Select fishing methods or tools for removing obstacles such as liners, broken casing, screens, or drill pipe.
+v02880 | Property, Real Estate, and Community Association Managers | Contract with architectural firms to draw up detailed plans for new structures.
+v02907 | Hairdressers, Hairstylists, and Cosmetologists | Clean, shape, and polish fingernails and toenails, using files and nail polish.
+v02926 | Biofuels/Biodiesel Technology and Product Development Managers | Conduct experiments on biomass or pretreatment technologies.

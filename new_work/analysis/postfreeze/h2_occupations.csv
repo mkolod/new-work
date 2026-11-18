@@ -1,0 +1,34 @@
+occ,occ_title,new_tasks,comparators,mean_new,mean_comp,gap
+11-9051.00,Food Service Managers,2.0,4.0,0.75,0.375,0.375
+19-1023.00,Zoologists and Wildlife Biologists,1.0,2.0,0.5,0.25,0.25
+19-1029.04,Biologists,1.0,2.0,0.0,0.25,-0.25
+19-4021.00,Biological Technicians,1.0,2.0,0.0,0.0,0.0
+19-4092.00,Forensic Science Technicians,4.0,8.0,0.25,0.0,0.25
+21-1012.00,"Educational, Guidance, and Career Counselors and Advisors",1.0,2.0,0.5,0.25,0.25
+23-1011.00,Lawyers,1.0,2.0,0.5,0.25,0.25
+27-4012.00,Broadcast Technicians,3.0,6.0,0.5,0.16666666666666666,0.33333333333333337
+29-1023.00,Orthodontists,1.0,2.0,0.5,0.25,0.25
+29-1024.00,Prosthodontists,1.0,2.0,0.0,0.25,-0.25
+29-1126.00,Respiratory Therapists,1.0,2.0,0.0,0.0,0.0
+33-3012.00,Correctional Officers and Jailers,1.0,2.0,0.0,0.0,0.0
+35-2011.00,"Cooks, Fast Food",1.0,2.0,0.0,0.0,0.0
+37-3012.00,"Pesticide Handlers, Sprayers, and Applicators, Vegetation",2.0,4.0,0.5,0.125,0.375
+39-3093.00,"Locker Room, Coatroom, and Dressing Room Attendants",1.0,2.0,0.0,0.0,0.0
+41-9021.00,Real Estate Brokers,2.0,4.0,0.5,0.5,0.0
+43-9111.00,Statistical Assistants,2.0,4.0,1.0,0.75,0.25
+47-2011.00,Boilermakers,1.0,2.0,0.0,0.25,-0.25
+47-2221.00,Structural Iron and Steel Workers,1.0,2.0,0.0,0.0,0.0
+47-3012.00,Helpers--Carpenters,1.0,2.0,0.0,0.0,0.0
+47-5012.00,"Rotary Drill Operators, Oil and Gas",1.0,2.0,0.0,0.0,0.0
+47-5071.00,"Roustabouts, Oil and Gas",2.0,4.0,0.0,0.0,0.0
+49-3091.00,Bicycle Repairers,4.0,8.0,0.25,0.125,0.125
+49-3093.00,Tire Repairers and Changers,1.0,2.0,0.0,0.0,0.0
+49-9052.00,Telecommunications Line Installers and Repairers,1.0,2.0,0.0,0.0,0.0
+51-4034.00,"Lathe and Turning Machine Tool Setters, Operators, and Tenders, Metal and Plastic",2.0,4.0,0.5,0.25,0.25
+51-9011.00,Chemical Equipment Operators and Tenders,1.0,2.0,0.0,0.0,0.0
+51-9023.00,"Mixing and Blending Machine Setters, Operators, and Tenders",1.0,2.0,0.0,0.0,0.0
+51-9071.00,Jewelers and Precious Stone and Metal Workers,1.0,2.0,0.0,0.0,0.0
+51-9071.06,Gem and Diamond Workers,8.0,16.0,0.0,0.25,-0.25
+51-9198.00,Helpers--Production Workers,4.0,8.0,0.0,0.0,0.0
+53-7011.00,Conveyor Operators and Tenders,3.0,6.0,0.0,0.0,0.0
+53-7062.00,"Laborers and Freight, Stock, and Material Movers, Hand",1.0,2.0,0.0,0.0,0.0

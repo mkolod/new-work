@@ -1,0 +1,139 @@
+{
+ "label": "post-freeze P5 (docs/decisions.md 2026-11-11); descriptive",
+ "flow": {
+  "statements_in_update_events_all_windows": 26863,
+  "statements_in_post_window_updates": 9333,
+  "post_in_h2_half": 4993,
+  "post_h2_new_by_similarity": 92,
+  "post_h2_new_incumbent": 59,
+  "post_h2_new_non_incumbent_by_source": {
+   "Occupational Expert": 33
+  },
+  "occupations_post_h2_updates": 240,
+  "new_incumbent_h2_by_threshold": {
+   "70": 53,
+   "75": 54,
+   "80": 59,
+   "85": 60,
+   "90": 60
+  }
+ },
+ "structure": {
+  "new_tasks": 59,
+  "comparators": 118,
+  "occupations": 33,
+  "new_task_ids_unique": 59,
+  "occupations_with_more_than_one_update": 0,
+  "comparator_rows_reusing_a_task_id_within_occupation": 7,
+  "new_by_task_type": {
+   "Supplemental": 37,
+   "Core": 22
+  },
+  "comp_by_task_type": {
+   "Core": 77,
+   "Supplemental": 41
+  },
+  "new_by_release": {
+   "31.0": 38,
+   "28.0": 10,
+   "29.0": 6,
+   "30.0": 5
+  }
+ },
+ "weighting": {
+  "theta_new_task_weighted_mean_of_gaps": 0.05508474576271186,
+  "theta_equal_occupation_weights": 0.05934343434343435,
+  "gaps_zero": 18,
+  "gaps_positive": 11,
+  "gaps_negative": 4
+ },
+ "examples": {
+  "seed": 20261111,
+  "rule": "first four of a seeded permutation of the 59 new task IDs; the comparator with the lower task ID",
+  "items": [
+   {
+    "occ_title": "Real Estate Brokers",
+    "new_text": "Develop, sell, or lease property used for industry or manufacturing.",
+    "new_label": "E2",
+    "comp_text": "Check work completed by loan officers, attorneys, or other professionals to ensure that it is performed properly.",
+    "comp_label": "E2",
+    "release": "31.0"
+   },
+   {
+    "occ_title": "Broadcast Technicians",
+    "new_text": "Produce educational and training films and videotapes by performing activities, such as selecting equipment and preparing scripts.",
+    "new_label": "E2",
+    "comp_text": "Play and record broadcast programs, using automation systems.",
+    "comp_label": "E0",
+    "release": "31.0"
+   },
+   {
+    "occ_title": "Telecommunications Line Installers and Repairers",
+    "new_text": "Participate in the construction or removal of telecommunication towers or associated support structures.",
+    "new_label": "E0",
+    "comp_text": "Splice cables, using hand tools, epoxy, or mechanical equipment.",
+    "comp_label": "E0",
+    "release": "31.0"
+   },
+   {
+    "occ_title": "Zoologists and Wildlife Biologists",
+    "new_text": "Conduct literature reviews.",
+    "new_label": "E2",
+    "comp_text": "Analyze characteristics of animals to identify and classify them.",
+    "comp_label": "E0",
+    "release": "28.0"
+   }
+  ]
+ },
+ "confusion_validation": {
+  "primary_qwen": {
+   "rows_human_cols_rater": {
+    "E0": {
+     "E0": 4575,
+     "E1": 143,
+     "E2": 468
+    },
+    "E1": {
+     "E0": 279,
+     "E1": 539,
+     "E2": 656
+    },
+    "E2": {
+     "E0": 976,
+     "E1": 531,
+     "E2": 1522
+    }
+   },
+   "n": 9689
+  },
+  "check_gptoss": {
+   "rows_human_cols_rater": {
+    "E0": {
+     "E0": 4350,
+     "E1": 378,
+     "E2": 458
+    },
+    "E1": {
+     "E0": 259,
+     "E1": 848,
+     "E2": 367
+    },
+    "E2": {
+     "E0": 825,
+     "E1": 1239,
+     "E2": 965
+    }
+   },
+   "n": 9689
+  }
+ },
+ "author_check": {
+  "items_built": "2026-11-10T07:31:47.379050255-08:00",
+  "attempt1_saved": "2026-11-10T07:47:27.803856611-08:00",
+  "attempt2_saved": "2026-11-10T09:51:09.287876129-08:00",
+  "attempt1_items": 44,
+  "attempt2_items": 150,
+  "attempt1_items_reappearing_in_attempt2": 44,
+  "labels_changed_between_attempts_on_common_items": 37
+ }
+}

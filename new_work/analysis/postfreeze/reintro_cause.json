@@ -1,0 +1,553 @@
+{
+ "label": "post-freeze V9-2 (docs/decisions.md 2026-11-16), diagnostic",
+ "per_reintroduction": {
+  "n": 30,
+  "same_task_id": 30,
+  "match_last_release": {
+   "28.3": 29,
+   "25.3": 1
+  },
+  "exact_equal_default_process": 29,
+  "type_changed": 1,
+  "source_changed": 1,
+  "moved_to_other_occupation": 0,
+  "occupations": 14,
+  "absent_release_patterns": {
+   "29.0,29.1,29.2,29.3,30.0,30.1,30.2,30.3": 25,
+   "29.0,29.1,29.2,29.3": 4,
+   "26.0,26.1,26.2,26.3,27.0,27.1,27.2,27.3,28.0,28.1,28.2,28.3,29.0,29.1,29.2,29.3,30.0,30.1,30.2,30.3": 1
+  }
+ },
+ "parse_checks": {
+  "28.3": {
+   "member": "db_28_3_text/Task Statements.txt",
+   "raw_rows": 19281,
+   "parsed_rows": 19281,
+   "replacement_chars": 0,
+   "occupations": 923,
+   "header": [
+    "O*NET-SOC Code",
+    "Task ID",
+    "Task",
+    "Task Type",
+    "Incumbents Responding",
+    "Date",
+    "Domain Source"
+   ]
+  },
+  "29.0": {
+   "member": "db_29_0_text/Task Statements.txt",
+   "raw_rows": 18796,
+   "parsed_rows": 18796,
+   "replacement_chars": 0,
+   "occupations": 923,
+   "header": [
+    "O*NET-SOC Code",
+    "Task ID",
+    "Task",
+    "Task Type",
+    "Incumbents Responding",
+    "Date",
+    "Domain Source"
+   ]
+  },
+  "29.1": {
+   "member": "db_29_1_text/Task Statements.txt",
+   "raw_rows": 18796,
+   "parsed_rows": 18796,
+   "replacement_chars": 0,
+   "occupations": 923,
+   "header": [
+    "O*NET-SOC Code",
+    "Task ID",
+    "Task",
+    "Task Type",
+    "Incumbents Responding",
+    "Date",
+    "Domain Source"
+   ]
+  },
+  "29.2": {
+   "member": "db_29_2_text/Task Statements.txt",
+   "raw_rows": 18796,
+   "parsed_rows": 18796,
+   "replacement_chars": 0,
+   "occupations": 923,
+   "header": [
+    "O*NET-SOC Code",
+    "Task ID",
+    "Task",
+    "Task Type",
+    "Incumbents Responding",
+    "Date",
+    "Domain Source"
+   ]
+  },
+  "29.3": {
+   "member": "db_29_3_text/Task Statements.txt",
+   "raw_rows": 18796,
+   "parsed_rows": 18796,
+   "replacement_chars": 0,
+   "occupations": 923,
+   "header": [
+    "O*NET-SOC Code",
+    "Task ID",
+    "Task",
+    "Task Type",
+    "Incumbents Responding",
+    "Date",
+    "Domain Source"
+   ]
+  },
+  "30.0": {
+   "member": "db_30_0_text/Task Statements.txt",
+   "raw_rows": 18797,
+   "parsed_rows": 18797,
+   "replacement_chars": 0,
+   "occupations": 923,
+   "header": [
+    "O*NET-SOC Code",
+    "Task ID",
+    "Task",
+    "Task Type",
+    "Incumbents Responding",
+    "Date",
+    "Domain Source"
+   ]
+  },
+  "30.1": {
+   "member": "db_30_1_text/Task Statements.txt",
+   "raw_rows": 18796,
+   "parsed_rows": 18796,
+   "replacement_chars": 0,
+   "occupations": 923,
+   "header": [
+    "O*NET-SOC Code",
+    "Task ID",
+    "Task",
+    "Task Type",
+    "Incumbents Responding",
+    "Date",
+    "Domain Source"
+   ]
+  },
+  "30.2": {
+   "member": "db_30_2_text/Task Statements.txt",
+   "raw_rows": 18796,
+   "parsed_rows": 18796,
+   "replacement_chars": 0,
+   "occupations": 923,
+   "header": [
+    "O*NET-SOC Code",
+    "Task ID",
+    "Task",
+    "Task Type",
+    "Incumbents Responding",
+    "Date",
+    "Domain Source"
+   ]
+  },
+  "30.3": {
+   "member": "db_30_3_text/Task Statements.txt",
+   "raw_rows": 18796,
+   "parsed_rows": 18796,
+   "replacement_chars": 0,
+   "occupations": 923,
+   "header": [
+    "O*NET-SOC Code",
+    "Task ID",
+    "Task",
+    "Task Type",
+    "Incumbents Responding",
+    "Date",
+    "Domain Source"
+   ]
+  },
+  "31.0": {
+   "member": "db_31_0_text/Task Statements.txt",
+   "raw_rows": 18838,
+   "parsed_rows": 18838,
+   "replacement_chars": 0,
+   "occupations": 923,
+   "header": [
+    "O*NET-SOC Code",
+    "Task ID",
+    "Task",
+    "Task Type",
+    "Incumbents Responding",
+    "Date",
+    "Domain Source"
+   ]
+  }
+ },
+ "transitions": [
+  {
+   "from": "25.1",
+   "to": "25.2",
+   "statements_from": 19231,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "25.2",
+   "to": "25.3",
+   "statements_from": 19231,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "25.3",
+   "to": "26.0",
+   "statements_from": 19231,
+   "dropped": 193,
+   "dropped_occupation_still_present": 193,
+   "dropped_in_occupations_with_changed_dates": 22,
+   "dropped_in_occupations_with_unchanged_dates": 171,
+   "dropped_that_return_later_same_occupation": 1,
+   "occupations_dates_changed": 100,
+   "occupations_dropping_statements": 77
+  },
+  {
+   "from": "26.0",
+   "to": "26.1",
+   "statements_from": 19259,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "26.1",
+   "to": "26.2",
+   "statements_from": 19259,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "26.2",
+   "to": "26.3",
+   "statements_from": 19259,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "26.3",
+   "to": "27.0",
+   "statements_from": 19259,
+   "dropped": 205,
+   "dropped_occupation_still_present": 205,
+   "dropped_in_occupations_with_changed_dates": 21,
+   "dropped_in_occupations_with_unchanged_dates": 184,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 80,
+   "occupations_dropping_statements": 71
+  },
+  {
+   "from": "27.0",
+   "to": "27.1",
+   "statements_from": 19265,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "27.1",
+   "to": "27.2",
+   "statements_from": 19265,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "27.2",
+   "to": "27.3",
+   "statements_from": 19265,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "27.3",
+   "to": "28.0",
+   "statements_from": 19265,
+   "dropped": 22,
+   "dropped_occupation_still_present": 22,
+   "dropped_in_occupations_with_changed_dates": 18,
+   "dropped_in_occupations_with_unchanged_dates": 4,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 90,
+   "occupations_dropping_statements": 16
+  },
+  {
+   "from": "28.0",
+   "to": "28.1",
+   "statements_from": 19281,
+   "dropped": 1,
+   "dropped_occupation_still_present": 1,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 1,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 1
+  },
+  {
+   "from": "28.1",
+   "to": "28.2",
+   "statements_from": 19281,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "28.2",
+   "to": "28.3",
+   "statements_from": 19281,
+   "dropped": 44,
+   "dropped_occupation_still_present": 44,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 44,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 39
+  },
+  {
+   "from": "28.3",
+   "to": "29.0",
+   "statements_from": 19281,
+   "dropped": 504,
+   "dropped_occupation_still_present": 504,
+   "dropped_in_occupations_with_changed_dates": 37,
+   "dropped_in_occupations_with_unchanged_dates": 467,
+   "dropped_that_return_later_same_occupation": 96,
+   "occupations_dates_changed": 80,
+   "occupations_dropping_statements": 245
+  },
+  {
+   "from": "29.0",
+   "to": "29.1",
+   "statements_from": 18796,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "29.1",
+   "to": "29.2",
+   "statements_from": 18796,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "29.2",
+   "to": "29.3",
+   "statements_from": 18796,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "29.3",
+   "to": "30.0",
+   "statements_from": 18796,
+   "dropped": 25,
+   "dropped_occupation_still_present": 25,
+   "dropped_in_occupations_with_changed_dates": 21,
+   "dropped_in_occupations_with_unchanged_dates": 4,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 78,
+   "occupations_dropping_statements": 12
+  },
+  {
+   "from": "30.0",
+   "to": "30.1",
+   "statements_from": 18797,
+   "dropped": 1,
+   "dropped_occupation_still_present": 1,
+   "dropped_in_occupations_with_changed_dates": 1,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 1,
+   "occupations_dropping_statements": 1
+  },
+  {
+   "from": "30.1",
+   "to": "30.2",
+   "statements_from": 18796,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "30.2",
+   "to": "30.3",
+   "statements_from": 18796,
+   "dropped": 0,
+   "dropped_occupation_still_present": 0,
+   "dropped_in_occupations_with_changed_dates": 0,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 0,
+   "occupations_dropping_statements": 0
+  },
+  {
+   "from": "30.3",
+   "to": "31.0",
+   "statements_from": 18796,
+   "dropped": 92,
+   "dropped_occupation_still_present": 92,
+   "dropped_in_occupations_with_changed_dates": 92,
+   "dropped_in_occupations_with_unchanged_dates": 0,
+   "dropped_that_return_later_same_occupation": 0,
+   "occupations_dates_changed": 205,
+   "occupations_dropping_statements": 49
+  }
+ ],
+ "drop_28_3_to_29_0": {
+  "occupations": 245,
+  "statements": 504,
+  "statements_per_occupation_median": 1.0,
+  "reintroduction_occupations_among_them": 14
+ },
+ "reintroduction_occupations_28_3_vs_29_0": [
+  {
+   "occ": "11-9051.00",
+   "n_28_3": 28,
+   "n_29_0": 26,
+   "kept": 26
+  },
+  {
+   "occ": "19-1029.04",
+   "n_28_3": 22,
+   "n_29_0": 21,
+   "kept": 21
+  },
+  {
+   "occ": "19-4021.00",
+   "n_28_3": 18,
+   "n_29_0": 17,
+   "kept": 17
+  },
+  {
+   "occ": "27-4012.00",
+   "n_28_3": 29,
+   "n_29_0": 27,
+   "kept": 27
+  },
+  {
+   "occ": "41-9021.00",
+   "n_28_3": 19,
+   "n_29_0": 17,
+   "kept": 17
+  },
+  {
+   "occ": "47-2221.00",
+   "n_28_3": 20,
+   "n_29_0": 19,
+   "kept": 19
+  },
+  {
+   "occ": "47-5012.00",
+   "n_28_3": 22,
+   "n_29_0": 20,
+   "kept": 20
+  },
+  {
+   "occ": "49-3091.00",
+   "n_28_3": 16,
+   "n_29_0": 14,
+   "kept": 14
+  },
+  {
+   "occ": "49-3093.00",
+   "n_28_3": 26,
+   "n_29_0": 24,
+   "kept": 24
+  },
+  {
+   "occ": "49-9052.00",
+   "n_28_3": 20,
+   "n_29_0": 19,
+   "kept": 19
+  },
+  {
+   "occ": "51-9071.00",
+   "n_28_3": 30,
+   "n_29_0": 29,
+   "kept": 29
+  },
+  {
+   "occ": "51-9071.06",
+   "n_28_3": 22,
+   "n_29_0": 14,
+   "kept": 14
+  },
+  {
+   "occ": "51-9198.00",
+   "n_28_3": 34,
+   "n_29_0": 30,
+   "kept": 30
+  },
+  {
+   "occ": "53-7011.00",
+   "n_28_3": 23,
+   "n_29_0": 20,
+   "kept": 20
+  }
+ ]
+}

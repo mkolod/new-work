@@ -88,6 +88,48 @@ def test_modal_label():
     assert sec.modal_label(["E1", "E1", "E0"]) == "E1"
     assert sec.modal_label(["E3", "E2", "E0"]) == "E2"     # E3 folds into E2
     assert sec.modal_label(["E0", "E1", "E2"]) == "E0"     # no mode: first prompt
+    # author decision 2026-11-09: mode over the usable wordings only
+    assert sec.modal_label([None, "E1", "E1"]) == "E1"
+    assert sec.modal_label(["E2", float("nan"), "E0"]) == "E2"   # two differ: first usable
+    assert sec.modal_label([None, "E0", "E1"]) == "E0"
+    assert sec.modal_label([None, None, "E3"]) == "E2"
+    assert sec.modal_label([None, None, None]) is None and sec.modal_label([]) is None
+    assert sec.modal_label(["E1", "E0", "E0", "E1"]) == "E1"     # tie of modes: first one
+
+
+def test_modal_rule_on_simulated_missingness():
+    """Simulated items: a true label, three noisy wordings, and wordings lost at random at known
+    rates. The rule must equal a brute-force statement of the 2026-11-09 decision on every item,
+    lose an item only when all three wordings are lost (share p0 p1 p2), and recover the true
+    label at least as often as the old rule on the items the old rule kept."""
+    rng = np.random.default_rng(20261109)
+    n, labs = 20000, np.array(["E0", "E1", "E2", "E3"])
+    truth = rng.choice(labs[:3], n, p=[0.55, 0.15, 0.30])
+    W = np.where(rng.random((n, 3)) < 0.75, truth[:, None], rng.choice(labs, (n, 3))).astype(object)
+    loss = np.array([0.30, 0.40, 0.50])
+    W[rng.random((n, 3)) < loss] = None
+
+    def brute(row):
+        u = ["E2" if x == "E3" else x for x in row if x is not None]
+        if not u:
+            return None
+        c = {x: u.count(x) for x in u}
+        m = [x for x in c if c[x] == max(c.values())]
+        return m[0] if max(c.values()) > 1 and len(m) == 1 else u[0]
+
+    got = np.array([sec.modal_label(list(r)) for r in W], dtype=object)
+    assert all(g == brute(r) for g, r in zip(got, W))
+    none = np.array([g is None for g in got])
+    assert (none == np.all(W == None, axis=1)).all()
+    assert none.mean() == pytest.approx(np.prod(loss), abs=4 * np.sqrt(np.prod(loss) / n))
+    old_kept = np.all(W != None, axis=1)
+    assert (~none).sum() > old_kept.sum()                               # more items kept
+    t = np.where(truth == "E3", "E2", truth)
+    old = np.array([sec.modal_label(list(r)) for r in W[old_kept]], dtype=object)
+    assert np.mean(old == t[old_kept]) == pytest.approx(np.mean(got[old_kept] == t[old_kept]))
+    # on items with one or two usable wordings the label is still informative
+    part = ~none & ~old_kept
+    assert np.mean(got[part] == t[part]) > 0.7
 
 
 def test_validation_stats_known_values():

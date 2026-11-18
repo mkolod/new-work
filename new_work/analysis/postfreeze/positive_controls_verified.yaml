@@ -1,0 +1,89 @@
+# Paper 2, positive-control verification (docs/decisions.md, 2026-11-12, P8-1). Done by the drafting assistant from public
+# web sources on 2026-11-12 (no accounts, no UA changes); independent adjudication is pending. Fields: first_use = earliest
+# dated use found (not proven earliest); duties_new = yes / adapted / no (relative to roles documented before the index
+# date); label = new title / newly prevalent / new duties / old-unindexed (applicable index: December 2019, the 2024
+# responses' reference edition); strict_new = term AND duties emerged after December 2019; broad_new = the term emerged
+# after December 2019 (duties new or adapted). Index absence is checked by positive_control_rescore.py.
+- write_in: PROMPT ENGINEER
+  first_use: "by Feb 2023 (Washington Post, Harwell, 'Tech's hottest new job: AI whisperer', 25 Feb 2023, profiling a prompt engineer hired at Scale AI in 2022)"
+  sources: ["https://simonwillison.net/2023/Feb/25/ai-whisperer"]
+  duties_new: yes
+  label: new title
+- write_in: CONTACT TRACER
+  first_use: "decades old; Dallas 2014 (CDC MMWR 64(5), Feb 2015); US contact tracing for syphilis from the late 1930s"
+  sources: ["https://www.cdc.gov/mmwr/preview/mmwrhtml/mm6405a2.htm", "https://pmc.ncbi.nlm.nih.gov/articles/PMC9222465"]
+  duties_new: no
+  label: newly prevalent
+- write_in: COVID SCREENER
+  first_use: "2020 (hospital entrance screeners from March 2020; SHRM, 'New Types of Jobs Emerge from COVID-19', June 2020)"
+  sources: ["https://shrm.org/topics-tools/news/talent-acquisition/new-types-jobs-emerge-covid-19", "https://news.vumc.org/2020/03/30/vumcs-valet-attendants-helping-covid-19-battle-new-way/"]
+  duties_new: adapted
+  label: new title
+- write_in: VACCINE NAVIGATOR
+  first_use: "2021 (Connecticut DPH vaccine scheduling navigator guide; Illinois Pandemic Health Navigator Program, Apr 2021)"
+  sources: ["https://portal.ct.gov/-/media/coronavirus/vaccine-scheduling-navigator-guide.pdf", "https://news.wttw.com/2021/04/27/gov-pritzker-announces-pandemic-health-navigator-program"]
+  duties_new: no
+  note: "patient navigation dates from 1990 (Harold Freeman, Harlem Hospital)"
+  label: new title
+- write_in: COVID COMPLIANCE OFFICER
+  first_use: "Sep 2020 (DGA/SAG-AFTRA/IATSE/Teamsters-AMPTP Return to Work Agreement; formally 'COVID-19 compliance supervisor')"
+  sources: ["https://sagaftra.org/contracts-industry-resources/covid-19-safety-protocols/tvtheatrical-covid-19-safety-protocols", "https://law360.com/articles/1312987"]
+  duties_new: yes
+  label: new title
+- write_in: SOCIAL DISTANCING AMBASSADOR
+  first_use: "Apr-Jun 2020 (Winnipeg Apr 2020; Philadelphia Parks and Recreation, 18 Jun 2020; New York City)"
+  sources: ["https://phila.gov/2020-06-18-top-seven-ways-parks-recs-new-social-distancing-ambassadors-will-help-philadelphians"]
+  duties_new: adapted
+  label: new title
+- write_in: COVID TESTING TECHNICIAN
+  first_use: "2020 (SHRM June 2020 lists COVID-19 testers as a new type of job; testing-site hiring 2020)"
+  sources: ["https://shrm.org/topics-tools/news/talent-acquisition/new-types-jobs-emerge-covid-19"]
+  duties_new: adapted
+  label: new title
+- write_in: AI TRAINER
+  first_use: "by 2017 (HireArt alumni account of 'AI Trainers' hired in 2017); expanded 2023-25 (xAI 'AI tutors')"
+  sources: ["https://hireart.com/resources/hireart-alumni-spotlight-will-peisch", "https://legacy.vault.com/industries-professions/professions/a/artificial-intelligence-trainers/history"]
+  duties_new: no
+  label: newly prevalent
+- write_in: GENERATIVE AI SPECIALIST
+  first_use: "2023 (LinkedIn and Indeed report generative-AI and 'AI specialist' titles rising from 2023; no title-specific dated source found)"
+  sources: ["https://www.forbes.com.au/news/leadership/chatgpt-related-job-postings-have-boomed-linkedin-says/", "https://www.hiringlab.org/2024/11/21/growth-in-ai-job-postings-trends-and-surprises"]
+  duties_new: adapted
+  label: new title
+  evidence: weak
+- write_in: LLM ENGINEER
+  first_use: "2023 (secondary sources only)"
+  sources: ["https://www.ivanturkovic.com/the-ai-job-title-reference-guide-2026/"]
+  duties_new: adapted
+  label: new title
+  evidence: weak
+- write_in: AI RED TEAMER
+  first_use: "2018 (Microsoft AI Red Team established 2018)"
+  sources: ["https://www.microsoft.com/en-us/security/blog/microsoft-ai-red-team/", "https://arxiv.org/abs/2501.07238"]
+  duties_new: no
+  label: newly prevalent
+- write_in: CHIEF AI OFFICER
+  first_use: "2016 (Cybraics; CIO Dive); Levi's 2019; federal agencies required from Mar 2024 (OMB M-24-10)"
+  sources: ["https://ciodive.com/news/chief-AI-officer-IT-leadership/652873", "https://www.whitehouse.gov/wp-content/uploads/2024/03/M-24-10-Advancing-Governance-Innovation-and-Risk-Management-for-Agency-Use-of-Artificial-Intelligence.pdf"]
+  duties_new: no
+  label: newly prevalent
+- write_in: RESPONSIBLE AI LEAD
+  first_use: "2019 (Microsoft Office of Responsible AI established 2019)"
+  sources: ["https://blogs.microsoft.com/on-the-issues/2021/01/19/microsoft-responsible-ai-program/"]
+  duties_new: no
+  label: newly prevalent
+- write_in: NFT ARTIST
+  first_use: "2017 (CryptoPunks, CryptoKitties); boom Mar 2021 (Christie's Beeple sale)"
+  sources: ["https://www.theblock.co/post/251477/a-brief-history-of-nfts"]
+  duties_new: no
+  label: newly prevalent
+- write_in: METAVERSE DEVELOPER
+  first_use: "Oct 2021-Jan 2022 ('metaverse' job postings after Facebook's rebrand; Adzuna, Revelio Labs)"
+  sources: ["https://allwork.space/2022/03/metaverse-job-openings-have-grown-by-379-since-october-2021", "https://reveliolabs.com/news/tech/is-meta-pulling-back-on-their-vr-strategy/"]
+  duties_new: adapted
+  label: new title
+- write_in: HEAD OF REMOTE WORK
+  first_use: "Jul 2019 (GitLab's first Head of Remote)"
+  sources: ["https://www.techtarget.com/enterprise-software/news/252509222/GitLabs-head-of-remote-work-talks-successes-and-strategy"]
+  duties_new: no
+  label: newly prevalent

@@ -1,0 +1,14 @@
+{
+ "label": "post-freeze V10-5 (docs/decisions.md 2026-11-16), counts only; releases 20.1-31.0",
+ "counts": {
+  "same_2019_id": 30,
+  "same_2019_neardup": 30,
+  "predecessor_2010_id": 29,
+  "predecessor_2010_neardup": 30,
+  "anywhere_id": 30,
+  "anywhere_neardup": 43
+ },
+ "same_or_predecessor_neardup": 30,
+ "same_or_predecessor_id": 30,
+ "n": 59
+}
