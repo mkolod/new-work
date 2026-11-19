@@ -1686,3 +1686,16 @@ sources:
     licence: 'OpenAI copyright (page footer "OpenAI © 2015–2026"); no licence or terms of reuse stated in the report'
     redistribute: no   # cite only
     used: 'cited in Papers 8, 8b, 12 (beside METR 2026-11-05), 1 and 13 (context); interim cost-per-task cross-check (note outside the repository); figures in docs/data_sources.md'
+  zenodo_beforeit_at:
+    paper: p16
+    component: 'Paper 16 S0 replication of Poledna et al. (2023): Austrian calibration object for BeforeIT.jl'
+    description: 'Reiter, Hoekstra, Meligrana, Glielmo, "EuroStat Tables for BeforeIT Calibration", v0.0.3 (2026-02-19), file AT_calibration_object.jld2'
+    landing: https://doi.org/10.5281/zenodo.18698434
+    urls:
+      AT_calibration_object.jld2: https://zenodo.org/records/18698434/files/AT_calibration_object.jld2
+    version: 'v0.0.3; md5 9ff86ff6f8767e0924298f084d93fdf6 (Zenodo)'
+    sha256: {AT_calibration_object.jld2: dfebc01f2b3e3e63eaf94f71ea088bc3f4146cfb1b2e309a1592e31cc4026c9d}
+    size: '931,374 B'
+    licence: 'CC BY 4.0 (Zenodo record); Eurostat data underneath: cite'
+    redistribute: yes
+    status: 'pulled 2026-11-19 with curl into data/raw/zenodo_beforeit_at/2026-11-19/ (S0 protocol 296a7a1a)'
