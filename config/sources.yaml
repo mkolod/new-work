@@ -1666,3 +1666,23 @@ sources:
     licence: 'US government work (public domain); cite US Census Bureau'
     redistribute: yes
     status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision G-1 (a))'
+  openai_research_accel_2026_09:
+    paper: [p8, p8b, p12, p1, p13]
+    component: 'cited context only (no data ingested): AI R&D acceleration inside one lab; agent spend at API list prices; task success by estimated human duration'
+    description: 'OpenAI, "Research acceleration: The view inside OpenAI", research report, 6 September 2026 (company self-report; one frontier lab; metrics chosen by the company; inputs and task success, not research output)'
+    landing: https://openai.com/index/research-acceleration-view-inside-openai/
+    manual: 'browser print of the web page (12 pages, printed 2026-11-19) kept OUTSIDE the repository at ~/ai-labor-papers/sources/openai/openai_2026-09-06_research_acceleration_view_inside.pdf; never committed or redistributed; some charts did not render, figures are cited from the text'
+    sha256: 4ea2179b555689738910ed2f5e8d5310c6799ebb633a17ed160c4f69d61b40fb
+    licence: 'OpenAI copyright (page footer "OpenAI © 2015–2026"); no licence or terms of reuse stated in the report'
+    redistribute: no   # cite only: quoted figures with page references; the PDF is not redistributed
+    used: 'cited in Papers 8, 8b, 12 (beside METR 2026-11-05), 1 and 13 (context); figures in docs/data_sources.md'
+  openai_research_accel_2026_11:
+    paper: [p8, p8b, p12, p1, p13]
+    component: 'cited context only (no data ingested): agent spend and agent workdays, spend relative to non-equity pay, zero-intervention task success by duration and task category, researcher survey, output measures'
+    description: 'OpenAI, "Research acceleration: The jagged frontier", research report, 18 November 2026 (BibTeX key openai2026researchacceleration; company self-report; one frontier lab; metrics chosen by the company; inputs and task success, not research output)'
+    landing: https://openai.com/index/research-acceleration-jagged-frontier/
+    manual: 'browser print of the web page (18 pages, printed 2026-11-19) kept OUTSIDE the repository at ~/ai-labor-papers/sources/openai/openai_2026-11-18_research_acceleration_jagged_frontier.pdf; never committed or redistributed; some charts did not render, figures are cited from the text'
+    sha256: e60d8ee4fdb20274add2895fb945b782ebec667229b91e3e37c9393262047832
+    licence: 'OpenAI copyright (page footer "OpenAI © 2015–2026"); no licence or terms of reuse stated in the report'
+    redistribute: no   # cite only
+    used: 'cited in Papers 8, 8b, 12 (beside METR 2026-11-05), 1 and 13 (context); interim cost-per-task cross-check (note outside the repository); figures in docs/data_sources.md'
