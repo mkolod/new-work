@@ -1699,3 +1699,15 @@ sources:
     licence: 'CC BY 4.0 (Zenodo record); Eurostat data underneath: cite'
     redistribute: yes
     status: 'pulled 2026-11-19 with curl into data/raw/zenodo_beforeit_at/2026-11-19/ (S0 protocol 296a7a1a)'
+  ipums_cps_p16:
+    paper: p16
+    component: 'Papers 16 and 17: CPS network, initial states, flows, hazards (A, B), job tenure (C), DWS check (D)'
+    description: 'IPUMS CPS basic monthly 2000-12 to 2026-10 (310 months; October 2025 not collected), incl. January Job Tenure (2004-2018 even, 2024) and DWS (2010-2018) supplements; 48 variables; one API extract'
+    spec: papers/p16_abm/plans/p16_ipums_cps_extract_spec.md; src/ailabor/ingest/p16_cps_extract.py
+    version: 'IPUMS CPS extract 8, submitted 2026-11-20 (author permission for this one API request); samples and variables in data/raw/ipums_cps_p16/2026-11-20/extract.json'
+    sha256: {cps_00008.xml: 69275455ddb0bc1272b363150a0a6c43d9b76369de1226ef619b7fe4f6cb39ac, cps_00008.dat.gz: cd6962ebd836ed17ffb245005a616dd7e0714eb5141eb9b5ba1b73b746c50b87}
+    size: 'cps_00008.dat.gz 1,348,935,416 B; cps_00008.xml 320,557 B'
+    status: 'downloaded 2026-11-20 by ailabor.ingest.p16_cps_extract into data/raw/ipums_cps_p16/2026-11-20/'
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
