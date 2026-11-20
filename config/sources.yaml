@@ -1711,3 +1711,15 @@ sources:
     licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
     redistribute: "no"
     caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+  ipums_cps_p16_1994:
+    paper: p16
+    component: 'Paper 16: CPS unemployment and duration calibration moments, 1994-2005Q3 window (pre-December 2000 part)'
+    description: 'IPUMS CPS basic monthly 1994-01 to 2000-11 (83 months); same 48 variables as extract 8; the 1994 redesign is a definitional break (decisions 93fb6f12)'
+    spec: papers/p16_abm/plans/p16_ipums_cps_extract_spec.md; src/ailabor/ingest/p16_cps_extract.py (--first 1994-01 --last 2000-11)
+    version: 'IPUMS CPS extract 9, submitted and downloaded 2026-11-20 by the author from their own shell (second API request, author permission); samples in data/raw/ipums_cps_p16/2026-11-20-2/extract.json'
+    sha256: {cps_00009.xml: c30549eb6d0aa4084a58340576ac64dacfb550a4401beb74c52ef3e85fa691b5, cps_00009.dat.gz: 9e2d7ee3d88b77f3b2fe2babe3884d56cee3d6682098847177ab863701af9ff0}
+    size: 'cps_00009.dat.gz 355,858,547 B; cps_00009.xml 256,948 B'
+    status: 'downloaded 2026-11-20 into data/raw/ipums_cps_p16/2026-11-20-2/'
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
