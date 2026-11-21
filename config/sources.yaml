@@ -1686,3 +1686,40 @@ sources:
     licence: 'OpenAI copyright (page footer "OpenAI © 2015–2026"); no licence or terms of reuse stated in the report'
     redistribute: no   # cite only
     used: 'cited in Papers 8, 8b, 12 (beside METR 2026-11-05), 1 and 13 (context); interim cost-per-task cross-check (note outside the repository); figures in docs/data_sources.md'
+  zenodo_beforeit_at:
+    paper: p16
+    component: 'Paper 16 S0 replication of Poledna et al. (2023): Austrian calibration object for BeforeIT.jl'
+    description: 'Reiter, Hoekstra, Meligrana, Glielmo, "EuroStat Tables for BeforeIT Calibration", v0.0.3 (2026-02-19), file AT_calibration_object.jld2'
+    landing: https://doi.org/10.5281/zenodo.18698434
+    urls:
+      AT_calibration_object.jld2: https://zenodo.org/records/18698434/files/AT_calibration_object.jld2
+    version: 'v0.0.3; md5 9ff86ff6f8767e0924298f084d93fdf6 (Zenodo)'
+    sha256: {AT_calibration_object.jld2: dfebc01f2b3e3e63eaf94f71ea088bc3f4146cfb1b2e309a1592e31cc4026c9d}
+    size: '931,374 B'
+    licence: 'CC BY 4.0 (Zenodo record); Eurostat data underneath: cite'
+    redistribute: yes
+    status: 'pulled 2026-11-19 with curl into data/raw/zenodo_beforeit_at/2026-11-19/ (S0 protocol 296a7a1a)'
+  ipums_cps_p16:
+    paper: p16
+    component: 'Papers 16 and 17: CPS network, initial states, flows, hazards (A, B), job tenure (C), DWS check (D)'
+    description: 'IPUMS CPS basic monthly 2000-12 to 2026-10 (310 months; October 2025 not collected), incl. January Job Tenure (2004-2018 even, 2024) and DWS (2010-2018) supplements; 48 variables; one API extract'
+    spec: papers/p16_abm/plans/p16_ipums_cps_extract_spec.md; src/ailabor/ingest/p16_cps_extract.py
+    version: 'IPUMS CPS extract 8, submitted 2026-11-20 (author permission for this one API request); samples and variables in data/raw/ipums_cps_p16/2026-11-20/extract.json'
+    sha256: {cps_00008.xml: 69275455ddb0bc1272b363150a0a6c43d9b76369de1226ef619b7fe4f6cb39ac, cps_00008.dat.gz: cd6962ebd836ed17ffb245005a616dd7e0714eb5141eb9b5ba1b73b746c50b87}
+    size: 'cps_00008.dat.gz 1,348,935,416 B; cps_00008.xml 320,557 B'
+    status: 'downloaded 2026-11-20 by ailabor.ingest.p16_cps_extract into data/raw/ipums_cps_p16/2026-11-20/'
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+  ipums_cps_p16_1994:
+    paper: p16
+    component: 'Paper 16: CPS unemployment and duration calibration moments, 1994-2005Q3 window (pre-December 2000 part)'
+    description: 'IPUMS CPS basic monthly 1994-01 to 2000-11 (83 months); same 48 variables as extract 8; the 1994 redesign is a definitional break (decisions 93fb6f12)'
+    spec: papers/p16_abm/plans/p16_ipums_cps_extract_spec.md; src/ailabor/ingest/p16_cps_extract.py (--first 1994-01 --last 2000-11)
+    version: 'IPUMS CPS extract 9, submitted and downloaded 2026-11-20 by the author from their own shell (second API request, author permission); samples in data/raw/ipums_cps_p16/2026-11-20-2/extract.json'
+    sha256: {cps_00009.xml: c30549eb6d0aa4084a58340576ac64dacfb550a4401beb74c52ef3e85fa691b5, cps_00009.dat.gz: 9e2d7ee3d88b77f3b2fe2babe3884d56cee3d6682098847177ab863701af9ff0}
+    size: 'cps_00009.dat.gz 355,858,547 B; cps_00009.xml 256,948 B'
+    status: 'downloaded 2026-11-20 into data/raw/ipums_cps_p16/2026-11-20-2/'
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
