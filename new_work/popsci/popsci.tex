@@ -5,7 +5,7 @@
 % (postfreeze/h2_audit.json). Figures: ../figures/v2/ (presentation only).
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v10.3_popsci.pdf. PDFs are never committed.
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v10.4_popsci.pdf. PDFs are never committed.
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{fontspec}
@@ -40,7 +40,7 @@
 {\Large\color{muted} Before asking whether new work can help workers displaced by AI, researchers need to distinguish
 new duties from changes in the records.\par}
 \vspace{10pt}
-{\large Marek Kolodziej}\quad{\color{muted}Version 10.3 (draft), 16 November 2026}\\[2pt]
+{\large Marek Kolodziej}\quad{\color{muted}Version 10.4 (draft), 21 November 2026}\\[2pt]
 {\small\color{muted} A plain-language version of \emph{Measuring new work in public job-title and task data: two
 validation case studies}. Draft.\par}
 
@@ -55,10 +55,11 @@ need to establish whether displaced workers move into those roles. This study ex
 ways of identifying new work in public records and finds that neither has been validated. Neither source follows
 workers from displaced jobs into new ones.
 
-The errors matter because both encourage an optimistic picture. A title-matching error made ordinary jobs look
-unfamiliar, inflating the apparent amount of new work. Meanwhile, old tasks returning to O*NET made the selected
-``new'' tasks look more sheltered from AI than the remaining tasks did.\textsuperscript{3} These are reasons to be
-cautious about the measures, rather than an answer to whether new work actually protects displaced workers.
+The title search missed familiar jobs, so counting every unmatched title as new would exaggerate how much new work
+appears in the records. The task ratings tell a less certain story. After we set aside tasks that had appeared before,
+the remaining tasks scored farther above older tasks on how much time AI might save.\textsuperscript{3} That
+comparison also covered fewer occupations, and we don't know whether the remaining duties were new. The ratings
+cannot tell us whether new jobs offer a refuge.
 
 %-------------------------------------------------------------------------------------------------
 \section*{Tasks that come back}
@@ -173,7 +174,8 @@ to tell and 14\% misspellings (weighted to the sample design); these are one cod
 \textsuperscript{2} On a 0--1 category score, selected minus older tasks: $+0.06$, 90\% range about $-0.04$ to
 $+0.15$. This is a difference in model scores, not a six-percent change in risk.\quad
 \textsuperscript{3} Without the 30 returning tasks: about $+0.13$, 90\% range about $+0.06$ to $+0.20$; an
-exploratory check on a smaller set of occupations (12 drop out), with tasks not verified as new duties.\par}
+exploratory check on a smaller set of occupations (12 of the 33 drop out, leaving 21), with tasks not verified as
+new duties.\par}
 \vspace{2pt}
 \end{minipage}}
 \end{center}
