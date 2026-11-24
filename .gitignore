@@ -33,3 +33,6 @@ papers/*/paper/*.pdf
 
 # Program-local tool builds (llama.cpp for the Paper 2 rater; docs/uninstall.md)
 .local/
+
+# Paper 4 build stamp, written at build time (make_manifest.py)
+papers/p4_missing_juniors/paper/tables/build_info.tex
