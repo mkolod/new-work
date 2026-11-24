@@ -1,191 +1,114 @@
-% Paper 2, plain-language version, draft v10 (16 November 2026, final round): revised from the v9 critiques (critiques/v9_popsci_{a,b}.md). Every number comes from the manuscript
-% (../paper/paper.tex), whose numbers come from ../analysis/findings*.yaml and the post-freeze outputs
-% in ../analysis/postfreeze/; nothing here is a new analysis. Percent is 100(e^b - 1) of the stored
-% log-point estimates and interval ends, rounded. Task examples: the first and second fixed-seed draws, as in the paper
-% (postfreeze/h2_audit.json). Figures: ../figures/v2/ (presentation only).
+% Paper 2, plain-language version v10.4.1 (24 November 2026): the AUTHOR's own draft ("How a head cook can look
+% like a new job", archived as popsci_author_draft_2026-11-24.pdf in this directory), transcribed faithfully with
+% only the requested fixes: American spelling, date and quote punctuation; the two embedded crops of the paper's
+% Figure 1A/1C replaced by plain-language figures from stored outputs; one added sentence each on the hand check
+% of unmatched titles and on the AI-exposure comparison; and a closing "About the study" note carried over from the
+% v10.4 pop-sci. Every number comes from the manuscript (../paper/paper.tex); nothing here is a new analysis.
+% Figures: ../figures/v2/popsci_ladder_v10_4_1 (../analysis/figures/make_popsci_v10_4_1.R, from
+% figures/v2/data/diag_ladder.csv) and ../figures/v2/popsci_tasks_v9 (make_figures_v2.R), presentation only.
 % Render (from this directory):
 %   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
-% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v10.4_popsci.pdf. PDFs are never committed.
-\documentclass[11pt]{article}
-\usepackage[letterpaper,margin=1in]{geometry}
+% then copy $B/popsci.pdf to ~/ai-labor-papers/p2_new_work_v10.4.1_popsci.pdf. PDFs are never committed.
+\documentclass[12pt]{article}
+\usepackage[paperwidth=510bp,paperheight=670bp,left=38bp,right=38bp,top=64bp,bottom=58bp,
+  headheight=16bp,headsep=22bp,footskip=30bp]{geometry}
 \usepackage{fontspec}
-\setmainfont{Source Sans 3}
+\setmainfont{NimbusRoman}[Path=/usr/share/fonts/opentype/urw-base35/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\newfontfamily\captionsans{NimbusSans}[Path=/usr/share/fonts/opentype/urw-base35/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
 \usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{caption}
-\captionsetup{font=small,labelfont=bf,labelsep=period}
-\usepackage{enumitem}
-\setlist{itemsep=4pt,topsep=4pt}
-\usepackage{titlesec}
-\titleformat{\section}{\Large\bfseries\color{ink}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{14pt}{4pt}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
-\definecolor{ink}{HTML}{1B1B1B}
-\definecolor{accent}{HTML}{0072B2}
-\definecolor{muted}{HTML}{4A4A4A}
-\definecolor{boxbg}{HTML}{F2F5F8}
-\linespread{1.07}
-\setlength{\parskip}{5pt}
+\definecolor{ink}{HTML}{222222}
+\definecolor{teal}{HTML}{245B69}
+\definecolor{rule}{HTML}{93A7A7}
+\definecolor{muted}{HTML}{555555}
+\captionsetup{font={small,color=teal},labelformat=empty,labelsep=none,justification=raggedright,
+  singlelinecheck=false,skip=6pt}
+\DeclareCaptionFont{teal}{\color{teal}}
+\captionsetup{font={small,teal}}
+\AtBeginDocument{\DeclareCaptionFont{captionsans}{\captionsans}\captionsetup{font+={captionsans}}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\parbox[b]{\textwidth}{{\captionsans\bfseries\small\color{teal} LABOR ECONOMICS}\\[5bp]
+  {\color{rule}\rule{\textwidth}{0.8pt}}}}
+\fancyfoot[R]{{\captionsans\small\color{teal}\thepage}}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\linespread{1.05}
+\setlength{\parskip}{7pt}
 \setlength{\parindent}{0pt}
+\raggedright
 \setlength{\emergencystretch}{1.5em}
+\newcommand{\head}[1]{{\fontsize{24}{27}\selectfont\bfseries\color{ink}#1\par}\vspace{6pt}}
 \newcommand{\figv}[2]{\includegraphics[width=#1\textwidth]{../figures/v2/#2.pdf}}
 
 \begin{document}
-
-{\Huge\bfseries\color{ink} When old work looks new in the data\par}
+\color{ink}\fontsize{13}{17}\selectfont
+{\fontsize{30}{33}\selectfont\bfseries How a head cook can look like a new job\par}
 \vspace{8pt}
-{\Large\color{muted} Before asking whether new work can help workers displaced by AI, researchers need to distinguish
-new duties from changes in the records.\par}
-\vspace{10pt}
-{\large Marek Kolodziej}\quad{\color{muted}Version 10.4 (draft), 21 November 2026}\\[2pt]
-{\small\color{muted} A plain-language version of \emph{Measuring new work in public job-title and task data: two
-validation case studies}. Draft.\par}
 
-\vspace{2pt}
-A task can disappear from a database and return years later without anything about the work being new. In this
-study, 30 of the 59 task statements initially selected as newly recorded had already appeared under the same
-occupations in earlier versions of O*NET, the Labor Department's database of what people do at work.
+A head cook is an unlikely discovery for an economist hunting for new kinds of work. Yet when a survey respondent
+wrote “head cook,” a computer searching the US Census job-title index missed the entry. The index had given the
+cook a backslash and a two-letter qualifier. That was enough to throw off the search.
 
-That distinction matters for a larger question: can new work offer opportunities to people whose jobs are disrupted
-by AI? To answer it, researchers first need to tell new duties apart from old ones returning to a list. They then
-need to establish whether displaced workers move into those roles. This study examines the first step. It tests two
-ways of identifying new work in public records and finds that neither has been validated. Neither source follows
-workers from displaced jobs into new ones.
+The error matters to anyone wondering what people will do for a living if generative AI takes over some of their
+work. Economists looking for early signs of new work have two places to look in public records. People may report
+unfamiliar job titles, or those with familiar titles may describe new things they do all day.
 
-The title search missed familiar jobs, so counting every unmatched title as new would exaggerate how much new work
-appears in the records. The task ratings tell a less certain story. After we set aside tasks that had appeared before,
-the remaining tasks scored farther above older tasks on how much time AI might save.\textsuperscript{3} That
-comparison also covered fewer occupations, and we don't know whether the remaining duties were new. The ratings
-cannot tell us whether new jobs offer a refuge.
-
-%-------------------------------------------------------------------------------------------------
-\section*{Tasks that come back}
-
-The study's selection rules identified 59 candidate task records added to O*NET in 2023 to 2026. Thirty had
-previously been listed for the same occupation, disappeared, and returned (Figure~1). They included familiar
-duties:
-\begin{itemize}[leftmargin=*]
-\item \textbf{Real estate brokers:} developing, selling or leasing industrial property.
-\item \textbf{Broadcast technicians:} producing educational and training films and videotapes.
-\end{itemize}
-A change in O*NET's rules explains the pattern. In 2024, O*NET raised the share of surveyed workers who must
-consider a task relevant for it to remain on an occupation's list, from 10\% to 25\%. All 30 returning statements had
-fallen below the new threshold and were dropped. They returned when newer surveys put them above it.
-
-That rule can be entirely sensible for maintaining O*NET. The problem lay in the study's initial selection rule: it
-compared each update only with the version immediately before it. Old tasks returning after an absence therefore
-looked new.
+Marek Kolodziej tried both approaches. In a public sample from 2019, his first search failed to match 78\% of
+job-title responses to the Census index. Once it accounted for quirks such as backslashes and reversed word order,
+the figure fell to 51\%. How many of the remaining titles represented genuinely new work was still an open
+question. When he checked a sample of them by hand, he found none that was clearly new; but with a single coder
+and no fixed rule for dating a job, he could not say how many new ones such a check would have missed.
 
 \begin{figure}[H]
 \centering
-\figv{0.80}{popsci_tasks_v9}
-\caption{The 59 task records the study first selected as new, compared with the earlier O*NET releases in its
-archive (2015 to 2026). Each record is counted once, returns first: 7 of the 30 returns also resemble a task in
-another occupation. Similar wording does not show whether a duty was new to the occupation receiving it.}
+\figv{1.0}{popsci_ladder_v10_4_1}
+\caption{Each row adds a matching rule. In both years, accounting for qualifiers after a backslash made the
+biggest difference.}
 \end{figure}
 
-%-------------------------------------------------------------------------------------------------
-\section*{Titles that a computer failed to recognize}
+\head{The duties that came back}
 
-The second measure starts with job titles people wrote on the Census Bureau's American Community Survey. It counts
-titles that match nothing in the Bureau's official list. Some could describe new work, but many are established
-titles written differently.
+The second search turned to O*NET, an American database of what people do at work. Comparing each update with the
+one before it, Kolodziej found 59 apparently new duties between 2023 and 2026. A look further back revealed that
+30 had appeared before, under the same occupations.
 
-The official list uses its own notation. For example, its entry for ``Head cook\textbackslash{} ns'' includes a
-backslash and a code meaning ``not specified''. A computer comparing exact text failed to recognize a respondent's
-plain ``head cook''. Correcting four such notation problems cut the unmatched share from about three quarters to
-about half (Figure~2). An apparently striking result for software occupations also largely disappeared.
-
-The correction fixes known problems; it does not establish that all the resulting matches are right. The study has
-not checked how often broader rules, such as ignoring word order, combine titles that should remain distinct. Nor
-is the remaining unmatched half confirmed new work.
+In 2024 the database had raised the share of surveyed workers who had to rate a duty as relevant for it to stay on
+the list, from 10\% to 25\%. All 30 fell below the new cutoff. When fresh surveys put them above it, they
+reappeared.
 
 \begin{figure}[H]
 \centering
-\figv{0.80}{popsci_shares_v9}
-\caption{Share of sampled write-in titles (about 10,400 a year in the Census public samples, not national
-workforce shares) that matched no title in the Census list, before and after the fix. The remaining unmatched
-share is not an estimate of new work: the study could not reliably tell new duties from unfamiliar wording.}
+\figv{1.0}{popsci_tasks_v9}
+\caption{Of the 29 other duties, 13 closely resembled earlier entries for a different occupation. The study could
+not establish when any of the 29 began.}
 \end{figure}
 
-A hand check by the author was intended to distinguish unfamiliar wording from new work. The author labeled none of
-the audited unmatched titles as new.\textsuperscript{1} But interpreting that result requires knowing whether the
-check could recognize new work when it encountered it.
+In an exploratory comparison, an AI model rated the 29 duties that remained somewhat higher than older tasks on
+how much time AI might save, but they have not been verified as new, and the comparison covers fewer occupations.
 
-To test this, the author also labeled 16 titles selected as likely to be new. Their dates and descriptions had not
-been verified, however. The drafting assistant had judged only two to involve new duties, and no one had checked
-that judgment. The instructions also gave no reference date. With uncertain test labels and an undated definition of
-novelty, the exercise could not establish how well the audit recognizes new work.
+For someone whose livelihood is at risk, even a reliable count of new duties would answer only half the question.
+An employer can add a duty to an existing employee's day without hiring anyone. To learn whether new work offers a
+way back into employment, economists will have to establish when the work began and follow the people who lost
+their old jobs to see who found their way into it.
 
-%-------------------------------------------------------------------------------------------------
-\section*{What the ratings can and cannot say}
-
-An AI model rated each task's exposure to AI-assisted time savings. On average, the 59 selected task records
-received somewhat higher scores than older tasks in the same occupations, but the statistical range included both
-lower and higher scores.\textsuperscript{2}
-
-Removing the 30 returning tasks made the difference larger: the remaining tasks scored noticeably higher on
-exposure.\textsuperscript{3} That comparison covers a smaller, different set of occupations, and the remaining
-duties are not confirmed as new. The AI ratings are also unverified: the study could not establish whether the model
-made comparable errors on new and older records. The comparison is therefore a warning about how returning tasks
-affect the measure, not a finding that genuinely new work is more exposed.
-
-Even a reliable exposure score would answer a narrower question than job security. A task that AI can help someone
-complete faster is not necessarily a task that will disappear.
-
-%-------------------------------------------------------------------------------------------------
-\section*{What better evidence would look like}
-
-Better evidence would begin with dated records and independent reviewers who can establish whether titles and
-duties are new. Each task would be checked against every earlier database version, and AI ratings would be tested
-for differences in error between old and new tasks.
-
-Reliable measurement would still answer only half the question. The other half requires following workers: who
-loses work, who enters new roles, and what happens to their pay and hours.
-
-The study shows how changes in records can create a misleading picture of opportunity. It does not establish that
-new work helps displaced workers, or that it fails them. Answering that question requires reliable measures of
-changing duties and evidence about the people who move into them.
-
-\begin{center}
-\fcolorbox{muted}{boxbg}{\begin{minipage}{0.94\textwidth}
-\vspace{4pt}
-{\bfseries\color{ink} Methods note}\par\vspace{2pt}
-\small
-\begin{itemize}[leftmargin=*,itemsep=2pt]
-\item \textbf{AI exposure} means AI could cut the time a task takes by at least half without losing quality,
-judged against the AI of 2023. It rates potential help from AI tools, not whether a task already uses some kind
-of automation, and it is not job loss.
-\item \textbf{Ratings.} An open-weight language model rated every task without knowing which were newly recorded.
-Its agreement with human ratings was moderate, and with the author's own blind ratings it was low; neither the
-model nor the author is a validated reference.
-\item \textbf{Ranges.} A 90\% range describes uncertainty under the statistical model. It does not capture every
-possible error in the ratings.
-\item \textbf{Procedure.} The author froze an analysis plan in the project repository before the original results.
-Later corrections and checks were documented after those results were known; the supplement explains which timing
-claims the archived records support.
-\end{itemize}
-{\footnotesize
-\textsuperscript{1} Of 212 audited unmatched titles, the author labeled about 63\% established wording, 23\% too vague
-to tell and 14\% misspellings (weighted to the sample design); these are one coder's labels.\quad
-\textsuperscript{2} On a 0--1 category score, selected minus older tasks: $+0.06$, 90\% range about $-0.04$ to
-$+0.15$. This is a difference in model scores, not a six-percent change in risk.\quad
-\textsuperscript{3} Without the 30 returning tasks: about $+0.13$, 90\% range about $+0.06$ to $+0.20$; an
-exploratory check on a smaller set of occupations (12 of the 33 drop out, leaving 21), with tasks not verified as
-new duties.\par}
-\vspace{2pt}
-\end{minipage}}
-\end{center}
-
-{\small\color{muted} The author used an AI assistant (Claude, Anthropic) for coding, drafting and the historical
-searches, and language models with publicly released weights to rate tasks; the author reviewed all content and is
-responsible for it. Data: US Census Bureau (American Community Survey write-ins, Alphabetical Index of
-Occupations), O*NET (US Department of Labor, CC BY 4.0; release 29.0 notes at onetcenter.org). Exposure rubric:
-Eloundou, Manning, Mishkin and Rock, ``GPTs are GPTs'' (\emph{Science}, 2024). Paper, supplement and code:
-\href{https://github.com/mkolod/ai-labor-program/tree/main/papers/p2_new_work}{github.com/mkolod/ai-labor-program/tree/main/papers/p2\_new\_work};
-archive DOI pending.\par}
+\vspace{6pt}
+\begin{minipage}{\textwidth}\raggedright
+{\captionsans\footnotesize\color{muted}
+\textbf{About the study.} The analysis plan was internally frozen in the project repository before the outcome
+run; later corrections and checks, including the hand check of titles and the comparison without the returning
+duties, were made after the results were known and are identified as such in the paper and its supplement. The
+author used an AI assistant (Claude, Anthropic) for coding, drafting and the historical searches, and language
+models with publicly released weights to rate tasks; the author reviewed all content and is responsible for it.
+Data: US Census Bureau (American Community Survey write-ins, Alphabetical Index of Occupations); O*NET (US
+Department of Labor, CC BY 4.0), releases 20.1 to 31.0. Paper, supplement and code:
+\href{https://github.com/mkolod/ai-labor-program/tree/main/papers/p2_new_work}{github.com/mkolod/ai-labor-program/tree/main/papers/p2\_new\_work}.\par
+\vspace{8pt}
+Source: Marek Kolodziej, “Measuring new work in public job-title and task data: two validation case studies,”
+draft v10.4, November 21, 2026.\par}
+\end{minipage}
 
 \end{document}
