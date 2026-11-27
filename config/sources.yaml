@@ -1757,3 +1757,39 @@ sources:
     licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
     redistribute: "no"
     caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+  sectoral_drag_wdi:
+    paper: sectoral_drag
+    component: 'sectoral drag note (docs/notes/sectoral_drag_design.md): broad-sector real and nominal value added (US, China, 2000-2022) and investment shares back to 1960 for the investment yardstick'
+    description: 'World Bank World Development Indicators via API v2, one JSON per indicator (all economies, 1960-2024), plus the economy list'
+    api: https://api.worldbank.org/v2/country/all/indicator/<id>?format=json&per_page=20000&date=1960:2024
+    indicators: [NE.GDI.TOTL.ZS, NE.GDI.FTOT.ZS, NV.AGR.TOTL.KN, NV.AGR.TOTL.CN, NV.IND.TOTL.KN, NV.IND.TOTL.CN, NV.IND.MANF.KN, NV.IND.MANF.CN, NV.SRV.TOTL.KN, NV.SRV.TOTL.CN, NY.GDP.MKTP.KN, NY.GDP.MKTP.CN]
+    years: "1960:2024"
+    version: WDI on the pull date; pinned by sha256 in data/provenance.jsonl
+    licence: 'CC BY 4.0 with the World Bank Dataset Terms addition (as for wdi_p13; terms read 2026-11-05)'
+    redistribute: attribution
+    caveat: no data for Taiwan (Taiwan from PWT 11.0, pwt_p13)
+  sectoral_drag_etd:
+    paper: sectoral_drag
+    component: 'sectoral drag note: China real and nominal value added by 12 sectors (the only free public source of real sector growth for China found)'
+    description: 'GGDC/UNU-WIDER Economic Transformation Database, version of 2023-09-18 (DataverseNL dataset version 2.0, released 2023-10-06): value added at current and constant 2015 prices and employment, 12 sectors, 51 economies, 1990-2018'
+    landing: https://doi.org/10.34894/LCH4CA
+    urls:
+      ETD_230918.xlsx: https://dataverse.nl/api/access/datafile/382704
+      ETD_change_log_sept2023.pdf: https://dataverse.nl/api/access/datafile/382705
+    version: 'ETD_230918 (DataverseNL SHA-1 2f8f75098dc40e997d3797126466d000e6f914e5); pinned by sha256'
+    licence: 'CC BY 4.0 (DataverseNL dataset licence, read 2026-11-27); cite Kruse, Mensah, Sen and de Vries (2023), IMF Economic Review 71, 439-473'
+    redistribute: attribution
+  sectoral_drag_oecd_icio_early:
+    paper: sectoral_drag
+    component: 'sectoral drag note: China and US nominal industry flows 2000-2015 from the same OECD ICIO 2025 edition as p7_oecd_icio (2016-2022)'
+    description: 'OECD ICIO 2025 edition, regular (SML) version, 2001-2005, 2006-2010 and 2011-2015 zips (and 1995-2000 for the year 2000)'
+    landing: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
+    manual:
+      oecd_icio_2025_early/1995-2000_SML.zip: https://webfs-sti.oecd.org/files/STI-PIE/ICIO/2025/1995-2000_SML.zip
+      oecd_icio_2025_early/2001-2005_SML.zip: https://webfs-sti.oecd.org/files/STI-PIE/ICIO/2025/2001-2005_SML.zip
+      oecd_icio_2025_early/2006-2010_SML.zip: https://webfs-sti.oecd.org/files/STI-PIE/ICIO/2025/2006-2010_SML.zip
+      oecd_icio_2025_early/2011-2015_SML.zip: https://webfs-sti.oecd.org/files/STI-PIE/ICIO/2025/2011-2015_SML.zip
+    licence: 'OECD Terms and Conditions, Data (Section 3), as for p7_oecd_icio: free public download, no account; any use with credit'
+    redistribute: 'yes, with the acknowledgement (OECD T&C section 3)'
+    status: 'NOT PULLED (2026-11-27): the landing page and webfs-sti.oecd.org answer 403 to scripted requests with the program user agent (no UA spoofing), as for p7_oecd_icio, which the author saved by browser; the links above were read from the Wayback copy of the landing page of 2026-11-11. Needs a manual browser download by the author into data/raw/manual/sectoral_drag/oecd_icio_2025_early/'
+    citation: 'OECD. (2025) OECD Inter-Country Input-Output Tables, https://oe.cd/icio'
