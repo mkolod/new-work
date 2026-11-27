@@ -588,6 +588,133 @@ sources:
     licence: none stated for the data (pipeline code MIT); the site asks users to cite Dickerson, Robotti and Rossetti, "The Corporate Bond Factor Replication Crisis"
     redistribute: ask
     caveat: analysis only; derived from WRDS TRACE and FISD; ytm winsorised within date at 0.5/99.5%; bonds within one year of maturity dropped; data may change while the paper is under revision
+  wdi_p13:
+    paper: p13
+    component: M-MR projection targets 2014-2023 (section 3.7.2; E36, E37); real GDP, population, investment, trade totals, broad value-added shares, deflators, exchange rates
+    description: World Bank World Development Indicators via API v2, one JSON per indicator (all economies, 1990-2024) and the economy list (ISO3, region, income group)
+    api: https://api.worldbank.org/v2/country/all/indicator/<id>?format=json&per_page=20000&date=1990:2024
+    indicators: [NY.GDP.MKTP.KD, NY.GDP.MKTP.CD, NY.GDP.DEFL.ZS, SP.POP.TOTL, NE.GDI.TOTL.ZS, NE.GDI.TOTL.CD, NE.GDI.FTOT.KD, NE.GDI.FTOT.CD, NE.EXP.GNFS.CD, NE.IMP.GNFS.CD, NE.EXP.GNFS.KD, NE.IMP.GNFS.KD, NV.AGR.TOTL.ZS, NV.IND.TOTL.ZS, NV.SRV.TOTL.ZS, PA.NUS.FCRF, SL.TLF.TOTL.IN]
+    years: "1990:2024"
+    version: WDI on the pull date (source 2, lastupdated 2026-10-08 at the probe); pinned by sha256
+    licence: 'CC BY 4.0 with a binding mediation/arbitration addition (World Bank Dataset Terms, https://www.worldbank.org/ext/en/legal/terms-conditions/datasets, read 2026-11-05); every indicator used has License_Type "CC BY-4.0" in its WDI metadata (checked 2026-11-05); attribution "The World Bank: World Development Indicators: <source>"; no endorsement implied'
+    redistribute: attribution
+    caveat: no data for Taiwan (WDI does not cover it; Taiwan from PWT, and IMF WEO if the author permits); third-party exceptions are flagged in indicator metadata (none for these indicators)
+  ilostat_p13:
+    paper: p13
+    component: M-MR projection targets, labor force by the five GTAP groups (section 3.7.2; E36, E37)
+    description: ILO modelled estimates (ILOEST) via the ILOSTAT SDMX API, all reference areas, both sexes; employment by occupation (ISCO-08 major groups) and labour force aged 15+
+    queries:
+      EMP_2EMP_SEX_OCU_NB.csv: {flow: "ILO,DF_EMP_2EMP_SEX_OCU_NB,1.0", key: ".A..SEX_T.", start: 1995, end: 2024}
+      EAP_2EAP_SEX_AGE_NB.csv: {flow: "ILO,DF_EAP_2EAP_SEX_AGE_NB,1.0", key: ".A..SEX_T.AGE_YTHADULT_YGE15", start: 1995, end: 2024}
+    version: ILO modelled estimates on the pull date (SDMX dataflow version 1.0); pinned by sha256
+    licence: 'free to use with citation - ILOSTAT dissemination page (https://ilostat.ilo.org/about/dissemination-and-analysis/), verified by the author in a browser 2026-11-05: "ILOSTAT data are free to use and should be cited as follows regardless of the data tool used to access the data"; cite International Labour Organization. (2020). ILO modelled estimates database, ILOSTAT [database]. Available from https://ilostat.ilo.org/data/ (accessed 2026-11-05). Also CC BY 4.0 for ILO datasets published as of 3 May 2023 (ILO "Rights and permissions", https://www.ilo.org/node/9321). Redistribution of raw files not addressed: raw files are re-downloaded by script, not shipped'
+    redistribute: attribution
+    caveat: modelled estimates, not survey values; Taiwan not covered
+  pwt_p13:
+    paper: p13
+    component: M-MR capital-stock targets (section 3.7.2) and the region-specific productivity bounds of E39 (1995-2014)
+    description: Penn World Table 11.0 (Feenstra, Inklaar and Timmer; GGDC), 185 countries, 1950-2023, main file and user guide
+    urls:
+      pwt110.xlsx: https://dataverse.nl/api/access/datafile/554105
+      pwt110_user_guide_to_data_files.pdf: https://dataverse.nl/api/access/datafile/554025
+    landing: https://doi.org/10.34894/FABVLR
+    version: PWT 11.0, DataverseNL dataset version 2.0 released 2025-10-10 (SHA-1 pwt110.xlsx f6045409aae2b7e468ba7e97952cbd7cd530a9eb); pinned by sha256
+    licence: CC BY 4.0 (DataverseNL dataset licence and the PWT page, read 2026-11-05); cite Feenstra, Inklaar and Timmer (2015), AER 105(10), and the PWT 11.0 DOI
+    redistribute: attribution
+  bea_ita_p13:
+    paper: p13
+    component: US bilateral trade by partner for the splice (section 3.7.3 step 2; E38)
+    description: BEA API, dataset ITA (goods and services exports and imports, BOP basis, by area or country, annual) and dataset IntlServTrade (services trade by type of service and area or country, all affiliations, annual), 2014 and 2023
+    years: [2014, 2023]
+    ita_indicators: [ExpGds, ImpGds, ExpServ, ImpServ, ExpGdsServ, ImpGdsServ]
+    services_types: [AllTypesOfService, MaintenanceAndRepairNie, Transport, Travel, Insurance, Financial, ChargesForTheUseOfIpNie, TelecomCompAndInfo, Telecom, Comp, CloudCompAndDataStor, Info, OtherBusiness, ResearchAndDev, ProfMgmtConsult, TechTradeRelatedOth, PersonalCulturalAndRecreational, AudioVisual, Health, Education, GovtGoodsAndServicesNie, Const, Manufacturing]
+    version: BEA API on the pull date; pinned by sha256
+    licence: US government work (public domain); cite BEA
+    redistribute: yes
+    caveat: country detail of services by type is suppressed (D) where it would disclose a company; suppressed cells are left missing
+  census_trade_p13:
+    paper: p13
+    component: US goods trade by partner and product for the splice (section 3.7.3 step 2; E38)
+    description: Census international trade API, exports (ALL_VAL_YR, FAS) and general imports (GEN_VAL_YR customs value; GEN_CIF_YR CIF value) by country, December year-to-date (annual), one file per HS chapter and per HS4 code needed to split chapters 27, 84 and 85 across the M-MR sectors
+    years: [2023]
+    hs4_codes: ["2701", "2702", "2709", "2711", "2716", "8471", "8473", "8517", "8518", "8519", "8521", "8522", "8523", "8525", "8526", "8527", "8528", "8529", "8532", "8533", "8534", "8540", "8541", "8542"]
+    version: Census API on the pull date; pinned by sha256
+    licence: US government work (public domain)
+    redistribute: yes
+  jgea_vdm2018_p13:
+    paper: p13
+    component: literature replication of the static model (preregistration section 3.6, E50; technical only, no AI shock)
+    description: supplementary files of van der Mensbrugghe (2018), "The Standard GTAP Model in GAMS, Version 7", Journal of Global Economic Analysis 3(1), 1-83, doi 10.21642/JGEA.030101AF - the GAMS code of the standard GTAP model v7, the 10 x 10 aggregation of the GTAP 9 Data Base (2011) used for the article's section 6 (global free trade, Tables 6-10) as GTAPAgg2 HAR files, and the simulation files
+    landing: https://jgea.org/ojs/index.php/jgea/article/view/62
+    urls:
+      supplementary.zip: https://jgea.org/ojs/index.php/jgea/article/download/62/174
+    version: archive as published with the article (28 June 2018); files dated 2017-06-25 to 2018-05-24; pinned by sha256
+    licence: the article page states "licensed under a Creative Commons Attribution License" (CC BY 3.0), authors retain copyright (read 2026-11-05); the 10 x 10 database inside is an aggregation of the licensed GTAP 9 Data Base published by the journal
+    redistribute: ask
+    caveat: used only to run the published experiment with our model and compare with the article's printed tables; the GAMS code is read as documentation and never run (no GAMS); the aggregated GTAP 9 data are not redistributed (docs/permissions.md)
+  bea_it_capital_p13:
+    paper: p13
+    component: sourced proposal for the Level 2 benchmark AI-capital share phi (E53; author's OK pending) - US IT investment and capital stock denominators
+    description: BEA API, NIPA Table 5.5.5 (private fixed investment in equipment by type), Table 5.6.5 (private fixed investment in intellectual property products by type), Table 5.4.5 (private fixed investment in structures by type), and Fixed Assets Table 2.1 (current-cost net stock of private fixed assets by type), 2019-2023
+    years: [2019, 2020, 2021, 2022, 2023]
+    tables: {NIPA: [T50505, T50605, T50405], FixedAssets: [FAAt201]}
+    version: BEA API on the pull date; pinned by sha256
+    licence: US government work (public domain); cite BEA
+    redistribute: yes
+  imf_weo_p13:
+    paper: p13
+    component: gap filler for the projection targets (E36; Taiwan above all) and the E45 alternative-source sensitivity
+    description: IMF World Economic Outlook database (latest edition), all countries
+    landing: https://www.imf.org/en/Publications/WEO
+    manual: downloaded by hand by the author on 2026-11-05 from the IMF data portal into data/raw/manual/imf_weo/ (never pulled by script), file dataset_2026-11-05T19_07_29.792383689Z_DEFAULT_INTEGRATION_IMF.RES_WEO_9.0.0.csv, 8,502,418 bytes, sha256 f06c2f17a48e8166b30ca75b33c5aa532c6b824e298c2af97966252c8639a351
+    version: October 2026 WEO, dataset IMF.RES:WEO(9.0.0), publication date 2026-10-13; 8,202 series x 1980-2031 (values after each series' LATEST_ACTUAL_ANNUAL_DATA are estimates or projections and are never used as targets)
+    licence: IMF "Special Terms for Statistical Data" (https://www.imf.org/en/About/copyright-and-terms, read 2026-11-05) - reuse with attribution allowed, no alteration "of the integrity of the Data", commercial reuse needs permission, and "The IMF prohibits bulk download of information by automated technology without explicit permission"
+    redistribute: ask
+    caveat: not pulled by script because of the bulk-download clause; manual download by the author is the permitted route. The raw file is excluded from any public data snapshot (e.g. Zenodo) unless the IMF's redistribution terms are confirmed to allow it (docs/permissions.md)
+  oews_2024_p13:
+    paper: p13
+    component: US labor-group satellite (D6; preregistration section 3.2; author decision 2026-11-06, May 2024 as preregistered)
+    description: BLS OEWS May 2024 national industry-specific (3- and 4-digit NAICS, all ownerships) and national cross-industry estimates
+    landing: https://www.bls.gov/oes/tables.htm
+    manual: manual downloads in data/raw/manual/ (bls.gov refuses scripted requests), oesm24in4.zip 32,425,931 bytes, sha256 0d76287e92de226c0a142873e41f6fe84191e588f0c562d685e12e63ad3f4f72; oesm24nat.zip 282,052 bytes, sha256 5fa368aa034ca784f0a4f67f0f1bac67072c5a07992ac3e3de92db10a2821043
+    version: May 2024 estimates (files dated 2025-03-11)
+    licence: US government work (public domain); cite BLS
+    redistribute: yes
+  bls_soc_xwalk_p13:
+    paper: p13
+    component: US labor-group satellite (D6; preregistration section 3.2), SOC 2018 -> SOC 2010 -> ISCO-08 -> GTAP groups (ailabor.build.p13_satellite)
+    description: BLS ISCO-08 <-> 2010 SOC crosswalk (sheets "ISCO-08 to 2010 SOC" and "2010 SOC to ISCO-08", August 2012, updated June 2015) and BLS 2010 SOC -> 2018 SOC crosswalk (sheet "Sorted by 2010", November 2017)
+    landing: https://www.bls.gov/soc/soccrosswalks.htm
+    urls:
+      ISCO_SOC_Crosswalk.xls: https://www.bls.gov/soc/ISCO_SOC_Crosswalk.xls
+      soc_2010_to_2018_crosswalk.xlsx: https://www.bls.gov/soc/2018/soc_2010_to_2018_crosswalk.xlsx
+    manual: manual downloads by the author saved 2026-11-06 in data/raw/manual/ (bls.gov refuses scripted requests), ISCO_SOC_Crosswalk.xls 311,296 bytes, sha256 0936c78c4ab2cb0b61d7cfe3dcf0f94d943a4e30b11dade1f11676307e2c0aae; soc_2010_to_2018_crosswalk.xlsx 46,630 bytes, sha256 f3a847561562d3e5a30eb848f2902a5f7b02e9c48b3d7f2cc8879899fbc242a7
+    version: ISCO-08/2010 SOC August 2012 (updated June 2015); 2010 -> 2018 SOC November 2017 (dates from the files' title rows)
+    licence: US government work (public domain); cite BLS
+    redistribute: yes
+  bls_ep_p13:
+    paper: p13
+    component: 13b no-AI baseline, employment by occupation group and by sector (preregistration section 4.2; ailabor.build.p13_baseline)
+    description: BLS Employment Projections, National Employment Matrix summary tables - occupation.xlsx (Tables 1.x, employment by occupation) and industry.xlsx (Tables 2.1-2.11, employment and output by industry); both files are the 2025-2035 projections (title rows "2025 and projected 2035")
+    landing: https://www.bls.gov/emp/tables.htm
+    urls:
+      occupation.xlsx: https://www.bls.gov/emp/ind-occ-matrix/occupation.xlsx [unverified]
+      industry.xlsx: https://www.bls.gov/emp/ind-occ-matrix/industry.xlsx [unverified]
+    manual: manual downloads by the author in data/raw/manual/bls_ep/ (bls.gov refuses scripted requests), industry.xlsx saved 2026-11-06, 66,185 bytes, sha256 03b292fc8a1a139329413b8f5b04315e2660e6468e53164ddd46659ff59cddb8; occupation.xlsx (file time 2026-10-23), 413,524 bytes, sha256 08ee182f992d972593e64559ce467bad75967d2228f11ad5e2f86d4ec0ee6c00
+    version: 2025-2035 projections (base year 2025; industry.xlsx workbook modified 2026-08-26); the successor of the 2024-2034 round named in preregistration section 4.2 (author decision 2026-11-10)
+    licence: US government work (public domain); cite BLS
+    redistribute: yes
+  cbo_beo_p13:
+    paper: p13
+    component: 13b no-AI baseline, real GDP, potential labor force, 10-year interest rate (preregistration section 4.2; ailabor.build.p13_baseline)
+    description: CBO, The Budget and Economic Outlook - 2026 to 2036 (February 2026, publication 61882), supplemental data "10-Year Economic Projections" (51135-2026-02-Economic-Projections.xlsx; Tables 2-1 to 2-4, Box 2-1, D-1, D-2, and the February 2026 baseline forecast data release, quarterly, calendar year 2023-2036 and fiscal year, including potential GDP and its components)
+    landing: https://www.cbo.gov/publication/61882
+    urls:
+      51135-2026-02-Economic-Projections.xlsx: https://www.cbo.gov/system/files/2026-02/51135-2026-02-Economic-Projections.xlsx [unverified]
+    manual: manual download by the author saved 2026-11-06 in data/raw/manual/cbo/ (cbo.gov refuses scripted requests), 51135-2026-02-Economic-Projections.xlsx 1,503,579 bytes, sha256 ae8f4920702fabf8fb3136bc94a42c53466cff5e890dec22396d8dc49dc2f776
+    version: February 2026 baseline (publication 61882, from the file's title rows)
+    licence: US government work (17 U.S.C. 105, public domain; CBO's own reuse page not read); cite CBO
+    redistribute: yes
 
   edgar_p8b_companyfacts:
     paper: p8b
@@ -700,6 +827,68 @@ sources:
     redistribute: attribution
 
   # ---- Paper 3b (preregistration/p3b_job_loss.md section 3.1), pulled at the layout check 2026-11-05
+  census_popproj_p13:
+    paper: p13
+    component: 13b no-AI baseline, US population 2023-2035 (preregistration section 4.2; E25)
+    description: Census Bureau 2023 National Population Projections, main series (np2023_d1_mid.csv, projected resident population by single year of age, sex, race and Hispanic origin, 2022-2100)
+    landing: https://www.census.gov/data/datasets/2023/demo/popproj/2023-popproj.html
+    urls:
+      np2023_d1_mid.csv: https://www2.census.gov/programs-surveys/popproj/datasets/2023/2023-popproj/np2023_d1_mid.csv
+    version: 2023 National Population Projections (vintage 2023, released November 2023), main ("middle") series; pinned by sha256
+    licence: US government work, public domain (17 U.S.C. 105); cite the Census Bureau
+    redistribute: "yes"
+  fed_z1_p13:
+    paper: p13
+    component: data-center land share of the compute sector's real-estate purchases (section 6.4, E16; author decision Q-F, 2026-11-10)
+    description: Federal Reserve Board, Financial Accounts of the United States (Z.1), all CSV tables (z1_csv_files.zip); used - nonfinancial corporate business real estate at market value and its structures at replacement (current) cost, land = market value minus structures
+    landing: https://www.federalreserve.gov/releases/z1/
+    urls:
+      z1_csv_files.zip: https://www.federalreserve.gov/releases/z1/current/z1_csv_files.zip
+    version: release of 2026-09-11 (Last-Modified), pulled 2026-11-10; z1_csv_files.zip 8,336,582 bytes, sha256 b63af9755437df0fb88b7cf346f8f9eaeb22bf1aa2b5df1709334135c43de4b6
+    licence: 'Board website policies (https://www.federalreserve.gov/disclaimer.htm, read 2026-11-10): "Unless otherwise indicated, information on Board''s website is in the public domain and may be copied and distributed without permission. Please cite to the Board as the source"'
+    redistribute: "yes"
+  bea_fa61_p13:
+    paper: p13
+    component: data-center land share, corporate structures at current cost (section 6.4, E16; author decision Q-G, 2026-11-10)
+    description: BEA API, Fixed Assets Tables 4.1 (current-cost net stock of private nonresidential fixed assets by industry group and legal form; structures of nonfinancial corporations, line 39), 5.1 (current-cost net stock of residential fixed assets by legal form; corporate, line 3) and 6.1 (all private fixed assets by legal form; named in Q-G, but it has no structures split, so it is a cross-check only), 2014-2023
+    years: [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
+    tables: {FixedAssets: [FAAt601, FAAt401, FAAt501]}
+    version: BEA API on the pull date; pinned by sha256 (data/provenance.jsonl)
+    licence: US government work (public domain); cite BEA
+    redistribute: yes
+  lbnl_dc_2024_p13:
+    paper: p13
+    component: deployable US compute capacity, low and high scenarios (section 6.3, E13)
+    description: Shehabi et al. (2024), 2024 United States Data Center Energy Usage Report, Lawrence Berkeley National Laboratory, LBNL-2001637
+    landing: https://escholarship.org/uc/item/32d6m0d1
+    manual: downloaded BY HAND by the author 2026-11-11 into data/raw/manual/lbnl_dc_2024/lbnl-2024-united-states-data-center-energy-usage-report.pdf (80 pages, created 2024-12-19; the eScholarship PDF answers scripts with a bot challenge, so no script pull; no user-agent spoofing)
+    sha256: 709618b4161a03b859ac6667f821ff98f3f931055c614406bb46efb2b13850ac
+    bytes: 4397827
+    licence: "Copyright Notice: This manuscript has been authored by an author at Lawrence Berkeley National Laboratory under Contract No. DE-AC02-05CH11231 with the U.S. Department of Energy. The U.S. Government retains, and the publisher, by accepting the article for publication, acknowledges, that the U.S. Government retains a non-exclusive, paid-up, irrevocable, worldwide license to publish or reproduce the published form of this manuscript, or allow others to do so, for U.S. Government purposes."
+    redistribute: no   # the PDF is not redistributed (not in the repository or the archive); figures read from it are cited as facts with attribution
+    used: total US data-center electricity use, low and high scenarios (Figure ES-1, report p. 5 = Figure 5.5, p. 52; text pp. 5-6, 52) -> config/p13_model.yaml capacity_path.scenarios_twh
+  eia860m_p13:
+    paper: p13
+    component: cap on the expansion of electric power's generating capital in the capital-adjusting closure (section 6.4, E17)
+    description: EIA-860M, Preliminary Monthly Electric Generator Inventory, September 2026 file (operating, planned and retired generators; net summer capacity)
+    landing: https://www.eia.gov/electricity/data/eia860m/
+    files: {september_generator2026.xlsx: https://www.eia.gov/electricity/data/eia860m/xls/september_generator2026.xlsx}
+    sha256: bcef74e1af991680731aeecfda967f5950db4ce739bb584edd8b8774c7e6da17
+    version: the latest complete monthly file on the pull date (2026-11-13; the October and December links returned web pages)
+    licence: US government work (public domain); cite EIA
+    redistribute: yes
+  eia_aeo_p13:
+    paper: p13
+    component: 13b no-AI baseline, electricity demand and prices, macro cross-check (preregistration section 4.2; E25)
+    description: EIA Annual Energy Outlook, reference-case tables (Excel) 8 (electricity supply, disposition, prices and emissions), 2 (energy consumption by sector and source), 20 (macroeconomic indicators), from https://www.eia.gov/outlooks/aeo/tables_ref.php
+    landing: https://www.eia.gov/outlooks/aeo/
+    urls:
+      aeotab8.xlsx: https://www.eia.gov/outlooks/aeo/excel/aeotab8.xlsx
+      aeotab2.xlsx: https://www.eia.gov/outlooks/aeo/excel/aeotab2.xlsx
+      aeotab20.xlsx: https://www.eia.gov/outlooks/aeo/excel/aeotab20.xlsx
+    version: latest edition served on the pull date (edition read from the files' title rows); pinned by sha256
+    licence: 'EIA Copyrights and Reuse page (read 2026-11-05): U.S. government publications are in the public domain and are not subject to copyright protection; cite with a source line and date'
+    redistribute: "yes"
   ipums_cps_monthly:
     paper: p3b
     component: H1/H2 denominators; S1-S3 flows; L1-L3 outcomes
@@ -1511,3 +1700,60 @@ sources:
     licence: 'US government work (public domain); cite US Census Bureau'
     redistribute: yes
     status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision G-1 (a))'
+  openai_research_accel_2026_09:
+    paper: [p8, p8b, p12, p1, p13]
+    component: 'cited context only (no data ingested): AI R&D acceleration inside one lab; agent spend at API list prices; task success by estimated human duration'
+    description: 'OpenAI, "Research acceleration: The view inside OpenAI", research report, 6 September 2026 (company self-report; one frontier lab; metrics chosen by the company; inputs and task success, not research output)'
+    landing: https://openai.com/index/research-acceleration-view-inside-openai/
+    manual: 'browser print of the web page (12 pages, printed 2026-11-19) kept OUTSIDE the repository at ~/ai-labor-papers/sources/openai/openai_2026-09-06_research_acceleration_view_inside.pdf; never committed or redistributed; some charts did not render, figures are cited from the text'
+    sha256: 4ea2179b555689738910ed2f5e8d5310c6799ebb633a17ed160c4f69d61b40fb
+    licence: 'OpenAI copyright (page footer "OpenAI © 2015–2026"); no licence or terms of reuse stated in the report'
+    redistribute: no   # cite only: quoted figures with page references; the PDF is not redistributed
+    used: 'cited in Papers 8, 8b, 12 (beside METR 2026-11-05), 1 and 13 (context); figures in docs/data_sources.md'
+  openai_research_accel_2026_11:
+    paper: [p8, p8b, p12, p1, p13]
+    component: 'cited context only (no data ingested): agent spend and agent workdays, spend relative to non-equity pay, zero-intervention task success by duration and task category, researcher survey, output measures'
+    description: 'OpenAI, "Research acceleration: The jagged frontier", research report, 18 November 2026 (BibTeX key openai2026researchacceleration; company self-report; one frontier lab; metrics chosen by the company; inputs and task success, not research output)'
+    landing: https://openai.com/index/research-acceleration-jagged-frontier/
+    manual: 'browser print of the web page (18 pages, printed 2026-11-19) kept OUTSIDE the repository at ~/ai-labor-papers/sources/openai/openai_2026-11-18_research_acceleration_jagged_frontier.pdf; never committed or redistributed; some charts did not render, figures are cited from the text'
+    sha256: e60d8ee4fdb20274add2895fb945b782ebec667229b91e3e37c9393262047832
+    licence: 'OpenAI copyright (page footer "OpenAI © 2015–2026"); no licence or terms of reuse stated in the report'
+    redistribute: no   # cite only
+    used: 'cited in Papers 8, 8b, 12 (beside METR 2026-11-05), 1 and 13 (context); interim cost-per-task cross-check (note outside the repository); figures in docs/data_sources.md'
+  zenodo_beforeit_at:
+    paper: p16
+    component: 'Paper 16 S0 replication of Poledna et al. (2023): Austrian calibration object for BeforeIT.jl'
+    description: 'Reiter, Hoekstra, Meligrana, Glielmo, "EuroStat Tables for BeforeIT Calibration", v0.0.3 (2026-02-19), file AT_calibration_object.jld2'
+    landing: https://doi.org/10.5281/zenodo.18698434
+    urls:
+      AT_calibration_object.jld2: https://zenodo.org/records/18698434/files/AT_calibration_object.jld2
+    version: 'v0.0.3; md5 9ff86ff6f8767e0924298f084d93fdf6 (Zenodo)'
+    sha256: {AT_calibration_object.jld2: dfebc01f2b3e3e63eaf94f71ea088bc3f4146cfb1b2e309a1592e31cc4026c9d}
+    size: '931,374 B'
+    licence: 'CC BY 4.0 (Zenodo record); Eurostat data underneath: cite'
+    redistribute: yes
+    status: 'pulled 2026-11-19 with curl into data/raw/zenodo_beforeit_at/2026-11-19/ (S0 protocol 296a7a1a)'
+  ipums_cps_p16:
+    paper: p16
+    component: 'Papers 16 and 17: CPS network, initial states, flows, hazards (A, B), job tenure (C), DWS check (D)'
+    description: 'IPUMS CPS basic monthly 2000-12 to 2026-10 (310 months; October 2025 not collected), incl. January Job Tenure (2004-2018 even, 2024) and DWS (2010-2018) supplements; 48 variables; one API extract'
+    spec: papers/p16_abm/plans/p16_ipums_cps_extract_spec.md; src/ailabor/ingest/p16_cps_extract.py
+    version: 'IPUMS CPS extract 8, submitted 2026-11-20 (author permission for this one API request); samples and variables in data/raw/ipums_cps_p16/2026-11-20/extract.json'
+    sha256: {cps_00008.xml: 69275455ddb0bc1272b363150a0a6c43d9b76369de1226ef619b7fe4f6cb39ac, cps_00008.dat.gz: cd6962ebd836ed17ffb245005a616dd7e0714eb5141eb9b5ba1b73b746c50b87}
+    size: 'cps_00008.dat.gz 1,348,935,416 B; cps_00008.xml 320,557 B'
+    status: 'downloaded 2026-11-20 by ailabor.ingest.p16_cps_extract into data/raw/ipums_cps_p16/2026-11-20/'
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+  ipums_cps_p16_1994:
+    paper: p16
+    component: 'Paper 16: CPS unemployment and duration calibration moments, 1994-2005Q3 window (pre-December 2000 part)'
+    description: 'IPUMS CPS basic monthly 1994-01 to 2000-11 (83 months); same 48 variables as extract 8; the 1994 redesign is a definitional break (decisions 93fb6f12)'
+    spec: papers/p16_abm/plans/p16_ipums_cps_extract_spec.md; src/ailabor/ingest/p16_cps_extract.py (--first 1994-01 --last 2000-11)
+    version: 'IPUMS CPS extract 9, submitted and downloaded 2026-11-20 by the author from their own shell (second API request, author permission); samples in data/raw/ipums_cps_p16/2026-11-20-2/extract.json'
+    sha256: {cps_00009.xml: c30549eb6d0aa4084a58340576ac64dacfb550a4401beb74c52ef3e85fa691b5, cps_00009.dat.gz: 9e2d7ee3d88b77f3b2fe2babe3884d56cee3d6682098847177ab863701af9ff0}
+    size: 'cps_00009.dat.gz 355,858,547 B; cps_00009.xml 256,948 B'
+    status: 'downloaded 2026-11-20 into data/raw/ipums_cps_p16/2026-11-20-2/'
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation

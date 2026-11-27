@@ -1,0 +1,151 @@
+{
+ "label": "post-freeze (P1, P3; docs/decisions.md 2026-11-11); registered procedure stays the record",
+ "frozen": {
+  "h1": {
+   "est": 0.0035123046524802594,
+   "se": 0.010978581582844663,
+   "delta": 0.22314355131420976,
+   "p_lower": 0.0,
+   "p_upper": 2.4695369237268167e-89,
+   "p_tost": 2.4695369237268167e-89,
+   "power_at_0": 1.0,
+   "approx_detection_mde": 0.030740028431965053,
+   "p_tost_holm": 4.939073847453633e-89
+  },
+  "h2": {
+   "est": 0.05508474576271187,
+   "se": 0.05812771220893293,
+   "delta": 0.1,
+   "df": 32,
+   "p_lower": 0.005937854129738002,
+   "p_upper": 0.2226851719841702,
+   "p_tost": 0.2226851719841702,
+   "acceptance_halfwidth": 0.0015381223200020694,
+   "power_at_0": 0.0209460950105953,
+   "approx_detection_mde": 0.1627575941850122,
+   "p_tost_holm": 0.2226851719841702
+  }
+ },
+ "deviation3": {
+  "h1": {
+   "est": -0.003019497991971095,
+   "se": 0.0166632672684643,
+   "delta": 0.22314355131420976,
+   "p_lower": 0.0,
+   "p_upper": 2.912917752161894e-42,
+   "p_tost": 2.912917752161894e-42,
+   "power_at_0": 1.0,
+   "approx_detection_mde": 0.04665714835170003,
+   "p_tost_holm": 5.825835504323789e-42
+  },
+  "h2": {
+   "est": 0.05508474576271187,
+   "se": 0.05812771220893293,
+   "delta": 0.1,
+   "df": 32,
+   "p_lower": 0.005937854129738002,
+   "p_upper": 0.2226851719841702,
+   "p_tost": 0.2226851719841702,
+   "acceptance_halfwidth": 0.0015381223200020694,
+   "power_at_0": 0.0209460950105953,
+   "approx_detection_mde": 0.1627575941850122,
+   "p_tost_holm": 0.2226851719841702
+  }
+ },
+ "measurement_error": {
+  "model": "observed share r = g + f; beta_obs ~= s*beta_g + (1-s)*gamma, s = g/(g+f)",
+  "rows": [
+   {
+    "genuine_share": 0.1,
+    "false_gradient_change": -0.02,
+    "beta_g": 0.14980502008028906,
+    "beta_g_lo90": -0.12428133595366354,
+    "beta_g_hi90": 0.42389137611424166
+   },
+   {
+    "genuine_share": 0.1,
+    "false_gradient_change": 0.0,
+    "beta_g": -0.03019497991971095,
+    "beta_g_lo90": -0.3042813359536635,
+    "beta_g_hi90": 0.24389137611424166
+   },
+   {
+    "genuine_share": 0.1,
+    "false_gradient_change": 0.02,
+    "beta_g": -0.21019497991971095,
+    "beta_g_lo90": -0.48428133595366357,
+    "beta_g_hi90": 0.06389137611424164
+   },
+   {
+    "genuine_share": 0.25,
+    "false_gradient_change": -0.02,
+    "beta_g": 0.04792200803211562,
+    "beta_g_lo90": -0.06171253438146543,
+    "beta_g_hi90": 0.15755655044569666
+   },
+   {
+    "genuine_share": 0.25,
+    "false_gradient_change": 0.0,
+    "beta_g": -0.01207799196788438,
+    "beta_g_lo90": -0.12171253438146543,
+    "beta_g_hi90": 0.09755655044569667
+   },
+   {
+    "genuine_share": 0.25,
+    "false_gradient_change": 0.02,
+    "beta_g": -0.07207799196788438,
+    "beta_g_lo90": -0.18171253438146542,
+    "beta_g_hi90": 0.03755655044569667
+   },
+   {
+    "genuine_share": 0.5,
+    "false_gradient_change": -0.02,
+    "beta_g": 0.01396100401605781,
+    "beta_g_lo90": -0.04085626719073271,
+    "beta_g_hi90": 0.06877827522284834
+   },
+   {
+    "genuine_share": 0.5,
+    "false_gradient_change": 0.0,
+    "beta_g": -0.00603899598394219,
+    "beta_g_lo90": -0.06085626719073271,
+    "beta_g_hi90": 0.04877827522284833
+   },
+   {
+    "genuine_share": 0.5,
+    "false_gradient_change": 0.02,
+    "beta_g": -0.02603899598394219,
+    "beta_g_lo90": -0.08085626719073272,
+    "beta_g_hi90": 0.028778275222848333
+   },
+   {
+    "genuine_share": 1.0,
+    "false_gradient_change": -0.02,
+    "beta_g": -0.003019497991971095,
+    "beta_g_lo90": -0.030428133595366356,
+    "beta_g_hi90": 0.024389137611424166
+   },
+   {
+    "genuine_share": 1.0,
+    "false_gradient_change": 0.0,
+    "beta_g": -0.003019497991971095,
+    "beta_g_lo90": -0.030428133595366356,
+    "beta_g_hi90": 0.024389137611424166
+   },
+   {
+    "genuine_share": 1.0,
+    "false_gradient_change": 0.02,
+    "beta_g": -0.003019497991971095,
+    "beta_g_lo90": -0.030428133595366356,
+    "beta_g_hi90": 0.024389137611424166
+   }
+  ],
+  "illustration": {
+   "genuine_from": 0.05,
+   "genuine_to": 0.06,
+   "false": 0.45,
+   "observed_change_pct": 2.0000000000000018,
+   "genuine_change_pct": 19.999999999999996
+  }
+ }
+}

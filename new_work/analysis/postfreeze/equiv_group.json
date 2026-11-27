@@ -1,0 +1,55 @@
+{
+ "label": "post-freeze equivalence sensitivity (docs/decisions.md 2026-11-12)",
+ "fits": [
+  {
+   "matcher": "deviation3",
+   "K19": 5312,
+   "K24": 5130,
+   "est": -0.0030194979919711275,
+   "se_occ": 0.016663267358936154,
+   "se_group": 0.014672115612950603,
+   "groups": 22,
+   "ci90_group_normal": [
+    -0.027152980572984244,
+    0.02111398458904199
+   ],
+   "ci90_group_t": [
+    -0.028266436802191226,
+    0.022227440818248973
+   ],
+   "inside_margin_normal": true,
+   "inside_margin_t": true,
+   "mean_unmatched_share": 0.5033987369232994,
+   "margin_abs_share_change_per_sd": [
+    -0.10067974738465986,
+    0.12584968423082485
+   ],
+   "estimate_abs_share_change_per_sd": -0.0015177189475101796
+  },
+  {
+   "matcher": "frozen",
+   "K19": 8153,
+   "K24": 7779,
+   "est": 0.0035123046524802386,
+   "se_occ": 0.010978581754036433,
+   "se_group": 0.010455289294950137,
+   "groups": 22,
+   "ci90_group_normal": [
+    -0.013685115865145392,
+    0.02070972517010587
+   ],
+   "ci90_group_t": [
+    -0.014478560198650214,
+    0.02150316950361069
+   ],
+   "inside_margin_normal": true,
+   "inside_margin_t": true,
+   "mean_unmatched_share": 0.7680663356312973,
+   "margin_abs_share_change_per_sd": [
+    -0.15361326712625945,
+    0.19201658390782433
+   ],
+   "estimate_abs_share_change_per_sd": 0.00270242605770167
+  }
+ ]
+}

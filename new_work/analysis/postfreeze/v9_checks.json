@@ -1,0 +1,264 @@
+{
+ "label": "post-freeze v9 checks (docs/decisions.md 2026-11-16), exploratory",
+ "theta_primary_check": {
+  "est": 0.055084745762711905,
+  "se": 0.05812771220893297,
+  "ci90": [
+   -0.0433771319172861,
+   0.15354662344270992
+  ],
+  "ci95": [
+   -0.06331752941471652,
+   0.17348702094014035
+  ],
+  "N": 177,
+  "new": 59,
+  "comp": 118,
+  "G": 33
+ },
+ "without_reintroductions": {
+  "a_paired_comparators": {
+   "est": 0.1293103448275863,
+   "se": 0.042106785789427496,
+   "ci90": [
+    0.05668800322580292,
+    0.20193268642936968
+   ],
+   "ci95": [
+    0.04147712878898681,
+    0.2171435608661858
+   ],
+   "N": 87,
+   "new": 29,
+   "comp": 58,
+   "G": 21
+  },
+  "b_all_comparators_of_remaining_occupations": {
+   "est": 0.15423484119345532,
+   "se": 0.04385777484416792,
+   "ci90": [
+    0.07859253682580651,
+    0.2298771455611041
+   ],
+   "ci95": [
+    0.0627491259901047,
+    0.24572055639680596
+   ],
+   "N": 95,
+   "new": 29,
+   "comp": 66,
+   "G": 21
+  },
+  "c_reintroductions_only_paired": {
+   "est": -0.016666666666666656,
+   "se": 0.10130969802696412,
+   "ci90": [
+    -0.1960793942399628,
+    0.16274606090662946
+   ],
+   "ci95": [
+    -0.23553296287983022,
+    0.2021996295464969
+   ],
+   "N": 90,
+   "new": 30,
+   "comp": 60,
+   "G": 14
+  },
+  "occupations_with_a_reintroduction": 14,
+  "occupations_with_only_reintroductions": 12
+ },
+ "paired_errors_aligned": {
+  "theta_model_scores": {
+   "est": 0.09130136178029008,
+   "se": 0.07214844934221505,
+   "ci90": [
+    -0.031027689210994372,
+    0.21363041277157452
+   ],
+   "ci95": [
+    -0.055846370789807614,
+    0.23844909435038777
+   ],
+   "N": 133,
+   "new": 58,
+   "comp": 75,
+   "G": 32
+  },
+  "theta_author_scores": {
+   "est": 0.045052945906266656,
+   "se": 0.03905833352713613,
+   "ci90": [
+    -0.021171192203933514,
+    0.11127708401646683
+   ],
+   "ci95": [
+    -0.034607050516163126,
+    0.12471294232869644
+   ],
+   "N": 133,
+   "new": 58,
+   "comp": 75,
+   "G": 32
+  },
+  "error_regression": {
+   "est": 0.046248415874023424,
+   "se": 0.07709633032713528,
+   "ci90": [
+    -0.08446986026099482,
+    0.17696669200904167
+   ],
+   "ci95": [
+    -0.11099058649598817,
+    0.20348741824403502
+   ],
+   "N": 133,
+   "new": 58,
+   "comp": 75,
+   "G": 32
+  },
+  "error_regression_repeats_dropped": {
+   "est": 0.05340637424732491,
+   "se": 0.07196230186704278,
+   "ci90": [
+    -0.06860706020348145,
+    0.17541980869813129
+   ],
+   "ci95": [
+    -0.09336170804414617,
+    0.200174456538796
+   ],
+   "N": 130,
+   "new": 58,
+   "comp": 72,
+   "G": 32
+  },
+  "raw_means": {
+   "new": -0.00847457627118644,
+   "comparator": -0.06,
+   "difference": 0.05152542372881356
+  },
+  "selection": {
+   "rule": "simple random sample without replacement of 75 of the 118 comparator rows (author_subsample.draw, seed A.SEED); not stratified by occupation",
+   "occupations_with_new_tasks": 33,
+   "occupations_with_a_sampled_comparator": 32,
+   "occupations_without_a_sampled_comparator": 1,
+   "sampled_comparators_per_occupation_vs_all": {
+    "corr": 0.9050581659306945
+   },
+   "repeated_statement_rows_among_75": 6,
+   "repeated_statements_among_75": 3,
+   "repeats_rated_alike_by_author": 2,
+   "repeat_rows_in_all_118": 7
+  },
+  "transport_assumption": "errors missing at random given occupation and task type (the 43 unsampled comparators)"
+ },
+ "type_standardised_account": {
+  "rows_total": 177,
+  "rows_zero_weight": 24,
+  "zero_weight_rows_by_type": {
+   "Core": 19,
+   "Supplemental": 5
+  },
+  "zero_weight_rows_occupations": 14,
+  "rows_in_fit": 153,
+  "unsupported_occupations": [
+   {
+    "occ": "29-1126.00",
+    "new_types": {
+     "Supplemental": 1
+    },
+    "comparator_types": {
+     "Core": 2
+    }
+   },
+   {
+    "occ": "47-2221.00",
+    "new_types": {
+     "Supplemental": 1
+    },
+    "comparator_types": {
+     "Core": 2
+    }
+   },
+   {
+    "occ": "47-5012.00",
+    "new_types": {
+     "Supplemental": 1
+    },
+    "comparator_types": {
+     "Core": 2
+    }
+   },
+   {
+    "occ": "49-3093.00",
+    "new_types": {
+     "Supplemental": 1
+    },
+    "comparator_types": {
+     "Core": 2
+    }
+   },
+   {
+    "occ": "51-9071.00",
+    "new_types": {
+     "Supplemental": 1
+    },
+    "comparator_types": {
+     "Core": 2
+    }
+   }
+  ],
+  "comparator_weight_sums_equal_counts": true,
+  "max_abs_occupation_weight_change": 0.0,
+  "theta_type_standardised_hybrid": {
+   "est": 0.07304277643260697,
+   "se": 0.03894567951160355,
+   "ci90": [
+    0.007073128109743712,
+    0.1390124247554702
+   ],
+   "ci95": [
+    -0.006286976748289236,
+    0.15237252961350317
+   ],
+   "N": 153,
+   "new": 59,
+   "comp": 94,
+   "G": 33
+  },
+  "supported_subset_primary_estimator": {
+   "est": 0.0601851851851852,
+   "se": 0.06491042000369299,
+   "ci90": [
+    -0.050375983214075465,
+    0.17074635358444587
+   ],
+   "ci95": [
+    -0.07299999541594437,
+    0.19337036578631478
+   ],
+   "N": 162,
+   "new": 54,
+   "comp": 108,
+   "G": 28
+  },
+  "supported_subset_type_standardised": {
+   "est": 0.07980599647266315,
+   "se": 0.04327407295905656,
+   "ci90": [
+    0.006097768002165785,
+    0.15351422494316053
+   ],
+   "ci95": [
+    -0.008985066997123384,
+    0.16859705994244967
+   ],
+   "N": 138,
+   "new": 54,
+   "comp": 84,
+   "G": 28
+  },
+  "weights_by_type_and_occupation_file": "postfreeze/v9_typeweights.csv"
+ }
+}

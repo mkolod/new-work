@@ -1,0 +1,41 @@
+{
+  "figure": "p2_task_gaps",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 1,
+    "layer2": 1,
+    "layer3": 33,
+    "layer4": 1,
+    "layer5": 1,
+    "layer6": 1,
+    "layer7": 1
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 18323,
+  "vector_render_s": 0.105,
+  "final_pdf_bytes": 18323,
+  "final_render_s": 0.105,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 6.6,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "p2_task_gaps.pdf",
+    "png_light": "p2_task_gaps-light.png",
+    "png_dark": "p2_task_gaps-dark.png"
+  },
+  "versions": {
+    "R": "4.6.1",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  }
+}
