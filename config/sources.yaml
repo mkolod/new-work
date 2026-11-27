@@ -294,8 +294,42 @@ sources:
     version: updated monthly by Shiller; pinned by the pull date and sha256 in data/provenance.jsonl (the download link carries a ver= parameter that changes with updates; take the current link from the landing page for a new pull)
     licence: none stated on shillerdata.com (checked 2026-10-25); free download, no account; the price series is built from S&P index levels (S&P Dow Jones Indices)
     redistribute: ask
-    use: d2000 = 1 - real price at the monthly trough after the 2000 peak / real price at the 2000 peak (real price column), computed by ailabor.measure.p11_shock.d2000_from_shiller
+    use: SUPERSEDED 2026-11-23 (author decision); no longer a source of d2000 (now erp_b95_sp500); kept for the record of the frozen pull, which computed the frozen config value with ailabor.measure.p11_shock.d2000_from_shiller
 
+  erp_b95_sp500:
+    paper: p11_d2000     # post-freeze source (2026-11-23); fetched by ailabor.ingest.p11_d2000, kept out of the frozen p11 ingest registry
+    component: d2000 (grid value, preregistration section 3), source since author decision 2026-11-23 (replaces shiller_ie_data)
+    description: Economic Report of the President, Table B-95 ("Common stock prices and yields"), 2002 and 2004 editions; the S&P 500 column is the monthly average of daily closing prices (1941-43 = 10); the 2002 edition gives the months of 2000-2001, the 2004 edition those of 2002-2003
+    urls:
+      ERP-2002-table95.xls: https://www.govinfo.gov/content/pkg/ERP-2002/xls/ERP-2002-table95.xls
+      ERP-2002-table95.pdf: https://www.govinfo.gov/content/pkg/ERP-2002/pdf/ERP-2002-table95.pdf
+      ERP-2004-table95.xls: https://www.govinfo.gov/content/pkg/ERP-2004/xls/ERP-2004-table95.xls
+      ERP-2004-table95.pdf: https://www.govinfo.gov/content/pkg/ERP-2004/pdf/ERP-2004-table95.pdf
+    landing: https://www.govinfo.gov/app/collection/erp
+    version: fixed published editions (February 2002, February 2004); pinned by sha256 in data/provenance.jsonl
+    licence: US government work (Council of Economic Advisers via GovInfo); the table credits Standard & Poor's for the S&P 500 column; GovInfo reserves third-party rights (docs/permissions.md)
+    redistribute: the derived percentage and its two months only (docs/permissions.md)
+    use: d2000 = 1 - real trough / real peak of the S&P 500 monthly average deflated by CPIAUCNS, computed by ailabor.measure.p11_shock.d2000_from_erp
+  fred_p11_d2000:
+    paper: p11_d2000     # post-freeze source (2026-11-23); fetched by ailabor.ingest.p11_d2000, kept out of the frozen p11 ingest registry
+    component: d2000 deflator (CPIAUCNS) and the OECD share-price robustness value (SPASTT01USM661N), author decision 2026-11-23
+    description: BLS CPI-U, all items, US city average, not seasonally adjusted (CPIAUCNS, 1982-84 = 100) and OECD Main Economic Indicators share prices, United States, monthly index (SPASTT01USM661N, 2015 = 100), via FRED/ALFRED as published on 2026-11-23
+    fred_ids: [CPIAUCNS, SPASTT01USM661N]
+    realtime: "2026-11-23"
+    version: ALFRED vintage 2026-11-23 (realtime_start = realtime_end); one JSON per series
+    licence: CPIAUCNS BLS data, US government work (public domain); SPASTT01USM661N OECD data, reuse with attribution subject to series-specific terms and third-party interests; FRED asks to cite the source
+    redistribute: yes (CPI); derived percentage only (OECD series, docs/permissions.md)
+  sec_sp500_month_end:
+    paper: p11_d2000     # post-freeze source (2026-11-23); fetched by ailabor.ingest.p11_d2000
+    component: month-end S&P 500 robustness value of the drawdown (author decision 2026-11-23)
+    description: UBS AG prospectus supplement (Rule 424(b)(2), filed 2004-01-02, accession 0000950123-04-000002), table "Monthly ending index level" of the S&P 500, 1/30/1998 to 11/28/2003, source stated as Bloomberg L.P.
+    urls:
+      y92714e424b2.txt: https://www.sec.gov/Archives/edgar/data/1114446/000095012304000002/y92714e424b2.txt
+    landing: https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001114446
+    version: fixed SEC filing; pinned by sha256 in data/provenance.jsonl
+    licence: SEC filing, public record; the index levels are S&P's (via Bloomberg)
+    redistribute: the derived percentage and its two months only (docs/permissions.md)
+    access: sec.gov requires a declared User-Agent; the SEC_USER_AGENT entry of .env (the program's existing EDGAR practice, ingest.p8b)
   fed_dfa:
     paper: p11
     component: Di Maggio wealth-gradient sensitivity (equity-holding shares by wealth group, preregistration section 4.2, E3)
@@ -1666,3 +1700,60 @@ sources:
     licence: 'US government work (public domain); cite US Census Bureau'
     redistribute: yes
     status: 'pulled 2026-11-10 by ailabor.ingest.p7 (author decision G-1 (a))'
+  openai_research_accel_2026_09:
+    paper: [p8, p8b, p12, p1, p13]
+    component: 'cited context only (no data ingested): AI R&D acceleration inside one lab; agent spend at API list prices; task success by estimated human duration'
+    description: 'OpenAI, "Research acceleration: The view inside OpenAI", research report, 6 September 2026 (company self-report; one frontier lab; metrics chosen by the company; inputs and task success, not research output)'
+    landing: https://openai.com/index/research-acceleration-view-inside-openai/
+    manual: 'browser print of the web page (12 pages, printed 2026-11-19) kept OUTSIDE the repository at ~/ai-labor-papers/sources/openai/openai_2026-09-06_research_acceleration_view_inside.pdf; never committed or redistributed; some charts did not render, figures are cited from the text'
+    sha256: 4ea2179b555689738910ed2f5e8d5310c6799ebb633a17ed160c4f69d61b40fb
+    licence: 'OpenAI copyright (page footer "OpenAI © 2015–2026"); no licence or terms of reuse stated in the report'
+    redistribute: no   # cite only: quoted figures with page references; the PDF is not redistributed
+    used: 'cited in Papers 8, 8b, 12 (beside METR 2026-11-05), 1 and 13 (context); figures in docs/data_sources.md'
+  openai_research_accel_2026_11:
+    paper: [p8, p8b, p12, p1, p13]
+    component: 'cited context only (no data ingested): agent spend and agent workdays, spend relative to non-equity pay, zero-intervention task success by duration and task category, researcher survey, output measures'
+    description: 'OpenAI, "Research acceleration: The jagged frontier", research report, 18 November 2026 (BibTeX key openai2026researchacceleration; company self-report; one frontier lab; metrics chosen by the company; inputs and task success, not research output)'
+    landing: https://openai.com/index/research-acceleration-jagged-frontier/
+    manual: 'browser print of the web page (18 pages, printed 2026-11-19) kept OUTSIDE the repository at ~/ai-labor-papers/sources/openai/openai_2026-11-18_research_acceleration_jagged_frontier.pdf; never committed or redistributed; some charts did not render, figures are cited from the text'
+    sha256: e60d8ee4fdb20274add2895fb945b782ebec667229b91e3e37c9393262047832
+    licence: 'OpenAI copyright (page footer "OpenAI © 2015–2026"); no licence or terms of reuse stated in the report'
+    redistribute: no   # cite only
+    used: 'cited in Papers 8, 8b, 12 (beside METR 2026-11-05), 1 and 13 (context); interim cost-per-task cross-check (note outside the repository); figures in docs/data_sources.md'
+  zenodo_beforeit_at:
+    paper: p16
+    component: 'Paper 16 S0 replication of Poledna et al. (2023): Austrian calibration object for BeforeIT.jl'
+    description: 'Reiter, Hoekstra, Meligrana, Glielmo, "EuroStat Tables for BeforeIT Calibration", v0.0.3 (2026-02-19), file AT_calibration_object.jld2'
+    landing: https://doi.org/10.5281/zenodo.18698434
+    urls:
+      AT_calibration_object.jld2: https://zenodo.org/records/18698434/files/AT_calibration_object.jld2
+    version: 'v0.0.3; md5 9ff86ff6f8767e0924298f084d93fdf6 (Zenodo)'
+    sha256: {AT_calibration_object.jld2: dfebc01f2b3e3e63eaf94f71ea088bc3f4146cfb1b2e309a1592e31cc4026c9d}
+    size: '931,374 B'
+    licence: 'CC BY 4.0 (Zenodo record); Eurostat data underneath: cite'
+    redistribute: yes
+    status: 'pulled 2026-11-19 with curl into data/raw/zenodo_beforeit_at/2026-11-19/ (S0 protocol 296a7a1a)'
+  ipums_cps_p16:
+    paper: p16
+    component: 'Papers 16 and 17: CPS network, initial states, flows, hazards (A, B), job tenure (C), DWS check (D)'
+    description: 'IPUMS CPS basic monthly 2000-12 to 2026-10 (310 months; October 2025 not collected), incl. January Job Tenure (2004-2018 even, 2024) and DWS (2010-2018) supplements; 48 variables; one API extract'
+    spec: papers/p16_abm/plans/p16_ipums_cps_extract_spec.md; src/ailabor/ingest/p16_cps_extract.py
+    version: 'IPUMS CPS extract 8, submitted 2026-11-20 (author permission for this one API request); samples and variables in data/raw/ipums_cps_p16/2026-11-20/extract.json'
+    sha256: {cps_00008.xml: 69275455ddb0bc1272b363150a0a6c43d9b76369de1226ef619b7fe4f6cb39ac, cps_00008.dat.gz: cd6962ebd836ed17ffb245005a616dd7e0714eb5141eb9b5ba1b73b746c50b87}
+    size: 'cps_00008.dat.gz 1,348,935,416 B; cps_00008.xml 320,557 B'
+    status: 'downloaded 2026-11-20 by ailabor.ingest.p16_cps_extract into data/raw/ipums_cps_p16/2026-11-20/'
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+  ipums_cps_p16_1994:
+    paper: p16
+    component: 'Paper 16: CPS unemployment and duration calibration moments, 1994-2005Q3 window (pre-December 2000 part)'
+    description: 'IPUMS CPS basic monthly 1994-01 to 2000-11 (83 months); same 48 variables as extract 8; the 1994 redesign is a definitional break (decisions 93fb6f12)'
+    spec: papers/p16_abm/plans/p16_ipums_cps_extract_spec.md; src/ailabor/ingest/p16_cps_extract.py (--first 1994-01 --last 2000-11)
+    version: 'IPUMS CPS extract 9, submitted and downloaded 2026-11-20 by the author from their own shell (second API request, author permission); samples in data/raw/ipums_cps_p16/2026-11-20-2/extract.json'
+    sha256: {cps_00009.xml: c30549eb6d0aa4084a58340576ac64dacfb550a4401beb74c52ef3e85fa691b5, cps_00009.dat.gz: 9e2d7ee3d88b77f3b2fe2babe3884d56cee3d6682098847177ab863701af9ff0}
+    size: 'cps_00009.dat.gz 355,858,547 B; cps_00009.xml 256,948 B'
+    status: 'downloaded 2026-11-20 into data/raw/ipums_cps_p16/2026-11-20-2/'
+    licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
+    redistribute: "no"
+    caveat: microdata stay local; analysis code and derived aggregates may be published with citation
