@@ -1812,3 +1812,15 @@ sources:
     redistribute: 'yes, with the acknowledgement (OECD T&C section 3)'
     status: 'NOT PULLED (2026-11-27): the landing page and webfs-sti.oecd.org answer 403 to scripted requests with the program user agent (no UA spoofing), as for p7_oecd_icio, which the author saved by browser; the links above were read from the Wayback copy of the landing page of 2026-11-11. Needs a manual browser download by the author into data/raw/manual/sectoral_drag/oecd_icio_2025_early/'
     citation: 'OECD. (2025) OECD Inter-Country Input-Output Tables, https://oe.cd/icio'
+  sectoral_drag_atus:
+    paper: sectoral_drag
+    component: 'sectoral drag note v2: consumer time and attention (hours a day in leisure, watching TV, playing games and computer use for leisure; civilian population 15+), 2003-2024'
+    description: 'BLS American Time Use Survey: 2003-2024 multi-year activity summary file (minutes by activity code per respondent, with final weights) and, as a cross-check, Table 11 of the annual news releases'
+    landing: https://www.bls.gov/tus/data/datafiles-0324.htm
+    manual:
+      sectoral_drag/atussum-0324.zip: https://www.bls.gov/tus/datafiles/atussum-0324.zip
+      sectoral_drag/atus_releases/: 'annual ATUS news releases, 2003 Results to 2024 Results (https://www.bls.gov/news.release/archives/atus_MMDDYYYY.pdf); FRASER keeps the same PDFs at https://fraser.stlouisfed.org/title/american-time-use-survey-9621'
+    licence: 'US government work, public domain; cite BLS (bls.gov/opub/copyright-information.htm)'
+    redistribute: yes
+    status: 'NOT PULLED (2026-11-27): www.bls.gov and download.bls.gov answer 403 to scripted requests with the program user agent (no UA spoofing, no account, no email header); the keyless BLS API v1 answers but the ATUS series catalog sits on download.bls.gov (403); the FRASER archive copy was not pulled pending the author''s OK. Needs a manual browser download by the author into data/raw/manual/sectoral_drag/'
+    citation: 'US Bureau of Labor Statistics, American Time Use Survey, 2003-2024 Multi-Year Data Files'
