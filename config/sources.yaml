@@ -1767,6 +1767,21 @@ sources:
     version: WDI on the pull date; pinned by sha256 in data/provenance.jsonl
     licence: 'CC BY 4.0 with the World Bank Dataset Terms addition (as for wdi_p13; terms read 2026-11-05)'
     redistribute: attribution
+    pulled: '2026-11-27 into data/raw/sectoral_drag_wdi/2026-11-27/'
+    sha256:
+      NE.GDI.TOTL.ZS.json: 684ea75c091343cdca173888a0b19b92c47edb9a266698bf2cd3924ebc8e6df2
+      NE.GDI.FTOT.ZS.json: ae7d811029326fe563afe89f2bfb2e59923e7bc8b46238d0a2056a9ec5e3d153
+      NV.AGR.TOTL.KN.json: cfecb03a001dc003ede5a3be07f870006445f8fe08fd8d32f6e524d22cfa8799
+      NV.AGR.TOTL.CN.json: cc5c5c2397c04146d09f9e1214067bfe420c03a7dc4ad209176d412e7179667b
+      NV.IND.TOTL.KN.json: ef22f600e87a36eaff3abfac0a25310ee5bc87ca41877d007122933436b4c08f
+      NV.IND.TOTL.CN.json: c3d15c8743a959309f8e8c5d8a90b1acad8b4af88d4878521ecc3acbd1d62166
+      NV.IND.MANF.KN.json: e0a23684d2fe72f26fc07e635f1751f14c3e15008c6726ca00cd23ad2759d00e
+      NV.IND.MANF.CN.json: b8ea39913e1face19ac25e87c1e816083beb1cc48fca374dfcb42fda520a6e0d
+      NV.SRV.TOTL.KN.json: 81b6ee1cebdbf307c30188b9e5a0d80ef4f882675b98f17225f1d77f4b242be0
+      NV.SRV.TOTL.CN.json: d82e3f3c76b7ffea7e0bd60a80e5c63e55fce8e8271420e0de44459be803e0d5
+      NY.GDP.MKTP.KN.json: 3acd43c97d1676e930ee6638d0ed20c98568954089b43555c40ff86ca7fa439e
+      NY.GDP.MKTP.CN.json: 7684dad92bff6a5fd46b89b3f2e480f7c4fa5f4d3b71262551c75ae5f7b54baa
+      countries.json: 6de70e3e7ecb3496d0d3925b3cb6e28951a04eb6fcedfd3b9f87249357a9aa5a
     caveat: no data for Taiwan (Taiwan from PWT 11.0, pwt_p13)
   sectoral_drag_etd:
     paper: sectoral_drag
@@ -1777,8 +1792,12 @@ sources:
       ETD_230918.xlsx: https://dataverse.nl/api/access/datafile/382704
       ETD_change_log_sept2023.pdf: https://dataverse.nl/api/access/datafile/382705
     version: 'ETD_230918 (DataverseNL SHA-1 2f8f75098dc40e997d3797126466d000e6f914e5); pinned by sha256'
-    licence: 'CC BY 4.0 (DataverseNL dataset licence, read 2026-11-27); cite Kruse, Mensah, Sen and de Vries (2023), IMF Economic Review 71, 439-473'
+    licence: 'CC BY 4.0 (DataverseNL dataset licence, read 2026-11-27); cite de Vries et al. (2021), WIDER Technical Note 2021/2, doi 10.35188/UNU-WIDER/WTN/2021-2, and Kruse, Mensah, Sen and de Vries (2023), IMF Economic Review 71(2), 439-473'
     redistribute: attribution
+    pulled: '2026-11-27 into data/raw/sectoral_drag_etd/2026-11-27/'
+    sha256:
+      ETD_230918.xlsx: 00ab35e3e9349834238b4d23c52dd3d46f7a7e7b22538b7db988a1bf78630df5
+      ETD_change_log_sept2023.pdf: e1618ed6ee20dba1b586718064868326592f18e919db32e33d5a2beee5a6de01
   sectoral_drag_oecd_icio_early:
     paper: sectoral_drag
     component: 'sectoral drag note: China and US nominal industry flows 2000-2015 from the same OECD ICIO 2025 edition as p7_oecd_icio (2016-2022)'
