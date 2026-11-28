@@ -1800,18 +1800,27 @@ sources:
       ETD_change_log_sept2023.pdf: e1618ed6ee20dba1b586718064868326592f18e919db32e33d5a2beee5a6de01
   sectoral_drag_oecd_icio_early:
     paper: sectoral_drag
-    component: 'sectoral drag note: China and US nominal industry flows 2000-2015 from the same OECD ICIO 2025 edition as p7_oecd_icio (2016-2022)'
-    description: 'OECD ICIO 2025 edition, regular (SML) version, 2001-2005, 2006-2010 and 2011-2015 zips (and 1995-2000 for the year 2000)'
+    component: 'sectoral drag note: China and US nominal industry flows 2000-2015; P7 benchmark stability check (docs/notes/p7_benchmark_stability.md: US GFCF mix and import shares 1995-2015), from the same OECD ICIO 2025 edition as p7_oecd_icio (2016-2022)'
+    description: 'OECD ICIO 2025 edition, regular (SML) version, 1995-2000, 2001-2005, 2006-2010 and 2011-2015 zips, one CSV per year (members 1995_SML.csv ... 2015_SML.csv, dated 2026-01-12 as the 2016-2022 members); saved by the author by browser'
     landing: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
     manual:
       oecd_icio_2025_early/1995-2000_SML.zip: https://webfs-sti.oecd.org/files/STI-PIE/ICIO/2025/1995-2000_SML.zip
       oecd_icio_2025_early/2001-2005_SML.zip: https://webfs-sti.oecd.org/files/STI-PIE/ICIO/2025/2001-2005_SML.zip
       oecd_icio_2025_early/2006-2010_SML.zip: https://webfs-sti.oecd.org/files/STI-PIE/ICIO/2025/2006-2010_SML.zip
       oecd_icio_2025_early/2011-2015_SML.zip: https://webfs-sti.oecd.org/files/STI-PIE/ICIO/2025/2011-2015_SML.zip
-    licence: 'OECD Terms and Conditions, Data (Section 3), as for p7_oecd_icio: free public download, no account; any use with credit'
-    redistribute: 'yes, with the acknowledgement (OECD T&C section 3)'
-    status: 'NOT PULLED (2026-11-27): the landing page and webfs-sti.oecd.org answer 403 to scripted requests with the program user agent (no UA spoofing), as for p7_oecd_icio, which the author saved by browser; the links above were read from the Wayback copy of the landing page of 2026-11-11. Needs a manual browser download by the author into data/raw/manual/sectoral_drag/oecd_icio_2025_early/'
-    citation: 'OECD. (2025) OECD Inter-Country Input-Output Tables, https://oe.cd/icio'
+    size: '1995-2000_SML.zip 110,135,258 B; 2001-2005_SML.zip 99,391,392 B; 2006-2010_SML.zip 111,587,430 B; 2011-2015_SML.zip 116,134,326 B'
+    version: '2025 edition, SML version; member files dated 2026-01-12; pinned by sha256'
+    licence: 'OECD Terms and Conditions — Data (Section 3), as for p7_oecd_icio; not CC BY 4.0'
+    licence_url: https://www.oecd.org/en/about/terms-conditions.html
+    licence_detail: 'as p7_oecd_icio (Section 3 as of 2024-07-01; the author''s copy is data/raw/manual/p7/oecd_icio_2025/NOTES.txt): extract, download, copy, adapt, distribute for any purpose incl. commercial, with credit using the dataset''s citation; same acknowledgement in any sub-licence; check metadata for third-party ownership'
+    redistribute: 'yes, with the acknowledgement (OECD T&C section 3); third-party data flagged in the ReadMe (Israel''s statistics supplied by Israeli authorities or a third party)'
+    status: 'saved by the author 2026-11-28 into data/raw/manual/sectoral_drag/oecd_icio_2025_early/ (scripted requests get 403; no UA spoofing); zips verified intact by the author; sha256 below and in data/provenance.jsonl; never edited'
+    sha256:
+      1995-2000_SML.zip: 3bfd5cb014bf3436e3435ad50c0e6b66039ad2f6c484e6e26fad0bc92ef4725b
+      2001-2005_SML.zip: 75015a66e7944e7377a5a08a02155a472517efe4e4a36b1116c7542f759f78f6
+      2006-2010_SML.zip: e57685c00ad30b4353e1e7de24910ba70b181c5198c9dbb6d46eb349de76f35a
+      2011-2015_SML.zip: d9025195bdb9a03278ba6403066cef2969cc30185a1b28117c9452994a203619
+    citation: 'OECD. (2025) OECD Inter-Country Input-Output Tables, https://oe.cd/icio (the ReadMe''s citation line)'
   sectoral_drag_atus:
     paper: sectoral_drag
     component: 'sectoral drag note v2: consumer time and attention (hours a day in leisure, watching TV, playing games and computer use for leisure; civilian population 15+), 2003-2024'
