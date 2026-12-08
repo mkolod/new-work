@@ -294,8 +294,42 @@ sources:
     version: updated monthly by Shiller; pinned by the pull date and sha256 in data/provenance.jsonl (the download link carries a ver= parameter that changes with updates; take the current link from the landing page for a new pull)
     licence: none stated on shillerdata.com (checked 2026-10-25); free download, no account; the price series is built from S&P index levels (S&P Dow Jones Indices)
     redistribute: ask
-    use: d2000 = 1 - real price at the monthly trough after the 2000 peak / real price at the 2000 peak (real price column), computed by ailabor.measure.p11_shock.d2000_from_shiller
+    use: SUPERSEDED 2026-11-23 (author decision); no longer a source of d2000 (now erp_b95_sp500); kept for the record of the frozen pull, which computed the frozen config value with ailabor.measure.p11_shock.d2000_from_shiller
 
+  erp_b95_sp500:
+    paper: p11_d2000     # post-freeze source (2026-11-23); fetched by ailabor.ingest.p11_d2000, kept out of the frozen p11 ingest registry
+    component: d2000 (grid value, preregistration section 3), source since author decision 2026-11-23 (replaces shiller_ie_data)
+    description: Economic Report of the President, Table B-95 ("Common stock prices and yields"), 2002 and 2004 editions; the S&P 500 column is the monthly average of daily closing prices (1941-43 = 10); the 2002 edition gives the months of 2000-2001, the 2004 edition those of 2002-2003
+    urls:
+      ERP-2002-table95.xls: https://www.govinfo.gov/content/pkg/ERP-2002/xls/ERP-2002-table95.xls
+      ERP-2002-table95.pdf: https://www.govinfo.gov/content/pkg/ERP-2002/pdf/ERP-2002-table95.pdf
+      ERP-2004-table95.xls: https://www.govinfo.gov/content/pkg/ERP-2004/xls/ERP-2004-table95.xls
+      ERP-2004-table95.pdf: https://www.govinfo.gov/content/pkg/ERP-2004/pdf/ERP-2004-table95.pdf
+    landing: https://www.govinfo.gov/app/collection/erp
+    version: fixed published editions (February 2002, February 2004); pinned by sha256 in data/provenance.jsonl
+    licence: US government work (Council of Economic Advisers via GovInfo); the table credits Standard & Poor's for the S&P 500 column; GovInfo reserves third-party rights (docs/permissions.md)
+    redistribute: the derived percentage and its two months only (docs/permissions.md)
+    use: d2000 = 1 - real trough / real peak of the S&P 500 monthly average deflated by CPIAUCNS, computed by ailabor.measure.p11_shock.d2000_from_erp
+  fred_p11_d2000:
+    paper: p11_d2000     # post-freeze source (2026-11-23); fetched by ailabor.ingest.p11_d2000, kept out of the frozen p11 ingest registry
+    component: d2000 deflator (CPIAUCNS) and the OECD share-price robustness value (SPASTT01USM661N), author decision 2026-11-23
+    description: BLS CPI-U, all items, US city average, not seasonally adjusted (CPIAUCNS, 1982-84 = 100) and OECD Main Economic Indicators share prices, United States, monthly index (SPASTT01USM661N, 2015 = 100), via FRED/ALFRED as published on 2026-11-23
+    fred_ids: [CPIAUCNS, SPASTT01USM661N]
+    realtime: "2026-11-23"
+    version: ALFRED vintage 2026-11-23 (realtime_start = realtime_end); one JSON per series
+    licence: CPIAUCNS BLS data, US government work (public domain); SPASTT01USM661N OECD data, reuse with attribution subject to series-specific terms and third-party interests; FRED asks to cite the source
+    redistribute: yes (CPI); derived percentage only (OECD series, docs/permissions.md)
+  sec_sp500_month_end:
+    paper: p11_d2000     # post-freeze source (2026-11-23); fetched by ailabor.ingest.p11_d2000
+    component: month-end S&P 500 robustness value of the drawdown (author decision 2026-11-23)
+    description: UBS AG prospectus supplement (Rule 424(b)(2), filed 2004-01-02, accession 0000950123-04-000002), table "Monthly ending index level" of the S&P 500, 1/30/1998 to 11/28/2003, source stated as Bloomberg L.P.
+    urls:
+      y92714e424b2.txt: https://www.sec.gov/Archives/edgar/data/1114446/000095012304000002/y92714e424b2.txt
+    landing: https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001114446
+    version: fixed SEC filing; pinned by sha256 in data/provenance.jsonl
+    licence: SEC filing, public record; the index levels are S&P's (via Bloomberg)
+    redistribute: the derived percentage and its two months only (docs/permissions.md)
+    access: sec.gov requires a declared User-Agent; the SEC_USER_AGENT entry of .env (the program's existing EDGAR practice, ingest.p8b)
   fed_dfa:
     paper: p11
     component: Di Maggio wealth-gradient sensitivity (equity-holding shares by wealth group, preregistration section 4.2, E3)
@@ -1723,3 +1757,79 @@ sources:
     licence: IPUMS CPS terms of use (https://www.ipums.org/about/terms); cite IPUMS CPS
     redistribute: "no"
     caveat: microdata stay local; analysis code and derived aggregates may be published with citation
+  sectoral_drag_wdi:
+    paper: sectoral_drag
+    component: 'sectoral drag note (docs/notes/sectoral_drag_design.md): broad-sector real and nominal value added (US, China, 2000-2022) and investment shares back to 1960 for the investment yardstick'
+    description: 'World Bank World Development Indicators via API v2, one JSON per indicator (all economies, 1960-2024), plus the economy list'
+    api: https://api.worldbank.org/v2/country/all/indicator/<id>?format=json&per_page=20000&date=1960:2024
+    indicators: [NE.GDI.TOTL.ZS, NE.GDI.FTOT.ZS, NV.AGR.TOTL.KN, NV.AGR.TOTL.CN, NV.IND.TOTL.KN, NV.IND.TOTL.CN, NV.IND.MANF.KN, NV.IND.MANF.CN, NV.SRV.TOTL.KN, NV.SRV.TOTL.CN, NY.GDP.MKTP.KN, NY.GDP.MKTP.CN]
+    years: "1960:2024"
+    version: WDI on the pull date; pinned by sha256 in data/provenance.jsonl
+    licence: 'CC BY 4.0 with the World Bank Dataset Terms addition (as for wdi_p13; terms read 2026-11-05)'
+    redistribute: attribution
+    pulled: '2026-11-27 into data/raw/sectoral_drag_wdi/2026-11-27/'
+    sha256:
+      NE.GDI.TOTL.ZS.json: 684ea75c091343cdca173888a0b19b92c47edb9a266698bf2cd3924ebc8e6df2
+      NE.GDI.FTOT.ZS.json: ae7d811029326fe563afe89f2bfb2e59923e7bc8b46238d0a2056a9ec5e3d153
+      NV.AGR.TOTL.KN.json: cfecb03a001dc003ede5a3be07f870006445f8fe08fd8d32f6e524d22cfa8799
+      NV.AGR.TOTL.CN.json: cc5c5c2397c04146d09f9e1214067bfe420c03a7dc4ad209176d412e7179667b
+      NV.IND.TOTL.KN.json: ef22f600e87a36eaff3abfac0a25310ee5bc87ca41877d007122933436b4c08f
+      NV.IND.TOTL.CN.json: c3d15c8743a959309f8e8c5d8a90b1acad8b4af88d4878521ecc3acbd1d62166
+      NV.IND.MANF.KN.json: e0a23684d2fe72f26fc07e635f1751f14c3e15008c6726ca00cd23ad2759d00e
+      NV.IND.MANF.CN.json: b8ea39913e1face19ac25e87c1e816083beb1cc48fca374dfcb42fda520a6e0d
+      NV.SRV.TOTL.KN.json: 81b6ee1cebdbf307c30188b9e5a0d80ef4f882675b98f17225f1d77f4b242be0
+      NV.SRV.TOTL.CN.json: d82e3f3c76b7ffea7e0bd60a80e5c63e55fce8e8271420e0de44459be803e0d5
+      NY.GDP.MKTP.KN.json: 3acd43c97d1676e930ee6638d0ed20c98568954089b43555c40ff86ca7fa439e
+      NY.GDP.MKTP.CN.json: 7684dad92bff6a5fd46b89b3f2e480f7c4fa5f4d3b71262551c75ae5f7b54baa
+      countries.json: 6de70e3e7ecb3496d0d3925b3cb6e28951a04eb6fcedfd3b9f87249357a9aa5a
+    caveat: no data for Taiwan (Taiwan from PWT 11.0, pwt_p13)
+  sectoral_drag_etd:
+    paper: sectoral_drag
+    component: 'sectoral drag note: China real and nominal value added by 12 sectors (the only free public source of real sector growth for China found)'
+    description: 'GGDC/UNU-WIDER Economic Transformation Database, version of 2023-09-18 (DataverseNL dataset version 2.0, released 2023-10-06): value added at current and constant 2015 prices and employment, 12 sectors, 51 economies, 1990-2018'
+    landing: https://doi.org/10.34894/LCH4CA
+    urls:
+      ETD_230918.xlsx: https://dataverse.nl/api/access/datafile/382704
+      ETD_change_log_sept2023.pdf: https://dataverse.nl/api/access/datafile/382705
+    version: 'ETD_230918 (DataverseNL SHA-1 2f8f75098dc40e997d3797126466d000e6f914e5); pinned by sha256'
+    licence: 'CC BY 4.0 (DataverseNL dataset licence, read 2026-11-27); cite de Vries et al. (2021), WIDER Technical Note 2021/2, doi 10.35188/UNU-WIDER/WTN/2021-2, and Kruse, Mensah, Sen and de Vries (2023), IMF Economic Review 71(2), 439-473'
+    redistribute: attribution
+    pulled: '2026-11-27 into data/raw/sectoral_drag_etd/2026-11-27/'
+    sha256:
+      ETD_230918.xlsx: 00ab35e3e9349834238b4d23c52dd3d46f7a7e7b22538b7db988a1bf78630df5
+      ETD_change_log_sept2023.pdf: e1618ed6ee20dba1b586718064868326592f18e919db32e33d5a2beee5a6de01
+  sectoral_drag_oecd_icio_early:
+    paper: sectoral_drag
+    component: 'sectoral drag note: China and US nominal industry flows 2000-2015; P7 benchmark stability check (docs/notes/p7_benchmark_stability.md: US GFCF mix and import shares 1995-2015), from the same OECD ICIO 2025 edition as p7_oecd_icio (2016-2022)'
+    description: 'OECD ICIO 2025 edition, regular (SML) version, 1995-2000, 2001-2005, 2006-2010 and 2011-2015 zips, one CSV per year (members 1995_SML.csv ... 2015_SML.csv, dated 2026-01-12 as the 2016-2022 members); saved by the author by browser'
+    landing: https://www.oecd.org/en/data/datasets/inter-country-input-output-tables.html
+    manual:
+      oecd_icio_2025_early/1995-2000_SML.zip: https://webfs-sti.oecd.org/files/STI-PIE/ICIO/2025/1995-2000_SML.zip
+      oecd_icio_2025_early/2001-2005_SML.zip: https://webfs-sti.oecd.org/files/STI-PIE/ICIO/2025/2001-2005_SML.zip
+      oecd_icio_2025_early/2006-2010_SML.zip: https://webfs-sti.oecd.org/files/STI-PIE/ICIO/2025/2006-2010_SML.zip
+      oecd_icio_2025_early/2011-2015_SML.zip: https://webfs-sti.oecd.org/files/STI-PIE/ICIO/2025/2011-2015_SML.zip
+    size: '1995-2000_SML.zip 110,135,258 B; 2001-2005_SML.zip 99,391,392 B; 2006-2010_SML.zip 111,587,430 B; 2011-2015_SML.zip 116,134,326 B'
+    version: '2025 edition, SML version; member files dated 2026-01-12; pinned by sha256'
+    licence: 'OECD Terms and Conditions — Data (Section 3), as for p7_oecd_icio; not CC BY 4.0'
+    licence_url: https://www.oecd.org/en/about/terms-conditions.html
+    licence_detail: 'as p7_oecd_icio (Section 3 as of 2024-07-01; the author''s copy is data/raw/manual/p7/oecd_icio_2025/NOTES.txt): extract, download, copy, adapt, distribute for any purpose incl. commercial, with credit using the dataset''s citation; same acknowledgement in any sub-licence; check metadata for third-party ownership'
+    redistribute: 'yes, with the acknowledgement (OECD T&C section 3); third-party data flagged in the ReadMe (Israel''s statistics supplied by Israeli authorities or a third party)'
+    status: 'saved by the author 2026-11-28 into data/raw/manual/sectoral_drag/oecd_icio_2025_early/ (scripted requests get 403; no UA spoofing); zips verified intact by the author; sha256 below and in data/provenance.jsonl; never edited'
+    sha256:
+      1995-2000_SML.zip: 3bfd5cb014bf3436e3435ad50c0e6b66039ad2f6c484e6e26fad0bc92ef4725b
+      2001-2005_SML.zip: 75015a66e7944e7377a5a08a02155a472517efe4e4a36b1116c7542f759f78f6
+      2006-2010_SML.zip: e57685c00ad30b4353e1e7de24910ba70b181c5198c9dbb6d46eb349de76f35a
+      2011-2015_SML.zip: d9025195bdb9a03278ba6403066cef2969cc30185a1b28117c9452994a203619
+    citation: 'OECD. (2025) OECD Inter-Country Input-Output Tables, https://oe.cd/icio (the ReadMe''s citation line)'
+  sectoral_drag_atus:
+    paper: sectoral_drag
+    component: 'sectoral drag note v2: consumer time and attention (hours a day in leisure, watching TV, playing games and computer use for leisure; civilian population 15+), 2003-2024'
+    description: 'BLS American Time Use Survey: 2003-2024 multi-year activity summary file (minutes by activity code per respondent, with final weights) and, as a cross-check, Table 11 of the annual news releases'
+    landing: https://www.bls.gov/tus/data/datafiles-0324.htm
+    manual:
+      sectoral_drag/atussum-0324.zip: https://www.bls.gov/tus/datafiles/atussum-0324.zip
+      sectoral_drag/atus_releases/: 'annual ATUS news releases, 2003 Results to 2024 Results (https://www.bls.gov/news.release/archives/atus_MMDDYYYY.pdf); FRASER keeps the same PDFs at https://fraser.stlouisfed.org/title/american-time-use-survey-9621'
+    licence: 'US government work, public domain; cite BLS (bls.gov/opub/copyright-information.htm)'
+    redistribute: yes
+    status: 'NOT PULLED (2026-11-27): www.bls.gov and download.bls.gov answer 403 to scripted requests with the program user agent (no UA spoofing, no account, no email header); the keyless BLS API v1 answers but the ATUS series catalog sits on download.bls.gov (403); the FRASER archive copy was not pulled pending the author''s OK. Needs a manual browser download by the author into data/raw/manual/sectoral_drag/'
+    citation: 'US Bureau of Labor Statistics, American Time Use Survey, 2003-2024 Multi-Year Data Files'
