@@ -9,7 +9,7 @@
   ],
   "license": "MIT",
   "description": "Replication package for Kolodziej (2026), 'Measuring New Work in Public Job-Title and Task Data: Two Validation Case Studies', version 10.4, including the pre-registration (tag prereg-v1). Code under MIT; paper text, figures and documentation under CC BY 4.0 (see LICENSE). See README for data sources and withheld files.",
-  "version": "10.4.1",
+  "version": "10.4.2",
   "related_identifiers": [
     {
       "identifier": "10.2139/ssrn.7805142",

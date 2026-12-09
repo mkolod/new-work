@@ -3,6 +3,7 @@
 Code, derived results and paper sources for the working paper "Measuring New Work in Public Job-Title and Task Data" by Marek Kolodziej (version 10.4, 2026).
 
 - Paper (SSRN): https://ssrn.com/abstract=7805142 (DOI 10.2139/ssrn.7805142)
+- Working-paper PDF: [`working-paper/measuring_new_work.pdf`](working-paper/measuring_new_work.pdf), a copy for convenience; the canonical version is on SSRN (abstract 7805142).
 - Archive (Zenodo): https://doi.org/10.5281/zenodo.25017520 (version 10.4.1; all versions: https://doi.org/10.5281/zenodo.25017519)
 
 ## How to cite
