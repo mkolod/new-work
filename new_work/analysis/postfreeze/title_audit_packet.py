@@ -1,13 +1,13 @@
-"""Paper 2, post-freeze item P6 (docs/decisions.md, 2026-11-11): a blinded, stratified 300-item packet
+"""Post-freeze item P6 (docs/decisions.md, 2026-11-11): a blinded, stratified 300-item packet
 of ACS write-ins for the author to code later. Strata: year (2019, 2024) x match status under the
 deviation-3 matcher (matched, unmatched) x stratum (exposure terciles T1-T3 of the H1 units excluding
 the software group, and the software group). Per year: each tercile 30 unmatched + 12 matched; software
 16 unmatched + 8 matched. Seed default_rng(20261112). The packet (item, write-in as written, Census
-occupation title of its code) and the instructions go to ~/ai-labor-papers/p2_title_audit/; the key
-(strata, unit, stratum population counts for weighting) to data/interim/p2/title_audit/. No write-in
+occupation title of its code) and the instructions go to ~/pdf/title_audit/; the key
+(strata, unit, stratum population counts for weighting) to data/interim/title_audit/. No write-in
 text is printed; the script prints stratum counts only.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/title_audit_packet.py
+Usage (from the repository root): python new_work/analysis/postfreeze/title_audit_packet.py
 """
 from __future__ import annotations
 
@@ -17,15 +17,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_load as P
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import analysis as A
+from ailabor.analysis import load as P
+from ailabor.analysis import text as T
 
-OUT = Path.home() / "ai-labor-papers" / "p2_title_audit"
-KEY = Path("data/interim/p2/title_audit")
+OUT = Path.home() / "pdf" / "title_audit"
+KEY = Path("data/interim/title_audit")
 PLAN = {"T1": (30, 12), "T2": (30, 12), "T3": (30, 12), "software": (16, 8)}   # (unmatched, matched)
 
-INSTRUCTIONS = """# Paper 2 title audit: instructions
+INSTRUCTIONS = """# the paper title audit: instructions
 
 This packet holds 300 job titles that people wrote on the American Community Survey (2019 and 2024
 public-use write-in samples), with the Census occupation title of the code each one was given. They
@@ -99,7 +99,7 @@ def main() -> None:
     pk = s[["item", "title", "occupation"]].rename(columns={"title": "write_in"})
     pk.assign(category="", unsure="").to_csv(OUT / "packet.csv", index=False)
     with open(OUT / "packet.md", "w") as f:
-        f.write("# Paper 2 title audit packet (300 items)\n\nSee INSTRUCTIONS.md. Item: write-in "
+        f.write("# the paper title audit packet (300 items)\n\nSee INSTRUCTIONS.md. Item: write-in "
                 "(Census occupation of its code).\n\n")
         for r in pk.itertuples():
             f.write(f"- **{r.item}**: {r.write_in}  ({r.occupation})\n")

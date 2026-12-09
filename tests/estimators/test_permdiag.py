@@ -1,4 +1,4 @@
-"""Paper 2 permutation diagnosis (p2_permdiag): candidate H1 tests on simulated data with known
+"""The paper permutation diagnosis (permdiag): candidate H1 tests on simulated data with known
 parameters.
 
 - the batched fit's estimate and CR1 se equal ppml_twosample (the estimator of record's fast form);
@@ -14,8 +14,8 @@ import pandas as pd
 import statsmodels.api as sm
 from scipy import special
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_permdiag as PD
+from ailabor.analysis import estimators as est
+from ailabor.analysis import permdiag as PD
 
 warnings.filterwarnings("ignore", category=UserWarning)
 

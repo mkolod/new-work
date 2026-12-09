@@ -1,5 +1,5 @@
-"""Paper 2 secondary and descriptive analyses and the rater's bookkeeping
-(preregistration/p2_new_work.md, sections 4.4, 4.5, 10).
+"""The paper secondary and descriptive analyses and the rater's bookkeeping
+(preregistration/new_work.md, sections 4.4, 4.5, 10).
 
 S1 new-task generation (10.1); shares with occupation-clustered intervals for S2 AI titles, S4 why
 a human and the flagged-statement description (4.2, 4.5, 10.2); S7 composition with SDR replicate
@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ailabor.analysis import p2_estimators as est
+from ailabor.analysis import estimators as est
 
 BETA_SCORE = {"E0": 0.0, "E1": 1.0, "E2": 0.5, "E3": 0.5}   # 4.4: E3 folds into E2
 

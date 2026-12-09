@@ -1,4 +1,4 @@
-"""Paper 2: the level calibration of the rater (preregistration/p2_new_work.md, section 4.4,
+"""The level calibration of the rater (preregistration/new_work.md, section 4.4,
 "Level calibration"; author decisions 2026-11-09, all ten specification choices confirmed).
 
 A preregistered SENSITIVITY: raw rater labels are primary. For each rater, on the validation set
@@ -18,14 +18,14 @@ x~_i = a_g + b_g x_i, NOT clipped to [0, 1].
 Uncertainty: the calibrated result's variance given the map (the raw result's own method, applied
 to x~) plus the variance of the result over `bootstrap_draws` (2,000) maps re-estimated on
 validation occupations resampled with replacement within each SOC major group (seed 20261110),
-the Paper 2 data held fixed; intervals use the raw result's critical values (t(G - 1) for the
+the data held fixed; intervals use the raw result's critical values (t(G - 1) for the
 within-occupation gaps, normal for the clustered means). Reported beside the raw result, outside
 the Holm and BH families, never replacing it or its label.
 
 The pure functions here run on any frame (the simulated-data tests in
-tests/estimators/test_p2_calibration.py). The only loader of real validation labels,
-`validation_occ_means`, refuses before the prereg-p2-v1 tag: the maps are computed only in the
-guarded run (p2_run -> p2_analysis.run_all -> calibrated_all).
+tests/estimators/test_calibration.py). The only loader of real validation labels,
+`validation_occ_means`, refuses before the prereg-v1 tag: the maps are computed only in the
+guarded run (run -> analysis.run_all -> calibrated_all).
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ailabor.analysis import p2_secondary as sec
+from ailabor.analysis import secondary as sec
 
 LABEL = ("level-calibrated sensitivity (4.4): rater beta scores mapped to the human scale by SOC "
          "major group; beside the raw result, outside Holm/BH, never replaces it")
@@ -47,7 +47,7 @@ def soc_major(occ) -> pd.Series:
 
 
 def pums_major(members: pd.DataFrame) -> pd.Series:
-    """SOC major group of each ACS PUMS code (S3's units), from p2_load.pums_members (pums, soc):
+    """SOC major group of each ACS PUMS code (S3's units), from load.pums_members (pums, soc):
     the most frequent major group among the code's member SOC codes, ties to the lower group
     (one PUMS code, 7640, lists a member under "40-9095", a typo for 49-9095; it maps to 49)."""
     g = members.assign(g=members.soc.astype(str).str[:2])
@@ -190,13 +190,13 @@ def combine(given: dict, draws, delta: float | None = None) -> dict:
 
 
 def _margin(ci, delta):
-    from ailabor.analysis import p2_estimators as est
+    from ailabor.analysis import estimators as est
     return est.margin_position(ci, delta)
 
 
 def calibrated_block(compute, m: dict, boot: list[dict], delta: float | None = None) -> dict:
     """compute(map) -> {name: raw-style result dict} on the calibrated scores; returns
-    {name: combine(...)} with the point map and the bootstrap maps (Paper 2 data unchanged)."""
+    {name: combine(...)} with the point map and the bootstrap maps (the paper's data unchanged)."""
     point = compute(m)
     runs = [compute(mb) for mb in boot]
     out = {}
@@ -209,12 +209,12 @@ def calibrated_block(compute, m: dict, boot: list[dict], delta: float | None = N
 # --------------------------------------------------------------------------- real loader (guarded)
 
 def validation_occ_means(model: str) -> tuple[pd.DataFrame, dict]:
-    """Occupation means of one rater's validation run (data/interim/p2/rater/validation_<model>
+    """Occupation means of one rater's validation run (data/interim/rater/validation_<model>
     .parquet, finalised with the 2026-11-09 modal rule) against the human labels of
     validation_items.parquet, with the two files' sha256. Refuses before the tag: the maps are
     computed only in the guarded run (4.4, reporting)."""
-    from ailabor.analysis import p2_load as P
-    from ailabor.analysis import p2_rater as RT
+    from ailabor.analysis import load as P
+    from ailabor.analysis import rater as RT
     from ailabor.utils import io
     if not P.has_tag():
         raise PermissionError(f"the calibration maps are computed only after the {P.TAG} tag "

@@ -2,8 +2,8 @@
 # Every figure in every paper is drawn here, in ggplot2 4.x; Python analyses write tidy files
 # (CSV/Parquet of estimates, quantiles, draws) and an R figure script reads them and calls these
 # helpers. Use:
-#   source("R/figures/theme_ailabor.R")
-#   build <- function(mode) ggplot(...) + ail_bands(..., mode = mode) + theme_ailabor(mode)
+#   source("R/figures/theme_paper.R")
+#   build <- function(mode) ggplot(...) + ail_bands(..., mode = mode) + theme_paper(mode)
 #   ail_save(build, "p1_fan", "papers/p1/figures")
 # A figure is a *builder*, a function of mode ("light" or "dark"), because band shades, the
 # recession and margin greys and the categorical "black" are pre-mixed against the paper colour
@@ -114,7 +114,7 @@ format_level <- function(x) as.character(as.numeric(x))
 # Line width in pt -> ggplot2 linewidth units (lwd 1 = 1/96 in; linewidth 1 = .pt lwd).
 ail_lw <- function(pt) pt * 96 / 72.27 / ggplot2::.pt
 
-theme_ailabor <- function(mode = "light", base_size = 9, base_family = ail_font()) {
+theme_paper <- function(mode = "light", base_size = 9, base_family = ail_font()) {
   m <- ail_mode(mode)
   grid_col <- ail_mix(m$ink, m$paper, 0.12)
   small <- ggplot2::rel(AIL_MIN_TEXT_PT / base_size)

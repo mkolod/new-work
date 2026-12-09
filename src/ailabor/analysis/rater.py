@@ -1,5 +1,5 @@
-"""Paper 2 rater (preregistration 4.4, 4.5, 13 check 7; config/p2_prereg.yaml `rater`;
-papers/p2_new_work/analysis/rater/).
+"""The paper rater (preregistration 4.4, 4.5, 13 check 7; config/new_work_prereg.yaml `rater`;
+new_work/analysis/rater/).
 
 The models (author decision 2026-11-07, docs/decisions.md): Qwen3.5-122B-A10B (unsloth GGUF
 UD-IQ4_XS) primary, gpt-oss-120b (ggml-org GGUF, MXFP4) the check, each with the three fixed
@@ -16,14 +16,14 @@ labels beside the run's output (`*_determinism.parquet`, fix of 2026-11-09).
 refuse without `--gpu-confirmed "<the author's words, date>"`, and every run's start, end and the
 confirmation are written to rater/runs.jsonl and logs/.
 
-Subcommands (python -m ailabor.analysis.p2_rater ...):
+Subcommands (python -m ailabor.analysis.rater ...):
   pin          sha256 and size of every pinned GGUF file, read from the local Hugging Face cache
                (symlinks resolved to blobs), with repo, revision, llama.cpp commit and server
                flags -> rater/pins.json (no download)
   verify DIR   check a snapshot directory against pins.json (sha256 of each weight file)
   serve-cmd    print the llama-server command line for a model (from pins.json)
   items        build the validation items (existing Eloundou-labelled tasks of the seeded
-               held-out half of O*NET occupations, excluded from H2) -> data/interim/p2/rater/;
+               held-out half of O*NET occupations, excluded from H2) -> data/interim/rater/;
                prints counts only
   smoke        CPU only: the whole pipeline on a tiny fake input against a fake local
                endpoint (no model): prompts, HTTP client, parsing, modal label, checkpointing,
@@ -36,7 +36,7 @@ Subcommands (python -m ailabor.analysis.p2_rater ...):
 
 Nothing here reads post-27.2 task text before the tag: the validation items are Eloundou et
 al.'s own rated tasks (O*NET 27.2, read for Paper 3; section 0.2); the H2 items exist only after
-`p2_run --stage items`, which needs the tag.
+`run --stage items`, which needs the tag.
 """
 from __future__ import annotations
 
@@ -54,14 +54,14 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from ailabor.analysis import p2_secondary as sec
+from ailabor.analysis import secondary as sec
 from ailabor.utils import io
 
-RATER_DIR = io.ROOT / "papers" / "p2_new_work" / "analysis" / "rater"
+RATER_DIR = io.ROOT / "new_work" / "analysis" / "rater"
 PROMPTS = RATER_DIR / "prompts.yaml"
 PINS = RATER_DIR / "pins.json"
 RUNS = RATER_DIR / "runs.jsonl"
-INTERIM = io.paths()["interim"] / "p2" / "rater"
+INTERIM = io.paths()["interim"] / "rater"
 LABEL_RE = re.compile(r"\bE\s*([0-3])\b")
 REASON_RE = re.compile(r"\b(cost|institutions|preferences|presence)\b", re.IGNORECASE)
 REPOS = {"Qwen3.5-122B-A10B": "unsloth/Qwen3.5-122B-A10B-GGUF",
@@ -278,11 +278,11 @@ def determinism_path(out: Path | None, model: str, phase: str) -> Path:
 
 def validation_items() -> pd.DataFrame:
     """Section 4.4: existing tasks rated by Eloundou et al. (human_exposure_agg) in the seeded
-    held-out half of O*NET occupations (p2_secondary.validation_half on the O*NET 31.0 occupation
+    held-out half of O*NET occupations (secondary.validation_half on the O*NET 31.0 occupation
     list, seed rater.validation_seed: the same half h2_items excludes). Shuffled with the seed.
     Columns item_id, occ, occ_title, text, task_type, human."""
-    from ailabor.analysis import p2_load as P
-    from ailabor.analysis import p2_text as T
+    from ailabor.analysis import load as P
+    from ailabor.analysis import text as T
     c = T.config()
     occ31 = sorted(P.onet_table(c["task_diff"]["last_release"]).occ.unique())
     val, _ = sec.validation_half(occ31, c["rater"]["validation_seed"])
@@ -298,20 +298,20 @@ def validation_items() -> pd.DataFrame:
     return d
 
 
-SETS = ("h2", "noninc", "r6", "s3")       # item files written by p2_run --stage items
+SETS = ("h2", "noninc", "r6", "s3")       # item files written by run --stage items
 
 
 def blind_items(name: str) -> pd.DataFrame:
     """A blinded item file of the items stage (after the tag): item_id, occ_title, text (for S3
     the text is the title-level adaptation of prompts.yaml `title_task`)."""
-    b = pd.read_parquet(io.paths()["interim"] / "p2" / f"{name}_items_blind.parquet")
+    b = pd.read_parquet(io.paths()["interim"] / f"{name}_items_blind.parquet")
     return pd.DataFrame({"item_id": b["item"], "occ_title": b.occ_title, "text": b.text})
 
 
 def ratings_path(name: str, kind: str, role: str) -> Path:
-    """data/interim/p2/ratings/<set>_<kind>_<role>.parquet (item, label, score), read by
-    p2_analysis.run_all."""
-    return io.paths()["interim"] / "p2" / "ratings" / f"{name}_{kind}_{role}.parquet"
+    """data/interim/ratings/<set>_<kind>_<role>.parquet (item, label, score), read by
+    analysis.run_all."""
+    return io.paths()["interim"] / "ratings" / f"{name}_{kind}_{role}.parquet"
 
 
 # --------------------------------------------------------------------------- pins
@@ -524,7 +524,7 @@ def smoke(out_dir: Path | None = None, n: int = 24) -> dict:
 # --------------------------------------------------------------------------- CLI
 
 def T_cfg() -> dict:
-    from ailabor.analysis import p2_text as T
+    from ailabor.analysis import text as T
     return T.config()
 
 
@@ -607,7 +607,7 @@ def main(argv=None) -> None:
                           "truncated_calls": n_truncated(r),
                           "multi_label_calls": n_multi_label(r)}, indent=1))
     elif a.cmd == "rate":
-        from ailabor.analysis import p2_load as P
+        from ailabor.analysis import load as P
         P.text_allowed()
         role = "primary" if a.model == T_cfg()["rater"]["primary"] else "check"
         out = ratings_path(a.set, a.kind, role)

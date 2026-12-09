@@ -1,7 +1,7 @@
 {
  "pinned_utc": "2026-11-08T04:56:55Z",
  "llama_cpp": {
-  "path": "~/ai-labor-program/.local/llama.cpp",
+  "path": ".local/llama.cpp",
   "repo": "https://github.com/ggml-org/llama.cpp",
   "commit": "372dc5ca157276beb6c67b2e92477e8d662e964a",
   "build": "cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121 -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF; cmake --build build --target llama-server llama-cli -j 12 (CUDA 13.0)",

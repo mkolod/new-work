@@ -1,4 +1,4 @@
-"""Paper 2, `p2_analysis.secondary_all` end to end on simulated inputs (no file is read): every item
+"""`analysis.secondary_all` end to end on simulated inputs (no file is read): every item
 wired on 2026-11-07 runs and returns its block; the guard still refuses the real run before the
 tag; the items stage writes keys and blind files that hold only item, occupation title and text.
 """
@@ -6,10 +6,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_assembly as AS
-from ailabor.analysis import p2_figures as F
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import analysis as A
+from ailabor.analysis import assembly as AS
+from ailabor.analysis import figures as F
+from ailabor.analysis import load as P
 
 KEYS = {"s1", "s2", "s3", "s4", "bh_s1_s3", "heterogeneity", "r5_unweighted",
         "r6_emerging_tasks", "r7_core", "r8_second_model", "r8_human_comparators",

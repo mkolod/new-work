@@ -1,10 +1,10 @@
-"""Paper 2, V9-7 (docs/decisions.md 2026-11-16): title-audit reporting additions on the stored codes (no new coding):
+"""V9-7 (docs/decisions.md 2026-11-16): title-audit reporting additions on the stored codes (no new coding):
 (a) raw category counts by year and match status; (b) the stratum cells N_h, n_h, N_h/n_h; (c) recode sensitivity with
 the FIRST codes of items 005 and 020; (d) a machine-readable status layer for collapsed intervals and undefined values
 in title_audit.json and positive_control.json (historical files unchanged). Writes v9_title_audit.json and
 title_audit_status.json (aggregates only, no write-in text).
 
-Usage (repository root): PYTHONPATH=src taskset -c 5 python papers/p2_new_work/analysis/postfreeze/v9_title_audit.py
+Usage (repository root): PYTHONPATH=src taskset -c 5 python new_work/analysis/postfreeze/v9_title_audit.py
 """
 from __future__ import annotations
 

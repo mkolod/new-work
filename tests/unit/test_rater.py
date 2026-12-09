@@ -1,4 +1,4 @@
-"""Paper 2 rater (preregistration 4.4, 4.5; ailabor.analysis.p2_rater), CPU only, no model.
+"""The paper rater (preregistration 4.4, 4.5; ailabor.analysis.rater), CPU only, no model.
 
 - the prompts file carries the rubric verbatim (the Paper 3 page's text) and three wordings;
 - a chat holds only the occupation title and the task text (blind to newness);
@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_rater as R
+from ailabor.analysis import rater as R
 
 
 def test_prompts_rubric_and_wordings():
@@ -24,7 +24,7 @@ def test_prompts_rubric_and_wordings():
     assert len(p["exposure_prompts"]) == 3
     assert p["rubric"].startswith("Consider the most powerful OpenAI large language model")
     assert "E3 – Exposure given image capabilities" in p["rubric"]
-    page = (R.io.ROOT / "papers/p3_worker_race/analysis/validation/rating.template.html").read_text()
+    page = (R.io.ROOT / "new_work/analysis/validation/worker_race_rating.template.html").read_text()
     for frag in ("cannot reduce the time it takes to complete this task with equivalent quality",
                  "Searching over an organization's existing knowledge"):
         assert frag in p["rubric"] and frag in page
@@ -109,7 +109,7 @@ def test_timing_items_never_carry_human_labels():
 
 def test_serve_cmd_uses_program_build_and_pins():
     cmd = R.serve_cmd("qwen3.5")
-    assert cmd[0].endswith("/.local/llama.cpp/build/bin/llama-server")
+    assert cmd[0].endswith(".local/llama.cpp/build/bin/llama-server")  # repository-relative in the public config
     assert "rocky_on_jetson" not in " ".join(cmd)
     s = R.T_cfg()["rater"]["serving"]["Qwen3.5-122B-A10B"]
     assert cmd[cmd.index("-np") + 1] == str(s["n_parallel"])
@@ -204,6 +204,8 @@ def test_smoke_cpu(tmp_path):
     assert set(r["why_human"]) <= {"cost", "institutions", "preferences", "presence"}
 
 
+@pytest.mark.skipif(not (R.INTERIM / "validation_items.parquet").exists(),
+                    reason="needs the rater validation items (data/interim/rater/), built from raw data that is not redistributed")
 def test_gpu_guard_refuses_without_confirmation():
     with pytest.raises(SystemExit, match="gpu-confirmed"):
         R.main(["validate", "--model", "qwen3.5"])

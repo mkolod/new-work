@@ -1,4 +1,4 @@
-"""Paper 2, section 13 on the REAL layout (simulated outcomes only): the H1/H3 precision pass and
+"""Section 13 on the REAL layout (simulated outcomes only): the H1/H3 precision pass and
 the timing that projects the full real-layout dry run (13.1: 2,000 replications per scenario).
 
 `precision` fits H1's binomial-form PPML (equal to fepois, DESIGN.md 5.1) on the real units,
@@ -8,7 +8,7 @@ median standard error and the MDE at 80% power. It is a provisional precision nu
 section 12, labelled so; the preregistered numbers come from the full real-layout dry run,
 which the author schedules (`time_full` gives its cost). No real outcome is read.
 
-Run: taskset -c 0 python -m ailabor.analysis.p2_realdry precision|time [--reps N]
+Run: taskset -c 0 python -m ailabor.analysis.realdry precision|time [--reps N]
 """
 from __future__ import annotations
 
@@ -20,10 +20,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_load as P
-from ailabor.analysis import p2_sim as sim
+from ailabor.analysis import analysis as A
+from ailabor.analysis import estimators as est
+from ailabor.analysis import load as P
+from ailabor.analysis import sim as sim
 
 OUT = A.OUT / "dryrun"
 
@@ -106,12 +106,12 @@ def time_full(reps: int = 3, seed: int = 20261105) -> dict:
 
 
 def real_h1_layout(size: str = "large", seed: int = 2) -> sim.H1Layout:
-    """The real layout as a p2_sim.H1Layout, so the dry-run code (p2_dryrun.h1_rep and the
-    count-matched H3 of p2_recheck.h3_replay) runs on it unchanged: real units, majors, OEWS May
+    """The real layout as a sim.H1Layout, so the dry-run code (dryrun.h1_rep and the
+    count-matched H3 of recheck.h3_replay) runs on it unchanged: real units, majors, OEWS May
     2021 employment, exposure, group dummies, 2019 and 2024 write-in counts; the 2009 write-ins
     allocated to units by expected shares; the 2002 -> unit crosswalk with OEWS May 2021 shares
     (stand-in for the 2019 ACS shares of the run). Occupation effects and base rate are simulated
-    as in p2_sim.h1_layout (assumptions of section 12: about 2,000 or 500 new titles per sample,
+    as in sim.h1_layout (assumptions of section 12: about 2,000 or 500 new titles per sample,
     about 40 or 10 in the software group)."""
     rng = np.random.default_rng([seed, 0 if size == "large" else 1])
     lay = _layout()
@@ -143,8 +143,8 @@ def time_dryrun(reps: int = 3, seed: int = 20261105) -> dict:
     """Seconds per replication of the dry-run code on the real layout (h1_rep with 999
     permutations, 2,000 placebo sets, 50 allocation draws; plus the count-matched H3), and the
     projection for 36 H1/H3 scenarios x 2,000 replications (section 13.1)."""
-    from ailabor.analysis import p2_dryrun as D
-    from ailabor.analysis import p2_recheck as RC
+    from ailabor.analysis import dryrun as D
+    from ailabor.analysis import recheck as RC
     _mem_ok()
     lay = real_h1_layout("large")
     sc = {"beta1": 0.0, "beta3": 0.0, "phi": 3.0, "size": "large"}
@@ -188,7 +188,7 @@ def main(argv=None) -> None:
 
 def _real_paths():
     from ailabor.utils import io
-    out = io.paths()["interim"] / "p2" / "dryrun_real"
+    out = io.paths()["interim"] / "dryrun_real"
     rep = OUT / "real_layout"
     return out, rep
 
@@ -196,8 +196,8 @@ def _real_paths():
 def real_rep(lay, sc: dict, rng: np.random.Generator, aux: np.random.Generator,
              perms: int = 999, n_random: int = 2000, draws: int = 50, ratio: float = 2.0) -> dict:
     """One replication of check 1 (H1) and of H3 as it now stands (count-matched placebo sets,
-    factor 2, D-2.5) on the real layout; the columns of p2_dryrun.h1_rep so that
-    p2_dryrun.summarize_part applies unchanged."""
+    factor 2, D-2.5) on the real layout; the columns of dryrun.h1_rep so that
+    dryrun.summarize_part applies unchanged."""
     out = sim.h1_outcome(lay, sc["beta1"], sc["beta3"], sc["phi"], rng)
     o = lay.occ
     w = sim.h1_wide(lay, out["k19"], lay.n[2019], out["k24"], lay.n[2024])
@@ -235,9 +235,9 @@ def real_rep(lay, sc: dict, rng: np.random.Generator, aux: np.random.Generator,
 
 
 def mc_real(name: str, reps: int = 2000) -> Path:
-    """Check 1 on the real layout for one p2_dryrun H1 scenario (same planted values, criteria
+    """Check 1 on the real layout for one dryrun H1 scenario (same planted values, criteria
     and replication count; streams seeded from the scenario's seed plus a real-layout tag)."""
-    from ailabor.analysis import p2_dryrun as D
+    from ailabor.analysis import dryrun as D
     sc = D.scenario("h1", name)
     out_dir, _ = _real_paths()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -252,7 +252,7 @@ def mc_real(name: str, reps: int = 2000) -> Path:
                      **real_rep(lay, sc, rng, aux)})
         if (i + 1) % 25 == 0 or i + 1 == reps:
             pd.DataFrame(rows).to_parquet(path)
-            D.log(f"{name}: {i + 1}/{reps} {time.time() - t0:.0f}s", "p2_realdry.log")
+            D.log(f"{name}: {i + 1}/{reps} {time.time() - t0:.0f}s", "realdry.log")
     return path
 
 
@@ -270,9 +270,9 @@ def claim(name: str) -> bool:
 
 
 def summarize_real() -> dict:
-    """p2_dryrun.summarize_part for every real-layout H1 scenario; pass/fail per check-1
+    """dryrun.summarize_part for every real-layout H1 scenario; pass/fail per check-1
     criterion; writes dryrun/real_layout/summary.json."""
-    from ailabor.analysis import p2_dryrun as D
+    from ailabor.analysis import dryrun as D
     out_dir, rep_dir = _real_paths()
     res = {}
     for sc in D.SCENARIOS["h1"]:

@@ -1,15 +1,15 @@
-# Paper 2 figures (preregistration/p2_new_work.md section 14; docs/figure_style.md). Presentation
-# only: draws the tidy CSVs that ailabor.analysis.p2_figures writes. Before the tag they come from
-# SIMULATED results only (p2_figures.simulated_results); every title then says so. Usage:
-#   Rscript papers/p2_new_work/analysis/figures/make_figures.R <data_dir> <out_dir>
-# Margins (section 2; config/p2_prereg.yaml margins): H1 and H3 log 1.25, H2 0.10, H4a 0.05,
+# Figures (preregistration/new_work.md section 14; docs/figure_style.md). Presentation
+# only: draws the tidy CSVs that ailabor.analysis.figures writes. Before the tag they come from
+# SIMULATED results only (figures.simulated_results); every title then says so. Usage:
+#   Rscript new_work/analysis/figures/make_figures.R <data_dir> <out_dir>
+# Margins (section 2; config/new_work_prereg.yaml margins): H1 and H3 log 1.25, H2 0.10, H4a 0.05,
 # H4b 0.03, S5 5% of employment.
-source("R/figures/theme_ailabor.R")
+source("R/figures/theme_paper.R")
 suppressPackageStartupMessages(library(patchwork))
 
 args <- commandArgs(trailingOnly = TRUE)
-data_dir <- if (length(args) >= 1) args[1] else "papers/p2_new_work/figures/data"
-out <- if (length(args) >= 2) args[2] else "papers/p2_new_work/figures"
+data_dir <- if (length(args) >= 1) args[1] else "new_work/figures/data"
+out <- if (length(args) >= 2) args[2] else "new_work/figures"
 rd <- function(f) utils::read.csv(file.path(data_dir, f), check.names = FALSE, encoding = "UTF-8")
 OI <- AIL_OKABE_ITO
 cap <- function(...) paste(c(...), collapse = "\n")
@@ -34,13 +34,13 @@ fig1 <- function(mode) {
   p + geom_point(data = f1p, aes(E, rate, colour = year), size = 1.6) +
     scale_colour_manual(values = vapply(YEAR_COL, ail_col, "", mode = mode)) +
     facet_wrap(~year, nrow = 1) +
-    labs(title = tag("Paper 2, figure 1: new-title rate by AI exposure"),
+    labs(title = tag("the paper, figure 1: new-title rate by AI exposure"),
          x = "Exposure E (standardised, employment-weighted)",
          y = "New titles per 1,000 write-ins",
          caption = cap("Dots: 20 equal-count bins of occupations (pooled counts). Lines: Poisson fit of new titles on E",
                        "with offset log write-ins, one sample at a time; bands 50/90/95% (HC1). H1's estimate is the",
                        "change in this slope (figure 3); 2009 counts are allocated to 2018 codes (mean draw).")) +
-    theme_ailabor(mode) + theme(legend.position = "none")
+    theme_paper(mode) + theme(legend.position = "none")
 }
 
 # ---- 2. exposure of new vs existing tasks -----------------------------------------------------
@@ -54,12 +54,12 @@ fig2 <- function(mode) {
                  binwidth = 0.04, dotsize = 0.9, fill = ail_col(OI[["blue"]], mode),
                  colour = NA) +
     ail_pointintervals(th, OI[["vermillion"]], mode, x = "x", estimate = "theta") +
-    labs(title = tag("Paper 2, figure 2: exposure of new tasks minus their comparators"),
+    labs(title = tag("the paper, figure 2: exposure of new tasks minus their comparators"),
          x = NULL, y = "Rated exposure, new − comparators (beta scale)",
          caption = cap(sprintf("Dots: 50 quantiles of the within-occupation gap (%d occupations; each dot 2%%).", th$n_occ),
                        "Right: θ, H2's within-occupation gap, with 50/90/95% intervals (CR3).",
                        sprintf("Grey: ±Δ = %.2f (preregistered).", th$delta))) +
-    theme_ailabor(mode)
+    theme_paper(mode)
 }
 
 # ---- 3. all H estimates -----------------------------------------------------------------------
@@ -78,12 +78,12 @@ fig3 <- function(mode) {
               family = ail_font(), colour = ink_mix(mode, 0.75)) +
     facet_wrap(~panel, ncol = 1, scales = "free_y") +
     scale_x_continuous(expand = expansion(mult = c(0.02, 0.55))) +
-    labs(title = tag("Paper 2, figure 3: every hypothesis, in units of its margin"),
+    labs(title = tag("the paper, figure 3: every hypothesis, in units of its margin"),
          x = "Estimate / Δ (grey: the margin ±Δ)", y = NULL,
          caption = cap("Bars: 50/90/95% intervals (H1 CR1, H2 CR3; H3 and H4 randomisation intervals, 90/95% only).",
                        "Right: the preregistered label and the raw estimate. H3 and H4 compare one group with placebo groups",
                        "and can detect only changes several times their margins: an inconclusive result is their expected outcome.")) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
 
 # ---- 4. software group against its placebo distribution ---------------------------------------
@@ -100,12 +100,12 @@ fig4 <- function(mode) {
     geom_vline(data = bls, aes(xintercept = value), colour = ink_mix(mode, 0.6),
                linewidth = 0.4, linetype = "22") +
     facet_wrap(~panel, ncol = 1, scales = "free") +
-    labs(title = tag("Paper 2, figure 4: the software group against its placebo groups"),
+    labs(title = tag("the paper, figure 4: the software group against its placebo groups"),
          x = "Group coefficient (log points)", y = "Placebo groups",
          caption = cap("Grey: placebo coefficients; vermillion: the software group's. H4a dashed line, descriptive only: the BLS",
                        "2023–33 projection pace for software developers (1,692.1 to 1,995.7 thousand, Machovec, Rieley and Rolen",
                        "2025) times six years; a projection, not a counterfactual, and not on β₄'s scale of a deviation.")) +
-    theme_ailabor(mode)
+    theme_paper(mode)
 }
 
 # ---- 5. software industries (S5) --------------------------------------------------------------
@@ -136,12 +136,12 @@ fig5 <- function(mode) {
   p + geom_line(data = f5o, aes(date, log_emp, group = grp), colour = ail_mode(mode)$ink,
                 linewidth = ail_lw(0.9)) +
     facet_wrap(~panel, ncol = 2, scales = "free_y") +
-    labs(title = tag("Paper 2, figure 5: software industries, quarterly log employment (QCEW, NSA)"),
+    labs(title = tag("the paper, figure 5: software industries, quarterly log employment (QCEW, NSA)"),
          x = NULL, y = "log employment",
          caption = cap("Ink: observed (private, mean of monthly levels). Blue, with 50/90/95% bands: trend-stationary extrapolation",
                        "from 2015Q1–2019Q4; green dashed: random walk with drift from the same window. Both pretest branches are",
                        "shown, neither is a headline; the deviations of record (2023Q1 on) are in the S5 table. Shaded: NBER recessions.")) +
-    theme_ailabor(mode)
+    theme_paper(mode)
 }
 
 # ---- 6. who works there (S7) ------------------------------------------------------------------
@@ -157,11 +157,11 @@ fig6 <- function(mode) {
     ail_pointintervals(a, OI[["blue"]], mode, x = "y", horizontal = TRUE, levels = c(0.95), point_size = 1.2) +
     ail_pointintervals(b, OI[["vermillion"]], mode, x = "y", horizontal = TRUE, levels = c(0.95), point_size = 1.2) +
     facet_wrap(~panel, nrow = 1) +
-    labs(title = tag("Paper 2, figure 6: who works there, 2019 (blue) and 2024 (vermillion)"),
+    labs(title = tag("the paper, figure 6: who works there, 2019 (blue) and 2024 (vermillion)"),
          x = "Share of the group's employed workers", y = NULL,
          caption = cap("ACS PUMS, person weights; 95% intervals from the 80 successive-difference replicate weights.",
                        "Composition, not a causal effect by group. Age bins outside 22–64 are 'other'.")) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank(),
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank(),
                                 axis.text.y = element_text(size = 8))
 }
 
@@ -171,16 +171,16 @@ f7$y <- factor(paste(f7$hyp, f7$measure, sep = ": "), levels = rev(paste(f7$hyp,
 fig7 <- function(mode) {
   ggplot() + ail_margin(1, mode, axis = "x") +
     ail_pointintervals(f7, OI[["blue"]], mode, x = "y", horizontal = TRUE) +
-    labs(title = tag("Paper 2, figure 7: H1 and H2 under every exposure measure"),
+    labs(title = tag("the paper, figure 7: H1 and H2 under every exposure measure"),
          x = "Estimate / Δ (grey: the margin ±Δ)", y = NULL,
          caption = cap("50/90/95% intervals. The primary measure is Eloundou et al.'s human beta; the others are those of section 5.")) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
 
-ail_save(fig1, "p2_new_title_rate", out, height = 3.6)
-ail_save(fig2, "p2_task_exposure_gap", out, height = 3.8)
-ail_save(fig3, "p2_estimates", out, height = 4.2)
-ail_save(fig4, "p2_software_placebo", out, height = 5.2)
-ail_save(fig5, "p2_software_industries", out, height = 5.2)
-ail_save(fig6, "p2_who_works_there", out, height = 6.5)
-ail_save(fig7, "p2_exposure_measures", out, height = 3.4)
+ail_save(fig1, "new_title_rate", out, height = 3.6)
+ail_save(fig2, "task_exposure_gap", out, height = 3.8)
+ail_save(fig3, "estimates", out, height = 4.2)
+ail_save(fig4, "software_placebo", out, height = 5.2)
+ail_save(fig5, "software_industries", out, height = 5.2)
+ail_save(fig6, "who_works_there", out, height = 6.5)
+ail_save(fig7, "exposure_measures", out, height = 3.4)

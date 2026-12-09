@@ -1,9 +1,9 @@
-"""Paper 2 v2 figures, tidy inputs (post-freeze presentation; docs/decisions.md 2026-11-11). Reads only
+"""v2 figures, tidy inputs (post-freeze presentation; docs/decisions.md 2026-11-11). Reads only
 stored outputs: the three run records, the v1 tidy CSVs (figures/data_deviation3, data_frozen) and the
 post-freeze ledger summaries (postfreeze/h2_occupations.csv). No estimation. Writes CSVs to
-papers/p2_new_work/figures/v2/data/; make_figures_v2.R draws them.
+new_work/figures/v2/data/; make_figures_v2.R draws them.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/figures/v2_data.py
+Usage (from the repository root): python new_work/analysis/figures/v2_data.py
 """
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ import pandas as pd
 import yaml
 from scipy import stats
 
-AN = Path("papers/p2_new_work/analysis")
-OUT = Path("papers/p2_new_work/figures/v2/data")
+AN = Path("new_work/analysis")
+OUT = Path("new_work/figures/v2/data")
 D1 = math.log(1.25)
 NAMES = {"H1": "Unmatched-response gradient, per sd", "H2": "New minus existing tasks (θ)",
          "H3": "Software unmatched responses", "H4a": "Broad software-linked group: jobs",

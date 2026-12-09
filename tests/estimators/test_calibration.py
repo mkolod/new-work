@@ -1,4 +1,4 @@
-"""Paper 2, the level calibration of section 4.4 (p2_calibration; author decisions 2026-11-09) on
+"""The level calibration of section 4.4 (calibration; author decisions 2026-11-09) on
 simulated validation and H2 data with a known map (section 13 item 7): known per-group
 intercepts and slopes recovered; the small-group, no-occupation and slope <= 0 fallbacks to the
 pooled map; unclipped application; a shift-only map leaves theta unchanged (the occupation effects
@@ -8,10 +8,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_calibration as CAL
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import analysis as A
+from ailabor.analysis import calibration as CAL
+from ailabor.analysis import estimators as est
+from ailabor.analysis import load as P
 
 TRUE = {"11": (0.05, 0.80), "15": (-0.03, 1.20), "29": (0.10, 0.60), "43": (0.00, 1.00)}
 

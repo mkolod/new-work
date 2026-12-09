@@ -1,11 +1,11 @@
-"""Paper 2 figures from the frozen run (preregistration section 14). Presentation only: every
+"""Figures from the frozen run (preregistration section 14). Presentation only: every
 estimate, interval and placebo draw is read from findings.yaml (and robustness 11 is not drawn);
 the per-unit counts and H2 item scores the figures also need are rebuilt with the frozen
 loaders, as run_all builds them. Figure 1's 2009 points: the 2009 counts are on 2002 codes and
 run_all allocates them to units by random draws (section 8); the figure shows the mean of 50
 draws (seed SEED), a display choice, not a result.
 
-Run: PYTHONPATH=src python papers/p2_new_work/analysis/figures/real_figures.py <data_dir> <fig_dir>
+Run: PYTHONPATH=src python new_work/analysis/figures/real_figures.py <data_dir> <fig_dir>
 """
 from __future__ import annotations
 
@@ -16,10 +16,10 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_figures as F
-from ailabor.analysis import p2_load as P
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import analysis as A
+from ailabor.analysis import figures as F
+from ailabor.analysis import load as P
+from ailabor.analysis import text as T
 
 
 def extra_inputs(c: dict) -> dict:
@@ -49,7 +49,7 @@ def main(data_dir: str, fig_dir: str) -> None:
     res = yaml.safe_load((A.OUT / (sys.argv[3] if len(sys.argv) > 3 else "findings.yaml")).read_text())
     F.write(F.tidy(res, extra_inputs(c), c), Path(data_dir))
     from ailabor.utils.figures import draw
-    draw("papers/p2_new_work/analysis/figures/make_figures.R", Path(data_dir), fig_dir)
+    draw("new_work/analysis/figures/make_figures.R", Path(data_dir), fig_dir)
 
 
 if __name__ == "__main__":

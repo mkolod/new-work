@@ -1,9 +1,9 @@
-"""Paper 2, post-freeze title audit analysis (specified in docs/decisions.md, 2026-11-11, before any code
+"""Post-freeze title audit analysis (specified in docs/decisions.md, 2026-11-11, before any code
 was seen). Runs only when all 300 items have a code. Inputs:
-  ~/ai-labor-papers/p2_title_audit/author_codes.csv   item,category,unsure,coded_at (append-only; the last
+  ~/pdf/title_audit/author_codes.csv   item,category,unsure,coded_at (append-only; the last
                                                       row of an item counts, earlier rows are kept)
-  data/interim/p2/title_audit/key.parquet, plan.json  strata and stratum populations (never shown)
-Writes papers/p2_new_work/analysis/postfreeze/title_audit.json (aggregates only; no write-in text).
+  data/interim/title_audit/key.parquet, plan.json  strata and stratum populations (never shown)
+Writes new_work/analysis/postfreeze/title_audit.json (aggregates only; no write-in text).
 
 Estimates (stratified, weights N_h / n_h, variance with finite-population correction, normal 95% intervals):
  1. composition of UNMATCHED responses by year and pooled: share of each category; s = share novel;
@@ -16,7 +16,7 @@ Estimates (stratified, weights N_h / n_h, variance with finite-population correc
     estimate and its 90% interval, at the pooled s and its 95% interval ends, gamma in {-0.02, 0, +0.02};
  5. sensitivity: 1 and 4 with items marked unsure left out.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/title_audit_analysis.py
+Usage (from the repository root): python new_work/analysis/postfreeze/title_audit_analysis.py
 """
 from __future__ import annotations
 
@@ -29,8 +29,8 @@ import pandas as pd
 import yaml
 
 HERE = Path(__file__).resolve().parent
-CODES = Path.home() / "ai-labor-papers" / "p2_title_audit" / "author_codes.csv"
-KEY = Path("data/interim/p2/title_audit")
+CODES = Path.home() / "pdf" / "title_audit" / "author_codes.csv"
+KEY = Path("data/interim/title_audit")
 CATS = ["novel", "established", "spelling", "vague", "unclassifiable"]
 
 
@@ -89,7 +89,7 @@ def main() -> None:
     if d.category.isna().any():
         raise SystemExit(f"{int(d.category.isna().sum())} of 300 items not yet coded; the analysis runs on all 300")
     d["unsure"] = d.unsure.fillna(False).astype(str).str.lower().isin(["true", "1", "yes", "unsure"])
-    D = yaml.safe_load(Path("papers/p2_new_work/analysis/findings_deviation3.yaml").read_text())
+    D = yaml.safe_load(Path("new_work/analysis/findings_deviation3.yaml").read_text())
     beta = D["h1"]["fepois"]
     res = {"label": "post-freeze title audit (docs/decisions.md 2026-11-11); single coder (the author)",
            "items": int(len(d)), "unsure": int(d.unsure.sum()),

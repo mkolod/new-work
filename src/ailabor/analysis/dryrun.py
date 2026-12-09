@@ -1,7 +1,7 @@
-"""Paper 2 dry run on SIMULATED outcomes and SIMULATED layouts (preregistration/p2_new_work.md,
-section 13; design note papers/p2_new_work/analysis/dryrun/DESIGN.md).
+"""Dry run on SIMULATED outcomes and SIMULATED layouts (preregistration/new_work.md,
+section 13; design note new_work/analysis/dryrun/DESIGN.md).
 
-No Paper 2 data file is opened. Compute rules (author, 2026-10-29): one core (default 16, pinned
+No data file is opened. Compute rules (author, 2026-10-29): one core (default 16, pinned
 here and by taskset), single-threaded BLAS, and before anything runs at least 3 cores idle
 machine-wide and MemAvailable >= 40 GB; a watchdog stops the run if MemAvailable falls below
 40 GB. Logs go to logs/.
@@ -13,7 +13,7 @@ Commands:
                                Monte Carlo replications of one scenario (P = h1, h2, h4, s5)
   report                       every estimator once, end to end, on simulated data
   summarize                    checks 1-5 against the pass criteria (after the full run)
-Outputs: data/interim/p2/dryrun (replications), papers/p2_new_work/analysis/dryrun (summaries).
+Outputs: data/interim/dryrun (replications), new_work/analysis/dryrun (summaries).
 """
 from __future__ import annotations
 
@@ -37,11 +37,11 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = Path(os.environ.get("P2_DRYRUN_OUT", ROOT / "data" / "interim" / "p2" / "dryrun"))
-REPORT = Path(os.environ.get("P2_DRYRUN_REPORT",
-                             ROOT / "papers" / "p2_new_work" / "analysis" / "dryrun"))
+OUT = Path(os.environ.get("NEWWORK_DRYRUN_OUT", ROOT / "data" / "interim" / "dryrun"))
+REPORT = Path(os.environ.get("NEWWORK_DRYRUN_REPORT",
+                             ROOT / "new_work" / "analysis" / "dryrun"))
 LOGS = ROOT / "logs"
-CORE = int(os.environ.get("P2_CORE", "16"))
+CORE = int(os.environ.get("NEWWORK_CORE", "16"))
 MIN_IDLE = 3
 MIN_MEM_GB = 40.0
 BASE_SEED = 20261029
@@ -150,7 +150,7 @@ def peak_rss_gb() -> float:
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20
 
 
-def log(msg: str, name: str = "p2_dryrun.log") -> None:
+def log(msg: str, name: str = "dryrun.log") -> None:
     LOGS.mkdir(exist_ok=True)
     line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}"
     print(line, flush=True)
@@ -201,8 +201,8 @@ def scenario(part: str, name: str) -> dict:
 
 def h1_rep(lay, sc: dict, rng: np.random.Generator, perms: int = 999, n_random: int = 2000,
            draws: int = 50) -> dict:
-    from ailabor.analysis import p2_estimators as est
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import estimators as est
+    from ailabor.analysis import sim as sim
     out = sim.h1_outcome(lay, sc["beta1"], sc["beta3"], sc["phi"], rng)
     o = lay.occ
     w = sim.h1_wide(lay, out["k19"], lay.n[2019], out["k24"], lay.n[2024])
@@ -237,9 +237,9 @@ def h1_rep(lay, sc: dict, rng: np.random.Generator, perms: int = 999, n_random: 
 
 
 def h2_rep(lay, sc: dict, shift: float, rng: np.random.Generator) -> dict:
-    from ailabor.analysis import p2_estimators as est
-    from ailabor.analysis import p2_secondary as sec
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import estimators as est
+    from ailabor.analysis import secondary as sec
+    from ailabor.analysis import sim as sim
     out = sim.h2_outcome(lay, shift, sc["kappa"], rng)
     r = {}
     for nm, prim in (("prim", True), ("all", False)):
@@ -255,8 +255,8 @@ def h2_rep(lay, sc: dict, shift: float, rng: np.random.Generator) -> dict:
 
 
 def h4_rep(lay, sc: dict, rng: np.random.Generator, n_sets: int = 2000) -> dict:
-    from ailabor.analysis import p2_estimators as est
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import estimators as est
+    from ailabor.analysis import sim as sim
     d = sim.h4_outcome(lay, sc["outcome"], sc["beta4"], rng)
     don = d.index[(d.emp19 >= 50_000) & ~d.index.isin(lay.exclude)]
     pos = {o: i for i, o in enumerate(d.index)}
@@ -268,8 +268,8 @@ def h4_rep(lay, sc: dict, rng: np.random.Generator, n_sets: int = 2000) -> dict:
 
 
 def s5_rep(sc: dict, rng: np.random.Generator, fixedb_reps: int = 20000) -> dict:
-    from ailabor.analysis import p2_estimators as est
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import estimators as est
+    from ailabor.analysis import sim as sim
     y = sim.s5_series(sc["dgp"], sc["brk"], rng)
     r = est.s5_branches(y, 0.05, fixedb_reps=fixedb_reps)
     return {"ts_est": r["ts"]["est"], "ts_lo95": r["ts"]["ci95"][0], "ts_hi95": r["ts"]["ci95"][1],
@@ -279,7 +279,7 @@ def s5_rep(sc: dict, rng: np.random.Generator, fixedb_reps: int = 20000) -> dict
 
 
 def layout_for(part: str, sc: dict):
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import sim as sim
     if part == "h1":
         return sim.h1_layout(2, sc["size"])
     if part == "h2":
@@ -292,7 +292,7 @@ def layout_for(part: str, sc: dict):
 
 
 def truth(part: str, sc: dict, lay) -> dict:
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import sim as sim
     if part == "h1":
         return {"b1": sc["beta1"], "b3": sc["beta3"]}
     if part == "h2":
@@ -308,7 +308,7 @@ def truth(part: str, sc: dict, lay) -> dict:
 def h4_J(sc: dict, lay=None) -> float:
     """The aggregation term J_g of the H4 estimand for the scenario's layout (DESIGN.md section
     10.4, reporting correction of 2026-11-02): the target of beta4_hat is beta4 + J_g."""
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import sim as sim
     lay = lay if lay is not None else layout_for("h4", sc)
     return float(sim.h4_aggregation_term(lay, sc["outcome"])["J"])
 
@@ -376,7 +376,7 @@ def time_parts(reps: int) -> dict:
                      "scenarios": n_sc, "reps": REPS[part],
                      "core_hours": round(n_sc * (REPS[part] * per + (t1 - t0)) / 3600, 3),
                      "peak_rss_gb_so_far": round(peak_rss_gb(), 2)}
-        log(f"time {part}: {res[part]}", "p2_dryrun_timing.log")
+        log(f"time {part}: {res[part]}", "dryrun_timing.log")
     tot = sum(r["core_hours"] for r in res.values())
     # jobs are whole scenarios; six cores run them in parallel (longest-first packing)
     jobs = sorted([res[p]["core_hours"] / res[p]["scenarios"] for p in res
@@ -387,7 +387,7 @@ def time_parts(reps: int) -> dict:
     proj = {"core_hours_total": round(tot, 2), "wall_hours_6_cores": round(max(loads), 2),
             "peak_rss_gb_one_process": round(peak_rss_gb(), 2),
             "peak_rss_gb_6_processes": round(6 * peak_rss_gb(), 2), "reps_timed": reps}
-    log(f"projection: {proj}", "p2_dryrun_timing.log")
+    log(f"projection: {proj}", "dryrun_timing.log")
     return {"parts": res, "projection": proj}
 
 
@@ -396,9 +396,9 @@ def time_parts(reps: int) -> dict:
 def report() -> dict:
     """One end-to-end pass of every estimator on simulated data at the planted margins (the
     section 13 check 8 shape check waits for the real layout)."""
-    from ailabor.analysis import p2_estimators as est
-    from ailabor.analysis import p2_secondary as sec
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import estimators as est
+    from ailabor.analysis import secondary as sec
+    from ailabor.analysis import sim as sim
     rng = np.random.default_rng([BASE_SEED, 99])
     lay = sim.h1_layout(2, "large")
     sc = {"beta1": D1, "beta3": D1, "phi": 3.0}
@@ -483,7 +483,7 @@ def _in(v, band) -> bool:
 
 def summarize_part(part: str, g: pd.DataFrame) -> dict:
     """Statistics of one scenario's replications against its truth and the criteria."""
-    from ailabor.analysis import p2_estimators as est
+    from ailabor.analysis import estimators as est
     sc = scenario(part, g.scenario.iloc[0])
     n = len(g)
     r: dict = {"reps": n}
@@ -589,7 +589,7 @@ def _shift_power(b0: np.ndarray, g: pd.DataFrame, part: str, offset: float = 0.0
 def _s5_truth(g: pd.DataFrame, brk: float) -> str:
     """Check 5 (accepted 2026-10-29): the classification under the planted truth, from the ES 3a(4) rule
     applied to both branches centred at the planted break with their median 95% half-widths."""
-    from ailabor.analysis import p2_estimators as est
+    from ailabor.analysis import estimators as est
     hw = {br: float(np.median((g[f"{br}_hi95"] - g[f"{br}_lo95"]) / 2)) for br in ("ts", "rw")}
     return est.pretest_matters({"est": brk, "ci": (brk - hw["ts"], brk + hw["ts"])},
                                {"est": brk, "ci": (brk - hw["rw"], brk + hw["rw"])},

@@ -1,4 +1,4 @@
-"""Paper 2 figures (preregistration section 14), simulated data only: the tidy files for the seven
+"""Figures (preregistration section 14), simulated data only: the tidy files for the seven
 displays are complete and well formed, and make_figures.R draws every figure headless (skipped
 where R or its library is absent). Presentation only."""
 import os
@@ -9,12 +9,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_figures as F
+from ailabor.analysis import analysis as A
+from ailabor.analysis import figures as F
 
 ROOT = Path(__file__).resolve().parents[2]
-FIGS = ["p2_new_title_rate", "p2_task_exposure_gap", "p2_estimates", "p2_software_placebo",
-        "p2_software_industries", "p2_who_works_there", "p2_exposure_measures"]
+FIGS = ["new_title_rate", "task_exposure_gap", "estimates", "software_placebo",
+        "software_industries", "who_works_there", "exposure_measures"]
 
 
 @pytest.fixture(scope="module")
@@ -74,7 +74,7 @@ def _r_ok() -> bool:
 
 def _env():
     env = {k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}
-    main_lib = Path.home() / "ai-labor-program" / "renv" / "library"
+    main_lib = Path(".") / "renv" / "library"
     if not any((ROOT / "renv" / "library").glob("*/*/*/ggplot2")) and main_lib.exists():
         env["RENV_PATHS_LIBRARY"] = str(main_lib)       # a worktree shares the main library
     return env
@@ -84,7 +84,7 @@ def _env():
 def test_make_figures_headless(tables, tmp_path):
     data, out = tmp_path / "data", tmp_path / "figs"
     F.write(tables, data)
-    r = subprocess.run(["Rscript", "papers/p2_new_work/analysis/figures/make_figures.R",
+    r = subprocess.run(["Rscript", "new_work/analysis/figures/make_figures.R",
                         str(data), str(out)], cwd=ROOT, env=_env(), capture_output=True,
                        text=True, timeout=600, check=False)
     assert r.returncode == 0, r.stderr[-3000:]

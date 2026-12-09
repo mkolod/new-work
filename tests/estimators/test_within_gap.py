@@ -1,4 +1,4 @@
-"""Paper 2, H2 (preregistration/p2_new_work.md sections 6.2, 13 check 3): the within-occupation gap
+"""H2 (preregistration/new_work.md sections 6.2, 13 check 3): the within-occupation gap
 theta with CR3 by occupation, on simulated ratings with known theta.
 
 - within_gap equals pyfixest feols CRV3 (estimate, se) and CRV1;
@@ -11,8 +11,8 @@ import pandas as pd
 import pyfixest as pf
 import pytest
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_sim as sim
+from ailabor.analysis import estimators as est
+from ailabor.analysis import sim as sim
 
 
 def _data(seed=1, G=60):

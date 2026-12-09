@@ -10,7 +10,7 @@
 # a cluster bootstrap over lost occupations (the same draw for both periods), then Semenova's
 # compute_confidence_region. Her general routines are not used: they drop weights in the first
 # stage and stop on one failed draw.
-# Usage: Rscript R/p3_leebounds.R <lee.parquet> <out.json> [draws=999]
+# Usage: Rscript R/leebounds.R <lee.parquet> <out.json> [draws=999]
 suppressPackageStartupMessages({
   library(arrow); library(jsonlite); library(dplyr); library(expm); library(reldist)
 })

@@ -1,4 +1,4 @@
-"""Paper 2 randomisation inference (preregistration/p2_new_work.md sections 6.3, 6.4, 7, 13 checks
+"""The paper randomisation inference (preregistration/new_work.md sections 6.3, 6.4, 7, 13 checks
 2 and 4): the H1 permutation test, the H3 placebo-set test and its inversion, and H4's aggregated
 long difference with placebo triples.
 
@@ -15,8 +15,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_sim as sim
+from ailabor.analysis import estimators as est
+from ailabor.analysis import sim as sim
 
 warnings.filterwarnings("ignore", category=UserWarning)
 

@@ -1,12 +1,12 @@
-"""Paper 2: real-data loaders (preregistration/p2_new_work.md, section 0.1 steps 2 and 6; section 3).
+"""Real-data loaders (preregistration/new_work.md, section 0.1 steps 2 and 6; section 3).
 
-Written after the layout check of 2026-11-05 (papers/p2_new_work/analysis/layout/) and before the
+Written after the layout check of 2026-11-05 (new_work/analysis/layout/) and before the
 tag, as the Paper 11 lesson requires. Each loader reads the pull of record
 (data/raw/<source>/<date>/, sha256 in data/provenance.jsonl) and returns a frame in the shape the
 estimators take. **Nothing here computes an outcome**: no title is matched or classified, no
 novelty indicator, no employment or wage change. Loaders that return text (write-ins, index
-titles, task statements) are called only by `p2_analysis.run_all`, which the guarded runner
-`p2_run` reaches only after the prereg-p2-v1 tag; before it, `text_allowed()` refuses them
+titles, task statements) are called only by `analysis.run_all`, which the guarded runner
+`run` reaches only after the prereg-v1 tag; before it, `text_allowed()` refuses them
 (the layout check and the shape check use metadata only).
 
 Layout facts these loaders rely on (layout/LAYOUT.md):
@@ -17,7 +17,7 @@ Layout facts these loaders rely on (layout/LAYOUT.md):
 - Index editions: 2002 (occ02.xls, 2002 codes), 2010 (file of 2013-08-13, 2010 codes), September
   2016 (2010 codes), December 2019 (2018 codes), 2022 (2018 codes).
 - O*NET: tab-separated Task Statements and Emerging Tasks in every release 20.1-31.0.
-- OEWS: saved by the author in data/raw/manual/ (bls.gov refuses scripts; p2_oews_manual in
+- OEWS: saved by the author in data/raw/manual/ (bls.gov refuses scripts; oews_manual in
   config/sources.yaml); `h4_layout` reads codes and the May 2021 exposure weights only,
   `h4_panel` the values (run only).
 """
@@ -30,12 +30,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p2_layout as L
+from ailabor.analysis import layout as L
 from ailabor.build import crosswalks as CW
 from ailabor.build import exposure as EXP
 from ailabor.utils import io
 
-TAG = "prereg-p2-v1"
+TAG = "prereg-v1"
 
 WRITEINS = {  # year -> (sheet, code column, title column, code vintage)
     2009: ("PublicUse", "OCC Code", "Occupation Write-in (OCW1)", "census2002"),
@@ -86,7 +86,7 @@ def _raw(source: str) -> Path:
 
 def _writein_frame(year: int) -> pd.DataFrame:
     sheet, code, title, _ = WRITEINS[year]
-    _, d = L.excel_frames(_raw("p2_acs_writeins") / f"pub-io-write-ins-acs{year}.xlsx")[sheet]
+    _, d = L.excel_frames(_raw("acs_writeins") / f"pub-io-write-ins-acs{year}.xlsx")[sheet]
     d = d[d[code].notna()]
     return pd.DataFrame({"obs": d.iloc[:, 0].to_numpy(), "code": pad4(d[code]).to_numpy(),
                          "title": d[title].to_numpy(), "year": year})
@@ -97,7 +97,7 @@ def writein_counts(year: int) -> pd.Series:
     these counts). The valid-title rule of 4.1 (blank, illegible, "same as above") is applied in
     the run, on the text, after the tag."""
     sheet, code, _, _ = WRITEINS[year]
-    _, d = L.excel_frames(_raw("p2_acs_writeins") / f"pub-io-write-ins-acs{year}.xlsx")[sheet]
+    _, d = L.excel_frames(_raw("acs_writeins") / f"pub-io-write-ins-acs{year}.xlsx")[sheet]
     return pad4(d[code].dropna()).value_counts().sort_index().rename(f"n{year}")
 
 
@@ -125,7 +125,7 @@ def index_edition(edition: str) -> pd.DataFrame:
     """title (raw), code, vintage for one Alphabetical Index edition. Text: after the tag only."""
     text_allowed()
     f, sheet, title, code, vint = INDEX[edition]
-    _, d = L.excel_frames(_raw("p2_census_occ_index") / f)[sheet]
+    _, d = L.excel_frames(_raw("census_occ_index") / f)[sheet]
     d = d[d[title].notna()]
     return pd.DataFrame({"title": d[title].astype(str).to_numpy(),
                          "code": pad4(d[code].fillna("")).to_numpy(), "vintage": vint})
@@ -133,7 +133,7 @@ def index_edition(edition: str) -> pd.DataFrame:
 
 def reference_editions() -> dict:
     """Section 4.1 [Q5]: R(t) and, for rule (d), the edition before R(t)."""
-    from ailabor.analysis.p2_text import config
+    from ailabor.analysis.text import config
     c = config()["reference_index"]
     return {int(k): v for k, v in c["R"].items()}, {int(k): v for k, v in c["before_R"].items()}
 
@@ -180,7 +180,7 @@ def census2002_to_2010() -> pd.DataFrame:
     "OccCodeChanges" sheet of the 2010 code list for codes the crosswalk leaves without a
     target or with only part of its targets ("Code 3130 split into four codes: 3255, ...",
     "Codes 0200 and 0210 were combined to form code 0205", "Code 8230 changed to 8256")."""
-    docs = _raw("p2_census_occ_docs")
+    docs = _raw("census_occ_docs")
     _, d = L.excel_frames(docs / "2002-2010-occ-code-crosswalk.xls")["SOC 2000"]
     pairs = _block_pairs(d, "2002 Census code", "2010 Census Code", "2002 SOC code",
                          "2010 SOC code")
@@ -215,7 +215,7 @@ def pums_members() -> pd.DataFrame:
     soc is a detailed 2018 SOC code (or the code's own SOC pattern) and census the 2018 Census code
     it covers. A PUMS code that "Combines:" several codes lists them on the rows below it, each
     with its SOC code and "dddd - title" (the Census code); an uncombined code covers itself."""
-    raw = pd.read_excel(_raw("p2_census_occ_docs") / PUMS_LIST, sheet_name="ACS", header=None,
+    raw = pd.read_excel(_raw("census_occ_docs") / PUMS_LIST, sheet_name="ACS", header=None,
                         dtype=str)
     rows, cur = [], None
     for c0, c1, c2 in raw.iloc[:, :3].itertuples(index=False):
@@ -312,7 +312,7 @@ def exposure_pums(measure: str = "eloundou_human_beta",
     means for residual codes as in Paper 3; columns occ, raw, emp21, E (standardised,
     employment-weighted mean 0, sd 1). soc_table: soc (2018) + measure columns
     (`soc_scores_2018`); default the Eloundou occupation file."""
-    from ailabor.analysis.p2_estimators import standardise
+    from ailabor.analysis.estimators import standardise
     if soc_table is None:
         occ_level = pd.read_csv(io.latest_pull("eloundou_gpts") / "occ_level.csv")
         soc_table = EXP.eloundou_soc(occ_level)
@@ -386,7 +386,7 @@ def rti_pums() -> pd.DataFrame:
     raw, emp21, E."""
     import io as _io
 
-    from ailabor.analysis.p2_estimators import standardise
+    from ailabor.analysis.estimators import standardise
     ad = io.latest_pull("autor_dorn_tasks")
     with zipfile.ZipFile(ad / "occ1990dd_task_alm.zip") as z:
         tasks = pd.read_stata(_io.BytesIO(z.read("occ1990dd_task_alm.dta")))
@@ -457,7 +457,7 @@ def emerging_tasks(last: str | None = None) -> pd.DataFrame:
     only), O*NET-SOC 2019 codes (crosswalk before 25.1), with release, category, date, domain
     source; a statement repeated in later releases is kept at its first release."""
     text_allowed()
-    from ailabor.analysis.p2_text import config
+    from ailabor.analysis.text import config
     last = last or config()["task_diff"]["last_release"]
     rels = [r for r in onet_releases()
             if tuple(map(int, r.split("."))) <= tuple(map(int, last.split(".")))]
@@ -510,7 +510,7 @@ def h1_layout_real() -> pd.DataFrame:
     """The real H1 layout (section 13.1: real occupation list, real write-in counts, real
     exposure): one row per PUMS code in the 2019 or 2024 sample with n2019, n2024, E, emp21,
     major and the group dummies S, DS, RS. No outcome."""
-    from ailabor.analysis.p2_text import config
+    from ailabor.analysis.text import config
     g = config()["groups"]
     n = pd.concat([writein_counts_unit(2019), writein_counts_unit(2024)], axis=1).fillna(0)
     n = n.astype(int)
@@ -525,13 +525,13 @@ def h1_layout_real() -> pd.DataFrame:
 # --------------------------------------------------------------------------- O*NET (4.2)
 
 def onet_releases() -> list[str]:
-    files = sorted(_raw("p2_onet_releases").glob("db_*_text.zip"),
+    files = sorted(_raw("onet_releases").glob("db_*_text.zip"),
                    key=lambda p: tuple(int(x) for x in re.findall(r"\d+", p.name)[:2]))
     return [".".join(re.findall(r"\d+", p.name)[:2]) for p in files]
 
 
 def _onet_zip(release: str) -> Path:
-    return _raw("p2_onet_releases") / f"db_{release.replace('.', '_')}_text.zip"
+    return _raw("onet_releases") / f"db_{release.replace('.', '_')}_text.zip"
 
 
 def onet_table(release: str, table: str = "Task Statements", text: bool = False) -> pd.DataFrame:
@@ -555,8 +555,8 @@ def onet_table(release: str, table: str = "Task Statements", text: bool = False)
 
 def onet_statements(last: str | None = None) -> list[tuple[str, pd.DataFrame]]:
     """[(release, Task Statements with text)] in release order up to `last` (31.0, the frozen
-    last release; section 4.2), the input of p2_text.update_events/new_tasks."""
-    from ailabor.analysis.p2_text import config
+    last release; section 4.2), the input of text.update_events/new_tasks."""
+    from ailabor.analysis.text import config
     last = last or config()["task_diff"]["last_release"]
     rels = [r for r in onet_releases()
             if tuple(map(int, r.split("."))) <= tuple(map(int, last.split(".")))]
@@ -574,7 +574,7 @@ def onet_statements(last: str | None = None) -> list[tuple[str, pd.DataFrame]]:
 def onet_taxonomy_crosswalk() -> pd.DataFrame:
     """O*NET-SOC 2010 -> 2019 codes (section 3.2; a 2010 code with several 2019 codes is
     listed under each, so the release before 25.1 can serve as "the release before" an update)."""
-    d = pd.read_csv(_raw("p2_onet_releases") / "onet_2010_to_2019_crosswalk.csv", dtype=str)
+    d = pd.read_csv(_raw("onet_releases") / "onet_2010_to_2019_crosswalk.csv", dtype=str)
     return pd.DataFrame({"soc2010": d["O*NET-SOC 2010 Code"], "soc2019": d["O*NET-SOC 2019 Code"]}
                         ).dropna().drop_duplicates()
 
@@ -595,7 +595,7 @@ def _manual(fname: str) -> Path:
     p = io.paths()["raw"] / "manual" / fname
     if not p.exists():
         raise FileNotFoundError(f"{p} is missing: the author saves it by browser "
-                                "(config/sources.yaml p2_oews_manual; bls.gov refuses scripts)")
+                                "(config/sources.yaml oews_manual; bls.gov refuses scripts)")
     return p
 
 
@@ -783,8 +783,8 @@ def h4_layout(years: tuple = (2013, 2019, 2025), measure: str = "eloundou_human_
     data scientists (15-2051) and research scientists (15-1221) for S6. No OEWS value of `years`
     is read here. software="narrow" gives the preregistered robustness layout (author decision
     2026-11-06; `narrow_software`)."""
-    from ailabor.analysis.p2_estimators import standardise
-    from ailabor.analysis.p2_text import config
+    from ailabor.analysis.estimators import standardise
+    from ailabor.analysis.text import config
     g = config()["groups"]
     if config().get("h4", {}).get("software_unit", "strict") != "strict":
         raise ValueError("the record is the strict software unit (author decision 2026-11-05)")
@@ -843,7 +843,7 @@ def narrow_software(lay: dict, codes: dict, raw: float, emp21: float) -> dict:
     h4.narrow_software), with exposure `raw` and May 2021 employment `emp21` from its 2018 SOC
     codes; the strict units' other codes are left out of this run (not consistent over time once
     the software codes are removed), listed in `narrow_dropped_codes`. E is re-standardised."""
-    from ailabor.analysis.p2_estimators import standardise
+    from ailabor.analysis.estimators import standardise
     old = lay["groups"]["software"]
     d = lay["units"].drop(index=old).copy()
     nid = int(max(lay["units"].index)) + 1
@@ -944,7 +944,7 @@ def tech_share(lay: dict, national: pd.DataFrame | None = None,
     in an industry has 0 there; a cell whose employment is not released ('**') counts as 0 and is
     counted in attrs["not_released"]. Units whose national employment is missing get NaN (they
     already drop from H4). The aggregated software unit and placebo triples take the May 2019
-    employment-weighted mean (p2_estimators.aggregate_units), which equals their pooled share."""
+    employment-weighted mean (estimators.aggregate_units), which equals their pooled share."""
     ind = industry if industry is not None else oews_industry_2019()
     nat = (national if national is not None else oews_national(2019)).set_index("occ").emp
     if ind.duplicated(["naics", "occ_code"]).any():
@@ -972,7 +972,7 @@ def qcew_long(industries: tuple = L.QCEW_S5) -> pd.DataFrame:
     own, industry, emp (mean of the three monthly levels), wage (average weekly wage), wages
     (total quarterly wages), disclosed (no disclosure code). Values: loaded by the dry run for
     keys and shapes only; estimates in the run only."""
-    files = [p for p in _raw("p2_qcew_us").iterdir() if p.suffix in (".csv", ".zip")]
+    files = [p for p in _raw("qcew_us").iterdir() if p.suffix in (".csv", ".zip")]
     parts = []
     for lab, d in L.qcew_quarters(files):
         y, q = lab.split("q")
@@ -1002,7 +1002,7 @@ def qcew_series(industry: str, own: str = "5") -> pd.DataFrame:
     emp (mean of the three monthly employment levels), wage (average weekly wage), disclosed
     (False where suppressed). Values: read in the run only."""
     rows = []
-    files = [p for p in _raw("p2_qcew_us").iterdir() if p.suffix in (".csv", ".zip")]
+    files = [p for p in _raw("qcew_us").iterdir() if p.suffix in (".csv", ".zip")]
     for lab, d in L.qcew_quarters(files):
         y, q = lab.split("q")
         r = d[(d.industry_code == industry) & (d.own_code == own)]
@@ -1025,7 +1025,7 @@ PUMS_COLS = ["SERIALNO", "SPORDER", "OCCP", "ESR", "AGEP", "SCHL", "SEX", "RAC1P
 def pums_persons(year: int, chunksize: int = 500_000) -> pd.DataFrame:
     """Employed persons (ESR 1, 2, 4, 5) with an occupation code, the S7 columns and the 80
     replicate weights. Values: read in the run only."""
-    p = _raw("p2_acs_pums") / f"csv_pus_{year}.zip"
+    p = _raw("acs_pums") / f"csv_pus_{year}.zip"
     out = []
     with zipfile.ZipFile(p) as z:
         for n in sorted(m for m in z.namelist() if m.lower().endswith(".csv")):

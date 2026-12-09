@@ -1,4 +1,4 @@
-"""Paper 2, the analyses wired into run_all on 2026-11-07 (author decision D), on simulated data with
+"""The analyses wired into run_all on 2026-11-07 (author decision D), on simulated data with
 known parameters (preregistration 4.2, 4.5, 8, 9, 10, 11):
 
 - S1: the E x post coefficient of the update panel recovers a planted value;
@@ -16,9 +16,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_assembly as AS
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_sim as sim
+from ailabor.analysis import assembly as AS
+from ailabor.analysis import estimators as est
+from ailabor.analysis import sim as sim
 
 
 def _w(n=400, beta=0.2, seed=0, E=None):

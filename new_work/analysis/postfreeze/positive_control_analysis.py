@@ -1,12 +1,12 @@
-"""Paper 2, positive-control audit analysis (specified in docs/decisions.md, 2026-11-12, before any coding).
-Refuses until all 40 items are coded. Reads ~/ai-labor-papers/p2_title_audit/positive_controls/pc_codes.csv
-(append-only; the last row of an item counts) and data/interim/p2/title_audit/pc_key.parquet; writes
+"""Positive-control audit analysis (specified in docs/decisions.md, 2026-11-12, before any coding).
+Refuses until all 40 items are coded. Reads ~/pdf/title_audit/positive_controls/pc_codes.csv
+(append-only; the last row of an item counts) and data/interim/title_audit/pc_key.parquet; writes
 positive_control.json (aggregates only): sensitivity (share of the 16 positive controls coded novel) and
 false-positive rate (share of the 24 ordinary items coded novel), each with an exact Clopper-Pearson 95%
 interval, and the code composition of each group. Reading fixed in advance: sensitivity below 0.5 means the
 first audit's zero is uninformative about whether the coding can recognise novelty.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/positive_control_analysis.py
+Usage (from the repository root): python new_work/analysis/postfreeze/positive_control_analysis.py
 """
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ import pandas as pd
 from scipy import stats
 
 HERE = Path(__file__).resolve().parent
-CODES = Path.home() / "ai-labor-papers" / "p2_title_audit" / "positive_controls" / "pc_codes.csv"
-KEY = Path("data/interim/p2/title_audit/pc_key.parquet")
+CODES = Path.home() / "pdf" / "title_audit" / "positive_controls" / "pc_codes.csv"
+KEY = Path("data/interim/title_audit/pc_key.parquet")
 CATS = ["novel", "established", "spelling", "vague", "unclassifiable"]
 
 

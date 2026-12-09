@@ -1,4 +1,4 @@
-"""Paper 2, V9-3 (docs/decisions.md, 2026-11-16): the registered equivalence rule for the title gradient recalibrated
+"""V9-3 (docs/decisions.md, 2026-11-16): the registered equivalence rule for the title gradient recalibrated
 so that the marginal pseudo-true coefficient sits exactly at +-log 1.25. Cells A and B of tost_size_sim.py (same DGP,
 real layout, cap 0.97, binomial-form PPML with the CR1 se of record).
 
@@ -17,8 +17,8 @@ from pathlib import Path
 import numpy as np
 from scipy import optimize
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import estimators as est
+from ailabor.analysis import load as P
 
 HERE = Path(__file__).resolve().parent
 D = math.log(1.25)

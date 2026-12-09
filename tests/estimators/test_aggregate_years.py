@@ -1,10 +1,10 @@
-"""Paper 2 deviation 2: aggregate_units pools every year the panel carries, so robustness 11's
+"""The paper deviation 2: aggregate_units pools every year the panel carries, so robustness 11's
 May 2024 end point (emp24/wage24) is not dropped. Fails on the frozen 07/13/19/25 list."""
 import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_estimators as est
+from ailabor.analysis import estimators as est
 
 
 def panel(years):

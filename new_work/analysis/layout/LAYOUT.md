@@ -1,7 +1,7 @@
-# Paper 2 layout check (preregistration section 0.1, step 2), 2026-11-05
+# The paper layout check (preregistration section 0.1, step 2), 2026-11-05
 
-Every Paper 2 source of section 3 was pulled once on 2026-11-05 (`python -m ailabor.ingest.p2`;
-sha256 in data/provenance.jsonl) and read by `python -m ailabor.analysis.p2_layout`, which
+Every source of section 3 was pulled once on 2026-11-05 (`python -m ailabor.ingest.new_work`;
+sha256 in data/provenance.jsonl) and read by `python -m ailabor.analysis.layout`, which
 returns only what step 2 allows: file, sheet and column names; row counts; missingness; codes and
 code vintages; the number of write-ins per occupation code; O\*NET update dates per occupation and
 the statement counts by Domain Source and release. The full output is `layout.json`; the Domain
@@ -11,7 +11,7 @@ documentation read (the write-in files' "Description" sheets, the index overview
 questionnaires' occupation questions, the PUMS occupation code list) is listed below.
 
 BLS OEWS files were **not** pulled: bls.gov answers scripted downloads with HTTP 403 (as for
-Paper 3). They are listed under `p2_oews_manual` in config/sources.yaml for the author to save by
+Paper 3). They are listed under `oews_manual` in config/sources.yaml for the author to save by
 browser; their layout step follows.
 
 ## ACS write-in samples (H1, H3)
@@ -105,11 +105,11 @@ browser; their layout step follows.
 
 ## OEWS manual files and the H4 units (added 2026-11-05, after the author saved the files)
 
-Files (data/raw/manual/, sha256 in data/provenance.jsonl via `python -m ailabor.ingest.p2
+Files (data/raw/manual/, sha256 in data/provenance.jsonl via `python -m ailabor.ingest.new_work
 record-manual`): oesm07nat, oesm13nat, oesm19nat, oesm24nat, oesm25nat, oesm19in4, oesm25in4,
 oes_2019_hybrid_structure.xlsx, soc_2000_to_2010_crosswalk.xls, soc_2010_to_2018_crosswalk.xlsx
 (oesm23nat and oesm24in4 are also in the folder; no section names them, so they are not inputs and
-were not read). Layout: oews_layout.json (`python -m ailabor.analysis.p2_layout oews`); codes,
+were not read). Layout: oews_layout.json (`python -m ailabor.analysis.layout oews`); codes,
 columns, row and missingness counts only; no employment or wage value was read.
 
 - **National files:** one table each (May 2007 `national_May2007_dl.xls`, 823 rows, lower-case
@@ -124,7 +124,7 @@ columns, row and missingness counts only; no employment or wage value was read.
   2019 code, 2018 SOC code, OES 2018 code, 2010 SOC code on each row; SOC 2010→2018 crosswalk
   (900 rows), SOC 2000→2010 crosswalk (860 rows).
 - **3.2's bracket confirmed:** OES 2019 code 15-1256 combines 2018 SOC 15-1252 and 15-1253.
-- **H4 units** (`p2_load.h4_units`; h4_units.csv, h4_units_placebo.csv, h4_units.json): connected
+- **H4 units** (`load.h4_units`; h4_units.csv, h4_units_placebo.csv, h4_units.json): connected
   components of the structure-file links over the vintages used. H4 (May 2013, 2019, 2025): 778
   units, 776 present in all three files (11-1031 and 45-3011 are missing from some files); 749
   units are a single 2025 code. Twelve 2025 OEWS codes are OES hybrid codes rather than 2018 SOC

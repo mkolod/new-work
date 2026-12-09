@@ -1,9 +1,9 @@
-"""Paper 2, post-freeze items P1 and P3 (docs/decisions.md, 2026-11-11): equivalence tests from the
+"""Post-freeze items P1 and P3 (docs/decisions.md, 2026-11-11): equivalence tests from the
 stored estimates and standard errors, prospective equivalence power at a true value of zero, and the
 analytic measurement-error sensitivity of the title gradient. No estimation: every input is a stored
 value of the run records. Writes equivalence.json beside this file.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/equivalence.py
+Usage (from the repository root): python new_work/analysis/postfreeze/equivalence.py
 """
 from __future__ import annotations
 

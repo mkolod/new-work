@@ -1,4 +1,4 @@
-"""Paper 2 secondary analyses and rater bookkeeping (preregistration/p2_new_work.md sections 4.4,
+"""The paper secondary analyses and rater bookkeeping (preregistration/new_work.md sections 4.4,
 4.5, 10, 13 check 7) on simulated data with known values: S1, clustered shares (S2, S4),
 S7 SDR replicate variance, nu, H1 heterogeneity, and the rater's modal label, agreement
 statistics, validation half, author subsample and determinism."""
@@ -7,8 +7,8 @@ import pandas as pd
 import pyfixest as pf
 import pytest
 
-from ailabor.analysis import p2_secondary as sec
-from ailabor.analysis import p2_sim as sim
+from ailabor.analysis import secondary as sec
+from ailabor.analysis import sim as sim
 
 
 def test_s1_recovers_coefficient():

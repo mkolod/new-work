@@ -1,10 +1,10 @@
-"""Paper 2, positive-control audit packet (docs/decisions.md, 2026-11-12). 16 positive controls
+"""Positive-control audit packet (docs/decisions.md, 2026-11-12). 16 positive controls
 (positive_controls.yaml, checked absent from the December 2019 index under the deviation-3 matcher) and 24
 ordinary write-ins drawn from 2024 responses that matched that index, excluding the first audit's items;
-shuffled with default_rng(20261113). Packet to ~/ai-labor-papers/p2_title_audit/positive_controls/, key to
-data/interim/p2/title_audit/pc_key.parquet. Prints counts only.
+shuffled with default_rng(20261113). Packet to ~/pdf/title_audit/positive_controls/, key to
+data/interim/title_audit/pc_key.parquet. Prints counts only.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/positive_control_packet.py
+Usage (from the repository root): python new_work/analysis/postfreeze/positive_control_packet.py
 """
 from __future__ import annotations
 
@@ -15,15 +15,15 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_load as P
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import analysis as A
+from ailabor.analysis import load as P
+from ailabor.analysis import text as T
 
 HERE = Path(__file__).resolve().parent
-OUT = Path.home() / "ai-labor-papers" / "p2_title_audit" / "positive_controls"
-KEY = Path("data/interim/p2/title_audit")
+OUT = Path.home() / "pdf" / "title_audit" / "positive_controls"
+KEY = Path("data/interim/title_audit")
 
-INSTRUCTIONS = """# Paper 2 title audit, second packet: instructions
+INSTRUCTIONS = """# the paper title audit, second packet: instructions
 
 This packet has 40 job titles. Code them exactly as in the first packet, one category per item:
 
@@ -68,7 +68,7 @@ def main() -> None:
     pk = d[["item", "write_in", "occupation"]]
     pk.assign(category="", unsure="").to_csv(OUT / "packet.csv", index=False)
     with open(OUT / "packet.md", "w") as f:
-        f.write("# Paper 2 title audit, second packet (40 items)\n\nSee INSTRUCTIONS.md. Item: write-in (Census occupation).\n\n")
+        f.write("# the paper title audit, second packet (40 items)\n\nSee INSTRUCTIONS.md. Item: write-in (Census occupation).\n\n")
         for r in pk.itertuples():
             f.write(f"- **{r.item}**: {r.write_in}  ({r.occupation})\n")
     (OUT / "INSTRUCTIONS.md").write_text(INSTRUCTIONS)

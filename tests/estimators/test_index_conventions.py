@@ -1,10 +1,10 @@
-"""Paper 2 deviation 3: the reference index's printed conventions (backslash qualifiers, See
+"""The paper deviation 3: the reference index's printed conventions (backslash qualifiers, See
 cross-references, education and residual qualifiers) and word order do not make an ordinary
 write-in "new". Simulated titles; fails on the frozen matcher."""
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import text as T
 
 INDEX = pd.DataFrame({"title": ['Cashier\\ ns', 'Waitress See "Waiter"', 'Waiter',
                                 'Nurse other specified or ns less than high school diploma',

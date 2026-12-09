@@ -1,13 +1,13 @@
-"""Paper 2 figures (preregistration section 14; docs/figure_style.md): the tidy files for the seven
+"""Figures (preregistration section 14; docs/figure_style.md): the tidy files for the seven
 preregistered displays. Presentation only; numbers of record come from the analysis.
 
-`tidy(res, extra)` turns the result of `p2_analysis.run_all` (plus the per-unit counts and the
-H2 item scores it used, `extra`) into one CSV per figure; papers/p2_new_work/analysis/figures/
-make_figures.R draws them with R/figures/theme_ailabor.R. **Before the tag only
+`tidy(res, extra)` turns the result of `analysis.run_all` (plus the per-unit counts and the
+H2 item scores it used, `extra`) into one CSV per figure; new_work/analysis/figures/
+make_figures.R draws them with R/figures/theme_paper.R. **Before the tag only
 `simulated_results()` feeds it**: every block is produced by the real analysis functions on
 simulated data (no real outcome), and each file carries `source = "SIMULATED"`.
 
-Run: python -m ailabor.analysis.p2_figures simulated <data_dir> [<fig_dir>]
+Run: python -m ailabor.analysis.figures simulated <data_dir> [<fig_dir>]
 """
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_estimators as est
+from ailabor.analysis import analysis as A
+from ailabor.analysis import estimators as est
 
 LEVELS = (0.5, 0.9, 0.95)
 BLS_SOFTWARE_PACE = float(np.log(1995.7 / 1692.1) / 10)   # Machovec, Rieley and Rolen (2025)
@@ -284,7 +284,7 @@ def simulated_results(seed: int = 20261107, perms: int = 99, sets: int = 200) ->
     SIMULATED data (no file is read except the config): H1/H3 on a stand-in layout of 300 units,
     H2 on simulated items, H4 on a synthetic panel, S5 on synthetic QCEW quarters, S7 on
     synthetic persons, and the exposure-measure rows from H1 under noisy copies of E."""
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import sim as sim
     c = A.cfg()
     c = {**c, "inference": {**c["inference"], "h1_permutations": perms, "h3_random_sets": sets,
                             "h4_random_sets": sets, "h4_min_employment": 5e4}}
@@ -417,14 +417,14 @@ def _sim_pums(rng: np.random.Generator, codes: list[str], n: int = 4000) -> pd.D
 def main(argv=None) -> None:
     argv = argv if argv is not None else sys.argv[1:]
     if not argv or argv[0] != "simulated":
-        raise SystemExit("usage: python -m ailabor.analysis.p2_figures simulated <data_dir> "
+        raise SystemExit("usage: python -m ailabor.analysis.figures simulated <data_dir> "
                          "[<fig_dir>]   (real figures are drawn after the run)")
     data = Path(argv[1])
     res, extra = simulated_results()
     write(tidy(res, extra, A.cfg()), data)
     if len(argv) > 2:
         from ailabor.utils.figures import draw
-        draw("papers/p2_new_work/analysis/figures/make_figures.R", data, argv[2])
+        draw("new_work/analysis/figures/make_figures.R", data, argv[2])
 
 
 if __name__ == "__main__":

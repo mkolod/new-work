@@ -1,5 +1,5 @@
-"""Paper 2: real-layout dry run of the S5, S7 and robustness-10 assembly (preregistration section
-0.1 steps 2-3; docs/decisions.md 2026-11-07), before the prereg-p2-v1 tag.
+"""Real-layout dry run of the S5, S7 and robustness-10 assembly (preregistration section
+0.1 steps 2-3; docs/decisions.md 2026-11-07), before the prereg-v1 tag.
 
 It loads the real inputs (QCEW US000 quarters, the ACS PUMS 2019 and 2024 person files, the OEWS
 May 2019 industry file) and checks shapes and keys only: quarters, codes, duplicate keys,
@@ -8,8 +8,8 @@ unweighted person counts. **It computes no outcome estimate**: no deviation, sha
 employment total, wage or tech-industry share is computed or printed. It also confirms that the
 guarded paths still refuse the real analysis before the tag.
 
-Run: taskset -c <cores> python -m ailabor.analysis.p2_assembly_dry  (writes
-papers/p2_new_work/analysis/dryrun/assembly_real_layout.json; logs to stdout)
+Run: taskset -c <cores> python -m ailabor.analysis.assembly_dry  (writes
+new_work/analysis/dryrun/assembly_real_layout.json; logs to stdout)
 """
 from __future__ import annotations
 
@@ -19,8 +19,8 @@ import time
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import analysis as A
+from ailabor.analysis import load as P
 
 OUT = A.OUT / "dryrun" / "assembly_real_layout.json"
 
@@ -120,7 +120,7 @@ def secondary_check(c: dict) -> dict:
     exposure measures on the H1 units (coverage counts), OEWS May 2021 (wages) and May 2025
     (codes only) on PUMS cells, O*NET Emerging Tasks metadata (no text, no post-window count),
     O*NET 31.0 titles for the H2 half, Eloundou Task IDs present in release 31.0."""
-    from ailabor.analysis import p2_secondary as sec
+    from ailabor.analysis import secondary as sec
     from ailabor.build import crosswalks as CW
     t0 = time.time()
     lay = P.h1_layout_real()
@@ -184,19 +184,19 @@ def guard_check() -> dict:
         out["text_loader"] = "RAN (guard failed)"
     except PermissionError as e:
         out["text_loader"] = f"refused: {e}"
-    from ailabor.analysis import p2_calibration as CAL
+    from ailabor.analysis import calibration as CAL
     try:
         CAL.validation_occ_means(A.cfg()["rater"]["primary"])
         out["calibration_maps"] = "RAN (guard failed)"
     except PermissionError as e:
         out["calibration_maps"] = f"refused: {e}"
-    from ailabor.analysis import p2_run
+    from ailabor.analysis import run
     try:
-        p2_run.check_frozen()
-        out["p2_run"] = "passed (guard failed)"
+        run.check_frozen()
+        out["run"] = "passed (guard failed)"
     except SystemExit as e:
-        out["p2_run"] = f"refused: {e}"
-    out["raw_files_matching_provenance"] = p2_run.check_raw()
+        out["run"] = f"refused: {e}"
+    out["raw_files_matching_provenance"] = run.check_raw()
     return out
 
 

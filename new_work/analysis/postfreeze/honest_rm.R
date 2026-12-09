@@ -1,12 +1,12 @@
-# Paper 2, deviation 5 / post-freeze item P4 (docs/decisions.md, 2026-11-11): Rambachan-Roth
+# Deviation 5 / post-freeze item P4 (docs/decisions.md, 2026-11-11): Rambachan-Roth
 # relative-magnitude intervals with the joint covariance of the pre and post coefficients
 # (honest_fit.json), HonestDiD 0.2.8, createSensitivityResults_relativeMagnitudes, default method,
 # numPrePeriods = 1, numPostPeriods = 1, Mbar 0.5, 1, 2, alpha 0.05 and 0.10. Normalisation as
 # registered: the 2009 coefficient (two five-year steps before 2019) divided by 2; sensitivity: unscaled.
-# Usage (repository root): Rscript papers/p2_new_work/analysis/postfreeze/honest_rm.R
-.libPaths(c("/home/marek/ai-labor-program/renv/library/linux-ubuntu-noble/R-4.6/aarch64-unknown-linux-gnu", .libPaths()))
+# Usage (repository root): Rscript new_work/analysis/postfreeze/honest_rm.R
+.libPaths(c("renv/library/linux-ubuntu-noble/R-4.6/aarch64-unknown-linux-gnu", .libPaths()))
 suppressPackageStartupMessages({library(HonestDiD); library(jsonlite)})
-here <- "papers/p2_new_work/analysis/postfreeze"
+here <- "new_work/analysis/postfreeze"
 fits <- fromJSON(file.path(here, "honest_fit.json"), simplifyVector = FALSE)$fits
 out <- list(label = "deviation 5 (post-freeze); HonestDiD relative magnitudes with the joint covariance",
             honestdid_version = as.character(packageVersion("HonestDiD")), results = list())

@@ -1,4 +1,4 @@
-"""Paper 2 re-check estimators (author decisions 2026-11-01; dryrun/DESIGN.md section 10), on
+"""The paper re-check estimators (author decisions 2026-11-01; dryrun/DESIGN.md section 10), on
 simulated data with known parameters:
 
 - count-matched H3 placebo sets and size-matched H4 donor triples: every set lies in the window,
@@ -15,8 +15,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_sim as sim
+from ailabor.analysis import estimators as est
+from ailabor.analysis import sim as sim
 
 warnings.filterwarnings("ignore", category=UserWarning)
 

@@ -1,11 +1,11 @@
-"""Paper 2, V9-2 (docs/decisions.md, 2026-11-16): why 29 of the 30 same-occupation matched statements were last present
+"""V9-2 (docs/decisions.md, 2026-11-16): why 29 of the 30 same-occupation matched statements were last present
 in release 28.3. Diagnostic of the source and its processing: per-reintroduction presence by release, Task IDs, the
 occupation's statement counts and update dates, whether the matched text moved to another occupation, type/source/date
 of both statements, an exact-equality flag; global parse checks for releases 28.3-31.0 and the statement transition
 counts for every adjacent pair of releases from 25.1 to 31.0. Writes reintro_cause.json and reintro_ledger.csv
 (O*NET Task IDs and flags, no text). Prints aggregates only.
 
-Usage (from the repository root): PYTHONPATH=src taskset -c 5 python papers/p2_new_work/analysis/postfreeze/reintro_cause.py
+Usage (from the repository root): PYTHONPATH=src taskset -c 5 python new_work/analysis/postfreeze/reintro_cause.py
 """
 from __future__ import annotations
 
@@ -16,8 +16,8 @@ from pathlib import Path
 import pandas as pd
 from rapidfuzz.utils import default_process
 
-from ailabor.analysis import p2_layout as L
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import layout as L
+from ailabor.analysis import load as P
 
 HERE = Path(__file__).resolve().parent
 

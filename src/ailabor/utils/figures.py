@@ -1,7 +1,7 @@
 """Python side of the figure house style (docs/figure_style.md).
 
 Python analyses never draw paper figures. They write tidy files (CSV/Parquet of estimates,
-quantiles, draws) and hand them to an R figure script that sources R/figures/theme_ailabor.R.
+quantiles, draws) and hand them to an R figure script that sources R/figures/theme_paper.R.
 `draw()` runs that script with Rscript from the repo root (so the renv library is active);
 `quantize_png()` shrinks the committed PNG companions (256-colour palette, no dithering), which
 roughly halves their size with no visible change for flat-colour charts.

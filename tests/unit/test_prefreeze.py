@@ -1,4 +1,4 @@
-"""Paper 2 before the freeze: the layout check prints only what section 0.1 step 2 allows, the
+"""The paper before the freeze: the layout check prints only what section 0.1 step 2 allows, the
 loaders refuse text before the tag, the Census crosswalk parsers, and the guarded runner's
 refusals (section 0.1 step 7). Synthetic files only, so the tests run without data/raw; the
 refusals run in a throwaway clone with the p2 tags deleted, so they still pass after the freeze."""
@@ -10,10 +10,10 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_layout as LY
-from ailabor.analysis import p2_load as LD
-from ailabor.analysis import p2_run as R
+from ailabor.analysis import analysis as A
+from ailabor.analysis import layout as LY
+from ailabor.analysis import load as LD
+from ailabor.analysis import run as R
 from ailabor.utils import io
 
 SECRET_TITLES = ["Prompt whisperer", "Senior llm wrangler", "Chief vibes officer"]
@@ -101,7 +101,7 @@ def test_pad4():
 def _clone_without_tags(tmp_path, monkeypatch) -> Path:
     repo = tmp_path / "r"
     subprocess.run(["git", "clone", "-q", str(io.ROOT), str(repo)], check=True)
-    tags = subprocess.run(["git", "-C", str(repo), "tag", "--list", "prereg-p2-*"],
+    tags = subprocess.run(["git", "-C", str(repo), "tag", "--list", "prereg-*"],
                           capture_output=True, text=True, check=True).stdout.split()
     for t in tags:
         subprocess.run(["git", "-C", str(repo), "tag", "-d", t], check=True, capture_output=True)
@@ -126,14 +126,16 @@ def test_runner_refuses_before_freeze(tmp_path, monkeypatch):
         R.check_frozen()
 
 
-def test_frozen_paths_cover_every_p2_module_and_exist():
+def test_frozen_paths_cover_every_module_and_exist():
     mods = {str(p.relative_to(io.ROOT)) for p in (io.ROOT / "src" / "ailabor").rglob("p2_*.py")}
-    mods.add("src/ailabor/ingest/p2.py")
+    mods.add("src/ailabor/ingest/new_work.py")
     assert mods <= set(R.FROZEN_PATHS)
     for p in R.FROZEN_PATHS:
         assert (io.ROOT / p).exists(), p
 
 
+@pytest.mark.skipif(not (io.ROOT / "docs" / "decisions.md").exists(),
+                    reason="needs the program-wide decision log docs/decisions.md, which is not published")
 def test_runner_refuses_on_log_diff_config_hash_and_open_items(tmp_path, monkeypatch):
     src = io.ROOT
     repo = _clone_without_tags(tmp_path, monkeypatch)
@@ -157,12 +159,12 @@ def test_runner_refuses_on_log_diff_config_hash_and_open_items(tmp_path, monkeyp
     with pytest.raises(SystemExit, match="open items"):
         R.check_frozen()
     monkeypatch.setattr(A, "config_complete", lambda c=None: [])
-    f = repo / "src/ailabor/analysis/p2_estimators.py"
+    f = repo / "src/ailabor/analysis/estimators.py"
     f.write_text(f.read_text() + "\n# edit\n")
     with pytest.raises(SystemExit, match="differs"):
         R.check_frozen()
     subprocess.run(["git", "-C", str(repo), "checkout", "--",
-                    "src/ailabor/analysis/p2_estimators.py"], check=True)
+                    "src/ailabor/analysis/estimators.py"], check=True)
     cfgp = repo / R.CONFIG
     cfgp.write_text(cfgp.read_text() + "\n# edit\n")
     with pytest.raises(SystemExit, match="differs"):
@@ -198,13 +200,13 @@ def test_raw_check_refuses_unlogged_bytes(tmp_path, monkeypatch):
 
 
 def test_real_rep_columns_feed_summarize_part():
-    """The real-layout replication returns the columns p2_dryrun.summarize_part reads (run here
+    """The real-layout replication returns the columns dryrun.summarize_part reads (run here
     on the stand-in layout, so no data file is needed)."""
     import numpy as np
 
-    from ailabor.analysis import p2_dryrun as D
-    from ailabor.analysis import p2_realdry as RD
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import dryrun as D
+    from ailabor.analysis import realdry as RD
+    from ailabor.analysis import sim as sim
     lay = sim.h1_layout(2, "small", n_occ=120)
     sc = D.scenario("h1", "h1_small_phi1_b1+0D")
     rng, aux = np.random.default_rng(1), np.random.default_rng(2)
@@ -218,7 +220,7 @@ def test_h4_units_components_and_prefix_links(monkeypatch):
     """Synthetic structure files: a 2010 code split into two 2018 codes forms one unit; an OES
     hybrid code kept by OEWS after 2019 joins its hybrid rows' codes; any other code absent from
     the structure files joins its broad group's codes."""
-    from ailabor.analysis import p2_load as P
+    from ailabor.analysis import load as P
     pairs = {"hybrid": pd.DataFrame({"h": ["15-1251", "15-1256", "11-1011"],
                                      "s18": ["15-1251", "15-1252", "11-1011"],
                                      "s10": ["15-1131", "15-1132", "11-1011"]}),
@@ -248,14 +250,14 @@ def test_h4_units_components_and_prefix_links(monkeypatch):
 
 
 def test_raw_check_covers_manual_oews_files(tmp_path, monkeypatch):
-    """The OEWS files the author saved by browser (data/raw/manual, source p2_oews_manual) are
+    """The OEWS files the author saved by browser (data/raw/manual, source oews_manual) are
     checked against their provenance sha256 too (added 2026-11-07)."""
     man = tmp_path / "data" / "raw" / "manual"
     man.mkdir(parents=True)
     f = man / "oesm19in4.zip"
     f.write_bytes(b"zip")
     log = tmp_path / "data" / "provenance.jsonl"
-    log.write_text(json.dumps({"source": "p2_oews_manual", "file": "data/raw/manual/oesm19in4.zip",
+    log.write_text(json.dumps({"source": "oews_manual", "file": "data/raw/manual/oesm19in4.zip",
                                "sha256": io.sha256_file(f)}) + "\n")
     monkeypatch.setattr(io, "ROOT", tmp_path)
     monkeypatch.setattr(io, "PROVENANCE_LOG", log)

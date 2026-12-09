@@ -1,6 +1,6 @@
 """Paper 1 raw inputs: download every source in config/sources.yaml tagged p1. No transformations.
 
-Run: python -m ailabor.ingest.p1 [source ...]
+Run: python -m ailabor.ingest.taskcost [source ...]
 """
 from __future__ import annotations
 

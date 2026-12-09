@@ -1,12 +1,12 @@
-# Paper 2 v2 figures (post-freeze presentation; docs/decisions.md 2026-11-11; docs/figure_style.md).
+# v2 figures (post-freeze presentation; docs/decisions.md 2026-11-11; docs/figure_style.md).
 # Draws the tidy CSVs written by v2_data.py and the v1 tidy CSVs; no estimation. No title lines: the
 # manuscript captions carry titles and numbering.
-# Usage (repository root): Rscript papers/p2_new_work/analysis/figures/make_figures_v2.R
-.libPaths(c("/home/marek/ai-labor-program/renv/library/linux-ubuntu-noble/R-4.6/aarch64-unknown-linux-gnu", .libPaths()))
-source("R/figures/theme_ailabor.R")
-dd <- "papers/p2_new_work/figures/v2/data"
-v1 <- "papers/p2_new_work/analysis/figures/data_deviation3"
-out <- "papers/p2_new_work/figures/v2"
+# Usage (repository root): Rscript new_work/analysis/figures/make_figures_v2.R
+.libPaths(c("renv/library/linux-ubuntu-noble/R-4.6/aarch64-unknown-linux-gnu", .libPaths()))
+source("R/figures/theme_paper.R")
+dd <- "new_work/figures/v2/data"
+v1 <- "new_work/analysis/figures/data_deviation3"
+out <- "new_work/figures/v2"
 rd <- function(d, f) utils::read.csv(file.path(d, f), check.names = FALSE, encoding = "UTF-8")
 OI <- AIL_OKABE_ITO
 ink_mix <- function(mode, w) ail_mix(ail_mode(mode)$ink, ail_mode(mode)$paper, w)
@@ -28,7 +28,7 @@ fig_rate <- function(mode) {
     labs(x = "Occupation exposure E (standardised across occupations)",
          y = "Unmatched responses per 1,000 write-ins",
          colour = "Sample year (dots, own fit; thin lines repeat other years' fits)") +
-    theme_ailabor(mode) + theme(legend.position = "bottom")
+    theme_paper(mode) + theme(legend.position = "bottom")
 }
 
 # ---- every preregistered estimate, both runs ---------------------------------------------------
@@ -53,7 +53,7 @@ fig_est <- function(mode) {
     annotate("text", x = 3.2, y = -0.8, label = "vermillion: frozen run (record)", hjust = 0,
              size = 8, size.unit = "pt", family = ail_font(), colour = ail_col(OI[["vermillion"]], mode)) +
     labs(x = "Estimate in units of its margin Δ (grey: −Δ to +Δ)", y = NULL) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
 
 # ---- the 33 occupation gaps and theta ----------------------------------------------------------
@@ -73,7 +73,7 @@ fig_gap <- function(mode, plain = FALSE) {
     scale_x_continuous(limits = c(-0.3, 0.42)) +
     labs(x = if (plain) "AI-exposure rating, new minus older tasks"
              else "Rated exposure, new minus comparators", y = NULL) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank(), legend.position = "bottom",
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank(), legend.position = "bottom",
                                 axis.text.y = element_text(size = 8))
 }
 
@@ -88,7 +88,7 @@ fig_placebo <- function(mode) {
     geom_histogram(bins = 40, fill = ink_mix(mode, 0.35), colour = NA) +
     geom_vline(data = mk, aes(xintercept = value), colour = ail_col(OI[["vermillion"]], mode), linewidth = 0.9) +
     facet_wrap(~panel, ncol = 1, scales = "free") +
-    labs(x = "Group coefficient (log points)", y = "Placebo groups") + theme_ailabor(mode)
+    labs(x = "Group coefficient (log points)", y = "Placebo groups") + theme_paper(mode)
 }
 
 # ---- exposure measures and placebo treatments (new-title gradient) -----------------------------
@@ -98,7 +98,7 @@ fig_meas <- function(mode) {
   ggplot() + ail_margin(1, mode, axis = "x") +
     ail_pointintervals(ms, OI[["blue"]], mode, x = "y", horizontal = TRUE) +
     labs(x = "Unmatched-response gradient in units of Δ = log 1.25 (grey: −Δ to +Δ)", y = NULL) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
 
 # ---- popsci: the gradient change in percent, both matchers --------------------------------------
@@ -111,7 +111,7 @@ fig_pop1 <- function(mode) {
     ail_pointintervals(pg, OI[["blue"]], mode, x = "y", horizontal = TRUE, levels = c(0.9, 0.95)) +
     scale_x_continuous(limits = c(-5, 5)) + scale_y_discrete(expand = expansion(add = c(0.6, 0.6))) +
     labs(x = "Relative change in the share of unmatched title answers per step of AI exposure, 2019 to 2024 (%)", y = NULL) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
 
 # popsci figure 2: the task contrast only (aggregate interval)
@@ -123,11 +123,11 @@ fig_pop2 <- function(mode) {
     ail_pointintervals(d, OI[["vermillion"]], mode, x = "y", horizontal = TRUE, levels = c(0.9, 0.95)) +
     scale_x_continuous(limits = c(-0.2, 0.25)) +
     labs(x = "Difference in rated AI exposure (0-1 rating scale)", y = NULL) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
 
 # frozen-run rate figure, redrawn without embedded annotations (supplement)
-v1f <- "papers/p2_new_work/analysis/figures/data_frozen"
+v1f <- "new_work/analysis/figures/data_frozen"
 f1pf <- rd(v1f, "fig1_points.csv"); f1bf <- rd(v1f, "fig1_bands.csv")
 f1pf$year <- as.character(f1pf$year); f1bf$year <- as.character(f1bf$year)
 fig_rate_frozen <- function(mode) {
@@ -142,7 +142,7 @@ fig_rate_frozen <- function(mode) {
     facet_wrap(~year, nrow = 1) +
     labs(x = "Occupation exposure E (standardised across occupations)",
          y = "Unmatched responses per 1,000 write-ins", colour = "Sample year") +
-    theme_ailabor(mode) + theme(legend.position = "bottom")
+    theme_paper(mode) + theme(legend.position = "bottom")
 }
 
 # software industries, redrawn without embedded annotations (supplement)
@@ -163,7 +163,7 @@ fig_ind <- function(mode) {
                        colour = ail_col(col, mode), linewidth = ail_lw(0.9), linetype = if (br == "random walk") "22" else "solid")
   }
   p + geom_line(data = f5o, aes(date, log_emp, group = grp), colour = ail_mode(mode)$ink, linewidth = ail_lw(0.9)) +
-    facet_wrap(~panel, ncol = 2, scales = "free_y") + labs(x = NULL, y = "log employment") + theme_ailabor(mode)
+    facet_wrap(~panel, ncol = 2, scales = "free_y") + labs(x = NULL, y = "log employment") + theme_paper(mode)
 }
 
 # ---- v9 main Figure 1: the two primary outcomes, each on its own scale (docs/decisions.md 2026-11-16) ----
@@ -185,7 +185,7 @@ fig_primary <- function(mode) {
     p <- p + ail_pointintervals(d, col, mode, x = "y", horizontal = TRUE)
   }
   p + facet_wrap(~panel, ncol = 1, scales = "free") + labs(x = NULL, y = NULL) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
 
 # ---- v9 popsci Figure 1: unmatched shares before and after the matching correction -------------------
@@ -200,7 +200,7 @@ fig_pop_shares <- function(mode) {
     scale_fill_manual(values = vapply(YEAR_COL[c("2019", "2024")], ail_col, "", mode = mode), guide = "none") +
     scale_x_continuous(limits = c(0, 100), expand = expansion(mult = c(0, 0.02))) +
     labs(x = "Share of sampled write-in titles that matched no title in the Census index (%)", y = NULL) +
-    theme_ailabor(mode, base_size = 11) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode, base_size = 11) + theme(panel.grid.major.y = element_blank())
 }
 
 # ---- v9 popsci Figure 2: what the 59 newly recorded tasks turned out to be --------------------------------
@@ -213,20 +213,20 @@ fig_pop_tasks <- function(mode) {
     scale_x_continuous(limits = c(0, 34), expand = expansion(mult = c(0, 0.02))) +
     scale_y_discrete(labels = function(x) vapply(strwrap(x, 30, simplify = FALSE), paste, "", collapse = "\n")) +
     labs(x = "Task records selected as new (59 in all)", y = NULL) +
-    theme_ailabor(mode, base_size = 11) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode, base_size = 11) + theme(panel.grid.major.y = element_blank())
 }
 
-ail_save(fig_rate, "p2_unmatched_rate", out, height = 3.3)
-ail_save(fig_est, "p2_estimates_v2", out, height = 3.4)
-ail_save(function(mode) fig_gap(mode), "p2_task_gaps", out, height = 6.6)
+ail_save(fig_rate, "unmatched_rate", out, height = 3.3)
+ail_save(fig_est, "estimates_v2", out, height = 3.4)
+ail_save(function(mode) fig_gap(mode), "task_gaps", out, height = 6.6)
 ail_save(function(mode) fig_gap(mode, plain = TRUE), "popsci_task_gaps", out, height = 6.2)
-ail_save(fig_placebo, "p2_software_placebo_v2", out, height = 4.8)
-ail_save(fig_meas, "p2_measures_v2", out, height = 3.2)
+ail_save(fig_placebo, "software_placebo_v2", out, height = 4.8)
+ail_save(fig_meas, "measures_v2", out, height = 3.2)
 ail_save(fig_pop1, "popsci_gradient", out, height = 1.8)
 ail_save(fig_pop2, "popsci_theta", out, height = 1.3)
-ail_save(fig_rate_frozen, "p2_unmatched_rate_frozen", out, height = 3.3)
-ail_save(fig_ind, "p2_software_industries_v2", out, height = 4.6)
-ail_save(fig_primary, "p2_primary_v9", out, height = 2.6)
+ail_save(fig_rate_frozen, "unmatched_rate_frozen", out, height = 3.3)
+ail_save(fig_ind, "software_industries_v2", out, height = 4.6)
+ail_save(fig_primary, "primary_v9", out, height = 2.6)
 ail_save(fig_pop_shares, "popsci_shares_v9", out, height = 1.9)
 ail_save(fig_pop_tasks, "popsci_tasks_v9", out, height = 1.9)
 
@@ -238,21 +238,21 @@ fig_diag <- function(mode) {
     scale_colour_manual(values = vapply(YEAR_COL[c("2019", "2024")], ail_col, "", mode = mode), name = NULL) +
     scale_x_continuous(limits = c(45, 80)) +
     labs(x = "Unmatched write-ins (%), rules added in order", y = NULL, title = "A. Title matcher") +
-    theme_ailabor(mode) + theme(legend.position = "bottom", panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(legend.position = "bottom", panel.grid.major.y = element_blank())
   b <- ggplot(df, aes(n, stage)) + geom_segment(aes(x = 10, xend = n, yend = stage), colour = ail_col(OI[["blue"]], mode), linewidth = 4.2) +
     geom_text(aes(label = format(n, big.mark = ",")), hjust = -0.15, size = 8, size.unit = "pt", family = ail_font(), colour = ail_mode(mode)$ink) +
     scale_x_log10(limits = c(10, 40000)) +
     labs(x = "O*NET task statements (log scale)", y = NULL, title = "B. Task selection") +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
   c <- ggplot(pt9, aes(n, group)) + geom_col(fill = ail_col(OI[["vermillion"]], mode), width = 0.6) +
     geom_text(aes(label = n), hjust = -0.3, size = 8, size.unit = "pt", family = ail_font(), colour = ail_mode(mode)$ink) +
     scale_x_continuous(limits = c(0, 34)) +
     scale_y_discrete(labels = function(x) vapply(strwrap(x, 34, simplify = FALSE), paste, "", collapse = "\n")) +
     labs(x = "Selected task records (59)", y = NULL, title = "C. Prior records, releases 20.1–31.0") +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
   patchwork::wrap_plots(a, b, c, ncol = 1, heights = c(1.1, 1, 0.9))
 }
-ail_save(fig_diag, "p2_diagnostics_v10", out, height = 6.4)
+ail_save(fig_diag, "diagnostics_v10", out, height = 6.4)
 ail_save(fig_pop_shares, "popsci_shares_v9", out, height = 2.0)
 ail_save(fig_pop_tasks, "popsci_tasks_v9", out, height = 2.3)
 # v10: the exposure comparisons, current evidence only (the frozen matcher's row moves to provenance)
@@ -264,6 +264,6 @@ fig_primary10 <- function(mode) {
     geom_vline(xintercept = 0, colour = ail_mix(m$ink, m$paper, 0.5), linewidth = 0.3)
   p + ail_pointintervals(keep, OI[["blue"]], mode, x = "y", horizontal = TRUE) +
     facet_wrap(~panel, ncol = 1, scales = "free") + labs(x = NULL, y = NULL) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
-ail_save(fig_primary10, "p2_primary_v10", out, height = 2.2)
+ail_save(fig_primary10, "primary_v10", out, height = 2.2)

@@ -1,9 +1,9 @@
-"""Paper 2, H1's p-value of record: the studentised permutation test (author decision 2026-11-05;
-p2_estimators.permutation_p). Simulated data with known parameters only.
+"""H1's p-value of record: the studentised permutation test (author decision 2026-11-05;
+estimators.permutation_p). Simulated data with known parameters only.
 
 - the batched CR1 se equals binom_fit's (the fast form of the estimator of record), also with an
   extra regressor;
-- the record's statistic equals the diagnosed `perm_t` of p2_permdiag on the same draws;
+- the record's statistic equals the diagnosed `perm_t` of permdiag on the same draws;
 - size near 5% under the null on an exchangeable design AND on the heteroskedastic design that
   broke the raw permutation test (E varies less where the information sits, so the
   information-weighted variance of E is below its unweighted variance, as on the real layout:
@@ -19,8 +19,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_permdiag as PD
+from ailabor.analysis import estimators as est
+from ailabor.analysis import permdiag as PD
 
 warnings.filterwarnings("ignore", category=UserWarning)
 

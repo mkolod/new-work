@@ -1,7 +1,7 @@
-"""Paper 2 dry-run simulation (preregistration/p2_new_work.md, section 13): SIMULATED layouts and
+"""The paper dry-run simulation (preregistration/new_work.md, section 13): SIMULATED layouts and
 outcomes only.
 
-No Paper 2 file has been downloaded or opened and the layout check (section 0.1 step 2) has not
+No file has been downloaded or opened and the layout check (section 0.1 step 2) has not
 been done, so every layout here is simulated: the occupation list, the write-in counts per
 occupation and sample, the crosswalk from 2002 to 2018 Census codes, the O*NET update structure,
 the OEWS consistent occupations and the QCEW series. Where section 13 asks for "the real layout",
@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 from scipy import optimize, stats
 
-from ailabor.analysis import p2_estimators as est
+from ailabor.analysis import estimators as est
 
 DELTA_H1 = float(np.log(1.25))
 

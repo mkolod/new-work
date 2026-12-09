@@ -1,8 +1,8 @@
-# Paper 2 rater: proposal for the author (section 4.4, Q8), 2026-11-05
+# The paper rater: proposal for the author (section 4.4, Q8), 2026-11-05
 
 Not run. Nothing is downloaded or rated until the author approves the models and confirms the
 Spark GPU is free (Q8). The models are pinned when the weights are downloaded (repository
-revision and the sha256 of every weight file in config/p2_prereg.yaml `rater`). The licences
+revision and the sha256 of every weight file in config/new_work_prereg.yaml `rater`). The licences
 below are as stated on the model cards and must be checked again at the pin.
 
 ## Two candidate open-weight models (both fit the Spark's 128 GB unified memory)
@@ -41,7 +41,7 @@ items.
 
 ## Run sheet (prepared 2026-11-07; nothing run on the GPU)
 
-Code `ailabor.analysis.p2_rater`; prompts `rater/prompts.yaml` (for the author's approval);
+Code `ailabor.analysis.rater`; prompts `rater/prompts.yaml` (for the author's approval);
 pins `rater/pins.json` (hub revision and every file's sha256, read from public metadata).
 
 | | Qwen3-30B-A3B-Instruct-2507 (primary) | Gemma 3 27B IT (check) |
@@ -54,7 +54,7 @@ pins `rater/pins.json` (hub revision and every file's sha256, read from public m
 | GPU time, no prefix caching | about 3–4 h (about 1,600 prompt tokens a call) | about 10–16 h |
 
 Steps, in order, once the author approves the prompts and says the GPU is free:
-1. Download each snapshot at its pinned revision; `python -m ailabor.analysis.p2_rater verify
+1. Download each snapshot at its pinned revision; `python -m ailabor.analysis.rater verify
    <model> <snapshot dir>` must report no bad file.
 2. Serve one model at a time with an OpenAI-compatible server and prefix caching (vLLM: `vllm
    serve <snapshot> --served-model-name <model> --dtype bfloat16 --max-model-len 8192
@@ -62,10 +62,10 @@ Steps, in order, once the author approves the prompts and says the GPU is free:
    docs/uninstall.md; or llama.cpp's llama-server, already on the Spark, with a GGUF made from the
    pinned snapshot). Rocky's llama-server holds about 18 GB of the same unified memory; the
    models run one after the other.
-3. `python -m ailabor.analysis.p2_rater validate --model <model> --gpu-confirmed "<the author's
+3. `python -m ailabor.analysis.rater validate --model <model> --gpu-confirmed "<the author's
    words, date>"` (resumable; checkpoints every 500 items; 200-item determinism rerun); start, end
    and the confirmation go to `rater/runs.jsonl`; then `agreement --model <model>`.
 4. Log the run and the agreement in docs/decisions.md, whatever it shows; then the tag.
 
-CPU smoke test (no model, no GPU): `python -m ailabor.analysis.p2_rater smoke` (done
+CPU smoke test (no model, no GPU): `python -m ailabor.analysis.rater smoke` (done
 2026-11-07: 24 fake items, resume and determinism checks pass).

@@ -1,7 +1,7 @@
-"""Paper 2 (docs/decisions.md 2026-11-16, B7): canonical current export of the title audit. Copies title_audit.json
+"""The paper (docs/decisions.md 2026-11-16, B7): canonical current export of the title audit. Copies title_audit.json
 (kept byte for byte as the superseded historical output) with every collapsed [0, 0] interval and every
 implied-genuine-gradient value replaced by null plus a status string. No estimate is recomputed.
-Usage: python papers/p2_new_work/analysis/postfreeze/title_audit_current.py
+Usage: python new_work/analysis/postfreeze/title_audit_current.py
 """
 import json
 from pathlib import Path

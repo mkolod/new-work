@@ -1,17 +1,17 @@
-"""Paper 2, post-freeze P5/P6 companion (docs/decisions.md 2026-11-11): sample flow of the ACS write-in
+"""Post-freeze P5/P6 companion (docs/decisions.md 2026-11-11): sample flow of the ACS write-in
 samples (counts only; no text printed): rows, blank or invalid entries dropped, usable write-ins, unique
 normalised strings, codes and H1 units covered, units without exposure. Writes title_flow.json.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/title_flow.py
+Usage (from the repository root): python new_work/analysis/postfreeze/title_flow.py
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_load as P
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import analysis as A
+from ailabor.analysis import load as P
+from ailabor.analysis import text as T
 
 HERE = Path(__file__).resolve().parent
 

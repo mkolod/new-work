@@ -1,8 +1,8 @@
-"""Paper 2, V10-5 (docs/decisions.md 2026-11-16): three prior-record flags for the 59 new tasks over releases 20.1 to
+"""V10-5 (docs/decisions.md 2026-11-16): three prior-record flags for the 59 new tasks over releases 20.1 to
 the previous release: same 2019 occupation (25.1+), predecessor occupation (2010 codes crosswalked to it, 20.1-25.0),
 anywhere; by the v8 near-duplicate rule and by exact Task ID. Writes prior_flags.json and prior_flags.csv (IDs, flags).
 
-Usage (repository root): PYTHONPATH=src taskset -c 6 python papers/p2_new_work/analysis/postfreeze/prior_flags.py
+Usage (repository root): PYTHONPATH=src taskset -c 6 python new_work/analysis/postfreeze/prior_flags.py
 """
 from __future__ import annotations
 
@@ -16,8 +16,8 @@ from rapidfuzz import fuzz, process
 from rapidfuzz.utils import default_process
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from ailabor.analysis import p2_layout as L
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import layout as L
+from ailabor.analysis import load as P
 
 HERE = Path(__file__).resolve().parent
 

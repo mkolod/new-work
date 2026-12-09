@@ -1,11 +1,11 @@
-"""Paper 2, V9-4 (docs/decisions.md, 2026-11-12 specification made concrete 2026-11-16): operating characteristics of
+"""V9-4 (docs/decisions.md, 2026-11-12 specification made concrete 2026-11-16): operating characteristics of
 theta's estimator of record (OLS with occupation effects, CR3, t(G-1)) on the REALIZED layout: the 177 rows (59 new
-tasks, 118 comparators, 33 occupations, pair ids), no flagged statements, the dry run's latent label model (p2_sim),
+tasks, 118 comparators, 33 occupations, pair ids), no flagged statements, the dry run's latent label model (sim),
 gamma_o drawn once (seed [20261116, 1000]), eta_o ~ N(0, 0.3^2) per replication, rater accuracy 0.45. Cells: true-label
 theta in {0, +0.10, -0.10} and two boundary cells whose rated target is +-0.10. 2,000 replications per cell,
 default_rng([20261116, cell]). No outcome data are used (only the layout). Writes sim_theta_realized.json.
 
-Usage (repository root): PYTHONPATH=src taskset -c 5 python papers/p2_new_work/analysis/postfreeze/sim_theta_realized.py
+Usage (repository root): PYTHONPATH=src taskset -c 5 python new_work/analysis/postfreeze/sim_theta_realized.py
 """
 from __future__ import annotations
 
@@ -17,11 +17,11 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_sim as sim
+from ailabor.analysis import estimators as est
+from ailabor.analysis import sim as sim
 
 HERE = Path(__file__).resolve().parent
-INT = Path("data/interim/p2")
+INT = Path("data/interim")
 ACC, REPS = 0.45, 2000
 
 

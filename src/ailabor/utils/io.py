@@ -21,7 +21,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 PROVENANCE_LOG = ROOT / "data" / "provenance.jsonl"
-USER_AGENT = "ailabor-research/0.1 (+https://github.com/mkolod/ai-labor-program)"
+USER_AGENT = "ailabor-research/0.1 (+https://github.com/mkolod/new-work)"
 # Connect timeout short enough that a dead IPv6 route falls through to IPv4 quickly.
 TIMEOUT = (10, 300)
 

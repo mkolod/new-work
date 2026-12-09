@@ -1,4 +1,4 @@
-"""Paper 2, section 0.1 step 2: the layout check, before any outcome is computed [Q3].
+"""Section 0.1 step 2: the layout check, before any outcome is computed [Q3].
 
 `report(paths)` reads each pulled file and returns ONLY what step 2 allows:
   - file, zip-member and sheet names; column names; the header row of an Excel table (a position);
@@ -17,9 +17,9 @@
 It never prints, matches, counts or classifies any title or task text, computes no novelty
 indicator and reads no employment, wage or count value (columns are never summarised).
 
-Run: python -m ailabor.analysis.p2_layout [--out DIR]   (all p2 pulls of record)
-     python -m ailabor.analysis.p2_layout oews             (OEWS manual files + H4 units)
-     python -m ailabor.analysis.p2_layout FILE [FILE ...]
+Run: python -m ailabor.analysis.layout [--out DIR]   (all p2 pulls of record)
+     python -m ailabor.analysis.layout oews             (OEWS manual files + H4 units)
+     python -m ailabor.analysis.layout FILE [FILE ...]
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ CODE_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z.\-]{0,11}$")
 TEXT_COLUMNS = ("title", "task", "description", "entry", "write", "text", "name")
 QCEW_S5 = ("10", "54", "5415", "5112", "513210", "518", "5182", "518210")
 ONET_TABLES = ("Task Statements", "Emerging Tasks")
-OUT = io.ROOT / "papers" / "p2_new_work" / "analysis" / "layout"
+OUT = io.ROOT / "new_work" / "analysis" / "layout"
 
 
 def _is_code_col(name: str) -> bool:
@@ -273,13 +273,13 @@ def file_layout(path: Path) -> dict:
     raise ValueError(f"no reader for {name}")
 
 
-P2_SOURCES = ("p2_acs_writeins", "p2_census_occ_index", "p2_census_occ_docs", "p2_onet_releases",
-              "p2_acs_pums")
+NEWWORK_SOURCES = ("acs_writeins", "census_occ_index", "census_occ_docs", "onet_releases",
+              "acs_pums")
 
 
 def pulls_of_record() -> dict[str, list[Path]]:
     out = {}
-    for s in P2_SOURCES + ("p2_qcew_us",):
+    for s in NEWWORK_SOURCES + ("qcew_us",):
         try:
             out[s] = sorted(p for p in io.latest_pull(s).iterdir() if p.is_file())
         except FileNotFoundError:
@@ -307,7 +307,7 @@ def onet_domain_table(onet: list[dict]) -> pd.DataFrame:
 
 
 def oews_zip_layout(path: Path) -> dict:
-    """OEWS national or industry zip (p2_oews_manual): the generic Excel layout of each member
+    """OEWS national or industry zip (oews_manual): the generic Excel layout of each member
     (sheets, columns, header row, row and missingness counts, code lists); no value is read out."""
     import io as _io
     out = {"file": path.name, "kind": "oews", "members": {}}
@@ -331,7 +331,7 @@ def oews_run(out_dir: Path = OUT) -> dict:
     """Layout step for the OEWS manual files (section 0.1 step 2) and the H4 unit crosswalk
     (3.2) from the structure files and code lists: writes oews_layout.json, h4_units.csv,
     h4_units_placebo.csv and h4_units.json. Codes only; no employment or wage value is read."""
-    from ailabor.analysis import p2_load as P
+    from ailabor.analysis import load as P
     out_dir.mkdir(parents=True, exist_ok=True)
     man = io.paths()["raw"] / "manual"
     rep = {f: file_layout(man / f) for f in OEWS_MANUAL}
@@ -361,12 +361,12 @@ def run_all(out_dir: Path = OUT) -> dict:
     pulls = pulls_of_record()
     rep: dict = {}
     for s, files in pulls.items():
-        if s == "p2_qcew_us":
+        if s == "qcew_us":
             rep[s] = qcew_layout(files) if files else None
         else:
             rep[s] = [file_layout(p) for p in files]
     (out_dir / "layout.json").write_text(json.dumps(rep, indent=1, sort_keys=False))
-    tab = onet_domain_table(rep.get("p2_onet_releases") or [])
+    tab = onet_domain_table(rep.get("onet_releases") or [])
     tab.to_csv(out_dir / "onet_domain_source_by_release.csv")
     return rep
 

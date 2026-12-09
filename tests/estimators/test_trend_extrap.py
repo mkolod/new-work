@@ -1,4 +1,4 @@
-"""Paper 2, S5 (preregistration/p2_new_work.md sections 8, 10.5, 13 check 5): both extrapolation
+"""S5 (preregistration/new_work.md sections 8, 10.5, 13 check 5): both extrapolation
 branches with HAC intervals and fixed-b critical values, the ADF/KPSS pretest, and the ES rule
 3a(4) "does the pretest matter" classification; plus the reporting helpers of sections 2, 7, 11,
 12 and 15.
@@ -9,9 +9,9 @@ import pytest
 import statsmodels.api as sm
 from statsmodels.stats.multitest import multipletests
 
-from ailabor.analysis import p1_rates
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_sim as sim
+from ailabor.analysis import taskcost_rates
+from ailabor.analysis import estimators as est
+from ailabor.analysis import sim as sim
 
 
 def test_hac_equals_statsmodels():
@@ -101,7 +101,7 @@ def test_pretest_matters_equals_p1():
         h = rng.uniform(0.005, 0.08, 2)
         a = {"est": e[0], "ci": (e[0] - h[0], e[0] + h[0])}
         b = {"est": e[1], "ci": (e[1] - h[1], e[1] + h[1])}
-        assert est.pretest_matters(a, b, 0.05) == p1_rates.pretest_matters(a, b, 0.05)
+        assert est.pretest_matters(a, b, 0.05) == taskcost_rates.pretest_matters(a, b, 0.05)
 
 
 # --------------------------------------------------------------------------- reporting

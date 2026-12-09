@@ -1,5 +1,5 @@
-"""Paper 2, post-freeze item P5 (docs/decisions.md, 2026-11-11): the task result made auditable.
-Descriptive, from the stored items (data/interim/p2/*_items_key.parquet, updates.parquet), the stored
+"""Post-freeze item P5 (docs/decisions.md, 2026-11-11): the task result made auditable.
+Descriptive, from the stored items (data/interim/*_items_key.parquet, updates.parquet), the stored
 ratings and the O*NET releases. Writes (beside this file):
   h2_task_ledger.csv   items with O*NET text (CC BY 4.0, attributed in the header), pairing, novelty
                        score, the nearest statement of the previous release, rater labels and flags
@@ -8,7 +8,7 @@ ratings and the O*NET releases. Writes (beside this file):
                        the author's blind-check chronology
 Prints counts and summary numbers only.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/h2_audit.py
+Usage (from the repository root): python new_work/analysis/postfreeze/h2_audit.py
 """
 from __future__ import annotations
 
@@ -20,12 +20,12 @@ import pandas as pd
 from rapidfuzz import fuzz, process
 from rapidfuzz.utils import default_process
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_load as P
-from ailabor.analysis import p2_secondary as sec
+from ailabor.analysis import analysis as A
+from ailabor.analysis import load as P
+from ailabor.analysis import secondary as sec
 
 HERE = Path(__file__).resolve().parent
-INT = Path("data/interim/p2")
+INT = Path("data/interim")
 SCORE = {"E0": 0.0, "E1": 1.0, "E2": 0.5, "E3": 0.5}
 
 
@@ -106,7 +106,7 @@ def main() -> None:
             "nearest_previous_statement", "nearest_similarity", "label_primary", "score_primary",
             "label_check", "score_check", "why_human_primary"]
     led = led[cols].sort_values(["occ", "is_new", "task_id"], ascending=[True, False, True])
-    hdr = ("# Paper 2 task ledger (post-freeze P5, docs/decisions.md 2026-11-11). Task text from the O*NET "
+    hdr = ("# the paper task ledger (post-freeze P5, docs/decisions.md 2026-11-11). Task text from the O*NET "
            "database (releases 27.3-31.0), National Center for O*NET Development, licensed CC BY 4.0 "
            "(https://www.onetcenter.org/license_db.html); used and modified (columns added). Labels: the "
            "rater's modal label (E3 folded into E2; scores E0 = 0, E1 = 1, E2 = 0.5).\n")

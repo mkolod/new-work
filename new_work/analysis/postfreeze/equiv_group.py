@@ -1,10 +1,10 @@
-"""Paper 2, post-freeze equivalence sensitivity (docs/decisions.md, 2026-11-12): the title gradient's
+"""Post-freeze equivalence sensitivity (docs/decisions.md, 2026-11-12): the title gradient's
 two-sample PPML (binomial form, as registered) with CR1 standard errors clustered by SOC major group instead of
 occupation, 90% intervals with normal and t(G-1) critical values, both matchers (frozen matcher in memory,
 checked against K19/K24), and the margin translated into absolute changes of the unmatched share per sd at
 the corrected mean share. Writes equiv_group.json; prints aggregates only.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/equiv_group.py
+Usage (from the repository root): python new_work/analysis/postfreeze/equiv_group.py
 """
 from __future__ import annotations
 
@@ -15,10 +15,10 @@ from pathlib import Path
 import numpy as np
 from scipy import special, stats
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_load as P
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import analysis as A
+from ailabor.analysis import estimators as est
+from ailabor.analysis import load as P
+from ailabor.analysis import text as T
 
 HERE = Path(__file__).resolve().parent
 D = math.log(1.25)

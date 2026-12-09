@@ -1,7 +1,7 @@
-"""Paper 2: the secondary analyses, robustness items, placebo treatments and section 11 magnitudes
-that `p2_analysis.run_all` runs after H1-H4, S5 and S7 (author decision 2026-11-07, D: wired
+"""The secondary analyses, robustness items, placebo treatments and section 11 magnitudes
+that `analysis.run_all` runs after H1-H4, S5 and S7 (author decision 2026-11-07, D: wired
 before the tag). Each function takes frames that the run builds from the real inputs (after the
-prereg-p2-v1 tag) and that the tests build from simulated data; none reads a file itself, except
+prereg-v1 tag) and that the tests build from simulated data; none reads a file itself, except
 `s3_items`, `r6_items` and `noninc_items`, which build rater items in the guarded items stage.
 
 Sections: S1 (10.1), S2 (10.2), S3 (10.3), S4 (4.5), H1 heterogeneity (10.8), robustness 6, 7,
@@ -12,8 +12,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_secondary as sec
+from ailabor.analysis import estimators as est
+from ailabor.analysis import secondary as sec
 
 REASONS = ("cost", "institutions", "preferences", "presence")
 
@@ -209,7 +209,7 @@ def r6_items(emerging: pd.DataFrame, h2occ: list[str], window) -> pd.DataFrame:
                  & (emerging.domain_source.astype(str).str.strip() == "Incumbent")
                  & emerging.occ.isin(h2occ)].copy()
     e = e[e.date.map(window) == "post"]
-    from ailabor.analysis import p2_text as T
+    from ailabor.analysis import text as T
     e["task_id"] = -np.arange(1, len(e) + 1)
     e["prev_release"] = e.release
     e["ai_flag"] = e.text.map(T.ai_mention)
@@ -218,14 +218,14 @@ def r6_items(emerging: pd.DataFrame, h2occ: list[str], window) -> pd.DataFrame:
 
 def r6_gap(k6: pd.DataFrame, ratings: pd.DataFrame, delta: float) -> dict:
     """Robustness 6 on the primary sample rule (flagged items and their comparators dropped)."""
-    from ailabor.analysis import p2_text as T
+    from ailabor.analysis import text as T
     s = T.h2_sample(k6[k6.is_new == 1], k6[k6.is_new == 0], primary=True)
     return analyse_gap(s, ratings, delta, "robustness 6 (Emerging Tasks 'New')")
 
 
 def r7_core(items: pd.DataFrame, ratings: pd.DataFrame, delta: float) -> dict:
     """Robustness 7: H2 (primary sample) with Core new tasks and Core comparators only."""
-    from ailabor.analysis import p2_text as T
+    from ailabor.analysis import text as T
     d = items[items.task_type.astype(str).str.strip() == "Core"]
     s = T.h2_sample(d[d.is_new == 1], d[d.is_new == 0], primary=True)
     return analyse_gap(s, ratings, delta, "robustness 7 (Core tasks only)")
@@ -233,7 +233,7 @@ def r7_core(items: pd.DataFrame, ratings: pd.DataFrame, delta: float) -> dict:
 
 def r8_check(items: pd.DataFrame, check: pd.DataFrame, delta: float) -> dict:
     """Robustness 8a: H2 (primary sample) rated by the second model."""
-    from ailabor.analysis import p2_text as T
+    from ailabor.analysis import text as T
     s = T.h2_sample(items[items.is_new == 1], items[items.is_new == 0], primary=True)
     return analyse_gap(s, check, delta, "robustness 8 (second rater model)")
 
@@ -242,8 +242,8 @@ def r8_human(items: pd.DataFrame, primary: pd.DataFrame, human: pd.Series, delta
     """Robustness 8b: new tasks scored by the primary rater, comparators by Eloundou et al.'s
     human labels where the comparator's Task ID has one (others dropped, counted); flagged:
     different raters."""
-    from ailabor.analysis import p2_secondary as S
-    from ailabor.analysis import p2_text as T
+    from ailabor.analysis import secondary as S
+    from ailabor.analysis import text as T
     s = T.h2_sample(items[items.is_new == 1], items[items.is_new == 0], primary=True)
     s = s.merge(primary[["item", "score"]], on="item", how="left")
     lab = s.task_id.astype(float).astype("Int64").map(human)

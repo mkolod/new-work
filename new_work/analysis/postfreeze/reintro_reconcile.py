@@ -1,8 +1,8 @@
-"""Paper 2, V10-1 (docs/decisions.md 2026-11-16): reconcile the 28.3 -> 29.0 drops across counting units, and the
+"""V10-1 (docs/decisions.md 2026-11-16): reconcile the 28.3 -> 29.0 drops across counting units, and the
 task-relevance record (Task Ratings, scale RT) of the 29 restorations last present in 28.3 and of the 25.3 case.
 Writes reintro_reconcile.json and reintro_relevance.csv (Task IDs and values, no text).
 
-Usage (repository root): PYTHONPATH=src taskset -c 6 python papers/p2_new_work/analysis/postfreeze/reintro_reconcile.py
+Usage (repository root): PYTHONPATH=src taskset -c 6 python new_work/analysis/postfreeze/reintro_reconcile.py
 """
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from ailabor.analysis import p2_layout as L
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import layout as L
+from ailabor.analysis import load as P
 
 HERE = Path(__file__).resolve().parent
 

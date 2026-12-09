@@ -1,7 +1,7 @@
-"""Paper 2 manuscript tables and number macros, written from the stored run outputs only.
+"""The paper manuscript tables and number macros, written from the stored run outputs only.
 
 Reads three records, each checked against its sha256 before use:
-  ../analysis/findings.yaml             frozen real run of 2026-11-10 (tag prereg-p2-v1 plus deviation 1)
+  ../analysis/findings.yaml             frozen real run of 2026-11-10 (tag prereg-v1 plus deviation 1)
   ../analysis/findings_deviation2.yaml  robustness 11 only (deviation 2, the May 2024 end point)
   ../analysis/findings_deviation3.yaml  the whole analysis with the corrected title matcher (deviation 3)
 and writes tables/macros.tex and tables/*.tex. No estimation and no new number: every value is a stored
@@ -612,9 +612,9 @@ def postfreeze(M: dict, F: dict, D: dict) -> None:
         M[f"{k}Vague"] = str(x["composition"]["vague"])
     # positive-control key and codes (shown after the analysis was run and logged, author decision 2026-11-12)
     import pandas as pd
-    key = pd.read_parquet(HERE.parents[2] / "data" / "interim" / "p2" / "title_audit" / "pc_key.parquet")
-    pk = pd.read_csv(Path.home() / "ai-labor-papers" / "p2_title_audit" / "positive_controls" / "packet.csv", dtype={"item": str})
-    cd = pd.read_csv(Path.home() / "ai-labor-papers" / "p2_title_audit" / "positive_controls" / "pc_codes.csv",
+    key = pd.read_parquet(HERE.parent / "analysis" / "postfreeze" / "positive_controls" / "pc_key.parquet")
+    pk = pd.read_csv(HERE.parent / "analysis" / "postfreeze" / "positive_controls" / "packet.csv", dtype={"item": str})
+    cd = pd.read_csv(HERE.parent / "analysis" / "postfreeze" / "positive_controls" / "pc_codes.csv",
                      dtype={"item": str}).drop_duplicates("item", keep="last")
     cd["item"] = cd.item.str.zfill(2)
     t = key[["item", "group"]].merge(pk[["item", "write_in", "occupation"]], on="item").merge(cd[["item", "category"]], on="item")

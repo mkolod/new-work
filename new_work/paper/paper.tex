@@ -1,4 +1,4 @@
-% Paper 2, manuscript draft v10 (2026-11-16, final round), main text: the v9 critiques (critiques/v9_*_{a,b}.md) applied
+% Manuscript draft v10 (2026-11-16, final round), main text: the v9 critiques (critiques/v9_*_{a,b}.md) applied
 % with the author's v10 decisions and the v10 analyses logged in docs/decisions.md (2026-11-16).
 % Render (from this directory):
 %   python make_tables.py
@@ -6,7 +6,7 @@
 % Every number comes from analysis/findings.yaml (frozen run, the record of the internally frozen plan),
 % findings_deviation2.yaml or findings_deviation3.yaml through tables/ (make_tables.py checks each record's sha256),
 % or from the post-freeze outputs in analysis/postfreeze/ (each specified in docs/decisions.md before it ran);
-% papers/p2_new_work/manifest.csv maps every reported result to its input, script, output and status.
+% new_work/manifest.csv maps every reported result to its input, script, output and status.
 \documentclass[11pt]{article}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{fontspec}
@@ -37,14 +37,14 @@
 \title{Measuring new work in public job-title and task data:\\
 two validation case studies\\[4pt]
 \large Draft v10.4}
-\author{Marek Kolodziej\thanks{Internally frozen analysis plan: \texttt{preregistration/p2\_new\_work.md}, tag
-\texttt{prereg-p2-v1} (commit bc83316, 9 November 2026), a git tag in the project repository rather than a
-public time-stamped registration. The plan was frozen before Paper 2 outcomes were computed. Every later
+\author{Marek Kolodziej\thanks{Internally frozen analysis plan: \texttt{preregistration/new\_work.md}, tag
+\texttt{prereg-v1} (commit bc83316, 9 November 2026), a git tag in the project repository rather than a
+public time-stamped registration. The plan was frozen before the paper's outcomes were computed. Every later
 analysis was chosen after those results were known. On chronology, three kinds of evidence differ: the decision
 record reports that each post-freeze analysis (marked \pf) was specified before it ran; commit order proves only
 that each specification was stored before its outputs; and execution logs of the guarded runner prove run order
-for deviations 2 and 3 only (\supp{sec:run}). Repository: github.com/mkolod/ai-labor-program,
-\texttt{papers/p2\_new\_work/}; archive DOI pending. Third-party exposure scores are used with their authors' permission: Webb's patent-based scores \citep{webb2020},
+for deviations 2 and 3 only (\supp{sec:run}). Repository: github.com/mkolod/new-work,
+\texttt{new\_work/}; archive DOI pending. Third-party exposure scores are used with their authors' permission: Webb's patent-based scores \citep{webb2020},
 which are not redistributed here (they are available from his data page), the AIOE scores \citep{felten2021} and the
 Autor--Dorn task measures \citep{autordorn2013}; none of these files is republished. AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding, drafting
 and the historical searches of Section~\ref{sec:audit}, and open-weight language models as task raters
@@ -147,7 +147,7 @@ Exposure of new vs.\ older records differs & Not shown & $\theta$ \HtwoB, 90\% \
 
 \begin{figure}[!htbp]
 \centering
-\figv{0.80}{p2_diagnostics_v10}
+\figv{0.80}{diagnostics_v10}
 \caption{The two mechanisms. A: unmatched share of write-in titles (in units with exposure data) as the four
 correction rules are added in order; the original matcher is the top row. B: the O*NET task-selection funnel. C:
 the 59 selected task records by their prior records in releases 20.1--31.0 (each counted once; same-occupation
@@ -265,7 +265,7 @@ now-informed author would not restore blinding.
 
 \begin{figure}[!htbp]
 \centering
-\figv{0.80}{p2_primary_v10}
+\figv{0.80}{primary_v10}
 \caption{The two registered exposure comparisons, each on its own scale, with its pre-set margin lightly shaded.
 Top: change in the unmatched-response gradient, corrected matcher. Bottom: $\theta$, newly recorded minus
 comparator task records (model ratings). 50/90/95\% intervals. The frozen run and the registered labels are in
@@ -352,7 +352,7 @@ Both audits were coded by the author. The candidate controls were dated by the d
 are unverified. The historical screen covers releases 20.1--31.0. The task comparison rests on 59 records and one
 model's labels. Exposure is potential time savings, not adoption or job loss. Not run, and needed: independent
 coding and adjudication, an audit of accepted matches, the draw-to-draw variation of the comparator sample, and a dated-index novelty audit.
-The repository manifest (\texttt{papers/p2\_new\_work/manifest.csv}) and the supplement's claim-to-evidence index map
+The repository manifest (\texttt{new\_work/manifest.csv}) and the supplement's claim-to-evidence index map
 every reported result to its input, script, output and status. A stable archive with a DOI is pending.
 
 %==================================================================================================

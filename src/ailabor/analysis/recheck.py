@@ -1,5 +1,5 @@
-"""Paper 2 dry-run re-checks after the author's decisions of 2026-11-01 (PR #121), SIMULATED data
-only. Rules, criteria and fallbacks were fixed before running: papers/p2_new_work/analysis/dryrun/
+"""The paper dry-run re-checks after the author's decisions of 2026-11-01 (PR #121), SIMULATED data
+only. Rules, criteria and fallbacks were fixed before running: new_work/analysis/dryrun/
 DESIGN.md section 10.
 
 - H3 (decision 1a, DESIGN 10.3): placebo sets restricted to sets whose summed 2019 new-title count is
@@ -13,7 +13,7 @@ Every replication REPLAYS the first run's stream (default_rng(seed), consumed ex
 h4_rep did) and is checked against the stored first-run numbers; new random sets come from a
 separate stream default_rng([*seed, 1101]).
 
-Commands (each process pinned to P2_CORE; compute guard of p2_dryrun):
+Commands (each process pinned to NEWWORK_CORE; compute guard of dryrun):
   run --part h3|h4 --scenario NAME   one scenario, 2,000 replications
   sched --cores 15,16,17,18,19       every scenario, one process per core, longest first
   summarize                          recheck.json beside summary.json
@@ -37,13 +37,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p2_dryrun as DR
+from ailabor.analysis import dryrun as DR
 
-OUT = Path(os.environ.get("P2_RECHECK_OUT", DR.OUT.parent / "recheck"))
+OUT = Path(os.environ.get("NEWWORK_RECHECK_OUT", DR.OUT.parent / "recheck"))
 AUX = 1101                   # entropy suffix of the separate stream for the new random sets
 RATIO = 2.0                  # DESIGN 10.3 and 10.5: within a factor 2 (for the author to confirm)
 VERIFY_FULL = 10             # first replications per H1 scenario with the costly replay checks
-LOGNAME = "p2_recheck.log"
+LOGNAME = "recheck.log"
 # DESIGN 10.1: section 12's provisional MDEs, the cells of the power rule
 MDE_PROV = {"H3": {"large_phi1": 1.1, "large_phi3": 1.1},
             "H4a": {"emp_sd0.1": 0.3, "emp_sd0.2": 0.6},
@@ -68,8 +68,8 @@ def h3_replay(lay, sc: dict, rng: np.random.Generator, aux: np.random.Generator,
     """One H1/H3 replication: replays h1_rep's use of `rng` exactly (outcome, 999 permutations,
     2,000 random placebo sets, 50 allocation draws), skipping only the fits that do not touch the
     stream, then runs H3 with count-matched placebo sets drawn from `aux`."""
-    from ailabor.analysis import p2_estimators as est
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import estimators as est
+    from ailabor.analysis import sim as sim
     out = sim.h1_outcome(lay, sc["beta1"], sc["beta3"], sc["phi"], rng)
     o = lay.occ
     w = sim.h1_wide(lay, out["k19"], lay.n[2019], out["k24"], lay.n[2024])
@@ -118,8 +118,8 @@ def h4_replay(lay, sc: dict, rng: np.random.Generator, aux: np.random.Generator,
               n_sets: int = 2000, min_emp: float = 50_000) -> dict:
     """One H4 replication: replays h4_rep's use of `rng` (outcome, 2,000 donor triples) and its
     fit (for the replay check), then fits with size-matched triples drawn from `aux`."""
-    from ailabor.analysis import p2_estimators as est
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import estimators as est
+    from ailabor.analysis import sim as sim
     d = sim.h4_outcome(lay, sc["outcome"], sc["beta4"], rng)
     don = d.index[(d.emp19 >= min_emp) & ~d.index.isin(lay.exclude)]
     pos = {o: i for i, o in enumerate(d.index)}
@@ -214,9 +214,9 @@ def sched(cores: list[int]) -> None:
                 break
             c = free.pop(0)
             part, nm = jobs.pop(0)
-            env = {**os.environ, "P2_CORE": str(c)}
+            env = {**os.environ, "NEWWORK_CORE": str(c)}
             p = subprocess.Popen(["taskset", "-c", str(c), py, "-m",
-                                  "ailabor.analysis.p2_recheck", "run", "--part", part,
+                                  "ailabor.analysis.recheck", "run", "--part", part,
                                   "--scenario", nm], env=env)
             running[c] = (p, (part, nm), nm)
             log(f"sched: started {nm} on core {c}")
@@ -256,7 +256,7 @@ def power_rule(lo, hi, mde: float) -> dict:
 
 
 def summarize_h3() -> dict:
-    from ailabor.analysis import p2_power9 as P9
+    from ailabor.analysis import power9 as P9
     res: dict = {"scenarios": {}, "power_rule": {}, "rule9": {}, "first_run_power_rule": {}}
     for sc in DR.SCENARIOS["h1"]:
         g = pd.read_parquet(OUT / f"rc_{sc['name']}.parquet")
@@ -303,7 +303,7 @@ def summarize_h3() -> dict:
 
 
 def summarize_h4() -> dict:
-    from ailabor.analysis import p2_power9 as P9
+    from ailabor.analysis import power9 as P9
     res: dict = {"scenarios": {}, "power_rule": {}, "rule9": {}, "first_run_power_rule": {},
                  "J_g": {}}
     for sc in DR.SCENARIOS["h4"]:

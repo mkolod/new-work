@@ -1,10 +1,10 @@
-"""Paper 2, post-freeze task checks (docs/decisions.md, 2026-11-12): (a) the selection funnel; (b) the
+"""Post-freeze task checks (docs/decisions.md, 2026-11-12): (a) the selection funnel; (b) the
 semantic-novelty audit of the 59 new tasks against all earlier O*NET releases (same occupation: re-added;
 other occupations: recorded elsewhere earlier), token_set_ratio and TF-IDF cosine with pre-set classes; and
 the E0/E1/E2 label composition of new tasks and comparators (descriptive). Writes task_checks.json and
 h2_semantic_novelty.csv (O*NET text, CC BY 4.0). Prints counts only.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/task_checks.py
+Usage (from the repository root): python new_work/analysis/postfreeze/task_checks.py
 """
 from __future__ import annotations
 
@@ -17,12 +17,12 @@ from rapidfuzz import fuzz, process
 from rapidfuzz.utils import default_process
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_load as P
-from ailabor.analysis import p2_secondary as sec
+from ailabor.analysis import analysis as A
+from ailabor.analysis import load as P
+from ailabor.analysis import secondary as sec
 
 HERE = Path(__file__).resolve().parent
-INT = Path("data/interim/p2")
+INT = Path("data/interim")
 
 
 def rel_key(r) -> tuple:
@@ -100,7 +100,7 @@ def main() -> None:
             res[f"{scope}_class"] = classify(m[1], cs[j])
         rows.append(res)
     sn = pd.DataFrame(rows)
-    hdr = ("# Paper 2 semantic-novelty audit (post-freeze, docs/decisions.md 2026-11-12). O*NET task text, National "
+    hdr = ("# the paper semantic-novelty audit (post-freeze, docs/decisions.md 2026-11-12). O*NET task text, National "
            "Center for O*NET Development, CC BY 4.0 (https://www.onetcenter.org/license_db.html); modified.\n")
     with open(HERE / "h2_semantic_novelty.csv", "w") as f:
         f.write(hdr)

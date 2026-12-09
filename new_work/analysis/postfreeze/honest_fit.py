@@ -1,12 +1,12 @@
-"""Paper 2, deviation 5 / post-freeze item P4 (docs/decisions.md, 2026-11-11): the joint pre/post
+"""Deviation 5 / post-freeze item P4 (docs/decisions.md, 2026-11-11): the joint pre/post
 coefficients and covariance for the relative-magnitude bounds. A stacked three-sample PPML (pyfixest
 fepois; k ~ E x 1[2009] + E x 1[2024] | occupation + sample, offset log n, CR1 by occupation, 2019 the
 reference) on the H1 units, with 50 fresh allocation draws of the 2009 counts combined by Rubin's
-rules. Run for the deviation-3 matcher (the current code) and the frozen matcher (p2_text.index_forms
+rules. Run for the deviation-3 matcher (the current code) and the frozen matcher (text.index_forms
 and match_key set to the identity in memory; checked against the frozen K19 and K24). Prints and
 writes aggregates only (coefficients, covariances, counts); no title text.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/honest_fit.py
+Usage (from the repository root): python new_work/analysis/postfreeze/honest_fit.py
 """
 from __future__ import annotations
 
@@ -17,10 +17,10 @@ import numpy as np
 import pandas as pd
 import pyfixest as pf
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_load as P
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import analysis as A
+from ailabor.analysis import estimators as est
+from ailabor.analysis import load as P
+from ailabor.analysis import text as T
 
 HERE = Path(__file__).resolve().parent
 D_DRAWS = 50

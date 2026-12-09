@@ -1,4 +1,4 @@
-% Paper 2, manuscript draft v10 (2026-11-16, final round), supplement (v9 critiques applied; v10 analyses). Render with paper.tex (see its header).
+% Manuscript draft v10 (2026-11-16, final round), supplement (v9 critiques applied; v10 analyses). Render with paper.tex (see its header).
 % Every number from ../analysis/findings*.yaml and ../analysis/postfreeze/*.json through tables/
 % (make_tables.py), or quoted from ../analysis/RESULTS.md, ../analysis/rater/ (VALIDATION_RESULTS.md,
 % runs.jsonl, author_agreement.json), the preregistration (sections 12 and 13) and docs/decisions.md.
@@ -316,7 +316,7 @@ task. They are allocated across core and supplemental types in proportion to the
 (largest remainder), drawn without replacement within each type until its pool is exhausted, then with replacement.
 The draw is shuffled and assigned to the new tasks in order, so a comparator's type is not matched to its new task's
 type. Each row has weight 1 in the OLS fit. The implementation is \texttt{draw\_comparators} in
-\path{src/ailabor/analysis/p2_text.py}.
+\path{src/ailabor/analysis/text.py}.
 
 \paragraph{Pair-level audit} (\path{postfreeze/comparator_pairs.csv}, \CoUpdates{} updates).
 \begin{itemize}
@@ -365,7 +365,7 @@ task-type composition, and none of these intervals is confirmatory evidence.
 %==================================================================================================
 \section{Title rules in full}\label{sec:rules}
 
-\paragraph{Normalizer.} The rules were fixed before the freeze in \path{config/p2_prereg.yaml}. Text is converted to
+\paragraph{Normalizer.} The rules were fixed before the freeze in \path{config/new_work_prereg.yaml}. Text is converted to
 lower case, and punctuation and parenthetical text are removed. Abbreviations expanded: sr senior, mgr manager, eng engineer, dev developer, qa
 quality assurance, ml machine learning, ai artificial intelligence, jr junior, asst assistant, assoc associate,
 admin administrator, tech technician, rep representative, supv supervisor, coord coordinator, dir director,
@@ -464,7 +464,7 @@ vague; unclassifiable. The stratum population counts are kept with the key for w
 \paragraph{Specification and run.} The analysis (\path{analysis/postfreeze/title_audit_analysis.py}) was specified
 in \path{docs/decisions.md} on 11 November 2026, before any coding responses were seen, and was run once on the
 completed responses. The output is \path{analysis/postfreeze/title_audit.json}. The codes file
-(\path{p2_title_audit/author_codes.csv}) has 302 rows for 300 items; items 005 and 020 were
+(\path{title_audit/author_codes.csv}) has 302 rows for 300 items; items 005 and 020 were
 recoded, and the last row counts. No item was marked unsure, so the prespecified sensitivity without unsure
 items equals the main result.
 
@@ -512,7 +512,7 @@ entries, and the historical outputs are unchanged.
 category order shown changed at item 9; the coordinator prompted rechecks of items 5 and 20 and then stopped
 prompting; and two items were recoded after those prompts. The sensitivity above reverts the recodes.
 
-\paragraph{Rubric shown to the coder.} The rubric is in \path{p2_title_audit/INSTRUCTIONS.md}: novel meant ``a new
+\paragraph{Rubric shown to the coder.} The rubric is in \path{title_audit/INSTRUCTIONS.md}: novel meant ``a new
 kind of work that the Census index of job titles would not yet list'', and it carried no date. For 2019 responses
 the applicable index is September 2016, and for 2024 responses December 2019; the coder was given neither.
 
@@ -609,7 +609,7 @@ date, while the outcome is relative to the applicable index (September 2016 or D
 read post-2019 titles as established. Independent, blinded coding anchored to that date is the next step; the author cannot recode
 blind now.
 
-\paragraph{The key.} The item-level key (group, write-in, occupation shown, code) is in \path{p2_title_audit/positive_controls/} and \path{data/interim/p2/title_audit/pc_key.parquet}; the evidence ledger above covers the 16 controls.
+\paragraph{The key.} The item-level key (group, write-in, occupation shown, code) is in \path{title_audit/positive_controls/} and \path{data/interim/title_audit/pc_key.parquet}; the evidence ledger above covers the 16 controls.
 
 %==================================================================================================
 \section{The mixture illustration\pf}\label{sec:me}
@@ -696,7 +696,7 @@ independently.
 \begin{table}[!htbp]
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.12}
-\caption{How each result's inference is computed (code: \texttt{src/ailabor/analysis/p2\_estimators.py}).}\label{tab:recipe}
+\caption{How each result's inference is computed (code: \texttt{src/ailabor/analysis/estimators.py}).}\label{tab:recipe}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.2cm}@{}}
 \toprule
 Result & Sample & Inference & Family \\
@@ -866,7 +866,7 @@ Frozen, ten-year step & 95\% & \FRmTenHalfNinetyFive & \FRmTenOneNinetyFive & \F
 
 \begin{figure}[!htbp]
 \centering
-\figv{0.84}{p2_measures_v2}
+\figv{0.84}{measures_v2}
 \caption{The title gradient (corrected matcher) under the primary measure, five alternative exposure measures
 and four placebo treatments (AIOE appears as both), in units of $\Delta$, with 50/90/95\% CR1 intervals. The
 task comparison $\theta$ uses its own outcome scale and is not re-estimated under these occupational measures.}\label{fig:measures}
@@ -874,7 +874,7 @@ task comparison $\theta$ uses its own outcome scale and is not re-estimated unde
 
 \begin{figure}[!htbp]
 \centering
-\figv{0.86}{p2_unmatched_rate}
+\figv{0.86}{unmatched_rate}
 \caption{Corrected matcher: unmatched responses per 1,000 write-ins by occupation exposure. Each dot pools one of 20
 bins with equal numbers of occupations; lines are separate yearly Poisson fits with 50/90/95\% bands. Descriptive;
 they do not reproduce the fixed-effects estimand.}\label{fig:rateS}

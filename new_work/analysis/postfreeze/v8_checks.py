@@ -1,10 +1,10 @@
-"""Paper 2, v8 post-freeze checks (docs/decisions.md, 2026-11-12: P8-2, P8-3, P8-4, P8-6). Light CPU, no new ratings.
+"""V8 post-freeze checks (docs/decisions.md, 2026-11-12: P8-2, P8-3, P8-4, P8-6). Light CPU, no new ratings.
 P8-2 comparator audit and type-standardised theta; P8-3 theta under the stored rerun labels, paired model-minus-author
 errors, author x rater cross-tab; P8-4 PPML attrition flow; P8-6 dated nearest earlier statements for the 59 new tasks
 (same specification as task_checks.py, adding release and date), overlap count, and retained versus held-out composition.
 Writes v8_checks.json, comparator_pairs.csv and h2_novelty_dated.csv (O*NET text, CC BY 4.0). Prints aggregates only.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/v8_checks.py
+Usage (from the repository root): python new_work/analysis/postfreeze/v8_checks.py
 """
 from __future__ import annotations
 
@@ -18,14 +18,14 @@ from rapidfuzz import fuzz, process
 from rapidfuzz.utils import default_process
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_load as P
-from ailabor.analysis import p2_secondary as sec
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import analysis as A
+from ailabor.analysis import estimators as est
+from ailabor.analysis import load as P
+from ailabor.analysis import secondary as sec
+from ailabor.analysis import text as T
 
 HERE = Path(__file__).resolve().parent
-INT = Path("data/interim/p2")
+INT = Path("data/interim")
 SC = {"E0": 0.0, "E1": 1.0, "E2": 0.5, "E3": 0.5}
 CC = "CC BY 4.0 (https://www.onetcenter.org/license_db.html)"
 
@@ -146,7 +146,7 @@ def main() -> None:
         recs.append(rec)
     nd = pd.DataFrame(recs)
     with open(HERE / "h2_novelty_dated.csv", "w") as f:
-        f.write(f"# Paper 2 dated novelty audit (post-freeze, docs/decisions.md 2026-11-12). O*NET task text, {CC}; modified.\n")
+        f.write(f"# the paper dated novelty audit (post-freeze, docs/decisions.md 2026-11-12). O*NET task text, {CC}; modified.\n")
         nd.to_csv(f, index=False)
     out["novelty"] = {"same": nd.same_class.value_counts().to_dict(), "other": nd.other_class.value_counts().to_dict(),
                       "near_dup_both": int(((nd.same_class == "near-duplicate") & (nd.other_class == "near-duplicate")).sum()),

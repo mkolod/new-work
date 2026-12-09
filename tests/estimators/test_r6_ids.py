@@ -1,11 +1,11 @@
-"""Paper 2 post-freeze deviation 1 (2026-11-09): the robustness-6 key mixes integer placeholder
+"""The paper post-freeze deviation 1 (2026-11-09): the robustness-6 key mixes integer placeholder
 IDs (Emerging Tasks) with O*NET's text Task IDs; r6_ids stores both ID columns as text, the key can
 be written to parquet, and h2_sample pairs every comparator with its new task as before."""
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p2_analysis as a
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import analysis as a
+from ailabor.analysis import text as T
 
 
 def _k6():

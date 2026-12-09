@@ -1,4 +1,4 @@
-"""Paper 2 re-check driver (src/ailabor/analysis/p2_recheck.py; dryrun/DESIGN.md section 10): the
+"""The paper re-check driver (src/ailabor/analysis/recheck.py; dryrun/DESIGN.md section 10): the
 replay reproduces the first run's stored numbers exactly, a corrupted stored number stops it, and
 the power rule of DESIGN 10.1."""
 import warnings
@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_dryrun as dr
-from ailabor.analysis import p2_recheck as rc
+from ailabor.analysis import dryrun as dr
+from ailabor.analysis import recheck as rc
 
 warnings.filterwarnings("ignore")
 

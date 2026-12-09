@@ -1,10 +1,10 @@
-"""Paper 2, H1: diagnosis of the permutation test's over-rejection on the real layout and a
+"""H1: diagnosis of the permutation test's over-rejection on the real layout and a
 simulation of candidate p-values (SIMULATED outcomes on the real layout; no real outcome read).
 
 DIAGNOSIS ONLY. The p-value of record (D-2.8, preregistration section 7) is not changed here; the
-author decides. Report: papers/p2_new_work/analysis/dryrun/PERMUTATION_DIAGNOSIS.md.
+author decides. Report: new_work/analysis/dryrun/PERMUTATION_DIAGNOSIS.md.
 
-Model (as `p2_estimators.ppml_twosample`): the binomial-logit form of two-sample PPML,
+Model (as `estimators.ppml_twosample`): the binomial-logit form of two-sample PPML,
 logit p_o = log(n_o,24 / n_o,19) + tau + beta E_o, units with K_o = k_o,19 + k_o,24 = 0 dropped.
 One row per occupation, so "cluster by occupation" = heteroskedasticity-robust (HC).
 
@@ -24,7 +24,7 @@ beta0 = 0.
   wild      restricted wild score bootstrap (Kline-Santos 2012), Webb six-point weights, 999
             draws, studentised score statistic
 
-Run (tmux, taskset): python -m ailabor.analysis.p2_permdiag layout | time | mc --scenario ... |
+Run (tmux, taskset): python -m ailabor.analysis.permdiag layout | time | mc --scenario ... |
 summarize
 """
 from __future__ import annotations
@@ -43,8 +43,8 @@ import numpy as np
 import pandas as pd
 from scipy import special, stats
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_sim as sim
+from ailabor.analysis import estimators as est
+from ailabor.analysis import sim as sim
 
 D1 = float(np.log(1.25))
 PERMS = 999
@@ -63,18 +63,18 @@ def _root() -> Path:
 
 def out_dir() -> Path:
     from ailabor.utils import io
-    return io.paths()["interim"] / "p2" / "permdiag"
+    return io.paths()["interim"] / "permdiag"
 
 
 def report_dir() -> Path:
-    return _root() / "papers" / "p2_new_work" / "analysis" / "dryrun" / "permdiag"
+    return _root() / "new_work" / "analysis" / "dryrun" / "permdiag"
 
 
 def log(msg: str) -> None:
     (_root() / "logs").mkdir(exist_ok=True)
     line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}"
     print(line, flush=True)
-    with open(_root() / "logs" / "p2_permdiag.log", "a") as f:
+    with open(_root() / "logs" / "permdiag.log", "a") as f:
         f.write(line + "\n")
 
 
@@ -90,7 +90,7 @@ def mem_check(min_gb: float = 40.0) -> None:
 def scenarios() -> list[dict]:
     """Per cell (size x phi): the five beta1 = 0 cells of the dry run (beta3 0, +-D, +-1),
     beta1 = +-D (replayed from the dry run's streams), beta1 = +-MDE (new streams)."""
-    from ailabor.analysis import p2_dryrun as D
+    from ailabor.analysis import dryrun as D
     out = []
     for size in ("large", "small"):
         for phi in (1.0, 3.0):
@@ -217,7 +217,7 @@ def strat_perms(e: np.ndarray, strata: np.ndarray, R: int, rng) -> np.ndarray:
 
 def rep(lay, sc: dict, rng, crng, strata: dict, alloc) -> dict:
     """One replication. rng: the dry run's stream (outcome draw, then the 999 permutations of the
-    record, then 50 allocation draws, consumed exactly as p2_realdry.real_rep does so that
+    record, then 50 allocation draws, consumed exactly as realdry.real_rep does so that
     replayed scenarios reproduce the dry run); crng: the candidates' own stream."""
     out = sim.h1_outcome(lay, sc["beta1"], sc["beta3"], sc["phi"], rng)
     w = sim.h1_wide(lay, out["k19"], lay.n[2019], out["k24"], lay.n[2024])
@@ -259,7 +259,7 @@ def rep(lay, sc: dict, rng, crng, strata: dict, alloc) -> dict:
 
 
 def layout_and_strata(size: str):
-    from ailabor.analysis import p2_realdry as R
+    from ailabor.analysis import realdry as R
     lay = R.real_h1_layout(size)
     n_tot = lay.n[2019] + lay.n[2024]
     strata = {q: strata_of(n_tot, q) for q in (10, 5)}
@@ -272,7 +272,7 @@ def mc(name: str, reps: int | None = None) -> Path:
     reps = reps or sc["reps"]
     lay, strata, alloc = layout_and_strata(sc["size"])
     if sc["replay"]:
-        rng = np.random.default_rng([*sc["seed"], 7])       # p2_realdry.mc_real's stream
+        rng = np.random.default_rng([*sc["seed"], 7])       # realdry.mc_real's stream
     else:
         rng = np.random.default_rng(sc["seed"])
     crng = np.random.default_rng([*sc["seed"], 11])
@@ -306,7 +306,7 @@ def layout_diagnosis() -> dict:
     """Design quantities only (write-in counts, exposure, simulated base rates): the
     information-weighted against the unweighted variance of E, and the permutation test's size
     this predicts, on the real layout and on the stand-in layout of the first dry run."""
-    from ailabor.analysis import p2_realdry as R
+    from ailabor.analysis import realdry as R
     out = {}
     for lab, mk in (("real", R.real_h1_layout), ("standin", lambda s: sim.h1_layout(2, s))):
         for size in ("large", "small"):
@@ -348,7 +348,7 @@ def _mcse(p: float, n: int) -> float:
 
 def summarize() -> dict:
     """Size, coverage and power per scenario and test; replay check against the dry run."""
-    from ailabor.analysis import p2_realdry as R
+    from ailabor.analysis import realdry as R
     res = {}
     real_dir, _ = R._real_paths()
     for sc in scenarios():

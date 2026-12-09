@@ -1,11 +1,11 @@
-"""Paper 2, V10-3 (docs/decisions.md 2026-11-16): the four deviation-3 matching rules switched on in order on the real
+"""V10-3 (docs/decisions.md 2026-11-16): the four deviation-3 matching rules switched on in order on the real
 write-ins (1 See-references, 2 backslash qualifiers, 3 education and residual qualifiers, 4 sorted tokens). Checks that
 no rules reproduces the frozen counts and all rules the corrected counts; per step: unmatched counts and shares by year
 and exposure tercile, and the gradient (estimator of record, fepois CR1). Flips (unmatched -> matched) by the first
 rule that matches them; a fixed-seed draw of 4 real mappings per rule (default_rng([20261120, rule])). Write-ins are
 Census public-use text. Writes matcher_ablation.json and matcher_mappings.csv.
 
-Usage (repository root): PYTHONPATH=src taskset -c 6 python papers/p2_new_work/analysis/postfreeze/matcher_ablation.py
+Usage (repository root): PYTHONPATH=src taskset -c 6 python new_work/analysis/postfreeze/matcher_ablation.py
 """
 from __future__ import annotations
 
@@ -16,10 +16,10 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_load as P
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import analysis as A
+from ailabor.analysis import estimators as est
+from ailabor.analysis import load as P
+from ailabor.analysis import text as T
 
 HERE = Path(__file__).resolve().parent
 AN = HERE.parent

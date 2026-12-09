@@ -1,12 +1,12 @@
-"""Paper 2: the guarded runner (preregistration/p2_new_work.md, section 0.1 step 7).
+"""The guarded runner (preregistration/new_work.md, section 0.1 step 7).
 
 Refuses to start unless:
-  1. the tag prereg-p2-v1 exists;
-  2. the frozen paths (every Paper 2 module, the Paper 2 ingest, the shared builders it imports,
+  1. the tag prereg-v1 exists;
+  2. the frozen paths (every module, the ingest, the shared builders it imports,
      utils/io.py, the config and the preregistration) have no diff against the tag;
-  3. the sha256 of config/p2_prereg.yaml equals that of the config at the tag, and the sha256 of
+  3. the sha256 of config/new_work_prereg.yaml equals that of the config at the tag, and the sha256 of
      the preregistration document is logged in docs/decisions.md (the freeze entry);
-  4. the config has no open item (p2_analysis.config_complete: ACSS threshold, rater models,
+  4. the config has no open item (analysis.config_complete: ACSS threshold, rater models,
      the `pending` list);
   5. every raw file of record matches the sha256 logged at its pull (check_raw).
 Any later change is a deviation: logged with date and reason, run on its own (--deviation k),
@@ -14,10 +14,10 @@ reported beside the frozen result, never instead of it.
 
 Stages: --stage items builds the H2 items for the rater (and logs the AI-mention flag counts
 before any rating); the rater runs separately on the Spark GPU after the author confirms it is
-free (section 4.4); --stage all (default) writes papers/p2_new_work/analysis/findings.yaml and
+free (section 4.4); --stage all (default) writes new_work/analysis/findings.yaml and
 findings_meta.json.
 
-Run (in tmux, logs in logs/): taskset -c <cores> python -m ailabor.analysis.p2_run [--stage items]
+Run (in tmux, logs in logs/): taskset -c <cores> python -m ailabor.analysis.run [--stage items]
 """
 from __future__ import annotations
 
@@ -29,32 +29,32 @@ import time
 
 import yaml
 
-from ailabor.analysis import p2_analysis as a
+from ailabor.analysis import analysis as a
 from ailabor.utils import io
 
 OUT = a.OUT
-CONFIG = "config/p2_prereg.yaml"
-PREREG = "preregistration/p2_new_work.md"
-FROZEN_PATHS = ["src/ailabor/analysis/p2_analysis.py", "src/ailabor/analysis/p2_dryrun.py",
-                "src/ailabor/analysis/p2_estimators.py", "src/ailabor/analysis/p2_layout.py",
-                "src/ailabor/analysis/p2_load.py", "src/ailabor/analysis/p2_permdiag.py",
-                "src/ailabor/analysis/p2_power9.py", "src/ailabor/analysis/p2_power_record.py",
-                "src/ailabor/analysis/p2_realdry.py", "src/ailabor/analysis/p2_recheck.py",
-                "src/ailabor/analysis/p2_run.py", "src/ailabor/analysis/p2_secondary.py",
-                "src/ailabor/analysis/p2_sim.py", "src/ailabor/analysis/p2_text.py",
-                "src/ailabor/analysis/p2_rater.py", "src/ailabor/analysis/p2_figures.py",
-                "src/ailabor/analysis/p2_assembly_dry.py", "src/ailabor/analysis/p2_assembly.py",
-                "src/ailabor/analysis/p2_calibration.py",
-                "papers/p2_new_work/analysis/rater/prompts.yaml",
-                "papers/p2_new_work/analysis/figures/make_figures.R",
-                "src/ailabor/ingest/p2.py", "src/ailabor/ingest/p1.py",
+CONFIG = "config/new_work_prereg.yaml"
+PREREG = "preregistration/new_work.md"
+FROZEN_PATHS = ["src/ailabor/analysis/analysis.py", "src/ailabor/analysis/dryrun.py",
+                "src/ailabor/analysis/estimators.py", "src/ailabor/analysis/layout.py",
+                "src/ailabor/analysis/load.py", "src/ailabor/analysis/permdiag.py",
+                "src/ailabor/analysis/power9.py", "src/ailabor/analysis/power_record.py",
+                "src/ailabor/analysis/realdry.py", "src/ailabor/analysis/recheck.py",
+                "src/ailabor/analysis/run.py", "src/ailabor/analysis/secondary.py",
+                "src/ailabor/analysis/sim.py", "src/ailabor/analysis/text.py",
+                "src/ailabor/analysis/rater.py", "src/ailabor/analysis/figures.py",
+                "src/ailabor/analysis/assembly_dry.py", "src/ailabor/analysis/assembly.py",
+                "src/ailabor/analysis/calibration.py",
+                "new_work/analysis/rater/prompts.yaml",
+                "new_work/analysis/figures/make_figures.R",
+                "src/ailabor/ingest/new_work.py", "src/ailabor/ingest/taskcost.py",
                 "src/ailabor/build/crosswalks.py", "src/ailabor/build/exposure.py",
                 "src/ailabor/utils/io.py", "config/exposure.yaml", CONFIG, PREREG]
-RAW_SOURCES = ("p2_acs_writeins", "p2_census_occ_index", "p2_census_occ_docs", "p2_onet_releases",
-               "p2_qcew_us", "p2_acs_pums", "eloundou_gpts", "oews_2021_national",
+RAW_SOURCES = ("acs_writeins", "census_occ_index", "census_occ_docs", "onet_releases",
+               "qcew_us", "acs_pums", "eloundou_gpts", "oews_2021_national",
                "occ_crosswalks", "fred_cpi", "onet_db", "felten_aioe", "bmr_sml", "webb_patents",
                "autor_dorn_tasks")
-MANUAL_SOURCE = "p2_oews_manual"    # data/raw/manual files the author saved (bls.gov refuses scripts)
+MANUAL_SOURCE = "oews_manual"    # data/raw/manual files the author saved (bls.gov refuses scripts)
 DEVIATIONS: dict = {   # k -> function(cfg) -> dict, added only with a logged deviation
     2: a.r11_may2024,
     3: lambda c: {**a.run_all(), "deviation": 3},   # whole analysis, corrected title matching

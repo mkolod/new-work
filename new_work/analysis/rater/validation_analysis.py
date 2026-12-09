@@ -1,11 +1,11 @@
-"""Paper 2 rater validation analyses (pre-freeze, exploratory; docs/decisions.md 2026-11-08/09).
+"""The paper rater validation analyses (pre-freeze, exploratory; docs/decisions.md 2026-11-08/09).
 
 Run from the worktree root:
-    PYTHONPATH=src taskset -c 0,1,5-9,15-19 ~/ai-labor-program/.venv/bin/python \
-        papers/p2_new_work/analysis/rater/validation_analysis.py
+    PYTHONPATH=src taskset -c 0,1,5-9,15-19 .venv/bin/python \
+        new_work/analysis/rater/validation_analysis.py
 
-Reads data/interim/p2/rater/validation_*.parquet, the frontier-chat replies and the pinned Eloundou
-et al. label file; writes small CSV/MD tables to papers/p2_new_work/analysis/rater/results/.
+Reads data/interim/rater/validation_*.parquet, the frontier-chat replies and the pinned Eloundou
+et al. label file; writes small CSV/MD tables to new_work/analysis/rater/results/.
 
 1. Full-set descriptives for each local rater (parallel to the logged Qwen3.5 descriptives).
 2. The 300-item comparison (human, GPT-6 Astra, Fable 5.1, Qwen3.5, gpt-oss): 2,000-draw item
@@ -13,7 +13,7 @@ et al. label file; writes small CSV/MD tables to papers/p2_new_work/analysis/rat
 3. The GPT-4-label lineage check exactly as specified in commit 3288b83 (bootstrap seed 20261109).
 4. Determinism: what the run ledger recorded (the rerun labels were not saved).
 
-Missing labels (author decision 2026-11-09): as `p2_rater.finalize`, the modal label is taken over
+Missing labels (author decision 2026-11-09): as `rater.finalize`, the modal label is taken over
 the wordings with a usable label (the first usable one with no mode), and an item is missing only
 if no wording has a label. The superseded rule (no modal label if any wording is missing,
 2026-11-07/08) is computed beside it (`oldrule_*`) so the old numbers stay visible.
@@ -28,10 +28,10 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ailabor.analysis import p2_secondary as sec
+from ailabor.analysis import secondary as sec
 
 ROOT = Path(__file__).resolve().parents[4]
-R = ROOT / "data/interim/p2/rater"
+R = ROOT / "data/interim/rater"
 HERE = Path(__file__).resolve().parent
 FC = HERE / "frontier_chat"
 OUT = HERE / "results"
@@ -46,7 +46,7 @@ def fold(x):
 
 
 def modal(df: pd.DataFrame) -> np.ndarray:
-    """As p2_rater.finalize (author decision 2026-11-09): the mode over the wordings with a usable
+    """As rater.finalize (author decision 2026-11-09): the mode over the wordings with a usable
     label, the first usable label with no mode, missing only if no wording has a label."""
     return np.array([sec.modal_label(list(x)) for x in df[WORD].itertuples(index=False)],
                     dtype=object)

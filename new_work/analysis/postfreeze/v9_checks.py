@@ -1,9 +1,9 @@
-"""Paper 2, v9 post-freeze checks (docs/decisions.md, 2026-11-16: V9-1, V9-5, V9-6). Light CPU, no new ratings.
+"""V9 post-freeze checks (docs/decisions.md, 2026-11-16: V9-1, V9-5, V9-6). Light CPU, no new ratings.
 V9-1 theta without the 30 same-occupation reintroductions (three samples); V9-5 estimator-aligned paired errors on the
 134 jointly rated items; V9-6 row-by-row account of the type-standardised sensitivity (177 -> 153) and the fully
 supported subset. Writes v9_checks.json and v9_typeweights.csv (no text). Prints aggregates only.
 
-Usage (from the repository root): PYTHONPATH=src taskset -c 5 python papers/p2_new_work/analysis/postfreeze/v9_checks.py
+Usage (from the repository root): PYTHONPATH=src taskset -c 5 python new_work/analysis/postfreeze/v9_checks.py
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import pyfixest as pf
 from scipy import stats
 
 HERE = Path(__file__).resolve().parent
-INT = Path("data/interim/p2")
+INT = Path("data/interim")
 SC = {"E0": 0.0, "E1": 1.0, "E2": 0.5, "E3": 0.5}
 
 

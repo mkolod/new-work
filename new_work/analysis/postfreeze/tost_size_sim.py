@@ -1,11 +1,11 @@
-"""Paper 2, post-freeze item P2 (docs/decisions.md, 2026-11-11): size of the registered equivalence rule
+"""Post-freeze item P2 (docs/decisions.md, 2026-11-11): size of the registered equivalence rule
 for the new-title gradient (the 90% CR1 interval of the two-sample PPML inside +-log 1.25) at the
 margin, on FRESH simulation seeds, on the real layout (units, exposure, SOC major groups and the
 write-in totals n seen at layout; no outcome count is used), with the corrected non-match prevalence
 (0.5, a post-freeze input), shared major-group x year shocks and differential measurement error.
 Writes tost_size_sim.json beside this file.
 
-Usage (from the repository root, in tmux): python papers/p2_new_work/analysis/postfreeze/tost_size_sim.py
+Usage (from the repository root, in tmux): python new_work/analysis/postfreeze/tost_size_sim.py
 """
 from __future__ import annotations
 
@@ -16,8 +16,8 @@ from pathlib import Path
 
 import numpy as np
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import estimators as est
+from ailabor.analysis import load as P
 
 HERE = Path(__file__).resolve().parent
 DELTA = math.log(1.25)

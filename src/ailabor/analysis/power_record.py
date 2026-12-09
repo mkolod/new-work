@@ -1,6 +1,6 @@
-"""Paper 2, section 12: H1's MDE and power under the p-value of record, the studentised
-permutation test (author decision 2026-11-05; p2_estimators.permutation_p). SIMULATED outcomes on
-the real layout (real units, write-in counts, exposure; p2_realdry.real_h1_layout); no real
+"""Section 12: H1's MDE and power under the p-value of record, the studentised
+permutation test (author decision 2026-11-05; estimators.permutation_p). SIMULATED outcomes on
+the real layout (real units, write-in counts, exposure; realdry.real_h1_layout); no real
 outcome is read.
 
 Cells: totals of new titles large (about 2,000 a sample) or small (about 500) x overdispersion
@@ -8,13 +8,13 @@ phi 1 or 3, as the real-layout dry run (check 1). Per cell: beta1 = m x the MDE 
 CR1 MDE of the real-layout dry run, 2.80 x mean CR1 se at beta1 = 0) for m in GRID (2,000
 replications each), and beta1 = +-Delta (1,000 each); beta3 = 0. Each replication draws the
 outcome, then the 999 permutations, as the record does (`permutation_p`, H1's call in
-p2_analysis.analyse_h1).
+analysis.analyse_h1).
 
 MDE under the record (choice logged 2026-11-06): the beta1 at which the rejection rate reaches
 0.80, by linear interpolation between adjacent grid points (a probit fit of rejection on beta1
 over the grid is shown beside it).
 
-Run (tmux, taskset): python -m ailabor.analysis.p2_power_record run --cell large_phi1
+Run (tmux, taskset): python -m ailabor.analysis.power_record run --cell large_phi1
 --scenario large_phi1_m1.00 (one process per scenario); then summarize
 """
 from __future__ import annotations
@@ -33,8 +33,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_sim as sim
+from ailabor.analysis import estimators as est
+from ailabor.analysis import sim as sim
 
 D1 = float(np.log(1.25))
 PERMS = 999
@@ -52,18 +52,18 @@ def _root() -> Path:
 
 def out_dir() -> Path:
     from ailabor.utils import io
-    return io.paths()["interim"] / "p2" / "power_record"
+    return io.paths()["interim"] / "power_record"
 
 
 def report_path() -> Path:
-    return _root() / "papers" / "p2_new_work" / "analysis" / "dryrun" / "power_record.json"
+    return _root() / "new_work" / "analysis" / "dryrun" / "power_record.json"
 
 
 def log(msg: str) -> None:
     (_root() / "logs").mkdir(exist_ok=True)
     line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}"
     print(line, flush=True)
-    with open(_root() / "logs" / "p2_power_record.log", "a") as f:
+    with open(_root() / "logs" / "power_record.log", "a") as f:
         f.write(line + "\n")
 
 
@@ -85,7 +85,7 @@ def scenarios(cell: str) -> list[dict]:
 
 
 def run_scenario(cell: str, name: str, reps: int | None = None) -> Path:
-    from ailabor.analysis import p2_realdry as R
+    from ailabor.analysis import realdry as R
     size, phi = CELLS[cell]
     sc = next(x for x in scenarios(cell) if x["name"] == name)
     lay = R.real_h1_layout(size)
@@ -158,7 +158,7 @@ def summarize() -> dict:
 
 
 def time_reps(reps: int = 5) -> dict:
-    from ailabor.analysis import p2_realdry as R
+    from ailabor.analysis import realdry as R
     lay = R.real_h1_layout("large")
     rng = np.random.default_rng(0)
     t0 = time.time()

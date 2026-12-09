@@ -9,7 +9,7 @@ stored replications), `timing.json` (re-measured probe, 5 replications a part on
 
 **Run.** 108 scenarios, one process per scenario on cores 5, 6, 7, 8, 9, 15 (`taskset`, single
 BLAS thread, in-code guard before each), longest first, tmux; scheduler log
-`~/ai-labor-program/logs/p2_dryrun_full_20261031.log`. 16:20–18:12, **1.9 h wall; 10.1
+`logs/p2_dryrun_full_20261031.log`. 16:20–18:12, **1.9 h wall; 10.1
 core-hours** (completed scenarios) (H1 large about 1,400 s and H1 small about 900 s a scenario: 0.7 and 0.45 s per
 replication, about twice the single-process probe, with 12 jobs on the machine). Peak 0.28 GB a
 process. At 17:41 MemAvailable fell to 39.9 GB (the Paper 3b chunks running beside it on other

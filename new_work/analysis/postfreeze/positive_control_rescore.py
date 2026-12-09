@@ -1,11 +1,11 @@
-"""Paper 2, positive-control re-scoring (docs/decisions.md, 2026-11-12, P8-1). No recoding: the author's existing codes
+"""Positive-control re-scoring (docs/decisions.md, 2026-11-12, P8-1). No recoding: the author's existing codes
 (pc_codes.csv) are compared with the verified labels (positive_controls_verified.yaml). Index absence of every control is
 checked against the September 2016 and December 2019 editions with the corrected matcher. Reports agreement with the
 packet's intended labels and sensitivity on the verified-new subsets (strict: term and duties new after Dec 2019;
 broad: term new after Dec 2019, excluding weak-evidence items as a further variant), exact Clopper-Pearson 95% intervals.
 Writes positive_control_rescore.json.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/positive_control_rescore.py
+Usage (from the repository root): python new_work/analysis/postfreeze/positive_control_rescore.py
 """
 from __future__ import annotations
 
@@ -16,12 +16,12 @@ import pandas as pd
 import yaml
 from scipy import stats
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import analysis as A
+from ailabor.analysis import text as T
 
 HERE = Path(__file__).resolve().parent
-CODES = Path.home() / "ai-labor-papers" / "p2_title_audit" / "positive_controls" / "pc_codes.csv"
-KEY = Path("data/interim/p2/title_audit/pc_key.parquet")
+CODES = Path.home() / "pdf" / "title_audit" / "positive_controls" / "pc_codes.csv"
+KEY = Path("data/interim/title_audit/pc_key.parquet")
 
 
 def cp(k: int, n: int) -> list:

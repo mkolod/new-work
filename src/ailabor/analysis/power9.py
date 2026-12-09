@@ -1,5 +1,5 @@
-"""Paper 2: the power report of rule 9 (docs/econometrics_standards.md; author decision
-2026-10-29) from the STORED replications of the full dry run (data/interim/p2/dryrun/mc_*.parquet),
+"""The power report of rule 9 (docs/econometrics_standards.md; author decision
+2026-10-29) from the STORED replications of the full dry run (data/interim/dryrun/mc_*.parquet),
 without new simulations. Reporting only: no scenario, seed, criterion or label rule changes.
 Writes power9.json beside summary.json.
 
@@ -9,10 +9,10 @@ Per confirmatory test (H1, H2; Holm over the two) and the randomisation tests (H
   by the shift method on the CR1 normal test (estimate - truth + s, se fixed), labelled an
   approximation, with the CR1 test at the planted cells beside it.
   H3, H4: exact by shifting the inverted randomisation interval (the placebo distribution does not
-  move with beta; `p2_dryrun._shift_power`'s argument). H4 in estimand units, beta4 + J_g (the
+  move with beta; `dryrun._shift_power`'s argument). H4 in estimand units, beta4 + J_g (the
   aggregation term; reporting correction 2026-11-02, DESIGN.md 10.4).
   H2: planted theta 0, +-0.05, +-0.10, +-0.20 (0, 1/2, 1, 2 Delta); 3/2 Delta not planted.
-- 9.2 label probabilities (section 2, `p2_estimators.label`). H1 and H2 at Holm's best case
+- 9.2 label probabilities (section 2, `estimators.label`). H1 and H2 at Holm's best case
   (p) and worst case (2p); equivalence ('no difference of practical size') at 0. H3 has no stored
   90% interval, so its equivalence label is not computable here (reported as missing).
 - 9.3 type S and type M at 1/2 Delta and Delta.
@@ -23,7 +23,7 @@ Per confirmatory test (H1, H2; Holm over the two) and the randomisation tests (H
   (large, phi 1) and H2 (n 300, kappa 0.6) cells; independent simulations, labelled.
 - 9.7 does not apply (no forecast test).
 
-    python -m ailabor.analysis.p2_power9
+    python -m ailabor.analysis.power9
 """
 from __future__ import annotations
 
@@ -33,8 +33,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ailabor.analysis import p2_dryrun as DR
-from ailabor.analysis import p2_estimators as est
+from ailabor.analysis import dryrun as DR
+from ailabor.analysis import estimators as est
 
 GRID = (0.0, 0.5, 1.0, 1.5, 2.0)
 Z90, Z95 = stats.norm.ppf(0.95), stats.norm.ppf(0.975)

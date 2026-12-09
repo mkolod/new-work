@@ -1,4 +1,4 @@
-"""Paper 2 estimators (preregistration/p2_new_work.md, sections 6-8, 10-12).
+"""The paper estimators (preregistration/new_work.md, sections 6-8, 10-12).
 
 H1/H3 (6.1, 6.3): Poisson PML on occupation x sample counts with occupation and sample effects and
 log n as offset, CR1 by occupation. The estimator of record is pyfixest `fepois` (`ppml_fepois`).
@@ -6,7 +6,7 @@ With two samples, occupation-effect PPML is exactly a binomial logit of the late
 the occupation's total (Poisson-multinomial equivalence): logit p_o = log(n_o,24 / n_o,19) + tau +
 x_o' beta. `binom_fit` uses this for speed (Monte Carlo, randomisation inference, allocation
 draws); its estimate and CR1 standard error equal fepois to 1e-6
-(tests/estimators/test_p2_ppml_gradient.py, tests/crosscheck/test_p2_fixest.py).
+(tests/estimators/test_ppml_gradient.py, tests/crosscheck/test_fixest.py).
 
 H1 p-value of record (7): studentised permutation of exposure across occupations (author
 decision 2026-11-05). H3 (6.3): randomisation over
@@ -232,7 +232,7 @@ def binom_cr1_se_batch(K: np.ndarray, k1: np.ndarray, off: np.ndarray, X: np.nda
                       coef: np.ndarray, col: int = 0) -> np.ndarray:
     """CR1-by-occupation se of regressor `col` (0-based, tau excluded) for a batch of binomial
     fits from `binom_fit_batch`, with binom_fit's small-sample factor; equal to binom_fit's se
-    (tests/estimators/test_p2_studperm.py). X: (B, G, p) or (G, p); coef: (B, p + 1)."""
+    (tests/estimators/test_studperm.py). X: (B, G, p) or (G, p); coef: (B, p + 1)."""
     X = np.asarray(X, float)
     if X.ndim == 2:
         X = X[None]
@@ -579,7 +579,7 @@ def aggregate_units(df: pd.DataFrame, members: list, unit: str) -> pd.Series:
     further numeric controls (employment-weighted means, May 2019 weights)."""
     g = df.loc[list(members)]
     out = {}
-    # every year the panel carries (Paper 2 deviation 2, 2026-11-09: a fixed 07/13/19/25 list left
+    # every year the panel carries (the paper deviation 2, 2026-11-09: a fixed 07/13/19/25 list left
     # robustness 11's May 2024 end point without emp24/wage24)
     years = sorted({c[3:] for c in df.columns if re.fullmatch(r"emp\d\d", c)} - {"21"})
     for y in years:
@@ -666,7 +666,7 @@ def h4_fast(df: pd.DataFrame, outcome: str, group: list, triples: np.ndarray,
     """h4_fit without controls, vectorised for the Monte Carlo: with its own dummy, a unit's
     coefficient is its residual from the WLS fit on all other units (the group excluded), and a
     placebo triple's fit drops three rows (a rank-3 downdate). Equal to h4_fit
-    (tests/estimators/test_p2_randinf.py)."""
+    (tests/estimators/test_randinf.py)."""
     cpi = cpi or {}
     idx = {o: i for i, o in enumerate(df.index)}
     emp = {y: df[f"emp{y}"].to_numpy(float) for y in (lag0, y0, y1)}
@@ -909,7 +909,7 @@ def pretest_matters(a: dict, b: dict, delta) -> dict:
     """ES rule 3a(4): "does not matter" if the two branches' estimates and both interval endpoints
     differ by at most delta, the sign agrees (a flip with both inside (-delta, delta) counts as
     agreement and is flagged), and the interval's position is the same; else "matters". Same rule
-    as ailabor.analysis.p1_rates.pretest_matters (tested equal)."""
+    as ailabor.analysis.taskcost_rates.pretest_matters (tested equal)."""
     if delta is None:
         return {"classification": "unclassified", "reason": "no margin fixed"}
     vals = [a.get("est"), b.get("est"), *(a.get("ci") or (None, None)),

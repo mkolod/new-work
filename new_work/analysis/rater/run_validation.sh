@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Paper 2 rater validation on the Spark GPU (preregistration 4.4; docs/decisions.md 2026-11-07/08).
+# The paper rater validation on the Spark GPU (preregistration 4.4; docs/decisions.md 2026-11-07/08).
 #
 #   run_validation.sh timing     50-item timing/parse test of each model in turn (gate numbers)
 #   run_validation.sh validate   timing gate, then full validation of each model in turn:
@@ -8,7 +8,7 @@
 # One model at a time: memory check, llama-server (the program's own build, flags from pins.json),
 # rater, server stopped. Allowed cores only (taskset 0,1,5-9,15-19). A watchdog kills the server
 # if MemAvailable falls below 40 GB and the run stops. Resumable: validate skips items already in
-# data/interim/p2/rater/validation_<model>.parquet, and a finished model is skipped by its marker.
+# data/interim/rater/validation_<model>.parquet, and a finished model is skipped by its marker.
 # Gate (author rules 2026-11-07/08): a model whose timing test projects more than its limit
 # (Qwen 10 h, gpt-oss 24 h) or fails to
 # parse more than 2% of calls is not validated; the script stops and nothing is changed.
@@ -16,11 +16,11 @@
 # outcome (author: "restore it afterwards"); rocky-wiki and rocky-web are left as they are.
 set -u
 MODE=${1:-validate}
-WT=$HOME/ai-labor-wt-p2freeze
-PY=$HOME/ai-labor-program/.venv/bin/python
+WT=$HOME/<worktree>
+PY=.venv/bin/python
 CORES=0,1,5-9,15-19
 LOGDIR=$WT/logs
-LOG=$LOGDIR/p2_rater_${MODE}.log
+LOG=$LOGDIR/rater_${MODE}.log
 PORT=8090
 MIN_KB=$((40 * 1024 * 1024))         # 40 GB
 KV_MARGIN_KB=$((14 * 1024 * 1024))   # KV cache + compute buffers expected on top of the weights
@@ -31,12 +31,12 @@ MODELS=(${2:-Qwen3.5-122B-A10B gpt-oss-120b})   # optional 2nd argument: one mod
 export PYTHONPATH=$WT/src
 cd "$WT" || exit 1
 mkdir -p "$LOGDIR"
-STOPFLAG=$LOGDIR/p2_rater_watchdog.tripped
+STOPFLAG=$LOGDIR/rater_watchdog.tripped
 rm -f "$STOPFLAG"
 
 log() { echo "$(date '+%Y-%m-%dT%H:%M:%S%z') $*" | tee -a "$LOG"; }
 memkb() { awk '/^MemAvailable:/ {print $2}' /proc/meminfo; }
-rater() { taskset -c $CORES "$PY" -m ailabor.analysis.p2_rater "$@"; }
+rater() { taskset -c $CORES "$PY" -m ailabor.analysis.rater "$@"; }
 
 SERVER_PID=""
 WD_PID=""
@@ -80,7 +80,7 @@ watchdog() {
 
 serve() {   # $1 = model
   local m=$1 bytes need avail cmd
-  bytes=$("$PY" -c "import json,sys; print(json.load(open('papers/p2_new_work/analysis/rater/pins.json'))['models'][sys.argv[1]]['bytes'])" "$m")
+  bytes=$("$PY" -c "import json,sys; print(json.load(open('new_work/analysis/rater/pins.json'))['models'][sys.argv[1]]['bytes'])" "$m")
   need=$((MIN_KB + bytes / 1024 + KV_MARGIN_KB))
   avail=$(memkb)
   log "$m: MemAvailable ${avail} kB before load; weights $((bytes / 1024)) kB; need ${need} kB to stay >= 40 GB after load"
@@ -91,7 +91,7 @@ serve() {   # $1 = model
   cmd=$(rater serve-cmd --model "$m" --port $PORT)
   log "$m: $cmd"
   # shellcheck disable=SC2086
-  taskset -c $CORES $cmd > "$LOGDIR/p2_rater_server_${m}.log" 2>&1 &
+  taskset -c $CORES $cmd > "$LOGDIR/rater_server_${m}.log" 2>&1 &
   SERVER_PID=$!
   watchdog "$SERVER_PID" &
   WD_PID=$!
@@ -101,18 +101,18 @@ serve() {   # $1 = model
       [ "$(memkb)" -lt "$MIN_KB" ] && { log "STOP: MemAvailable < 40 GB after load"; return 1; }
       return 0
     fi
-    kill -0 "$SERVER_PID" 2>/dev/null || { log "STOP: llama-server exited during load (see p2_rater_server_${m}.log)"; return 1; }
+    kill -0 "$SERVER_PID" 2>/dev/null || { log "STOP: llama-server exited during load (see rater_server_${m}.log)"; return 1; }
     sleep 2
   done
   log "STOP: $m not ready after 30 min"
   return 1
 }
 
-gate() {    # $1 = model; reads data/interim/p2/rater/timing_<model>.json
+gate() {    # $1 = model; reads data/interim/rater/timing_<model>.json
   "$PY" - "$1" "${MAX_HOURS[$1]}" "$MAX_FAIL" <<'EOF'
 import json, sys
 m, hmax, fmax = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
-t = json.load(open(f"data/interim/p2/rater/timing_{m}.json"))
+t = json.load(open(f"data/interim/rater/timing_{m}.json"))
 ok = t["projected_hours"] <= hmax and t["parse_fail_share"] <= fmax
 print(("PASS" if ok else "FAIL"), json.dumps(t))
 sys.exit(0 if ok else 1)
@@ -134,13 +134,13 @@ fi
 log "rocky-llm $(systemctl --user is-active rocky-llm), rocky-wiki $(systemctl --user is-active rocky-wiki), rocky-web $(systemctl --user is-active rocky-web); MemAvailable $(memkb) kB"
 
 for m in "${MODELS[@]}"; do
-  done_marker=$LOGDIR/p2_rater_validated_${m}.done
+  done_marker=$LOGDIR/rater_validated_${m}.done
   if [ "$MODE" = validate ] && [ -f "$done_marker" ]; then
     log "$m: already validated ($done_marker), skipped"
     continue
   fi
   serve "$m" || exit 1
-  if [ "$MODE" = timing ] || [ ! -f "data/interim/p2/rater/timing_${m}.json" ]; then
+  if [ "$MODE" = timing ] || [ ! -f "data/interim/rater/timing_${m}.json" ]; then
     timing_one "$m" || { stop_server; exit 1; }
   fi
   if ! gate "$m" > /dev/null; then

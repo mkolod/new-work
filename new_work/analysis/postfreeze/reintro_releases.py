@@ -1,4 +1,4 @@
-"""Paper 2, P8-6 companion (docs/decisions.md, 2026-11-12): for each same-occupation near-duplicate of a new task, the last
+"""P8-6 companion (docs/decisions.md, 2026-11-12): for each same-occupation near-duplicate of a new task, the last
 earlier release in which the matched statement was present in that occupation and whether it was present in the release
 immediately before the update. Writes reintro_releases.csv (no text). Usage: python .../reintro_releases.py
 """
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import load as P
 
 HERE = Path(__file__).resolve().parent
 

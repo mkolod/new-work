@@ -1,4 +1,4 @@
-"""Paper 2, H4 assembly (p2_load.h4_panel, p2_analysis.analyse_h4) on synthetic inputs: no file
+"""H4 assembly (load.h4_panel, analysis.analyse_h4) on synthetic inputs: no file
 is read.
 
 - unit employment is the sum over member codes and the unit wage the employment-weighted mean of
@@ -11,8 +11,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import analysis as A
+from ailabor.analysis import load as P
 
 
 def _layout(n=60, seed=0):

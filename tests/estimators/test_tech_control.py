@@ -1,4 +1,4 @@
-"""Paper 2, robustness 10 (preregistration 6.5, section 9 item 10; author decision 2026-11-07) and
+"""Robustness 10 (preregistration 6.5, section 9 item 10; author decision 2026-11-07) and
 the S5 p-values, on simulated data with known parameters.
 
 - the tech-industry share enters H4's long difference as a covariate: with a planted share
@@ -6,7 +6,7 @@ the S5 p-values, on simulated data with known parameters.
   effect, the uncontrolled one does not;
 - the aggregated group's share is the May 2019 employment-weighted mean of its units' shares,
   which equals the pooled share (sum of tech employment / sum of employment);
-- p2_load.tech_share: pooled share by unit from industry and national rows, '**' cells as 0 and
+- load.tech_share: pooled share by unit from industry and national rows, '**' cells as 0 and
   counted, NaN when a member lacks national employment;
 - S5: each branch's p-value agrees with its 95% interval (fixed-b p from the same null draws),
   and the trend-stationary p is roughly uniform under the null.
@@ -15,9 +15,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import analysis as A
+from ailabor.analysis import estimators as est
+from ailabor.analysis import load as P
 
 
 def _panel(n=400, beta4=0.08, gamma=-0.6, seed=0):

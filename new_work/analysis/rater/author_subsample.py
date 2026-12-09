@@ -1,9 +1,9 @@
-"""Paper 2: the author's blinded rating subsample (preregistration section 4.4; deviation 4,
+"""The author's blinded rating subsample (preregistration section 4.4; deviation 4,
 docs/decisions.md 2026-11-10): all 59 H2 new tasks, 16 of the 32 new robustness-6 tasks and 75 of
 the 118 H2 comparators, drawn with SEED and shuffled together. The page shows occupation and task
-text only; the key (set, item, new or not) stays in data/interim/p2/author/.
+text only; the key (set, item, new or not) stays in data/interim/author/.
 
-Run: PYTHONPATH=src python papers/p2_new_work/analysis/rater/author_subsample.py sample | page
+Run: PYTHONPATH=src python new_work/analysis/rater/author_subsample.py sample | page
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p2_analysis as A
+from ailabor.analysis import analysis as A
 from ailabor.utils import io
 
 OUT = A.INTERIM / "author"
@@ -52,10 +52,10 @@ def main(cmd: str) -> None:
     elif cmd == "page":
         html = TEMPLATE.read_text()
         html = html.replace("Paper 3 validation subsample: 150 O*NET tasks from 75 occupations.",
-                            "Paper 2 author subsample: 150 O*NET tasks, in random order.")
-        html = html.replace('"p3-ratings"', '"p2-author-ratings"')
+                            "the paper author subsample: 150 O*NET tasks, in random order.")
+        html = html.replace('"p3-ratings"', '"author-ratings"')
         html = html.replace("__ITEMS__", (OUT / "items.json").read_text())
-        html = html.replace("<title>Exposure Rating</title>", "<title>Paper 2 Exposure Rating</title>")
+        html = html.replace("<title>Exposure Rating</title>", "<title>the paper Exposure Rating</title>")
         (OUT / "exposure_rating.html").write_text(html)
         print(OUT / "exposure_rating.html")
 

@@ -1,9 +1,9 @@
-"""Paper 2, P8-5 (docs/decisions.md, 2026-11-12): pseudo-true coefficient of the simulation cells A/B of tost_size_sim.py:
+"""P8-5 (docs/decisions.md, 2026-11-12): pseudo-true coefficient of the simulation cells A/B of tost_size_sim.py:
 the binomial-form PPML fitted to expected counts n*p (binomial noise removed), with p capped at 0.97 as in the
 simulation and, for comparison, uncapped; averaged over 500 noise draws per cell, default_rng([20261115, cell]).
 Writes sim_pseudotrue.json.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/sim_pseudotrue.py
+Usage (from the repository root): python new_work/analysis/postfreeze/sim_pseudotrue.py
 """
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import estimators as est
+from ailabor.analysis import load as P
 
 HERE = Path(__file__).resolve().parent
 D = math.log(1.25)

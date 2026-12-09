@@ -1,4 +1,4 @@
-"""Paper 2 text code on synthetic titles and statements (preregistration/p2_new_work.md sections
+"""The paper text code on synthetic titles and statements (preregistration/new_work.md sections
 4.1-4.3 and 13 check 6): the normaliser, the matcher (exact, fuzzy, within-code, the
 Autor-Chin-Salomons-Seegmiller rule, index additions), the task-diff rule, the AI-mention flag
 (including "prompt" in its "timely" sense), the AI-title and COVID flags and the stratified
@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import text as T
 
 # --------------------------------------------------------------------------- similarity
 

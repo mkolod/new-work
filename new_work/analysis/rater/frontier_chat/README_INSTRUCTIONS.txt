@@ -1,5 +1,5 @@
-Paper 2: optional ChatGPT rater (300 tasks). These instructions are for you, not for ChatGPT.
-OPTIONAL and non-blocking: Paper 2 does not wait for this.
+Optional ChatGPT rater (300 tasks). These instructions are for you, not for ChatGPT.
+OPTIONAL and non-blocking: The paper does not wait for this.
 
 Files
   00_rubric_message.txt  The FIRST message you paste into ChatGPT. It is not instructions for you:

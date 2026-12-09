@@ -1,4 +1,4 @@
-"""Cross-checks for Paper 2 (preregistration/p2_new_work.md sections 6.1-6.3, 7, 8, 13) on
+"""Cross-checks for the paper (preregistration/new_work.md sections 6.1-6.3, 7, 8, 13) on
 simulated data:
 
 - H1/H3 PPML: pyfixest fepois and the fast binomial form against R fixest::fepois (estimate and
@@ -19,13 +19,23 @@ import pandas as pd
 import pytest
 from statsmodels.tsa.stattools import adfuller, kpss
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_sim as sim
+from ailabor.analysis import estimators as est
+from ailabor.analysis import sim as sim
 
 warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[2]
-pytestmark = pytest.mark.skipif(os.environ.get("CI") == "true" or shutil.which("Rscript") is None,
-                                reason="needs the build machine's R and renv library")
+def _r_packages_ok() -> bool:
+    """True when Rscript, run from the repository (so renv activates), can load every package used here."""
+    if shutil.which("Rscript") is None:
+        return False
+    pk = 'c("fixest", "plm", "clubSandwich", "urca", "jsonlite")'
+    r = subprocess.run(["Rscript", "-e", f"quit(status = as.integer(!all(sapply({pk}, requireNamespace, quietly = TRUE))))"],
+                       cwd=ROOT, capture_output=True)
+    return r.returncode == 0
+
+
+pytestmark = pytest.mark.skipif(os.environ.get("CI") == "true" or not _r_packages_ok(),
+                                reason="needs R with fixest, plm, clubSandwich, urca and jsonlite (run renv::restore() first)")
 
 R_PPML = """
 suppressPackageStartupMessages({library(fixest); library(jsonlite)})

@@ -1,4 +1,4 @@
-"""Paper 2, post-freeze item P7 (docs/decisions.md, 2026-11-11): the broad software-linked unit and the
+"""Post-freeze item P7 (docs/decisions.md, 2026-11-11): the broad software-linked unit and the
 narrow software unit documented (member codes, titles and May employment shares in 2013, 2019 and
 2025, from the OEWS national files), and a bounded sensitivity of robustness 10 to the 25 unreleased
 tech-industry cells (registered: 0; upper bound: each unreleased cell at min(occupation residual,
@@ -7,7 +7,7 @@ registered estimator and 2,000 size-matched triples from default_rng([20261111, 
 share is rerun on an identically seeded generator for a like-for-like comparison. Writes
 software_units.json; prints shares and estimates only.
 
-Usage (from the repository root): python papers/p2_new_work/analysis/postfreeze/software_units.py
+Usage (from the repository root): python new_work/analysis/postfreeze/software_units.py
 """
 from __future__ import annotations
 
@@ -19,8 +19,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p2_analysis as A
-from ailabor.analysis import p2_load as P
+from ailabor.analysis import analysis as A
+from ailabor.analysis import load as P
 
 HERE = Path(__file__).resolve().parent
 

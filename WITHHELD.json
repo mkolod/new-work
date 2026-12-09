@@ -1,0 +1,255 @@
+{
+ "note": "Files withheld from every commit of this repository: internal review material (referee-style critiques, review reports and annotated PDFs written during drafting). They are not inputs to any script or table; the paper and its numbers rebuild without them. The sha256 of up to three versions of each file is listed.",
+ "files": [
+  {
+   "path": "papers/p2_new_work/paper/critiques/p2_v10_4_response.md",
+   "versions": [
+    {
+     "date": "2026-11-21",
+     "sha256": "3a732e54e7f288afd93d94b5bc334ab7540a32dc7e8179628c550f20a9736008",
+     "bytes": 6159
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v10_3_main.pdf",
+   "versions": [
+    {
+     "date": "2026-11-21",
+     "sha256": "e7874fa3dba8ca6d2b3c41b8130dda789c4660f00bfabaad9f88796ce7ef21f0",
+     "bytes": 92232
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v10_3_main.txt",
+   "versions": [
+    {
+     "date": "2026-11-21",
+     "sha256": "58039b9f89c849a55feb054f75d103e67bf284067e78357261a1a248bf994a77",
+     "bytes": 2379
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v10_3_popsci.pdf",
+   "versions": [
+    {
+     "date": "2026-11-21",
+     "sha256": "ac0d90e97b672c2f8b0861d26bf85954c39811a070486437f09d8704b2500421",
+     "bytes": 92318
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v10_3_popsci.txt",
+   "versions": [
+    {
+     "date": "2026-11-21",
+     "sha256": "a41a99a9ec93115e2fe7b9172c5237eb7f87929b4d90c3743eb8f7ffaca4e03a",
+     "bytes": 2313
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v10_3_supplement.pdf",
+   "versions": [
+    {
+     "date": "2026-11-21",
+     "sha256": "70a35d2efcf7266d931066936613bb6edd572881c32bca4dfad9f42a4f9cb97b",
+     "bytes": 91951
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v10_3_supplement.txt",
+   "versions": [
+    {
+     "date": "2026-11-21",
+     "sha256": "2f731d5482cb547e03809c1f6d4b3c1721ffe78c4e6dd5346da5c2015dd7ce72",
+     "bytes": 2262
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v1_main.md",
+   "versions": [
+    {
+     "date": "2026-11-11",
+     "sha256": "7f52b43e6f1fba06ff7bc882758bb0569e71114258d22539113e1512cc02e8a2",
+     "bytes": 21658
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v1_popsci.md",
+   "versions": [
+    {
+     "date": "2026-11-11",
+     "sha256": "1d7c6f0cd5a4b279167e94a982a5f806491887fc3ad9161cd15b900ac7916cef",
+     "bytes": 14395
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v1_supplement.md",
+   "versions": [
+    {
+     "date": "2026-11-11",
+     "sha256": "02c060a769cabca07959f44ae9881e80b3bee0f9914633a2beca97bc42776e84",
+     "bytes": 18295
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v3_main.md",
+   "versions": [
+    {
+     "date": "2026-11-11",
+     "sha256": "896850c411b707cf09e6144aa7d4bb3fec3fa576cd0125e4f8fa830384992f7d",
+     "bytes": 13352
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v3_popsci.md",
+   "versions": [
+    {
+     "date": "2026-11-11",
+     "sha256": "7c46d41a8a14981b8343d6ee850b78037e982a3b4249f11f2faa73430ebafc66",
+     "bytes": 10697
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v5_main.md",
+   "versions": [
+    {
+     "date": "2026-11-12",
+     "sha256": "b08d98c395082205772ca4b81c8c304c2ae945c77dbfef051b002e58f67b937c",
+     "bytes": 22958
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v7_main.md",
+   "versions": [
+    {
+     "date": "2026-11-12",
+     "sha256": "93cfcb6324563099f8fe46d63358abcdb0990f6b471ce1dd12838d69f96e9362",
+     "bytes": 13806
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v7_popsci.md",
+   "versions": [
+    {
+     "date": "2026-11-12",
+     "sha256": "bddfde7d6e78108b5ea98cbee219e5f260e652899747e2ac3fd56e1ffc289f56",
+     "bytes": 13045
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v7_supplement.md",
+   "versions": [
+    {
+     "date": "2026-11-12",
+     "sha256": "173938d09f5875f4facebda1e86777cebaf334f4b6cf95801b112a0ac2e56df1",
+     "bytes": 14301
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v8_main.md",
+   "versions": [
+    {
+     "date": "2026-11-16",
+     "sha256": "05af3855eae7f26e9f6f745aa5a21f3996af35d32b947e32478a39458798672e",
+     "bytes": 13223
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v8_popsci.md",
+   "versions": [
+    {
+     "date": "2026-11-16",
+     "sha256": "6f1dc5bad7db987fcc4455186b60b3e6e44a4773bb6c9b6ca530c02c72e152ba",
+     "bytes": 12320
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v8_supplement.md",
+   "versions": [
+    {
+     "date": "2026-11-16",
+     "sha256": "06d85f0fb2ef251ad7cbe08298d9f2051993e3a3216ce764ee10848b94218bf0",
+     "bytes": 14454
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v9_main_a.md",
+   "versions": [
+    {
+     "date": "2026-11-16",
+     "sha256": "1df0dc6eb375d2d6b264bd2c226779785a259d7428db237e5f8994d2da66030a",
+     "bytes": 13894
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v9_main_b.md",
+   "versions": [
+    {
+     "date": "2026-11-16",
+     "sha256": "26ecfed312d2261407973d7c2461bbaffe41b540ec344ea41d687f7ba68f476e",
+     "bytes": 13680
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v9_popsci_a.md",
+   "versions": [
+    {
+     "date": "2026-11-16",
+     "sha256": "461423ab40eff1a372e6d1cb28d380ae1909674246c93bfa0df5cb7d3ca5dfe2",
+     "bytes": 10929
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v9_popsci_b.md",
+   "versions": [
+    {
+     "date": "2026-11-16",
+     "sha256": "51e58f8971afbbf7632ef97fbbda1c9cc83174a92a06c94b91618f0d6fb7c430",
+     "bytes": 10890
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v9_supplement_a.md",
+   "versions": [
+    {
+     "date": "2026-11-16",
+     "sha256": "9a9cf2bf9564ba3b298714fa6ea06b183e324657c0df8c47a1a0215cbb1ae307",
+     "bytes": 14770
+    }
+   ]
+  },
+  {
+   "path": "papers/p2_new_work/paper/critiques/v9_supplement_b.md",
+   "versions": [
+    {
+     "date": "2026-11-16",
+     "sha256": "092983d43b5ba5e6bc0d96d747b450e98cee4f7da848778f8c2dca68baa20f55",
+     "bytes": 13791
+    }
+   ]
+  }
+ ]
+}

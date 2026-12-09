@@ -1,4 +1,4 @@
-"""Paper 2, S5 (QCEW) and S7 (ACS PUMS) assembly on synthetic inputs: no file is read.
+"""S5 (QCEW) and S7 (ACS PUMS) assembly on synthetic inputs: no file is read.
 
 S5: the 5415 series and the NAICS 54-excluding-5415 comparison (employment difference; weekly wage
 from total wages / employment / 13), undisclosed quarters dropped and listed, the publishers and
@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_analysis as A
+from ailabor.analysis import analysis as A
 
 
 def _qcew(seed=0):

@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Paper 2 post-freeze rating run on the Spark GPU (preregistration 4.4, 4.5; docs/decisions.md,
-# 2026-11-09 "Freeze and post-tag steps", step 6). After the tag prereg-p2-v1 and
-# `p2_run --stage items`; only after the author confirmed the GPU is free.
+# The paper post-freeze rating run on the Spark GPU (preregistration 4.4, 4.5; docs/decisions.md,
+# 2026-11-09 "Freeze and post-tag steps", step 6). After the tag prereg-v1 and
+# `run --stage items`; only after the author confirmed the GPU is free.
 #
 #   run_rating.sh            the whole run, resumable (rerun the same command after a stop)
 #
 # Steps, each with a marker in logs/ so a rerun skips what is done:
 #   1. download the pinned GGUF files (pins.json: repo, revision, files) into the shared Hugging
 #      Face cache; HF_TOKEN from the program's .env if set (never printed); no other headers
-#   2. `p2_rater verify` (sha256 of every pinned file); any mismatch stops the run
+#   2. `rater verify` (sha256 of every pinned file); any mismatch stops the run
 #   3. stop rocky-llm (author approval 2026-11-09); rocky-wiki and rocky-web are left running
 #   4. per model, one at a time: memory check, llama-server (the program's build, flags from
-#      pins.json), `p2_rater rate` per set, server stopped
+#      pins.json), `rater rate` per set, server stopped
 #        primary Qwen3.5-122B-A10B: h2 exposure, h2 why_human (S4), noninc, r6, s3 (exposure)
 #        check   gpt-oss-120b:      h2 exposure (robustness 8)
 #      `rate` checkpoints every 500 items (resumes from its _raw.parquet) and saves its seeded
@@ -23,14 +23,14 @@
 # MemAvailable < 40 GB; the outside guard (run_rating_guard.sh, its own tmux window) does the same
 # and also kills the rater. No result is computed here.
 set -u
-WT=$HOME/ai-labor-wt-p2results
-PY=$HOME/ai-labor-program/.venv/bin/python
-HF=$HOME/ai-labor-program/.venv/bin/hf
-ENVFILE=$HOME/ai-labor-program/.env
+WT=$HOME/<worktree>
+PY=.venv/bin/python
+HF=.venv/bin/hf
+ENVFILE=.env
 CORES=0,1,5-9,15-19
 LOGDIR=$WT/logs
-LOG=$LOGDIR/p2_rating.log
-MARK=$LOGDIR/p2_rating_markers
+LOG=$LOGDIR/rating.log
+MARK=$LOGDIR/rating_markers
 PORT=8090
 ROCKY_PORT=8081
 MIN_KB=$((40 * 1024 * 1024))         # 40 GB
@@ -44,13 +44,13 @@ declare -A JOBS=([$PRIMARY]="h2:exposure h2:why_human noninc:exposure r6:exposur
 export PYTHONPATH=$WT/src
 cd "$WT" || exit 1
 mkdir -p "$LOGDIR" "$MARK"
-STOPFLAG=$LOGDIR/p2_rating_watchdog.tripped
+STOPFLAG=$LOGDIR/rating_watchdog.tripped
 rm -f "$STOPFLAG"
 
 log() { echo "$(date '+%Y-%m-%dT%H:%M:%S%z') $*" | tee -a "$LOG"; }
 memkb() { awk '/^MemAvailable:/ {print $2}' /proc/meminfo; }
-rater() { taskset -c $CORES "$PY" -m ailabor.analysis.p2_rater "$@"; }
-pin() { "$PY" -c "import json,sys; m=json.load(open('papers/p2_new_work/analysis/rater/pins.json'))['models'][sys.argv[1]]; print(eval(sys.argv[2]))" "$1" "$2"; }
+rater() { taskset -c $CORES "$PY" -m ailabor.analysis.rater "$@"; }
+pin() { "$PY" -c "import json,sys; m=json.load(open('new_work/analysis/rater/pins.json'))['models'][sys.argv[1]]; print(eval(sys.argv[2]))" "$1" "$2"; }
 snap() { echo "$HOME/.cache/huggingface/hub/models--$(pin "$1" "m['repo']" | sed 's#/#--#')/snapshots/$(pin "$1" "m['revision']")"; }
 
 SERVER_PID=""
@@ -66,7 +66,7 @@ stop_server() {
     kill -9 "$SERVER_PID" 2>/dev/null
   fi
   SERVER_PID=""
-  rm -f "$LOGDIR/p2_rating_server.pid"
+  rm -f "$LOGDIR/rating_server.pid"
 }
 
 rocky_answers() {
@@ -96,7 +96,7 @@ on_exit() {
   stop_server
   restore_rocky
   log "=== p2 rating script exit"
-  touch "$LOGDIR/p2_rating.exited"
+  touch "$LOGDIR/rating.exited"
 }
 trap on_exit EXIT
 trap 'log "interrupted"; exit 130' INT TERM
@@ -124,14 +124,14 @@ download() {   # $1 = model
     [ -n "${HF_TOKEN:-}" ] && echo "HF_TOKEN from .env: set" || echo "HF_TOKEN: not set (anonymous)"
     # shellcheck disable=SC2086
     taskset -c $CORES "$HF" download "$repo" $inc --revision "$rev"
-  ) >> "$LOGDIR/p2_rating_download_${m}.log" 2>&1
+  ) >> "$LOGDIR/rating_download_${m}.log" 2>&1
 }
 
 verify() {   # $1 = model
   local out
   out=$(rater verify "$1" "$(snap "$1")")
   echo "$out" >> "$LOG"
-  echo "$out" | "$PY" -c "import json,sys; r=json.load(sys.stdin); sys.exit(0 if r['ok']==len(json.load(open('papers/p2_new_work/analysis/rater/pins.json'))['models'][r['model']]['files']) and not r['bad_or_missing'] else 1)"
+  echo "$out" | "$PY" -c "import json,sys; r=json.load(sys.stdin); sys.exit(0 if r['ok']==len(json.load(open('new_work/analysis/rater/pins.json'))['models'][r['model']]['files']) and not r['bad_or_missing'] else 1)"
 }
 
 serve() {   # $1 = model
@@ -147,9 +147,9 @@ serve() {   # $1 = model
   cmd=$(rater serve-cmd --model "$m" --port $PORT)
   log "$m: $cmd"
   # shellcheck disable=SC2086
-  taskset -c $CORES $cmd > "$LOGDIR/p2_rating_server_${m}.log" 2>&1 &
+  taskset -c $CORES $cmd > "$LOGDIR/rating_server_${m}.log" 2>&1 &
   SERVER_PID=$!
-  echo "$SERVER_PID" > "$LOGDIR/p2_rating_server.pid"
+  echo "$SERVER_PID" > "$LOGDIR/rating_server.pid"
   watchdog "$SERVER_PID" &
   WD_PID=$!
   for _ in $(seq 900); do
@@ -158,7 +158,7 @@ serve() {   # $1 = model
       [ "$(memkb)" -lt "$MIN_KB" ] && { log "STOP: MemAvailable < 40 GB after load"; return 1; }
       return 0
     fi
-    kill -0 "$SERVER_PID" 2>/dev/null || { log "STOP: llama-server exited during load (see p2_rating_server_${m}.log)"; return 1; }
+    kill -0 "$SERVER_PID" 2>/dev/null || { log "STOP: llama-server exited during load (see rating_server_${m}.log)"; return 1; }
     sleep 2
   done
   log "STOP: $m not ready after 30 min"
@@ -170,7 +170,7 @@ delete_weights() {   # the pinned files' repo directories and the shared blobs t
 import json, os, shutil, sys
 from pathlib import Path
 hub = Path.home() / ".cache" / "huggingface" / "hub"
-pins = json.load(open("papers/p2_new_work/analysis/rater/pins.json"))["models"]
+pins = json.load(open("new_work/analysis/rater/pins.json"))["models"]
 for m in sys.argv[1:]:
     p = pins[m]
     name = "models--" + p["repo"].replace("/", "--")
@@ -199,12 +199,12 @@ EOF
 }
 
 log "=== p2 post-freeze rating start; cores $CORES; MemAvailable $(memkb) kB; confirmation: $CONFIRM"
-PYTHONPATH=$WT/src "$PY" -c "from ailabor.analysis import p2_run; p2_run.check_frozen(); print('check_frozen ok')" >> "$LOG" 2>&1 \
-  || { log "STOP: p2_run.check_frozen() fails"; exit 1; }
+PYTHONPATH=$WT/src "$PY" -c "from ailabor.analysis import run; run.check_frozen(); print('check_frozen ok')" >> "$LOG" 2>&1 \
+  || { log "STOP: run.check_frozen() fails"; exit 1; }
 
 for m in "${MODELS[@]}"; do   # 1-2: download and verify both models before Rocky is stopped
   if [ ! -f "$MARK/verified_$m" ]; then
-    [ -f "$MARK/downloaded_$m" ] || { download "$m" || { log "STOP: download failed for $m (see p2_rating_download_${m}.log)"; exit 1; }; touch "$MARK/downloaded_$m"; log "$m: download done"; }
+    [ -f "$MARK/downloaded_$m" ] || { download "$m" || { log "STOP: download failed for $m (see rating_download_${m}.log)"; exit 1; }; touch "$MARK/downloaded_$m"; log "$m: download done"; }
     log "$m: verify sha256 against pins.json"
     if verify "$m"; then touch "$MARK/verified_$m"; log "$m: verified"; else
       rm -f "$MARK/downloaded_$m"; log "STOP: $m does not match pins.json"; exit 1; fi
@@ -226,7 +226,7 @@ for m in "${MODELS[@]}"; do
   serve "$m" || exit 1
   for j in $todo; do
     set_=${j%%:*}; kind=${j##*:}
-    log "$m: rate --set $set_ --kind $kind start ($("$PY" -c "import pandas as pd,sys; print(len(pd.read_parquet(sys.argv[1])))" data/interim/p2/${set_}_items_blind.parquet) items)"
+    log "$m: rate --set $set_ --kind $kind start ($("$PY" -c "import pandas as pd,sys; print(len(pd.read_parquet(sys.argv[1])))" data/interim/${set_}_items_blind.parquet) items)"
     if rater rate --model "$m" --set "$set_" --kind "$kind" --gpu-confirmed "$CONFIRM" >> "$LOG" 2>&1; then
       touch "$MARK/rated_${m}_${set_}_${kind}"
       log "$m: rate --set $set_ --kind $kind end"

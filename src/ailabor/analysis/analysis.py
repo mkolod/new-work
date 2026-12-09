@@ -1,5 +1,5 @@
-"""Paper 2: the pre-registered analysis on the REAL inputs (preregistration/p2_new_work.md,
-sections 4-11), called only by the guarded runner `p2_run` after the prereg-p2-v1 tag.
+"""The pre-registered analysis on the REAL inputs (preregistration/new_work.md,
+sections 4-11), called only by the guarded runner `run` after the prereg-v1 tag.
 
 Stages (the rater sits between them and runs on the shared Spark GPU only after the author
 confirms it is free, section 4.4 [Q8]):
@@ -8,7 +8,7 @@ confirms it is free, section 4.4 [Q8]):
                   their comparators, the AI-mention flags (counts logged before any rating), the
                   blinded item file for the rater;
   3. `run_all()`  every estimate of sections 6-11 from stages 1-2, the ratings and OEWS, QCEW and
-                  PUMS; written to findings.yaml by p2_run whatever its sign.
+                  PUMS; written to findings.yaml by run whatever its sign.
 `analyse_h1` and `analyse_h3` take counts and the layout only, so the same code runs in the shape
 check (section 13.8) on the real layout with simulated counts (`shape_check`), before the freeze.
 """
@@ -19,16 +19,16 @@ import json
 import numpy as np
 import pandas as pd
 
-from ailabor.analysis import p2_calibration as CAL
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_load as P
-from ailabor.analysis import p2_secondary as sec
-from ailabor.analysis import p2_text as T
+from ailabor.analysis import calibration as CAL
+from ailabor.analysis import estimators as est
+from ailabor.analysis import load as P
+from ailabor.analysis import secondary as sec
+from ailabor.analysis import text as T
 from ailabor.utils import io
 
 TAG = P.TAG
-OUT = io.ROOT / "papers" / "p2_new_work" / "analysis"
-INTERIM = io.paths()["interim"] / "p2"
+OUT = io.ROOT / "new_work" / "analysis"
+INTERIM = io.paths()["interim"]
 SEED = 20261105
 
 
@@ -187,7 +187,7 @@ def shape_check(seed: int = SEED, size: str = "large", phi: float = 3.0, perms: 
     about 2,000 (large) or 500 (small) new titles per sample; sec 12). No outcome is read.
     Allocation shares: OEWS May 2021 employment as a labelled stand-in for the 2019 ACS shares
     the run uses."""
-    from ailabor.analysis import p2_sim as sim
+    from ailabor.analysis import sim as sim
     c = cfg()
     rng = np.random.default_rng(seed)
     lay = P.h1_layout_real()
@@ -279,8 +279,8 @@ def h4_all(rng: np.random.Generator, c: dict, panel_of=None, cpi: dict | None = 
     the end point, labelled overlapping) and the narrow software-only unit (robustness, author
     decision 2026-11-06). Research scientists: no qualifying triple (author decision 2026-11-06),
     so the point estimate only. Robustness 10 (author decision 2026-11-07): the main years with
-    the May 2019 tech-industry employment share (p2_load.tech_share) as a covariate, all three
-    groups. `panel_of` (default p2_load.h4_panel), `tech_of` (default p2_load.tech_share) and
+    the May 2019 tech-industry employment share (load.tech_share) as a covariate, all three
+    groups. `panel_of` (default load.h4_panel), `tech_of` (default load.tech_share) and
     `cpi` are replaced only by the shape check, which passes simulated values."""
     panel_of = panel_of or P.h4_panel
     tech_of = tech_of or P.tech_share
@@ -597,7 +597,7 @@ def h2_items() -> dict:
     7 and 8); the non-incumbent new statements of the post window (4.2, reported separately);
     Emerging Tasks "New" with comparators (robustness 6); S3's title items. Each set gets a key
     and a blinded, shuffled file for the rater; the update events (metadata) are kept for S1."""
-    from ailabor.analysis import p2_assembly as AS
+    from ailabor.analysis import assembly as AS
     c = cfg()
     seed = c["comparator"]["seed"]
     rel = P.onet_statements()
@@ -674,7 +674,7 @@ def analyse_h2(items: pd.DataFrame, ratings: pd.DataFrame, c: dict) -> dict:
 # --------------------------------------------------------------------------- stage 3: all
 
 def run_all(inputs: dict | None = None) -> dict:
-    """Every pre-specified result. Requires stage 1, the H2 ratings (data/interim/p2/ratings/
+    """Every pre-specified result. Requires stage 1, the H2 ratings (data/interim/ratings/
     primary.parquet: item, label, score) and the OEWS files; refuses otherwise."""
     if not frozen():
         raise PermissionError(f"the real analysis runs only after the {TAG} tag exists")
@@ -707,8 +707,8 @@ def run_all(inputs: dict | None = None) -> dict:
                  for i, y in ((0, 2019), (1, 2024))}
     items = INTERIM / "h2_items_key.parquet"
     if not items.exists():
-        raise SystemExit("H2 needs the items stage: run p2_run --stage items, then the rater "
-                         "(GPU, after the author confirms it is free), then p2_run again")
+        raise SystemExit("H2 needs the items stage: run run --stage items, then the rater "
+                         "(GPU, after the author confirms it is free), then run again")
     res["h2"] = analyse_h2(pd.read_parquet(items), _ratings("h2"), c)
     res["holm"] = est.holm([res["h1"]["permutation"]["p"], res["h2"]["primary"]["p"]]).tolist()
     res["labels"] = {
@@ -723,7 +723,7 @@ def run_all(inputs: dict | None = None) -> dict:
 
 
 def _ratings(name: str, kind: str = "exposure", role: str = "primary") -> pd.DataFrame:
-    from ailabor.analysis import p2_rater as RT
+    from ailabor.analysis import rater as RT
     f = RT.ratings_path(name, kind, role)
     if not f.exists():
         raise SystemExit(f"missing rater output {f}: run the rater on set {name} ({kind}, "
@@ -737,7 +737,7 @@ def secondary_all(w: pd.DataFrame, t: dict, res: dict, rng: np.random.Generator,
     robustness 5-9 and 12, the placebo treatments (8), the non-incumbent statements (4.2), the
     secondary BH families (7) and section 11. `inputs` replaces the file reads (simulated-data
     tests); in the run every input comes from the real files and the rater's outputs."""
-    from ailabor.analysis import p2_assembly as AS
+    from ailabor.analysis import assembly as AS
     g = c["groups"]
     perms = c["inference"]["h1_permutations"]
     d2 = c["margins"]["h2"]
@@ -795,7 +795,7 @@ def calibrated_all(res: dict, c: dict, inputs: dict | None = None) -> dict:
     """Section 4.4, level calibration (preregistered sensitivity; author decisions 2026-11-09):
     every level-based result recomputed exactly as the raw one with x~ = a_g + b_g x in place of
     x, each rater with its own map from its own validation labels; uncertainty = variance given
-    the map + bootstrap of the map (p2_calibration). Primary rater: H2's theta (primary and all
+    the map + bootstrap of the map (calibration). Primary rater: H2's theta (primary and all
     statements), the mean rated exposure of flagged new statements and of the non-incumbent
     statements (4.2), robustness 7, robustness 8 with human-labelled comparators (only the rated
     new tasks calibrated), S3 (titles, task-estimated map, labelled so) and theta's restatement in
@@ -803,7 +803,7 @@ def calibrated_all(res: dict, c: dict, inputs: dict | None = None) -> dict:
     author-subsample kappa, S4) are reported once, raw. `inputs` replaces the file reads
     (simulated-data tests; keys of secondary_all plus val_primary, val_check: occupation means,
     s3_groups: PUMS code -> SOC major group)."""
-    from ailabor.analysis import p2_assembly as AS
+    from ailabor.analysis import assembly as AS
     cc = c["rater"]["calibration"]
     d2 = c["margins"]["h2"]
     i = inputs or {}

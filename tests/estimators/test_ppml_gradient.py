@@ -1,4 +1,4 @@
-"""Paper 2, H1 and H3 (preregistration/p2_new_work.md sections 6.1, 6.3, 8): occupation x sample
+"""H1 and H3 (preregistration/new_work.md sections 6.1, 6.3, 8): occupation x sample
 PPML with a known exposure gradient beta_1 and software term beta_3, on simulated counts.
 
 - the fast binomial form equals pyfixest fepois (estimate and CR1 se);
@@ -14,8 +14,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ailabor.analysis import p2_estimators as est
-from ailabor.analysis import p2_sim as sim
+from ailabor.analysis import estimators as est
+from ailabor.analysis import sim as sim
 
 warnings.filterwarnings("ignore", category=UserWarning)
 

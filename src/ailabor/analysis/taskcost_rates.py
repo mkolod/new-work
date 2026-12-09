@@ -102,18 +102,18 @@ def _score_weights(X: np.ndarray, c: int) -> np.ndarray:
 FIXEDB_CACHE = "data/interim/p1/fixedb_null.npz"   # derived, deterministic (seeded); see warm()
 # Tracked record of the cache's content hash and simulation settings, frozen with the tag and
 # checked by the real-data runner (p1_run.check_frozen), so the cache cannot change unseen.
-FIXEDB_RECORD = "config/p1_fixedb_null.yaml"
+FIXEDB_RECORD = "config/taskcost_fixedb_null.yaml"
 FIXEDB_N = (5, 80)            # series lengths cached: b = 1.3 / sqrt(n), n = 5..80
 
 
 @lru_cache(maxsize=1)
 def fixedb_settings() -> tuple[int, int, int]:
     """Section 6.1: (T, reps, seed) of the fixed-b null simulation, read from
-    config/p1_prereg.yaml (inference.fixedb_sim), so the frozen config governs them."""
+    config/taskcost_prereg.yaml (inference.fixedb_sim), so the frozen config governs them."""
     import yaml
 
     from ailabor.utils import io
-    c = yaml.safe_load((io.ROOT / "config" / "p1_prereg.yaml").read_text())["inference"]
+    c = yaml.safe_load((io.ROOT / "config" / "taskcost_prereg.yaml").read_text())["inference"]
     f = c["fixedb_sim"]
     return int(f["T"]), int(f["reps"]), int(f["seed"])
 
@@ -182,7 +182,7 @@ def warm(n_jobs: int = 12, record: bool = True) -> str:
         (io.ROOT / FIXEDB_RECORD).write_text(
             "# Content sha256 of data/interim/p1/fixedb_null.npz (fixed-b null distributions,\n"
             "# preregistration/p1_task_cost.md section 6.1), written by\n"
-            "# `python -m ailabor.analysis.p1_rates`. Frozen with the tag; the real-data runner\n"
+            "# `python -m ailabor.analysis.taskcost_rates`. Frozen with the tag; the real-data runner\n"
             "# refuses to run if the cache's content differs (p1_run.check_frozen).\n"
             + yaml.safe_dump({"sha256": dig, "T": T, "reps": reps, "seed": seed,
                               "n": list(FIXEDB_N), "designs": ["mean", "trend", "quad"]},

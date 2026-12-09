@@ -1,4 +1,4 @@
-"""Paper 2 dry-run driver (src/ailabor/analysis/p2_dryrun.py): scenario registry and seeds, the
+"""The paper dry-run driver (src/ailabor/analysis/dryrun.py): scenario registry and seeds, the
 compute guard, and a three-replication pass of every part through mc() and summarize() on
 simulated data (the full run is scheduled by the author)."""
 import warnings
@@ -6,7 +6,7 @@ import warnings
 import numpy as np
 import pytest
 
-from ailabor.analysis import p2_dryrun as dr
+from ailabor.analysis import dryrun as dr
 
 warnings.filterwarnings("ignore")
 

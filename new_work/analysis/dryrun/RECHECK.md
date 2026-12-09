@@ -9,7 +9,7 @@ any re-check ran. The code was committed with its tests (077a5b8) before the run
 
 **Run.** 56 scenarios (36 H1/H3, 20 H4) × 2,000 replications on cores 15–19, one process per core,
 tmux; 08:28–10:02, **1.57 h wall, 7.5 core-hours**, 0.30 GB peak a process; MemAvailable stayed
-above 73 GB. Log: `~/ai-labor-program/logs/p2_recheck.log`, `p2_recheck_sched_20261102.log`.
+above 73 GB. Log: `logs/p2_recheck.log`, `p2_recheck_sched_20261102.log`.
 
 **Replay.** Every replication replayed the first run's stream. For all 112,000 replications the
 re-computed β̂<sub>1</sub>, β̂<sub>3</sub>, K<sub>19</sub>, K<sub>24</sub>, K<sub>soft</sub> (H1) and

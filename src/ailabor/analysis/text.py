@@ -1,10 +1,10 @@
-"""Paper 2 text rules (preregistration/p2_new_work.md, sections 4.1-4.3): the title normaliser, title
+"""The paper text rules (preregistration/new_work.md, sections 4.1-4.3): the title normaliser, title
 matching against a reference index (exact, fuzzy, within-code, and the Autor-Chin-Salomons-
 Seegmiller definition), the task-diff rule for new O*NET task statements, the AI-mention flag, the
 AI-title and COVID keyword flags, and the stratified comparator draw.
 
-Everything here is deterministic given config/p2_prereg.yaml (and the comparator seed). Tested on
-synthetic titles and statements in tests/unit/test_p2_titles.py; no real title or task text has been
+Everything here is deterministic given config/new_work_prereg.yaml (and the comparator seed). Tested on
+synthetic titles and statements in tests/unit/test_titles.py; no real title or task text has been
 read (section 0.3).
 
 token_set_ratio follows rapidfuzz.fuzz.token_set_ratio (v3, no processor); rapidfuzz itself is used
@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-CONFIG = Path(__file__).resolve().parents[3] / "config" / "p2_prereg.yaml"
+CONFIG = Path(__file__).resolve().parents[3] / "config" / "new_work_prereg.yaml"
 
 
 @lru_cache(maxsize=1)
