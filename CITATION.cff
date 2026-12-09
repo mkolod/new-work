@@ -12,7 +12,7 @@ repository-code: "https://github.com/mkolod/new-work"
 doi: 10.5281/zenodo.25017519
 preferred-citation:
   type: article
-  title: "Measuring New Work in Public Job-Title and Task Data"
+  title: "Measuring New Work in Public Job-Title and Task Data: Two Validation Case Studies"
   authors:
     - family-names: Kolodziej
       given-names: Marek
