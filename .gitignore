@@ -1,0 +1,38 @@
+.env
+.env.*
+!.env.example
+*.swp
+*.swo
+*~
+.venv/
+__pycache__/
+*.pyc
+renv/library
+data/raw/*
+data/interim/*
+data/processed/*
+data/external/licensed/*
+!data/**/.gitkeep
+logs/
+*.aux
+*.log
+*.out
+*.toc
+.ipynb_checkpoints/
+
+# Manual downloads dropped in the repo root before they are filed under data/raw
+/*.zip
+
+# Paper 11 FRB/US: separate venv and downloaded model files (setup/p11_frbus.sh)
+.venv-frbus/
+models/frbus/*
+!models/frbus/requirements.txt
+
+# Paper PDFs are rendered to ~/pdf, never committed
+papers/*/paper/*.pdf
+
+# Program-local tool builds (llama.cpp for the rater; docs/uninstall.md)
+.local/
+
+# Paper 4 build stamp, written at build time (make_manifest.py)
+papers/p4_missing_juniors/paper/tables/build_info.tex

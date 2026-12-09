@@ -1,0 +1,15 @@
+# Content sha256 of data/interim/p1/fixedb_null.npz (fixed-b null distributions,
+# preregistration/p1_task_cost.md section 6.1), written by
+# `python -m ailabor.analysis.p1_rates`. Frozen with the tag; the real-data runner
+# refuses to run if the cache's content differs (p1_run.check_frozen).
+sha256: f368e747c7f2d028ffe3437e9a7619bfdd678f9d6a2d70bae0ed4bb01cb41822
+T: 1000
+reps: 40000
+seed: 20261025
+n:
+- 5
+- 80
+designs:
+- mean
+- trend
+- quad

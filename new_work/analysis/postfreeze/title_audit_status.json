@@ -1,0 +1,229 @@
+{
+ "label": "status layer, V9-7 (docs/decisions.md 2026-11-16); historical outputs unchanged",
+ "entries": [
+  {
+   "file": "title_audit.json",
+   "path": "/main/unmatched_2019/novel",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/unmatched_2019/unclassifiable",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/unmatched_2024/novel",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/unmatched_2024/unclassifiable",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/unmatched_pooled/novel",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/unmatched_pooled/unclassifiable",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/matched_novel_2019",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/matched_novel_2024",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/matched_novel_pooled",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/novel_by_stratum/2019_T1",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/novel_by_stratum/2019_T2",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/novel_by_stratum/2019_T3",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/novel_by_stratum/2019_software",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/novel_by_stratum/2024_T1",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/novel_by_stratum/2024_T2",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/novel_by_stratum/2024_T3",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/novel_by_stratum/2024_software",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/unmatched_2019/novel",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/unmatched_2019/unclassifiable",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/unmatched_2024/novel",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/unmatched_2024/unclassifiable",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/unmatched_pooled/novel",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/unmatched_pooled/unclassifiable",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/matched_novel_2019",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/matched_novel_2024",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/matched_novel_pooled",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/novel_by_stratum/2019_T1",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/novel_by_stratum/2019_T2",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/novel_by_stratum/2019_T3",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/novel_by_stratum/2019_software",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/novel_by_stratum/2024_T1",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/novel_by_stratum/2024_T2",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/novel_by_stratum/2024_T3",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/without_unsure/novel_by_stratum/2024_software",
+   "status": "not available (zero cell): the collapsed [0, 0] interval is not an interval"
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/implied_genuine_gradient/0",
+   "status": "not identified: s is an assumption the audit cannot estimate; at s = 0 (or its floor 1e-6) the division is undefined",
+   "s": 0.0
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/implied_genuine_gradient/1",
+   "status": "not identified: s is an assumption the audit cannot estimate; at s = 0 (or its floor 1e-6) the division is undefined",
+   "s": 0.0
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/implied_genuine_gradient/2",
+   "status": "not identified: s is an assumption the audit cannot estimate; at s = 0 (or its floor 1e-6) the division is undefined",
+   "s": 0.0
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/implied_genuine_gradient/3",
+   "status": "not identified: s is an assumption the audit cannot estimate; at s = 0 (or its floor 1e-6) the division is undefined",
+   "s": 1e-06
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/implied_genuine_gradient/4",
+   "status": "not identified: s is an assumption the audit cannot estimate; at s = 0 (or its floor 1e-6) the division is undefined",
+   "s": 1e-06
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/implied_genuine_gradient/5",
+   "status": "not identified: s is an assumption the audit cannot estimate; at s = 0 (or its floor 1e-6) the division is undefined",
+   "s": 1e-06
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/implied_genuine_gradient/6",
+   "status": "not identified: s is an assumption the audit cannot estimate; at s = 0 (or its floor 1e-6) the division is undefined",
+   "s": 0.0
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/implied_genuine_gradient/7",
+   "status": "not identified: s is an assumption the audit cannot estimate; at s = 0 (or its floor 1e-6) the division is undefined",
+   "s": 0.0
+  },
+  {
+   "file": "title_audit.json",
+   "path": "/main/implied_genuine_gradient/8",
+   "status": "not identified: s is an assumption the audit cannot estimate; at s = 0 (or its floor 1e-6) the division is undefined",
+   "s": 0.0
+  }
+ ]
+}

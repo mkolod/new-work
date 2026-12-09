@@ -1,0 +1,100 @@
+{
+ "pinned_utc": "2026-11-08T04:56:55Z",
+ "llama_cpp": {
+  "path": ".local/llama.cpp",
+  "repo": "https://github.com/ggml-org/llama.cpp",
+  "commit": "372dc5ca157276beb6c67b2e92477e8d662e964a",
+  "build": "cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121 -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF; cmake --build build --target llama-server llama-cli -j 12 (CUDA 13.0)",
+  "commit_found": "372dc5ca157276beb6c67b2e92477e8d662e964a"
+ },
+ "models": {
+  "Qwen3.5-122B-A10B": {
+   "repo": "unsloth/Qwen3.5-122B-A10B-GGUF",
+   "revision": "51eab4d59d53f573fb9206cb3ce613f1d0aa392b",
+   "quant": "UD-IQ4_XS",
+   "license": "apache-2.0",
+   "bytes": 60229510656,
+   "model_file": "UD-IQ4_XS/Qwen3.5-122B-A10B-UD-IQ4_XS-00001-of-00003.gguf",
+   "files": {
+    "UD-IQ4_XS/Qwen3.5-122B-A10B-UD-IQ4_XS-00001-of-00003.gguf": {
+     "size": 10943552,
+     "sha256": "1bd4c860d2300566087683d8b971830eaea466eec8f8c5ee69f9ddc2bcea3613",
+     "blob": "5ede1b31cbbd89632e4bd1f7a41d646feed82f1a35e7262bdeb9ae9460cc9301"
+    },
+    "UD-IQ4_XS/Qwen3.5-122B-A10B-UD-IQ4_XS-00002-of-00003.gguf": {
+     "size": 49719606080,
+     "sha256": "1f77e62d600cb255e327e76ffa058755d1de2b8a1872dd58c89eeb5f8c90e7e8",
+     "blob": "827f39a549eed2fbd38ee227271416c1faa05881a2eebfdb49da37756dcdc65c"
+    },
+    "UD-IQ4_XS/Qwen3.5-122B-A10B-UD-IQ4_XS-00003-of-00003.gguf": {
+     "size": 10498961024,
+     "sha256": "c644a84cedb93cb85aaedc9bf711d6a388d8205a59566638a9eb1f5c8afd04f2",
+     "blob": "4da3dc2acc6e1fdb854c5c91b9ff529dd88df25fdccb493f62c38c3dbb9000e8"
+    }
+   },
+   "serve": {
+    "n_parallel": 8,
+    "ctx_per_slot": 4096,
+    "flags": [
+     "-ngl",
+     "all",
+     "-fa",
+     "on",
+     "--jinja",
+     "--load-mode",
+     "none",
+     "--no-kv-unified",
+     "--fit",
+     "off",
+     "--reasoning-format",
+     "deepseek",
+     "--reasoning-budget",
+     "-1",
+     "--cache-ram",
+     "0",
+     "--no-webui",
+     "--metrics"
+    ]
+   }
+  },
+  "gpt-oss-120b": {
+   "repo": "ggml-org/gpt-oss-120b-GGUF",
+   "revision": "7200b74bea78b0a2964ef9f3897eefa401e890ff",
+   "quant": "MXFP4",
+   "license": "apache-2.0",
+   "bytes": 63387346208,
+   "model_file": "gpt-oss-120b-MXFP4.gguf",
+   "files": {
+    "gpt-oss-120b-MXFP4.gguf": {
+     "size": 63387346208,
+     "sha256": "582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d",
+     "blob": "6fe6de3e0f6984269f0fdc61c16f2a464d8f499454713b686ee2a7628926bfd7"
+    }
+   },
+   "serve": {
+    "n_parallel": 32,
+    "ctx_per_slot": 8192,
+    "flags": [
+     "-ngl",
+     "all",
+     "-fa",
+     "on",
+     "--jinja",
+     "--load-mode",
+     "none",
+     "--no-kv-unified",
+     "--fit",
+     "off",
+     "--reasoning-format",
+     "deepseek",
+     "--reasoning-budget",
+     "-1",
+     "--cache-ram",
+     "0",
+     "--no-webui",
+     "--metrics"
+    ]
+   }
+  }
+ }
+}

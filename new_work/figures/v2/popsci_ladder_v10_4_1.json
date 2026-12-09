@@ -1,0 +1,35 @@
+{
+  "figure": "popsci_ladder_v10_4_1",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 10
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 14571,
+  "vector_render_s": 0.054,
+  "final_pdf_bytes": 14571,
+  "final_render_s": 0.054,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 2.1,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "popsci_ladder_v10_4_1.pdf",
+    "png_light": "popsci_ladder_v10_4_1-light.png",
+    "png_dark": "popsci_ladder_v10_4_1-dark.png"
+  },
+  "versions": {
+    "R": "4.6.2",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  }
+}

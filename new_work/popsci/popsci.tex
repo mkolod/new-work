@@ -1,0 +1,114 @@
+% Plain-language version v10.4.1 (24 November 2026): the AUTHOR's own draft ("How a head cook can look
+% like a new job", archived as popsci_author_draft_2026-11-24.pdf in this directory), transcribed faithfully with
+% only the requested fixes: American spelling, date and quote punctuation; the two embedded crops of the paper's
+% Figure 1A/1C replaced by plain-language figures from stored outputs; one added sentence each on the hand check
+% of unmatched titles and on the AI-exposure comparison; and a closing "About the study" note carried over from the
+% v10.4 pop-sci. Every number comes from the manuscript (../paper/paper.tex); nothing here is a new analysis.
+% Figures: ../figures/v2/popsci_ladder_v10_4_1 (../analysis/figures/make_popsci_v10_4_1.R, from
+% figures/v2/data/diag_ladder.csv) and ../figures/v2/popsci_tasks_v9 (make_figures_v2.R), presentation only.
+% Render (from this directory):
+%   B=<scratch build dir>; ~/.local/bin/tectonic -X compile popsci.tex --outdir $B
+% then copy $B/popsci.pdf to ~/ai-labor-new_work_v10.4.1_popsci.pdf. PDFs are never committed.
+\documentclass[12pt]{article}
+\usepackage[paperwidth=510bp,paperheight=670bp,left=38bp,right=38bp,top=64bp,bottom=58bp,
+  headheight=16bp,headsep=22bp,footskip=30bp]{geometry}
+\usepackage{fontspec}
+\setmainfont{NimbusRoman}[Path=/usr/share/fonts/opentype/urw-base35/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\newfontfamily\captionsans{NimbusSans}[Path=/usr/share/fonts/opentype/urw-base35/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\definecolor{ink}{HTML}{222222}
+\definecolor{teal}{HTML}{245B69}
+\definecolor{rule}{HTML}{93A7A7}
+\definecolor{muted}{HTML}{555555}
+\captionsetup{font={small,color=teal},labelformat=empty,labelsep=none,justification=raggedright,
+  singlelinecheck=false,skip=6pt}
+\DeclareCaptionFont{teal}{\color{teal}}
+\captionsetup{font={small,teal}}
+\AtBeginDocument{\DeclareCaptionFont{captionsans}{\captionsans}\captionsetup{font+={captionsans}}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\parbox[b]{\textwidth}{{\captionsans\bfseries\small\color{teal} LABOR ECONOMICS}\\[5bp]
+  {\color{rule}\rule{\textwidth}{0.8pt}}}}
+\fancyfoot[R]{{\captionsans\small\color{teal}\thepage}}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\linespread{1.05}
+\setlength{\parskip}{7pt}
+\setlength{\parindent}{0pt}
+\raggedright
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\head}[1]{{\fontsize{24}{27}\selectfont\bfseries\color{ink}#1\par}\vspace{6pt}}
+\newcommand{\figv}[2]{\includegraphics[width=#1\textwidth]{../figures/v2/#2.pdf}}
+
+\begin{document}
+\color{ink}\fontsize{13}{17}\selectfont
+{\fontsize{30}{33}\selectfont\bfseries How a head cook can look like a new job\par}
+\vspace{8pt}
+
+A head cook is an unlikely discovery for an economist hunting for new kinds of work. Yet when a survey respondent
+wrote “head cook,” a computer searching the US Census job-title index missed the entry. The index had given the
+cook a backslash and a two-letter qualifier. That was enough to throw off the search.
+
+The error matters to anyone wondering what people will do for a living if generative AI takes over some of their
+work. Economists looking for early signs of new work have two places to look in public records. People may report
+unfamiliar job titles, or those with familiar titles may describe new things they do all day.
+
+Marek Kolodziej tried both approaches. In a public sample from 2019, his first search failed to match 78\% of
+job-title responses to the Census index. Once it accounted for quirks such as backslashes and reversed word order,
+the figure fell to 51\%. How many of the remaining titles represented genuinely new work was still an open
+question. When he checked a sample of them by hand, he found none that was clearly new; but with a single coder
+and no fixed rule for dating a job, he could not say how many new ones such a check would have missed.
+
+\begin{figure}[H]
+\centering
+\figv{1.0}{popsci_ladder_v10_4_1}
+\caption{Each row adds a matching rule. In both years, accounting for qualifiers after a backslash made the
+biggest difference.}
+\end{figure}
+
+\head{The duties that came back}
+
+The second search turned to O*NET, an American database of what people do at work. Comparing each update with the
+one before it, Kolodziej found 59 apparently new duties between 2023 and 2026. A look further back revealed that
+30 had appeared before, under the same occupations.
+
+In 2024 the database had raised the share of surveyed workers who had to rate a duty as relevant for it to stay on
+the list, from 10\% to 25\%. All 30 fell below the new cutoff. When fresh surveys put them above it, they
+reappeared.
+
+\begin{figure}[H]
+\centering
+\figv{1.0}{popsci_tasks_v9}
+\caption{Of the 29 other duties, 13 closely resembled earlier entries for a different occupation. The study could
+not establish when any of the 29 began.}
+\end{figure}
+
+In an exploratory comparison, an AI model rated the 29 duties that remained somewhat higher than older tasks on
+how much time AI might save, but they have not been verified as new, and the comparison covers fewer occupations.
+
+For someone whose livelihood is at risk, even a reliable count of new duties would answer only half the question.
+An employer can add a duty to an existing employee's day without hiring anyone. To learn whether new work offers a
+way back into employment, economists will have to establish when the work began and follow the people who lost
+their old jobs to see who found their way into it.
+
+\vspace{6pt}
+\begin{minipage}{\textwidth}\raggedright
+{\captionsans\footnotesize\color{muted}
+\textbf{About the study.} The analysis plan was internally frozen in the project repository before the outcome
+run; later corrections and checks, including the hand check of titles and the comparison without the returning
+duties, were made after the results were known and are identified as such in the paper and its supplement. The
+author used an AI assistant (Claude, Anthropic) for coding, drafting and the historical searches, and language
+models with publicly released weights to rate tasks; the author reviewed all content and is responsible for it.
+Data: US Census Bureau (American Community Survey write-ins, Alphabetical Index of Occupations); O*NET (US
+Department of Labor, CC BY 4.0), releases 20.1 to 31.0. Paper, supplement and code:
+\href{https://github.com/mkolod/new-work/tree/main/new_work}{github.com/mkolod/new-work/tree/main/new\_work}.\par
+\vspace{8pt}
+Source: Marek Kolodziej, “Measuring new work in public job-title and task data: two validation case studies,”
+draft v10.4, November 21, 2026.\par}
+\end{minipage}
+
+\end{document}

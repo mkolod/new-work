@@ -1,0 +1,394 @@
+# Paper 13: model settings (preregistration/p13_cge.md sections 3.1, 3.5, 3.6, 7; E30, E31,
+# E47-E49). Read by julia/p13/replication/gtap10_2014.jl. Fixed before the GTAP 10 benchmark
+# replication was run (2026-11-05); any later change is logged in docs/decisions.md.
+
+solver:                     # E47 (author 2026-11-05, conditional change to D3)
+  path_evaluation_string: never_used   # superseded 2026-11-12: the academic-use grant; the string is read at run time from ~/.config/ai-labor (never stored or printed)
+  path_free_limit: {variables: 300, nonzeros: 2000}
+  open_source_pair:
+    nlsolve: {method: mcpsolve, reformulation: fischer_burmeister, jacobian: exact_forwarddiff, ftol: 1.0e-8}
+    ipopt: {formulation: smoothed_fischer_burmeister, mu: 1.0e-9, tol: 1.0e-11}   # as cell_batch.jl (mu <= 1e-8, E47); remedy: scaled mu continuation 1e-2 ... 1e-8
+  agreement_rel: 1.0e-6     # max |z_Ipopt - z_NLsolve| / max(|z_NLsolve|, 1) over all variables (solver policy 2026-11-12)
+  # Solver policy (author, 2026-11-12; replaces Q-R (a)): NLsolve with the adaptive homotopy is primary;
+  # Ipopt and PATH (PATHSolver.jl under the academic-use grant of 2026-11-12, docs/permissions.md) both
+  # cross-check the same fixed random subset; every disagreement is reported.
+  policy: {primary: nlsolve_adaptive_homotopy, crosscheck: [ipopt, path], subset: fixed_random}
+  crosscheck:
+    strata: [model, closure, compute]   # F1, F2 x 4 closures x 2 compute closures = 16 strata
+    per_stratum: 64                     # 1,024 (cell, draw) pairs of the 13a grid (4,032 cells x N = 500)
+    seed: 20261112
+    ipopt_max_cpu_seconds: 900          # per solve, as in cell_batch.jl
+    path_retry_time_limit_seconds: 120  # the PATH retry of an unsolved 13a cell or a failed 13b path year (Q-AI addendum 2026-11-14; 13a from 2026-11-16, A)
+    path_time_limit_seconds: 900        # per solve, cell_path.jl (x86_64 Julia under box64; licence string from a file outside the repo)
+    # PATH on the 16 synthetic dry-run cells (2026-11-12): 1.7-3.5 s a solve after compilation, agreement
+    # with NLsolve <= 1.5e-13; the problems (108-149 free variables, about 4,200-4,800 Jacobian nonzeros)
+    # exceed PATH's free limit, so the licence is needed
+    # sized from the dry-run timings (Ipopt 14-107 s a cell in F2, 94-830 s in F1, one F1 cell > 35 min):
+    # worst case (2026-11-14, Q-AE): the first attempt and up to 7 remedy stages of 900 s each, 8 x 900 s a pair;
+    # at N = 250 the subset is unchanged (1,024 pairs); typical 20-45 s a pair in the dry runs
+    # with zero disagreements in 1,024 checks, the 95% upper bound on the disagreement rate is 0.29%
+    budget_hours_worst_case: 171
+    # A (author, 2026-11-16): x86 retries and checks in shards across the cores. Sample check 2026-11-16 (12 retry
+    # cells, one process vs 6 shards of 2): every solved cell identical (z, residual, PATH iterations); the 4 cells
+    # stopped by the 120-s cap differ in iteration counts (a wall-clock cap is load-dependent). Reported, not applied:
+    shard_size: null                    # cells or paths per x86 process; null = one process per (model, draw)
+    x86_parallel: false                 # true runs the x86 processes concurrently on 5-9, then 0, 1
+  homotopy_steps: 10        # pre-listed remedy (section 4.5): the experiment applied in 10 equal steps
+  # PROPOSED (2026-11-16, B4 diagnosis), not adopted: when the homotopy fails under step adoption, the adoption-set
+  # fixed point as a start, then the model itself at the same tolerance (cell_common.jl fixed_point_start)
+  fixed_point_start: false
+
+closures:
+  sticky_real_wage: floor   # E49: the real wage cannot fall below benchmark, can rise
+  srw_kadj_capital_supply:  # E48: K = Kbar (r/P)^eps in SRW-Kadj
+    eps_central: 3          # Korinek, Jones et al. (2026)
+    eps_range_proposed: [1, 6]   # PROPOSED: KJ Table 5 low value; Moll-Rachel-Restrepo (KJ pp. 9-10, fn 13)
+  numeraire: global_factor_price_index   # E33 (M-MR): prices reported relative to it; deficits valued in it
+
+# GTAP 10 2014 benchmark replication (section 3.6), unspliced, unprojected, aggregated to the M-MR
+# 14 regions x 17 sectors. Technical replication only: no AI shock.
+replication:
+  data: data/interim/p13/gtap10_2014_agg/model_data.txt   # ailabor.build.p13_model_data
+  value_scale: 1.0e-3        # USD million -> USD billion (solver tolerances)
+  margins: [trn]
+  labor: [tech_aspros, clerks, service_shop, off_mgr_pros, ag_othlowsk]
+  capital: Capital
+  sluggish: {Land: 1.0, NatlRes: 0.001}   # |ETRE| of GTAP 10's default.prm
+  benchmark_tolerance: 1.0e-8   # E31: relative residual at the benchmark (section 3.1: checked at 1e-8)
+  # The replication closure (GTAP-standard analogue): full employment, labor and capital mobile,
+  # land and natural resources sluggish (CET), regional household with fixed expenditure shares and a
+  # global bank, CDE private demand. Also checked at the benchmark: every grid closure.
+  standard_closure: {labor: FE, capital: Kmob, final: bank, private: cde}
+  # E30: one published standard tariff experiment, chosen before the replication: the removal of
+  # all import tariffs on every bilateral route (global merchandise and services tariff
+  # elimination, tms = 0), under the standard closure; the fixed-current-account closure (the
+  # GTAPinGAMS default) is reported beside it. Reported: solve status and time per solver,
+  # agreement of the open-source pair, utility, real income, import volumes and factor prices by
+  # region. Disclosure: the same experiment was first solved on these data during code
+  # development (convergence diagnostics) before this file was written.
+  experiment: {name: global_tariff_elimination, tms: 0.0}
+  # PATH (free limit) on a small aggregation of the same real data: 2 regions (usa, rest of world)
+  # x 3 sectors (goods, transport = the margin sector, other services)
+  path_check_aggregation:
+    regions: {usa: [usa], rest: [chn, eu, jpn, kor, twn, ind, phl, mex, xasean, ssa, latam, mena, row]}
+    sectors: {goods: [agr, min, ely, uti, cns, ndr, cmp, odr], trn: [trn], services: [trd, info, fin, res, bus, edu, hlt, gov]}
+
+# Literature validation (author decision 2026-11-05, E50): a published GTAP experiment with printed
+# numbers, re-run with our explicit model and compared quantitatively. Technical replication only,
+# no AI shock. Written before the first solve of these data (2026-11-05).
+literature_replication:
+  source: jgea_vdm2018_p13        # config/sources.yaml; van der Mensbrugghe (2018), JGEA 3(1) 1-83, section 6
+  source_sha256: 5db97e31159d4659e498aad29c0791a6add3a8f2dd5c391497e9187b2dff4c8a
+  data: data/interim/p13/vdm2018_gtap9_10x10/model_data.txt      # ailabor.build.p13_literature
+  value_scale: 1.0e-3             # USD million -> USD billion
+  labor: [UnSkLab, SkLab]
+  capital: Capital
+  margins: [c_TransComm]
+  # The published experiments (gft.gms, gftCapFix.gms of the archive): every import tariff
+  # imptx(s,i,d) set to 0 (intra-regional routes included) in 10 equal steps; standard GTAP v7
+  # closure: full employment, labor and capital mobile, land sluggish (ETRE -1), natural resources
+  # sector-specific, CDE private demand with GTAP's top-level utility (phi/phiP), RORFLEX 10.
+  experiments:
+    GFT:       {final: ror,    table_column: GFT}        # savfFlag capFlex
+    GFTCapFix: {final: capfix, table_column: GFTCapFix, residual_region: NAmerica}   # savfFlag capFix
+  model: {labor: FE, capital: Kmob, private: cde, toplevel: gtap}
+  homotopy_steps: 10
+  # Pass/fail, fixed before the solve. van der Mensbrugghe reports that his GAMS code reproduces
+  # GEMPACK's GTAP v7 to 4-5 significant digits; the tables are rounded to USD 1 million and 0.01
+  # percentage points. "Replicated" means every printed cell is within:
+  tolerance:
+    ev_usd_million: {rel: 0.005, abs: 5.0}     # Table 6: |ours - printed| <= max(0.5% |printed|, USD 5 mn)
+    percent_pp: 0.015                          # Tables 7, 8, 9: |ours - printed| <= 0.015 pp
+  # Otherwise the failing cells are reported, with the structural difference that explains them if
+  # one is found; nothing in the model is tuned toward the printed numbers.
+  printed:                                     # transcribed from the article (pp. 53-55)
+    regions: [Oceania, EastAsia, SEAsia, SouthAsia, NAmerica, LatinAmer, EU_28, MENA, SSA, RestofWorld]
+    ev_usd_million:
+      GFT:       [3102, 90656, 5504, -1151, -6947, -2934, 9349, 5731, 1050, 9071]
+      GFTCapFix: [2071, 80555, 3400, -1125, 3813, -5570, 17067, 3312, 187, 6880]
+      world:     {GFT: 113431, GFTCapFix: 110591}
+    ev_percent:
+      GFT:       [0.23, 0.69, 0.29, -0.06, -0.04, -0.07, 0.06, 0.16, 0.08, 0.27]
+      GFTCapFix: [0.15, 0.62, 0.18, -0.05, 0.02, -0.14, 0.11, 0.09, 0.01, 0.21]
+      world:     {GFT: 0.18, GFTCapFix: 0.18}
+    terms_of_trade_percent:
+      GFT:       [0.42, 0.90, 0.03, -2.14, -0.17, -0.86, -0.06, -0.35, -0.78, -0.37]
+      GFTCapFix: [0.24, 0.75, -0.10, -2.13, 0.10, -1.06, 0.05, -0.49, -0.92, -0.50]
+      world:     {GFT: -0.02, GFTCapFix: -0.02}
+    net_saving_inflow_pct_gdp:
+      Base:      [-0.91, -2.66, -2.69, 9.11, 4.13, -0.46, 0.92, -7.87, -0.25, -8.40]
+      GFT:       [-0.63, -2.23, -1.98, 9.42, 3.84, -0.19, 0.60, -7.76, 0.04, -8.35]
+      GFTCapFix: [-0.91, -2.61, -2.68, 9.35, 4.12, -0.46, 0.92, -8.03, -0.26, -8.53]
+  # The same experiment on GTAP 10A 2014 aggregated to the article's concordance (Annex D): how far
+  # the data vintage moves the numbers. Descriptive, no tolerance. GTAP 10's new sectors go where
+  # their GTAP 9 parent went (afs and whs with TransComm via trd/otp; rsa with OthServices via obs;
+  # chm, bph, rpp = crp and eeq = ele with HeavyMnfc; edu, hht = osg with OthServices; oxt = omn);
+  # Tajikistan (tjk, in GTAP 9's xsu) with RestofWorld. Labor: skilled = off_mgr_pros + tech_aspros,
+  # unskilled = clerks + service_shop + ag_othlowsk (the GTAP 9 two-type mapping).
+  data_gtap10: data/interim/p13/gtap10_2014_vdm10x10/model_data.txt
+  gtap10_concordance:
+    regions:
+      Oceania: [aus, nzl, xoc]
+      EastAsia: [chn, hkg, jpn, kor, mng, twn, xea, brn]
+      SEAsia: [khm, idn, lao, mys, phl, sgp, tha, vnm, xse]
+      SouthAsia: [bgd, ind, npl, pak, lka, xsa]
+      NAmerica: [can, usa, mex, xna]
+      LatinAmer: [arg, bol, bra, chl, col, ecu, pry, per, ury, ven, xsm, cri, gtm, hnd, nic, pan, slv, xca, dom, jam, pri, tto, xcb]
+      EU_28: [aut, bel, cyp, cze, dnk, est, fin, fra, deu, grc, hun, irl, ita, lva, ltu, lux, mlt, nld, pol, prt, svk, svn, esp, swe, gbr, bgr, hrv, rou]
+      MENA: [bhr, irn, isr, jor, kwt, omn, qat, sau, tur, are, xws, egy, mar, tun, xnf]
+      SSA: [ben, bfa, cmr, civ, gha, gin, nga, sen, tgo, xwf, xcf, xac, eth, ken, mdg, mwi, mus, moz, rwa, tza, uga, zmb, zwe, xec, bwa, nam, zaf, xsc]
+      RestofWorld: [che, nor, xef, alb, blr, rus, ukr, xee, xer, kaz, kgz, tjk, xsu, arm, aze, geo, xtw]
+    sectors:
+      c_Crops: [pdr, wht, gro, v_f, osd, c_b, pfb, ocr, pcr]
+      c_MeatLstk: [ctl, oap, rmk, wol, cmt, omt]
+      c_Extraction: [oxt, frs, fsh, coa, oil, gas]
+      c_ProcFood: [vol, mil, sgr, ofd, b_t]
+      c_TextWapp: [tex, wap]
+      c_LightMnfc: [lea, lum, ppp, fmp, mvh, otn, omf]
+      c_HeavyMnfc: [p_c, chm, bph, rpp, nmm, i_s, nfm, ele, eeq, ome]
+      c_Util_Cons: [ely, gdt, wtr, cns]
+      c_TransComm: [trd, afs, otp, wtp, atp, whs, cmn]
+      c_OthService: [ofi, ins, obs, rsa, ros, osg, edu, hht, dwe]
+    factors:
+      Land: [Land]
+      UnSkLab: [clerks, service_shop, ag_othlowsk]
+      SkLab: [tech_aspros, off_mgr_pros]
+      Capital: [Capital]
+      NatRes: [NatlRes]
+
+# Hooks for the Pareto-compensation companion paper (author decisions Q1-Q8, 2026-11-10;
+# preregistration section 3.8). Switched off in every Paper 13 cell: build_gtap is then called with
+# households = taxtransfer = laborsupply = nothing and runs its earlier code path bit for bit.
+# The real group shares (lambda, budget shares, population) are built under the companion paper's
+# preregistration, not here (Q8).
+hooks:
+  enabled: false
+  households:              # Q1-Q3, Q7 (P13GTAP.gtap_households)
+    region: usa
+    groups: [off_mgr_pros, tech_aspros, clerks, service_shop, ag_othlowsk, no_earner]
+    income_shares: null    # H x (F + 2): factors, capacity rent, other income (Q2: ACS PUMS by head's occupation)
+    budget_shares: null    # S x H; null = the region's benchmark shares for every group (Q3)
+    capital_income_scale_sensitivity: null   # Q2: scaled capital-income sensitivity (companion paper)
+  taxtransfer:             # Q5, Q6 (P13GTAP.gtap_taxtransfer)
+    region: usa
+    commodity: dc
+    tau_purchase: 0.0      # destination-based tax on compute purchases, all US agents, imports included
+    tau_rent: 0.0          # tax on the compute capacity rent
+    weights: per_capita    # per_capita | targeted (weights supplied by the companion paper)
+    mode: tax              # tax (rates fixed) | transfer (real transfer fixed, rate endogenous)
+  laborsupply:             # Q4 (P13GTAP.gtap_laborsupply)
+    eps_wage: 0.0
+    eps_income: 0.0
+
+# How AI enters (preregistration section 5; E6, E7, E9, E10, E15 decided 2026-11-04 as recommended).
+# Read by ailabor.analysis.p13_shock. Every value marked `scenario value` is used only until its
+# supplying paper has run (section 9.4: "scenario value, supplier not yet run"). No AI shock is
+# computed on real data before the freeze (E27).
+ai_shock:
+  bands_from: config/p1_prereg.yaml#families     # bands of AEI human-only time, Paper 1 [B4]
+  tier_of_band: {lt15m: T1, 15m_1h: T2, 1h_4h: T3, gt4h: T4}    # E7 (T2 = T1 in Paper 1's output)
+  exposure:                    # E6: Eloundou task labels scaled to the frozen occupation score
+    primary: E1                # direct exposure; E1 + E2 (with tools) as a variant
+    variant: E1_E2
+  verification:                # E9; program token rule 3 (2026-11-05): AEI with-AI time in minutes / 60
+    aei_unit: minutes
+    layout_check_min_share: 0.5    # "time with AI does not exceed time without for most tasks"
+    zero_verification_sensitivity: true
+  adoption:                    # sections 5.1, 6.3 (E15)
+    unconstrained: step        # the indicator 1[c~ < w h]
+    constrained: logistic      # logistic share, scale 5% of the human task cost
+    logistic_scale: 0.05
+  diffusion:                   # section 5.3 (E10): d(t) = 1 - (1 - d0)(1 - kappa)^(t - t0)
+    d0: {value: 0.10, label: "scenario value (BTOS-based anchor that Korinek et al. also use)"}
+    t0: 2026.5
+    zero_before_anchor: true   # 6b (author, 2026-11-14): no AI before the anchor (d = 0 for t < t0)
+    half_life_years: {slow: 10.0, central: 5.0, fast: 2.5}   # central: Paper 7's prior median (scenario value, Paper 7 not run)
+    half_life_label: "central 5 years = scenario value, supplier (Paper 7) not yet run"
+  open_weight_lag_months:      # M-MR only: regional adoption starts at the US date plus this lag
+    values: {low: 2.0, central: 5.5, high: 14.0}   # central = midpoint of 4-7 (plan section 2.2 table)
+    label: "scenario value, supplier (Paper 8 H1a) not yet run"
+  hours_per_year: 2080         # OEWS annual wage = hourly mean x 2,080 (BLS convention); N_of of section 6.2
+
+# Compute as its own capital good (preregistration section 6; E12-E17). Read by
+# ailabor.analysis.p13_shock (requirement) and the Julia model (capacity and input prices). The
+# capacity rent rho of section 6.3 is the model variable RHO[r] of build_gtap (the same object the
+# hooks' rent tax uses).
+compute:
+  seconds_per_year: 3.156e+7   # section 6.2
+  pooled_bands_refused: true   # section 6.2: "band by band, never from a pooled cost"
+  capacity_binds_in: [usa]     # section 3.7.1: the capacity constraint binds on the US only
+  # Section 12.2 distributions (drawn in the Monte Carlo step, not here): tau_train U[0.2, 0.6],
+  # nu_US U[0, 0.3], utilization U[0.3, 0.7], PUE U[1.1, 1.5], operations per token 2 x active
+  # parameters log-U[1e10, 1e12], efficiency log-normal around an Epoch AI trend (x/÷ 3).
+  input_feedback:              # section 6.4 (E16, E17)
+    electricity: {factor: ElyCap, sector: ely, kfix: fixed, kadj: "elasticity drawn (log-N median 1, 90% [0.3, 3]), capped by the EIA-860M additions path"}
+    land: {factor: DCLand, sector: dc, from: res, elasticity: "drawn log-U[0.5, 5]",
+           land_share_of_res_purchases: 0.3141,   # Q-F, Q-G (2026-11-10): corporate + noncorporate, 2023 (p13_shock.build_land_share)
+           land_share_source: {sources: [fed_z1_p13, bea_fa61_p13], year: 2023,
+                               market: [LM105035005.Q, LM115035005.Q],
+                               structures: ["BEA FA 4.1 line 39", "BEA FA 5.1 line 3", FL115012665.Q, FL115013665.Q],
+                               output: data/interim/p13/land_share/land_share.json,
+                               output_sha256: 5e4cd003414fb0f08036a1521b1182ffbfcfaacbae55f7b1e9837e42742f2444}}
+    construction: {sector: cns, kfix: "sector-specific capital (standard nests)"}
+
+# F1/F2 (Q10) and F2's CET elasticity (author decision Q-E, 2026-11-10)
+f2:
+  cet_elasticity: armington_esubd    # eta_X of each sector = its GTAP Armington sigma_D (P13GTAP.f2_cet_from_armington!)
+  current_account: fixed_foreign_currency   # section 7 (F2 primary)
+
+# The in-model AI block (author decision Q-D, 2026-11-10; P13GTAP.gtap_ai): A from the labor time
+# saved, the token cost bought as AI task services at PAI = PY(compute) + rho GW/Q, adoption step
+# (unconstrained) / logistic (constrained), K-bar (1 - nu) - GW(pi) complementary to rho.
+ai_block:
+  region: usa
+  commodity: dc
+  adoption: auto         # step unconstrained, logistic constrained (scale ai_shock.adoption.logistic_scale)
+  pi_deflator: cpi       # pi = PAI / the region's consumer price index
+  human_cost_wage: benchmark   # c~/(w h) uses the benchmark (OEWS) wage, as section 5.1
+
+# Paper 1's cost path (section 5.2; E7, E8, E23; Q-H 2026-11-10). Read by ailabor.analysis.p13_costpath.
+cost_path:
+  findings: papers/p1_task_cost/analysis/findings.yaml     # read by code, never hand-copied
+  levels: data/interim/p13/p1_levels/levels.json           # Paper 1 frozen code (ailabor.build.p13_p1levels), Q-H
+  levels_sha256: d641f5d7ec094f5a6f82dee9dcf55e5961768a5be3364966384ca3fb0f203029
+  paths: {slow: q95, central: q50, fast: q05}              # u = 0.95, 0.50, 0.05 of the ln cost change
+  beyond_36m: {slow: flat, central: g_med_group_A, fast: point_family_rate}   # E8
+  t4: {central: point_family_rate, slow: ci_union_low, fast: ci_union_high, months: 38}   # E23 (38 = 2-month lead + 36)
+  last_observed: "2026-08"
+  token_source: {low_cost_bound: paper1_benchmark, central: metr_agentic}   # E46
+  pricing: {cheapest: paper1_envelope, frontier: frontier_model_by_band_on_pooled_frontier_path}   # E46, Q-I
+  metr_multiplier:             # E46, Q-J (2026-11-10): the program's shared table (token rule 1)
+    commit: fc7202b
+    file: papers/p1_task_cost/analysis/exploratory/metr_same_task/metr_same_task.json
+    statistic: ratio_metr_run_median_to_ours_median
+    tier_of_band: {lt15m: T1, 15m_1h: T1, 1h_4h: T3, gt4h: T3}
+    floor: 1.0
+
+# Token components n, r, s of each band's required tier (section 6.2; author decision Q-V, 2026-11-11):
+# Paper 1's frozen components via the guarded run ailabor.build.p13_p1tokens (as Q-H), sha256 pinned.
+token_components:
+  file: data/interim/p13/p1_tokens/tokens.json
+  sha256: c43ba63ce2cdc0d5e7ea32e791dbaafe7e42509bd364229312593586eb16d3ce
+
+# Deployable US compute capacity (section 6.3, E13; ailabor.analysis.p13_capacity). Filled from the
+# LBNL 2024 report once it is downloaded by hand (source lbnl_dc_2024_p13); until then null.
+capacity_path:
+  source: lbnl_dc_2024_p13
+  # 5a (author, 2026-11-14): capacity for AI tasks = K-bar (1 - nu) - legacy load; legacy = the 2023 load (176 TWh =
+  # 20.08 GW of average power) grown with real GDP (CBO, the 13b baseline targets; held at its 2035 level after)
+  legacy_2023_twh: 176
+  # 5b sensitivity: the delayed-expansion path, the band shifted later by this many years
+  delayed_expansion_years: 2
+  # Read 2026-11-11 from the hand-downloaded PDF (sha256 709618b4...50ac; sources.yaml). The report has
+  # no table of annual totals: 2023 and 2028 are the values stated in the text (report pp. 5-6 and 52:
+  # "reaching 176 TWh by 2023"; "low and high end of roughly 325 and 580 TWh in 2028"); 2024-2027 are
+  # read off Figure ES-1 (report p. 5, PDF p. 7; the same image is Figure 5.5, p. 52) by pixel
+  # measurement of the band's edge lines (axis calibrated on the 100-TWh gridlines; 0.77 px per TWh;
+  # reading error about +-5 TWh: the same method gives 174 for 2023 and 322/574 for 2028), rounded to
+  # 1 TWh. Q-Y (author, 2026-11-11): kept, disclosed as read off Figure ES-1 with about +-5 TWh error.
+  scenarios_twh:
+    projection_start: 2023
+    low:  {2023: 176, 2024: 184, 2025: 201, 2026: 238, 2027: 279, 2028: 325}
+    high: {2023: 176, 2024: 230, 2025: 303, 2026: 384, 2027: 479, 2028: 580}
+    read:
+      text: {2023: "176 TWh (pp. 5, 52)", 2028: "325 low, 580 high (pp. 6, 52)"}
+      figure_es1_pixels: {low: {2024: 184.4, 2025: 201.3, 2026: 237.7, 2027: 279.2, 2028: 322.1}, high: {2024: 229.9, 2025: 302.6, 2026: 384.4, 2027: 479.2, 2028: 574.0}, 2023: 174.0}
+      check: "report p. 6: at 50% utilization 325-580 TWh is 74-132 GW; CAGR 2023-2028 13%-27% (p. 7)"
+  beyond_report: low_scenario_log_growth  # Q-Z (author, 2026-11-11): both at the low scenario's 2023-2028 rate; the 2028 ratio is kept
+  units: average_facility_power_over_u    # PROVISIONAL: K-bar/u against GW_t (u cancels)
+
+# Monte Carlo (sections 10, 12; E20-E23; ailabor.analysis.p13_mc). Seeds fixed before any run.
+mc:
+  seed: 20261110
+  seed_satellite: 20261111
+  q: 0.6666666666666666          # E20: hypothesis-level share of verdict cells
+  size_rule: {f1f2_hours: 48, mmr_hours: 168}
+  n_draws: 250                   # author 2026-11-16 (A): run time; was 500 (2026-11-12)
+  distributions:                 # section 12.2 (E22); multipliers apply to the GTAP 10 defaults
+    armington_d_serv_elec: {dist: uniform, lo: 0.5, hi: 1.5}     # sigma_D x, services and electronics
+    armington_m_serv_elec: {dist: uniform, lo: 0.5, hi: 1.5}     # sigma_M x, services and electronics
+    armington_d_other: {dist: uniform, lo: 0.75, hi: 1.25}
+    armington_m_other: {dist: uniform, lo: 0.75, hi: 1.25}
+    sigma_va: {dist: uniform, lo: 0.5, hi: 1.5}
+    sigma_l: {dist: loguniform, lo: 0.5, hi: 2.0}
+    cet_labor: {dist: loguniform, lo: 0.5, hi: 2.0}
+    sigma_ai: {dist: loguniform, lo: 0.5, hi: 3.0}
+    ely_supply: {dist: lognormal90, median: 1.0, lo: 0.3, hi: 3.0}   # PROVISIONAL: sigma from the wider side
+    dc_land_supply: {dist: loguniform, lo: 0.5, hi: 5.0}
+    active_params: {dist: loguniform, lo: 5.0e+9, hi: 5.0e+11}      # operations per token = 2 x active parameters in [1e10, 1e12]
+    efficiency_factor: {dist: lognormal90, median: 1.0, lo: 0.3333333333333333, hi: 3.0}   # x / ÷ 3 around the Epoch AI trend (trend: open)
+    utilization: {dist: uniform, lo: 0.3, hi: 0.7}
+    pue: {dist: uniform, lo: 1.1, hi: 1.5}
+    tau_train: {dist: uniform, lo: 0.2, hi: 0.6}
+    nu_us: {dist: uniform, lo: 0.0, hi: 0.3}
+    cost_u_T1: {dist: unit}      # E23: one quantile per tier, comonotone within tier (T2 = T1)
+    cost_u_T3: {dist: unit}
+    cost_u_T4: {dist: unit}      # PROVISIONAL: T4 its own independent quantile
+    invest_alloc: {dist: loguniform, lo: 0.5, hi: 2.0}   # 13b, x the default
+    capacity_draw: {dist: unit}  # K-bar^C between the low and high scenarios
+
+# H13.3's most and least exposed groups (section 10.3, E44), computed in the dry run from the frozen
+# exposure file and OEWS only (no solve, no AI outcome): wage-bill-weighted Eloundou E1 (alpha) score by
+# group over the US satellite's occupations (98.8% of the wage bill matched). Rater: human (the program's
+# primary rater, PROVISIONAL); the GPT-4 rater and the beta rubric give the same pair.
+kj_c135:                         # C13.5 (section 10.6; built 2026-11-16, B5): Korinek et al. 2030 m d a by scenario
+  mda_2030: {modest: 0.012, substantial: 0.054, extreme: 0.24}
+  # 13b's paths (their eq. 8 and Table A.2, pp. 11 and 45): m and d logistic with ceilings 0.624 and 1 through the
+  # mid-2026 anchors and the start-of-2030 values (slopes 0.14/0.33/0.75 and 0.23/0.51/0.74 follow), a linear;
+  # year t of a path takes the value at the start of t, so 2030 equals the static cell
+  anchor: {t: 2026.5, m: 0.14, d: 0.10}
+  ceilings: {m: 0.624, d: 1.0}
+  scenarios:
+    modest: {m2030: 0.2, d2030: 0.2, a2026: 0.30, a2030: 0.30}
+    substantial: {m2030: 0.3, d2030: 0.4, a2026: 0.35, a2030: 0.45}
+    extreme: {m2030: 0.5, d2030: 0.6, a2026: 0.45, a2030: 0.80}
+  cognitive_soc_majors: [11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 41, 43]
+h13_3_groups:
+  most: clerks
+  least: ag_othlowsk
+  scores_human_alpha: {clerks: 0.291, tech_aspros: 0.216, off_mgr_pros: 0.180, service_shop: 0.146, ag_othlowsk: 0.030}
+  source: "GPTs-are-GPTs@0471612 data/occ_level.csv; data/interim/p13/satellite_us/occupation_weights.csv (OEWS May 2024)"
+
+# Paper 11's import content mu (E24), computed with Paper 11's frozen functions on its pinned inputs
+# (ailabor.build.p13_p11mu; tag prereg-p11-v2; a read outside findings.yaml): the 2023 mean of each
+# variant; low/primary/high = min/IO/max. The HS variant is the mean of its GPU-code alternatives.
+# 3a (author, 2026-11-14): the leaked share of the AI-service price is mu x the capital share of compute cost
+# (an AI-service dollar pays for compute capital at that share; Paper 11's mu is the import content of that capital)
+mu_service_capital_share: 0.843   # E12 / Q-AB (Barroso et al. 2019, case A)
+mu:
+  low: 0.4902        # HS variant
+  primary: 0.8053    # IO variant
+  high: 1.0          # end-use variant
+  output: data/interim/p13/p11_mu/mu.json
+  output_sha256: 36abcb5a22d61cb3b34130492f22b1bae2c8dc09dde2eb8356a2bf16edff0c2a
+
+# Section 12.2's hardware-efficiency trend (Epoch AI ML hardware data, registered source epoch_hardware,
+# CC BY 4.0; pulled 2026-11-05, sha256 below): OLS of ln energy efficiency (FLOP/J, Epoch's column) on the
+# release year, accelerators released from 2018 (n = 108); the draw multiplies the trend (x/÷ 3, 90%).
+efficiency_trend:
+  source: epoch_hardware
+  file: data/raw/epoch_hardware/2026-11-05/ml_hardware.zip
+  file_sha256: e9d3561c46049f8055d30f22e8cd51ce946bd41f6a0e3365ad490c9f0595881e
+  intercept: -559.5829300884706
+  slope: 0.29048153185488906     # log points a year (doubling every 2.4 years)
+  start_year: 2018
+
+# Real inputs of the 13a run, pinned before the freeze (pre-tag 2026-11-12): p13_run.check_inputs refuses
+# the run if any file differs. Built by the logged build steps (docs/decisions.md); inputs only.
+inputs_sha256:
+  data/interim/p13/f2_2023_22/model_data.txt: c0518e4685b2782144cfea7900f64c359b4d9f2b2ea0b75f7193301795700718   # rebuilt with E12 (Q-AB) 2026-11-12
+  data/interim/p13/satellite_us_22/occupation_weights.csv: f5383be0ad0170b149525f6a721c4e702a9463b53b32421a4ecee6cce04e5dc1
+  data/interim/p13/satellite_us_22/wagebill_group_sector.csv: c162e5babf25b723ed832f4af8ac08ac5f7f4d861b4cfef5060f8b03a818a64a   # rebuilt with E12
+  data/interim/p13/tasks/tasks.parquet: 12a7c07fb49320fe208a2382042e534d069464d4c986077c2f797a45897bb7d1
+  papers/p1_task_cost/analysis/findings.yaml: 5b9cad5dc7c8ec21eb34812f8a070e18a1a659bb86d43c9661102b3f7a8e33e7
+  data/interim/p13/p1_levels/levels.json: d641f5d7ec094f5a6f82dee9dcf55e5961768a5be3364966384ca3fb0f203029
+  data/interim/p13/p1_tokens/tokens.json: c43ba63ce2cdc0d5e7ea32e791dbaafe7e42509bd364229312593586eb16d3ce
+  data/interim/p13/p11_mu/mu.json: 36abcb5a22d61cb3b34130492f22b1bae2c8dc09dde2eb8356a2bf16edff0c2a
+  data/interim/p13/eia860m/cap.json: cdda27f189156a59247c2017200440d102a4987b801c87f1bda657083e028d10   # E17 cap on generating capital (ailabor.build.p13_eia860m)
+  data/interim/p13/satellite_us_22/oews_prse.csv: 9ccf46830ec6928214e748da9aefa8dd596c59cce6a2909edcb4c30ee86162db   # OEWS May 2024 EMP_PRSE (Q-P item 8), ailabor.build.p13_prse
+
+# The raw-data view of the run (author, 2026-11-12): only these data/raw entries, as they exist at the
+# freeze (list refreshed on the tag day); p13_pipeline.make_raw_view refuses anything else. The run itself
+# reads only the pinned inputs above.
+raw_view:
+  entries: [bea_fa61_p13, eia860m_p13, bea_io_import, bea_it_capital_p13, bea_ita_p13, census_popproj_p13, census_trade_p13, eia_aeo_p13, fed_z1_p13, ilostat_p13, jgea_vdm2018_p13, manual, pwt_p13, wdi_p13]

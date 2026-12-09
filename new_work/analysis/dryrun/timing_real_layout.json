@@ -1,0 +1,7 @@
+{
+ "seconds_per_replication": 1.5342273086619873,
+ "core_hours_h1h3": 30.68454617323975,
+ "wall_hours_on_2_cores": 15.342273086619874,
+ "wall_hours_on_6_cores": 5.1140910288732915,
+ "note": "H2, H4 and S5 parts of the dry run took 0.14 core-hours on the stand-in layout (DESIGN.md 7); H2 and H4 need no real layout change beyond G and the OEWS units"
+}

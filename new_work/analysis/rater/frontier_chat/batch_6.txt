@@ -1,0 +1,52 @@
+Batch 6 of 6. Answer with CSV only (header id,label), one line per task, same order.
+
+v07732 | Speech-Language Pathology Assistants | Collect and compile data to document clients' performance or assess program quality.
+v07775 | Animal Trainers | Train and rehearse animals, according to scripts, for motion picture, television, film, stage, or circus performances.
+v07779 | Property, Real Estate, and Community Association Managers | Meet with boards of directors and committees to discuss and resolve legal and environmental issues or disputes between neighbors.
+v07791 | Clergy | Conduct special ceremonies, such as weddings, funerals, or confirmations.
+v07797 | Clinical Data Managers | Evaluate processes and technologies, and suggest revisions to increase productivity and efficiency.
+v07831 | Shoe Machine Operators and Tenders | Turn setscrews on needle bars, and position required numbers of needles in stitching machines.
+v07899 | Animal Caretakers | Sell pet food and supplies.
+v08030 | Flight Attendants | Prepare passengers and aircraft for landing, following procedures.
+v08121 | Wind Energy Engineers | Create models to optimize the layout of wind farm access roads, crane pads, crane paths, collection systems, substations, switchyards, or transmission lines.
+v08167 | Treasurers and Controllers | Maintain current knowledge of organizational policies and procedures, federal and state policies and directives, and current accounting standards.
+v08261 | Physician Assistants | Perform therapeutic procedures, such as injections, immunizations, suturing and wound care, and infection management.
+v08371 | Logistics Engineers | Determine requirements for compliance with environmental certification standards.
+v08409 | Computer Systems Analysts | Prepare cost-benefit and return-on-investment analyses to aid in decisions on system implementation.
+v08448 | Speech-Language Pathologists | Participate in and write reports for meetings regarding patients' progress, such as individualized educational planning (IEP) meetings, in-service meetings, or intervention assistance team meetings.
+v08518 | Laundry and Dry-Cleaning Workers | Examine and sort into lots articles to be cleaned, according to color, fabric, dirt content, and cleaning technique required.
+v08528 | Logistics Engineers | Prepare logistic strategies or conceptual designs for production facilities.
+v08548 | Teaching Assistants, Postsecondary | Lead discussion sections, tutorials, or laboratory sections.
+v08568 | Medical and Clinical Laboratory Technicians | Consult with a pathologist to determine a final diagnosis when abnormal cells are found.
+v08664 | Forestry and Conservation Science Teachers, Postsecondary | Prepare and deliver lectures to undergraduate or graduate students on topics, such as forest resource policy, forest pathology, and mapping.
+v08687 | Psychology Teachers, Postsecondary | Conduct research in a particular field of knowledge and publish findings in professional journals, books, or electronic media.
+v08714 | Physician Assistants | Instruct and counsel patients about prescribed therapeutic regimens, normal growth and development, family planning, emotional problems of daily living, and health maintenance.
+v08734 | Logistics Engineers | Create models or scenarios to predict the impact of changing circumstances, such as fuel costs, road pricing, energy taxes, or carbon emissions legislation.
+v08735 | Podiatrists | Refer patients to physicians when symptoms indicative of systemic disorders, such as arthritis or diabetes, are observed in feet and legs.
+v08802 | Low Vision Therapists, Orientation and Mobility Specialists, and Vision Rehabilitation Therapists | Train clients with visual impairments to use mobility devices or systems, such as human guides, dog guides, electronic travel aids (ETAs), and other adaptive mobility devices (AMDs).
+v08845 | Textile Cutting Machine Setters, Operators, and Tenders | Program electronic equipment.
+v08910 | Probation Officers and Correctional Treatment Specialists | Participate in decisions about whether cases should go before courts and which court should hear them.
+v08918 | Adult Basic Education, Adult Secondary Education, and English as a Second Language Instructors | Prepare objectives and outlines for courses of study, following curriculum guidelines or requirements of states and schools.
+v08949 | Entertainment and Recreation Managers, Except Gambling | Resolve customer complaints regarding worker performance or services rendered.
+v08990 | Elevator and Escalator Installers and Repairers | Connect electrical wiring to control panels and electric motors.
+v09005 | Solar Photovoltaic Installers | Determine photovoltaic (PV) system designs or configurations based on factors such as customer needs, expectations, and site conditions.
+v09013 | Web Developers | Research, document, rate, or select alternatives for Web architecture or technologies.
+v09039 | Refractory Materials Repairers, Except Brickmasons | Mix specified amounts of sand, clay, mortar powder, and water to form refractory clay or mortar, using shovels or mixing machines.
+v09060 | First-Line Supervisors of Retail Sales Workers | Establish and implement policies, goals, objectives, and procedures for the department.
+v09090 | Transportation Vehicle, Equipment and Systems Inspectors, Except Aviation | Negotiate with authorities, such as local government officials, to eliminate hazards along transportation routes.
+v09095 | Logistics Analysts | Compute reporting metrics, such as on-time delivery rates, order fulfillment rates, or inventory turns.
+v09105 | Industrial Ecologists | Forecast future status or condition of ecosystems, based on changing industrial practices or environmental conditions.
+v09165 | Software Quality Assurance Analysts and Testers | Evaluate or recommend software for testing or bug tracking.
+v09168 | Funeral Home Managers | Complete and maintain records, such as state-required documents, tracking documents, or product inventories.
+v09178 | Advertising Sales Agents | Locate and contact potential clients to offer advertising services.
+v09227 | Funeral Attendants | Act as pallbearers.
+v09317 | Mechanical Drafters | Produce three-dimensional models, using computer-aided design (CAD) software.
+v09332 | Biomass Plant Technicians | Perform routine maintenance or make minor repairs to mechanical, electrical, or electronic equipment in biomass plants.
+v09350 | Family and Consumer Sciences Teachers, Postsecondary | Evaluate and grade students' class work, laboratory work, projects, assignments, and papers.
+v09357 | Biostatisticians | Write research proposals or grant applications for submission to external bodies.
+v09409 | Sociology Teachers, Postsecondary | Collaborate with colleagues to address teaching and research issues.
+v09467 | Radiologists | Develop or monitor procedures to ensure adequate quality control of images.
+v09508 | Compliance Managers | Prepare management reports regarding compliance operations and progress.
+v09592 | Helpers--Electricians | Drill holes and pull or push wiring through openings, using hand and power tools.
+v09602 | Tool Grinders, Filers, and Sharpeners | Remove and replace worn or broken machine parts, using hand tools.
+v09688 | Paperhangers | Place strips or sections of paper on surfaces, aligning section edges and patterns.

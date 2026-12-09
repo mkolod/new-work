@@ -1,0 +1,13 @@
+rule,rule_name,year,write_in,normalised,index_entry_as_printed,demonstrable
+1,+1 See-references,2024,OWNER AND OPERATOR,owner and operator,"Owner and operator See ""Owner""",True
+2,+2 backslash qualifiers,2019,COMPUTER CONSULTANT,computer consultant,Computer consultant\ nec or ns,True
+2,+2 backslash qualifiers,2019,HEAD COOK,head cook,Head cook\ ns,True
+2,+2 backslash qualifiers,2019,COAL MINER,coal miner,Coal miner\ ns,True
+2,+2 backslash qualifiers,2024,RECEIVER,receiver,Receiver\ ns,True
+3,+3 education/residual qualifiers,2019,FORESTER,forester,Forester bachelors degree or higher,True
+3,+3 education/residual qualifiers,2019,AGRONOMIST,agronomist,Agronomist bachelors degree or higher,True
+3,+3 education/residual qualifiers,2019,DENTIST,dentist,Dentist bachelors degree or higher,True
+4,+4 sorted tokens (corrected),2019,BUSINESS MANAGER,business manager,Manager business,False
+4,+4 sorted tokens (corrected),2019,MARKETING MANAGER,marketing manager,Manager marketing,False
+4,+4 sorted tokens (corrected),2019,PROCUREMENT MANAGER,procurement manager,Manager procurement,False
+4,+4 sorted tokens (corrected),2019,CLERICAL ASSISTANT,clerical assistant,Assistant clerical (filing typing etc),False

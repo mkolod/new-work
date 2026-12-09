@@ -1,0 +1,459 @@
+# Every fixed value of preregistration/p11_room_to_cut.md (decisions E1-E15, 2026-10-25, and the
+# author's secondary H1 measure with run-ups above trend). Frozen with the tag prereg-p11-v1.
+# Section numbers (§) refer to the preregistration. Entries marked "DECIDED 2026-10-25" were open
+# author items, decided by the author before the freeze (docs/decisions.md, "author decision
+# 2026-10-25, before freeze"). Entries marked "PENDING AUTHOR APPROVAL" are not decided; they are
+# listed under author_items at the end and must be decided before the freeze.
+tag: prereg-p11-v1
+seed: 20261025
+
+# §3. Scenario grid: 4 x 3 x 3 x 3 = 108 cells (the loss dimension was dropped by author decision
+# 2026-10-26, before freeze; it was 324 cells). "rho2001" and "d2000" are symbols resolved
+# at run time (rho2001 is measured by the frozen code, section 4.1; d2000 is fixed below).
+grid:
+  reversal_R: [0.25, 0.5, rho2001, 1.0]       # share of the net AI run-up that reverses
+  speed_quarters: [4, 8, 12]                  # peak to trough
+  drawdown_d: [0.20, 0.40, d2000]             # fall in US household equity holdings
+  financing_w: [0.0, 0.5, 1.0]                # weight on the JST high-credit path
+  # loss_rate dropped (author decision 2026-10-26): the spread channel is driven by the drawdown
+  # (frbus.spread_pp_per_pp_drawdown).
+  recovery: {flat_quarters: 4, linear_quarters: 8}   # same in every cell
+  equity_over_capex_quarters: true            # drawdown applied over the reversal quarters
+  # DECIDED 2026-10-25: when R = rho2001, each draw uses its own rho2001, measured on the same
+  # element of V as its A_AI (p11_analysis.impulses).
+  rho2001_per_draw: true
+
+# §3. d2000. DECIDED 2026-10-25 (author decision, before freeze): computed from Shiller's public
+# monthly real S&P Composite series (config/sources.yaml shiller_ie_data; data/raw/shiller_ie_data/
+# 2026-10-25/ie_data.xls) as 1 - real price at the monthly trough after the 2000 peak / real price
+# at the 2000 peak, real price column ("Real Price", CPI-deflated monthly averages of daily closes).
+# The peak is the highest month of calendar 2000; the trough is the lowest month from the peak
+# through 2003-12 (the end of the window for the 2000-02 fall B, section 4.1). Computed by
+# ailabor.measure.p11_shock.d2000_from_shiller; tests/estimators/test_p11_shock.py recomputes it.
+d2000:
+  value: 0.4682157679424107
+  method: one_minus_real_trough_over_real_peak
+  source: shiller_ie_data
+  column: Real Price
+  peak_window: ["2000-01", "2000-12"]
+  trough_window_end: "2003-12"
+  peak: "2000-08"
+  trough: "2003-02"
+  vintage: "ie_data.xls pulled 2026-10-25 (Last-Modified 2026-10-06; last row October 2026, 'Oct price
+    is Oct 2nd close', 'Sept/Oct CPI estimated'); sha256 98a54927942e842ec07ffe73000998e793953708c345b6b27bb363e9ada8366a"
+  real_or_nominal: real
+  corroboration: "Shiller, R. J. (2005), Irrational Exuberance, 2nd ed., Princeton University Press,
+    Preface to the Second Edition, p. xiii: 'By the time the S&P 500 reached bottom in March 2003
+    it had fallen by half in real inflation-corrected terms.' (page from a university excerpt)"
+
+# §3 weights. Equal weights until Paper 8 is frozen and run; Paper 8 only re-weights cells.
+weights:
+  default: equal
+  paper8_boundaries: midpoints                # between adjacent grid values; outer cells take tails
+  label_equal: "conditional on the grid, not a probability"
+
+# §2 decision rules [E5, E12].
+decision:
+  band: [0.05, 0.95]                          # 90% band: 5th-95th percentile of the draws
+  delta1_pp_gdp: 0.25                         # H1
+  delta2_pp_rate: 0.5                         # H2
+  delta3_quarters: 4                          # H3 duration
+  gap_ratio_bounds: [0.8, 1.25]               # H3 gaps
+  delta4_log: 0.22314355131420976             # log 1.25, H4a and H4b
+  p_threshold: 0.8                            # H2: P_bind >= 0.8 or P_room >= 0.8
+  models: [rules, frbus, nk]                  # verdict = common verdict when all families agree
+  # DECIDED 2026-10-26: FRB/US carries the H4 verdict (metric unchanged); the NK model reports H4
+  # as differences of cumulative losses with the share of undefined log ratios; the rules have none.
+  h4_verdict_models: [frbus]
+
+# §4.1. H1 measurement windows and series (ids only; no values are stored here).
+h1:
+  runup_90: {base: 1995Q1, peak: 2000Q4}
+  fall_B: {peak: 2000Q4, trough_window: [2001Q1, 2003Q4]}
+  runup_ai: {base: 2022Q4, end: last_quarter_before_freeze}
+  trend_90: {window: [1985Q1, 1994Q4], form: linear_ols}
+  trend_ai: {window: [2012Q1, 2022Q4], form: linear_ols, include_2020: true}
+  series:
+    equipment_E: Y034RC1Q027SBEA        # information-processing equipment, current $
+    software_S: B985RC1Q027SBEA         # software, current $
+    gdp_Y: GDP                          # current $
+    data_centres: LA001282              # BEA, from 2020Q1 (structures upper bound)
+    census_data_centres: privsatime.xlsx "Data center" column, SA   # cross-check, from 2014
+    power_comm_structures: W003RC       # both-sides structures measure
+    enduse_imports: B852RC1Q027SBEA     # computers, peripherals and parts imports
+    computer_investment: B935RC1Q027SBEA
+  software_domestic: true
+
+# §4.1 [E7]. Import content mu of equipment investment: the measurement set V.
+imports:
+  variants: [io, hs, enduse]            # equal weights in the Monte Carlo (§10)
+  io:
+    primary: true
+    summary_years: [1997, 2023]
+    detail_benchmark_year: 2017
+    detail_codes: ["334111", "334112", "334118", "334413", "334210", "334220", "334290"]
+    summary_codes: ["334"]
+    final_use_column: F02E              # private fixed investment, equipment
+    carry_forward: last_table_share
+    within_year: step                   # the annual share applies to all four quarters
+    # DECIDED 2026-10-25 (accepted as the placeholder stated): the summary series scaled by the
+    # 2017 detail benchmark; mu before 1997 holds the first table share.
+    combine: summary_scaled_by_2017_detail     # alternatives not used: summary, detail_2017_constant
+    before_first_year: hold_first_share        # for 1985-1996 (trend and 1995Q1)
+  hs:
+    codes_main: ["8471", "847150", "8473", "847330", "8542", "854231"]
+    # GPU code alternatives (DT section 3): each is one element of V with equal weight.
+    gpu_alternatives:
+      - ["847150"]
+      - ["847150", "847330"]
+      - ["847150", "847330", "854231"]
+    measure: imports_general_value      # GEN_VAL_MO, summed to quarters, over equipment investment E
+    first_quarter: 2010Q1               # Census API coverage; not used for the 1990s side
+    # DECIDED 2026-10-25: the HS elements use the end-use mu for the 1990s side (A.h1_block).
+    side_1990s: enduse
+  enduse:
+    numerator: B852RC1Q027SBEA
+    denominator: B935RC1Q027SBEA
+  trend_fallback: enduse                # §4.1: if io does not reach 1985, enduse for both trends
+
+# §4.2 [E3]. Wealth effect.
+wealth:
+  W0: z1_household_equities_direct_and_indirect   # lines fixed at ingestion
+  mpc_primary: 0.032                    # Chodorow-Reich, Nenov & Simsek (2021), per $ per year
+  mpc_low: 0.015                        # midpoint of Poterba's 1-2 cents
+  mpc_shown: [0.01, 0.02]
+  response_quarters: 4                  # spending responds evenly over four quarters
+  # DECIDED 2026-10-26 (replaces the 2026-10-25 decision): the headline follows the source, a
+  # one-time response within the year: each quarter's loss lowers spending by m times the loss in
+  # total, spread evenly over four quarters from the quarter of the loss. Di Maggio, Kermani &
+  # Majlesi (2020) estimate a within-year response to a year's capital gain (NBER WP 24262, eq. 4,
+  # p. 11; footnote 21, p. 15, treats a price gain as a one-time shock). The lasting annual flow
+  # (for as long as wealth stays lower) is a sensitivity.
+  response_form: one_time_total
+  response_form_sensitivity: permanent_flow
+  dimaggio_gradient:                    # sensitivity (E3); DFA source fed_dfa added 2026-10-26
+    # Di Maggio, Kermani & Majlesi (2020), J. Finance 75(6): 3175-3219, doi 10.1111/jofi.12968;
+    # read in NBER WP 24262 (revised May 2020), Table III (IV, "Portfolio Return" row), p. 33.
+    # Groups are percentiles of financial wealth: 5-50, 50-70, 70-90, 90-95, 95-100.
+    bottom_50: 0.233                    # 5th-50th percentile, col. (1), SE 0.026 ("23 cents")
+    middle_20: 0.068                    # 50th-70th percentile, col. (2), SE 0.008
+    top_30: 0.03                        # text summary ("about 3 cents", p. 14) of cols. (3)-(5):
+    top_30_by_group: {p70_90: 0.037, p90_95: 0.027, p95_100: 0.028}   # SEs 0.005, 0.007, 0.007
+    # DECIDED 2026-10-26: the sensitivity is coded (p11_shock.dimaggio_mpc): m = sum over DFA
+    # wealth groups of the group's share of household corporate equities and mutual fund shares
+    # (DFA, dfa-networth-levels.csv, last quarter before the freeze) times the group's MPC.
+    by_group: {p5_50: 0.233, p50_70: 0.068, p70_90: 0.037, p90_95: 0.027, p95_100: 0.028}
+    # DFA groups are by net worth (DKM's by financial wealth). Implementer mapping, stated for the
+    # author: each DFA group's MPC is the population-weighted mix of the DKM groups it spans (the
+    # bottom 50% takes the 5-50 estimate; the 50-90 group is split equally between 50-70 and 70-90;
+    # the 90-99 group 5/9 to 90-95 and 4/9 to 95-100). The 50-90 split is reported with the bounds
+    # all-0.068 and all-0.037.
+    dfa_map:
+      Bottom50: [[p5_50, 1.0]]
+      Next40: [[p50_70, 0.5], [p70_90, 0.5]]
+      Next9: [[p90_95, 0.5555555555555556], [p95_100, 0.4444444444444444]]
+      RemainingTop1: [[p95_100, 1.0]]
+      TopPt1: [[p95_100, 1.0]]
+    dfa_source: fed_dfa                 # config/sources.yaml; equity column below
+    dfa_column: Corporate equities and mutual fund shares
+    reference_version: "NBER WP 24262 (Jan 2018, revised May 2020); journal version not read
+      [journal pages and table numbers unverified]"
+  foreign_holders_excluded: true
+
+# §4.2 and §4.4. Z.1 lines and denominators. DECIDED 2026-10-26 (author decision, after tag v1 and
+# before tag v2, no outcome seen): §4.2 fixes the lines "in the config at ingestion"; this block is
+# that step (docs/decisions.md, "2026-10-26: Paper 11, real-data loaders before tag v2"). Z.1
+# (households and nonprofits) is the headline W0; the DFA (households only) serves the Di Maggio
+# gradient sensitivity only. Ratios, not percent (p11_shock.wealth_path, total_2000_02).
+z1:
+  source: fed_z1                        # config/sources.yaml; Z.1 release of 2026-09-11
+  file: csv/S1M_e_b.csv                 # table S1M.e.b
+  series: LM153064475.Q                 # line 15: households and nonprofit organizations; directly
+                                        # and indirectly held corporate equities; asset (millions,
+                                        # end of period, market value, NSA)
+  W0_quarter: 2026Q2                    # the last quarter before the freeze
+  W0_denominator: {series: GDP, quarter: 2026Q2, form: saar}     # nominal GDP SAAR, same quarter
+  loss2000:
+    start: 2000Q1                       # loss = W(2000Q1) - min W over the trough window
+    trough_window: [2000Q1, 2003Q4]
+    denominator: {series: GDP, quarter: 2000Q1, form: saar}
+
+# §4.3 and §9. JST local projections. Definitions and specification checked against Jordà,
+# Schularick & Taylor (2015), "Leveraged bubbles", J. Monetary Econ. 76(S): S1-S20 (NBER WP 21486;
+# page numbers of the WP) before the freeze; docs/decisions.md "checked before freeze".
+jst:
+  reference: "Jordà, Schularick & Taylor (2015), JME 76(S): S1-S20; NBER WP 21486"
+  release: R6
+  sha256_prefix: c1bb91fe56ea50d4
+  countries: 18                         # R6 (the paper: 17 countries, 1870-2013)
+  years: [1870, 2020]
+  # JST p. 21: 1870-1909, 1920-1935, 1948-2013 (5-year windows around the world wars excluded);
+  # R6 runs to 2020. A row needs [t - max lag, t + h] inside one period.
+  included_periods: [[1870, 1909], [1920, 1935], [1948, 2020]]
+  horizons: [1, 2, 3, 4, 5]
+  outcome: 100_log_real_gdp_per_capita  # y_{t+h} - y_t from the peak t
+  peaks: bry_boschan_annual_rgdppc      # JST p. 13
+  episodes:                             # JST pp. 9-10, equity and housing alike
+    assets: {eq: real_equity_price, hp: real_house_price}
+    detrend: hp_two_sided               # JST: "country-specific Hodrick-Prescott filtered trend"
+    hp_lambda: 100
+    overvaluation_sd: 1.0               # sd of the detrended log real price, by country
+    correction_log: 0.15                # p_{t+3} - p_t < -0.15 log points, from any episode year
+    correction_window_years: 3
+    # DECIDED 2026-10-26 (author decision, after tag v1 and before tag v2, no outcome seen): each
+    # contiguous run of observed prices is HP-filtered and coded on its own, never across a gap;
+    # runs shorter than min_run_years are not coded (no bubble coding, counted in the results).
+    # Countries with no equity price observation (R6: Canada, Ireland) are excluded from the JST
+    # panel and recorded (p11_jst.countries_without_prices); the panel then has 16 countries.
+    min_run_years: 10
+    link_to_peak: overlaps_preceding_expansion   # JST p. 13
+  credit:                               # JST pp. 17, 21; measure as JST (2013)
+    measure: bank_loans_to_gdp_change_per_year_over_preceding_expansion
+    split: above_country_mean
+  lp:
+    equation: jst_2015_eq5              # JST pp. 23-24, "central preferred results"
+    country_effects: true               # Nickell-type bias with few peaks per country, stated
+    treatments: [delta, eq_hi, eq_lo, hp_hi, hp_lo]
+    controls: [gdppc_growth, invpc_growth, cpi_inflation, short_rate, long_rate, ca_gdp]
+    control_lags: [0, 1]                # "the value at the peak and one lag"
+    lag_augmentation: 1                 # one extra lag of every control (MOPM 2021)
+    # DECIDED 2026-10-25: the primary tested contrast is (delta + gHi) - gLo, the high-credit
+    # equity-bubble path including the credit main effect against the low-credit path; its SE is
+    # from the full clustered covariance and the wild cluster bootstrap imposes the null on this
+    # combination. gHi - gLo is reported as secondary. The same high and low paths enter the credit
+    # term (high = delta + gHi, low = gLo).
+    contrast: including_delta
+    contrast_secondary: gamma_hi_minus_gamma_lo
+  inference:
+    cluster: country                    # JST: "clustered by country"
+    wild_bootstrap: {reps: 999, weights: rademacher, tests: restricted, intervals: unrestricted_t}
+    checks: [peak_year_cluster, driscoll_kraay]
+    dk_lags: 2
+    alpha: 0.05
+    alpha_per_look: 0.016666666666666666   # alpha / L
+    # Published year-5 equity-bubble coefficients relative to no bubble (gHi, gLo):
+    published_5y: {table5_no_controls: [-3.60, -1.26], table6_controls: [-3.69, -2.37]}
+  scaling: drawdown_over_mean_jst_drawdown   # s = d / mean JST equity episode drawdown [E15]
+
+# §5.1 [E8, E10]. Room.
+room:
+  i0: target_midpoint_last_fomc_before_freeze
+  i0_sensitivity: target_upper_limit
+  i_elb: 0.125
+  tools_pp: [0.0, 3.0]                  # Bernanke (2020) shadow-rate equivalence
+  pi_star: 2.0
+  neutral_definition: rstar_plus_pistar_minus_elb
+  needed_cut: net_of_noshock            # DECIDED 2026-10-25; gross reported
+  benchmarks: {reifschneider_avg_cut: 5.5, cycle_2001_cut: 5.5, cut_2009_15_quarters: 28}
+
+# §5.2. Taylor-type rules.
+rules:
+  pi_coef: 0.5                          # on (pi - pi*); total response 1.5
+  phi_y: [0.5, 1.0]
+  inertia: [0.0, 0.85]                  # 0.85 = y_rffintay(3) read from FRB/US model.xml (dry run)
+  rstar: [hlw_one_sided, hlw_two_sided] # equally weighted cases; SEP longer-run median - 2 as alternative
+  rstar_alternative: sep_longer_run_median_minus_2
+  model_free_multiplier: 1.0
+  # DECIDED 2026-10-25: C is net of the no-shock path of the policy rate (C - C_noshock), because
+  # i0 is not the neutral rate; gross C and C_noshock are reported. Applies to every family.
+  # DECIDED 2026-10-25: phi_y 1.0, lambda 0.85 carries the rules-family verdict; the other
+  # variants are reported. Checked: this is, symbol for symbol, the "Inertial rule" of the Board's
+  # page "Policy Rules and How Policymakers Use Them" (last update 2018-03-08):
+  # R = 0.85 R(-1) + 0.15 [r_LR + pi + 0.5 (pi - pi*) + (y - y_P)], i.e. the balanced-approach rule
+  # with 0.85 smoothing. It is not the Monetary Policy Report's balanced-approach rule, which has no
+  # smoothing and is written with the unemployment gap, 2 (u_LR - u) (MPR July 2026, Box 4, Table A,
+  # pp. 42-43); no MPR checked (2017-2026) lists an inertial rule. Same as FRB/US y_rffintay.
+  primary: {phi_y: 1.0, inertia: 0.85}
+
+# §5.3. FRB/US.
+frbus:
+  version: "1.1.1"
+  pyfrbus_zip: {url: "https://www.federalreserve.gov/econres/files/pyfrbus.zip",
+                sha256: 4db159a78d6a22fa361c25ea09f14dfdf119bb7d60c3c693c1568c16e606c265}
+  data_zip: {url: "https://www.federalreserve.gov/econres/files/data_only_package.zip",
+             sha256: 089e3b410bfc6774c0a8a755eb7fe1ea879f2bcbb47f4acf6fdb1f8c38f0120a}
+  baseline: LONGBASE (2026-08-05)
+  venv: .venv-frbus
+  requirements: models/frbus/requirements.txt
+  horizon_quarters: 60
+  dryrun_start: 2040Q1                  # dry run only: the demo window of the illustrative baseline
+  start: first_quarter_after_cutoff
+  policy_primary: dmpintay
+  policy_secondary: dmptay
+  expectations_primary: var
+  expectations_sensitivity: "mcap+wp"
+  rffmin_no_bound: -100.0
+  fiscal_switches: {dfpdbt: 0, dfpsrp: 1}
+  variables:
+    investment: ebfi                    # business fixed investment (equipment, software, structures)
+    equity_wealth: wpsn
+    corporate_spread: rbbbp
+    term_premium: rg10p
+    federal_purchases: egfe
+    policy_rate: rff
+    output_gap: xgap2
+    unemployment: lur
+    natural_unemployment: lurnat
+    inflation: picxfe
+    long_run_expectations: ptr
+  # The impulse enters as the ex-ante add-factor: the add-factor path that moves the variable by
+  # the target if every other right-hand-side variable stayed at baseline.
+  addfactor: ex_ante
+  credit_fit: least_squares_annual_mean_gap_years_1_5
+  # DECIDED 2026-10-26: the corporate (BBB) spread channel is driven by the equity drawdown:
+  # 0.014 pp (1.4 bp) of spread per pp of drawdown, from Collin-Dufresne, Goldstein & Martin
+  # (2001), "The Determinants of Credit Spread Changes", J. Finance 56(6): 2177-2207, Table III
+  # ("Structural Model Determinants of Credit Spread Changes by Rating Group"), Panel A: All
+  # Maturities, BBB column, p. 2188 (verified in the JF typeset article, the authors' copy):
+  # S&P 500 return coefficient -0.014 (t = -21.22; N = 245 bonds, adj. R2 0.194), monthly spread
+  # changes on monthly returns, July 1988 - Dec 1997; units pp of spread per % of return (inferred
+  # from the paper's own "1.6 basis points" reading, pp. 2187-2189). Drawdown 20/40/46.8% -> 28/56/66 bp, on the cumulative
+  # drawdown path (p11_shock.spread_path); entered as the ex-ante rbbbp add-factor. The loss
+  # dimension is dropped from the grid. Caveats: a monthly regression extrapolated to large
+  # drawdowns, VIX and the option smirk held constant, the S&P 500 rather than household holdings.
+  spread_pp_per_pp_drawdown: 0.014
+  spread_reference: "Collin-Dufresne, Goldstein & Martin (2001), JF 56(6): 2177-2207, Table III,
+    Panel A (All Maturities), BBB column, p. 2188 (S&P coefficient -0.014); text, pp. 2187-2189:
+    'A return of one percent for the S&P 500 is associated with a credit spread decrease of about
+    1.6 basis points' (across rating groups)"
+  recentre: constant_shift_to_i0        # rffmin = floor - (i0 - rff_base(start))
+  # DECIDED 2026-10-25 (accepted as the placeholder stated): r* draws do not enter FRB/US, whose
+  # baseline is re-centred at i0; the sensitivity runs use point inputs.
+  rstar_draws: not_used
+  # DECIDED 2026-10-25: the credit/demand impulse is sized once, here (no-bound runs, primary rule,
+  # VAR expectations), and the identical impulse path enters the NK model and every sensitivity;
+  # there is no separate NK sizing.
+  credit_sizing: once_in_frbus_primary
+
+# §5.4 [E9]. Small NK model, Gali (2015, ch. 3) calibration; annualised rates and inflation.
+nk:
+  solver: econpizza==0.6.10
+  crosscheck: pydsge==0.2.6
+  beta: 0.99
+  sigma: 1.0
+  varphi: 5.0
+  alpha: 0.25
+  epsilon: 9.0
+  theta: 0.75
+  phi_pi: 1.5
+  phi_y_annualised: 0.5                 # Gali's 0.5/4 on quarterly rates
+  # DECIDED 2026-10-25: smoothing 0.85 (= FRB/US y_rffintay(3)); no smoothing is a sensitivity.
+  inertia: 0.85
+  inertia_sensitivity: 0.0
+  # DECIDED 2026-10-26: the corporate spread enters the IS curve with Curdia & Woodford's weight
+  # pi_b = 0.5 (NBER WP 15289, eqs. 1.15, 1.19, 1.22, pp. 13-17; pi_b = 0.5, p. 18; JMCB 42(s1),
+  # 2010): x = x' - (i + tp + 0.5 sp - Pi' - u) / (4 sigma) + (d - d'), sp the same drawdown-driven
+  # spread path as in FRB/US.
+  spread_weight: 0.5
+  # DECIDED 2026-10-26: econpizza's Newton iteration limit raised from its default 30 to 200.
+  maxit: 200
+  # DECIDED 2026-10-26 (replaces -0.5 of 2026-10-25): Okun -0.41 (u gap per pp of output gap),
+  # Ball, Leigh & Loungani (2017), JMCB 49(7): 1413-1441, read in NBER WP 18668 (2013): US gap
+  # version, Table 1 (annual 1948-2011, HP 100), -0.411 (SE 0.024), p. 24. -0.5 (the top of their
+  # "-0.4 or -0.5", p. 2) is a sensitivity.
+  okun: -0.41
+  okun_sensitivity: -0.5
+  horizon_quarters: 60
+  pf_horizon: 200
+  tol: 1.0e-10
+  textbook_shock: {rho: 0.8, size_annualised_pp: -4.0}   # check 6 natural-rate shock
+  expectations: perfect_foresight
+
+# §6. H3.
+h3:
+  benchmark_quarters: 28
+  benchmark_window: [2009Q1, 2015Q4]
+  benchmark_series: {gdp: GDPC1, potential: GDPPOT, u: UNRATE, nairu: NROU}
+  # DECIDED 2026-10-25: the cumulative gaps are summed over the spell at the bound (as the 2009-15
+  # benchmark is); the full horizon is reported beside them (no verdict).
+  gap_window: spell
+  gap_window_reported: horizon
+
+# §7. H4 and fiscal.
+h4:
+  deanchor_gaps_pp: [0.0, 0.5, 1.0]
+  # DECIDED 2026-10-25: the endogenous gain-switching rule of Carvalho, Eusepi, Moench & Preston,
+  # "Anchored Inflation Expectations", AEJ: Macroeconomics 15(1): 1-47 (2023), doi
+  # 10.1257/mac.20200080. The AEJ text was not accessible; read: CAMA WP 25/2020 (March 2020),
+  # eqs. 12, 14-16, pp. 9-12, Table 1 p. 16, and CEPR DP13900 v3 (April 2021), eqs. 12-15,
+  # pp. 10-11, Table 1 p. 17 (same numbers), and the AEJ online appendix (January 2022), p. 5.
+  # Rule: k_t = k_{t-1} + 1 (decreasing gain) if |(1 - gamma)(Gamma - 1) pibar_{t-1}| <=
+  # theta_bar sigma_eta, else k_t = 1/gbar (constant gain); gain 1/k_t. Posterior means (Table 1).
+  # Applied to the gap of long-run expectations from target (NK ell; FRB/US ptr - pitarg), with
+  # the models' error picxfe(-1) - ptr(-1) (as before); threshold p11_policy.cemp_threshold.
+  learning:
+    rule: cemp
+    gbar: 0.145                         # constant gain, posterior mean (mode 0.125)
+    theta_bar: 0.029                    # threshold, posterior mean (mode 0.020)
+    gamma: 0.128                        # weight on lagged inflation, posterior mean
+    Gamma: 0.891                        # posterior mean
+    sigma_eps: 0.084                    # posterior mean
+    sigma_mu: 0.359                     # posterior mean
+    scale_to_annual: 4                  # their pibar is quarterly; threshold on ell is annualised
+    # implied threshold on |ell|: 4 x 0.029 x 0.3687 / (0.872 x 0.109) = 0.450 pp (annualised)
+    g0: gbar                            # gain before the start (no fixed k0 published; CAMA p. 33)
+  gain_sensitivity: [0.02, 0.145]       # constant gains (DECIDED 2026-10-25: sensitivities)
+  term_premium_bp: [0, 35, 73]
+  fiscal_space_73bp: [half, withdrawn_after_4]
+  # DECIDED 2026-10-25 (accepted as the placeholders stated): the log ratio of the cumulative
+  # output loss over the horizon; H4a verdict at starting gap 1.0; H4b at +73 bp with half
+  # stimulus against the full 1 pp stimulus.
+  cum_gap_window: horizon
+  verdict_scenario:
+    h4a: {gap_pp: 1.0}
+    h4b: {tp_bp: 73, fiscal: half, stimulus_pp: 1.0}
+fiscal:
+  stimulus_pp_gdp: [1.0, 2.0]
+  quarters: 8
+  start_lag_quarters: 1
+  multipliers_rules: [0.8, 1.5, 2.3, 3.7]
+
+# §10. Monte Carlo.
+mc:
+  draws_per_cell: 200
+  draws_if_slow: 100                    # if the dry run measures more than 4 hours (§12)
+  max_hours: 4
+  jst_coef_draws: normal_country_clustered
+  max_cores: 12
+  # DECIDED 2026-10-26: the runner and the dry run pin themselves to the measured fast-core set,
+  # one thread per worker (p11_cpu.pin): the ten Cortex-X925 cores 5-9 and 15-19 plus the A725
+  # cores 0 and 1 of the build machine (section 12).
+  cpu_set: [5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 0, 1]
+  threads_per_worker: 1
+
+# §13 [E13]. Looks.
+looks:
+  L: 3
+  schedule: ["2027 BEA annual update", "2028 BEA annual update", "2029 BEA annual update"]
+
+# §4.3: DECIDED 2026-10-25 (accepted as the placeholder stated): the credit path is held at its
+# year-5 value after year 5 (p11_shock.credit_path).
+credit_after_year5: hold
+
+author_items:
+  pending: []
+  decided_2026_10_26:
+    - loss to spread - Collin-Dufresne, Goldstein & Martin (2001) 1.4 bp per pp of drawdown in
+      FRB/US; NK spread input with Curdia-Woodford weight 0.5; loss dimension dropped (108 cells)
+    - check 1 reported as FAILED (84.6%); one-cell diagnostic with 2,000 replications
+    - wealth headline one-time within the year; lasting flow a sensitivity
+    - Okun -0.41 headline; -0.5 a sensitivity
+    - FRB/US carries H4; NK H4 reported as differences with the share of undefined log ratios
+    - econpizza iteration limit 200
+    - runner and dry run pinned to mc.cpu_set, one thread per worker; draws stay 200
+    - DFA source (fed_dfa) and the Di Maggio gradient sensitivity coded
+  decided_2026_10_25:   # wealth.response_form and nk.okun superseded on 2026-10-26 (see above)
+    - d2000 from Shiller's monthly real S&P Composite (0.468, peak 2000-08, trough 2003-02)
+    - check 5 symmetry criterion at one tenth of the unit shock
+    - credit impulse sized once in FRB/US, identical path in the NK model
+    - jst.lp.contrast (delta + gHi) - gLo primary, gHi - gLo secondary
+    - wealth.response_form permanent_flow (one-time total a sensitivity); dimaggio middle_20 0.068
+    - nk.inertia 0.85 (no smoothing a sensitivity) and nk.okun -0.5
+    - h3.gap_window spell (full horizon reported)
+    - h4.learning CEMP switching rule (constant gains 0.02, 0.145 sensitivities)
+    - rules.primary phi_y 1.0, lambda 0.85 (other variants reported)
+    - room.needed_cut net of C_noshock (gross reported)
+    - imports.io.combine and before_first_year; h4.cum_gap_window and verdict_scenario;
+      frbus.rstar_draws; credit_after_year5; imports.hs.side_1990s; grid.rho2001_per_draw;
+      section 12 at 12 cores
+    - rules family has no feedback from rates to output, so H3 gaps and H4 are not applicable to it

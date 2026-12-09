@@ -1,0 +1,232 @@
+{
+ "label": "post-freeze P8-1 (docs/decisions.md 2026-11-12); drafting assistant's verification, not independent",
+ "intended_agreement": {
+  "k": 0,
+  "n": 16,
+  "ci95": [
+   0.0,
+   0.2059072142078227
+  ]
+ },
+ "labels": {
+  "new title": 9,
+  "newly prevalent": 7
+ },
+ "duties_new": {
+  "no": 8,
+  "adapted": 6,
+  "yes": 2
+ },
+ "absent_2016": 16,
+ "absent_2019": 16,
+ "sensitivity_strict": {
+  "k": 0,
+  "n": 2,
+  "ci95": [
+   0.0,
+   0.841886116991581
+  ],
+  "items": [
+   "PROMPT ENGINEER",
+   "COVID COMPLIANCE OFFICER"
+  ]
+ },
+ "sensitivity_broad": {
+  "k": 0,
+  "n": 9,
+  "ci95": [
+   0.0,
+   0.3362671168799428
+  ],
+  "items": [
+   "PROMPT ENGINEER",
+   "COVID SCREENER",
+   "VACCINE NAVIGATOR",
+   "COVID COMPLIANCE OFFICER",
+   "SOCIAL DISTANCING AMBASSADOR",
+   "COVID TESTING TECHNICIAN",
+   "GENERATIVE AI SPECIALIST",
+   "LLM ENGINEER",
+   "METAVERSE DEVELOPER"
+  ]
+ },
+ "sensitivity_broad_adequate_evidence": {
+  "k": 0,
+  "n": 7,
+  "ci95": [
+   0.0,
+   0.40961639722500337
+  ],
+  "items": [
+   "PROMPT ENGINEER",
+   "COVID SCREENER",
+   "VACCINE NAVIGATOR",
+   "COVID COMPLIANCE OFFICER",
+   "SOCIAL DISTANCING AMBASSADOR",
+   "COVID TESTING TECHNICIAN",
+   "METAVERSE DEVELOPER"
+  ]
+ },
+ "items": [
+  {
+   "item": "36",
+   "write_in": "PROMPT ENGINEER",
+   "label": "new title",
+   "duties_new": "yes",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "10",
+   "write_in": "CONTACT TRACER",
+   "label": "newly prevalent",
+   "duties_new": "no",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "34",
+   "write_in": "COVID SCREENER",
+   "label": "new title",
+   "duties_new": "adapted",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "12",
+   "write_in": "VACCINE NAVIGATOR",
+   "label": "new title",
+   "duties_new": "no",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "25",
+   "write_in": "COVID COMPLIANCE OFFICER",
+   "label": "new title",
+   "duties_new": "yes",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "01",
+   "write_in": "SOCIAL DISTANCING AMBASSADOR",
+   "label": "new title",
+   "duties_new": "adapted",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "20",
+   "write_in": "COVID TESTING TECHNICIAN",
+   "label": "new title",
+   "duties_new": "adapted",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "16",
+   "write_in": "AI TRAINER",
+   "label": "newly prevalent",
+   "duties_new": "no",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "17",
+   "write_in": "GENERATIVE AI SPECIALIST",
+   "label": "new title",
+   "duties_new": "adapted",
+   "evidence": "weak",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "08",
+   "write_in": "LLM ENGINEER",
+   "label": "new title",
+   "duties_new": "adapted",
+   "evidence": "weak",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "33",
+   "write_in": "AI RED TEAMER",
+   "label": "newly prevalent",
+   "duties_new": "no",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "19",
+   "write_in": "CHIEF AI OFFICER",
+   "label": "newly prevalent",
+   "duties_new": "no",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "06",
+   "write_in": "RESPONSIBLE AI LEAD",
+   "label": "newly prevalent",
+   "duties_new": "no",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "30",
+   "write_in": "NFT ARTIST",
+   "label": "newly prevalent",
+   "duties_new": "no",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "24",
+   "write_in": "METAVERSE DEVELOPER",
+   "label": "new title",
+   "duties_new": "adapted",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  },
+  {
+   "item": "02",
+   "write_in": "HEAD OF REMOTE WORK",
+   "label": "newly prevalent",
+   "duties_new": "no",
+   "evidence": "adequate",
+   "in_index_2016": false,
+   "in_index_2019": false,
+   "category": "established"
+  }
+ ]
+}

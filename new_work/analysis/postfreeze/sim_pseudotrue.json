@@ -1,0 +1,94 @@
+{
+ "label": "post-freeze P8-5 (docs/decisions.md 2026-11-12)",
+ "draws": 500,
+ "cells": [
+  {
+   "set": "A",
+   "sigma_u": 0.1,
+   "sigma_v": 0.0,
+   "beta": 0.22314355131420976,
+   "pseudo_true_capped": 0.22152642589582866,
+   "pseudo_true_uncapped": 0.2224976211969415,
+   "sd_capped": 0.013213214173720289,
+   "equiv_rate": 0.0675,
+   "capped_target_inside_margin": true
+  },
+  {
+   "set": "A",
+   "sigma_u": 0.1,
+   "sigma_v": 0.0,
+   "beta": -0.22314355131420976,
+   "pseudo_true_capped": -0.22158707577974557,
+   "pseudo_true_uncapped": -0.22259587746149417,
+   "sd_capped": 0.012915167870915355,
+   "equiv_rate": 0.0625,
+   "capped_target_inside_margin": true
+  },
+  {
+   "set": "A",
+   "sigma_u": 0.25,
+   "sigma_v": 0.0,
+   "beta": 0.22314355131420976,
+   "pseudo_true_capped": 0.21277480256592304,
+   "pseudo_true_uncapped": 0.22094983093865972,
+   "sd_capped": 0.03189913781033617,
+   "equiv_rate": 0.0945,
+   "capped_target_inside_margin": true
+  },
+  {
+   "set": "A",
+   "sigma_u": 0.25,
+   "sigma_v": 0.0,
+   "beta": -0.22314355131420976,
+   "pseudo_true_capped": -0.2139552260300868,
+   "pseudo_true_uncapped": -0.22198463969641472,
+   "sd_capped": 0.033810097031459506,
+   "equiv_rate": 0.093,
+   "capped_target_inside_margin": true
+  },
+  {
+   "set": "B",
+   "sigma_u": 0.1,
+   "sigma_v": 0.05,
+   "beta": 0.22314355131420976,
+   "pseudo_true_capped": 0.22100680779276233,
+   "pseudo_true_uncapped": 0.22232972686384067,
+   "sd_capped": 0.020451637100891932,
+   "equiv_rate": 0.1045,
+   "capped_target_inside_margin": true
+  },
+  {
+   "set": "B",
+   "sigma_u": 0.1,
+   "sigma_v": 0.05,
+   "beta": -0.22314355131420976,
+   "pseudo_true_capped": -0.22095683227414098,
+   "pseudo_true_uncapped": -0.22229397000568216,
+   "sd_capped": 0.019751357365873808,
+   "equiv_rate": 0.1145,
+   "capped_target_inside_margin": true
+  },
+  {
+   "set": "B",
+   "sigma_u": 0.1,
+   "sigma_v": 0.1,
+   "beta": 0.22314355131420976,
+   "pseudo_true_capped": 0.2207325987902353,
+   "pseudo_true_uncapped": 0.22283044244667666,
+   "sd_capped": 0.03332903173799684,
+   "equiv_rate": 0.1965,
+   "capped_target_inside_margin": true
+  },
+  {
+   "set": "B",
+   "sigma_u": 0.1,
+   "sigma_v": 0.1,
+   "beta": -0.22314355131420976,
+   "pseudo_true_capped": -0.22246571994007486,
+   "pseudo_true_uncapped": -0.22458979085817113,
+   "sd_capped": 0.034775915866481516,
+   "equiv_rate": 0.1835,
+   "capped_target_inside_margin": true
+  }
+ ]
+}

@@ -1,0 +1,130 @@
+{
+ "label": "post-freeze v8 checks (docs/decisions.md 2026-11-12)",
+ "comparators": {
+  "rule": "per update, 2 per new task allocated across types in proportion to the previous release (largest remainder); not matched to the new task's type",
+  "totals": {
+   "new_core": 22,
+   "new_supp": 37,
+   "comp_core": 77,
+   "comp_supp": 41,
+   "pool_core": 452,
+   "pool_supp": 198
+  },
+  "expected_comp_core_under_rule": 75.08790523418682,
+  "pairs_type_matched": 63,
+  "pairs": 118,
+  "repeat_rows": 7,
+  "updates": 33,
+  "updates_with_draw_beyond_pool": 1
+ },
+ "core_only": {
+  "N": 55,
+  "new": 22,
+  "comp": 33,
+  "G": 17
+ },
+ "theta_primary_check": {
+  "est": 0.055084745762711905,
+  "se": 0.05812771220893297,
+  "ci90": [
+   -0.0433771319172861,
+   0.15354662344270992
+  ],
+  "N": 177,
+  "G": 33
+ },
+ "theta_type_standardised": {
+  "est": 0.07304277643260697,
+  "se": 0.03894567951160355,
+  "ci90": [
+   0.007073128109743712,
+   0.1390124247554702
+  ],
+  "N": 153,
+  "G": 33,
+  "occupations_unadjusted": 5
+ },
+ "theta_rerun_labels": {
+  "est": 0.03813559322033902,
+  "se": 0.05331835195033227,
+  "ci90": [
+   -0.052179763230691484,
+   0.12845094967136952
+  ],
+  "N": 177,
+  "G": 33,
+  "items_with_rerun_label": 177,
+  "labels_changed": 4
+ },
+ "paired_errors_vs_author": {
+  "comparator": {
+   "n": 75,
+   "mean_model_minus_author": -0.06,
+   "se": 0.03908871867851296
+  },
+  "new": {
+   "n": 59,
+   "mean_model_minus_author": -0.00847457627118644,
+   "se": 0.04757645639143118
+  },
+  "difference_new_minus_comparator": 0.05152542372881356
+ },
+ "author_rater_crosstab": {
+  "E0": {
+   "E0": 76,
+   "E1": 4,
+   "E2": 13
+  },
+  "E2": {
+   "E0": 5,
+   "E1": 4,
+   "E2": 9
+  },
+  "E3": {
+   "E0": 32,
+   "E1": 3,
+   "E2": 4
+  }
+ },
+ "ppml_flow": {
+  "units_with_exposure": 511,
+  "write_ins_in_both_years": 459,
+  "missing_a_year": 52,
+  "with_unmatched_response": 451,
+  "all_zero_unmatched": 8
+ },
+ "novelty": {
+  "same": {
+   "near-duplicate": 30,
+   "none": 20,
+   "related": 9
+  },
+  "other": {
+   "related": 38,
+   "near-duplicate": 20,
+   "none": 1
+  },
+  "near_dup_both": 7,
+  "same_near_dup_match_releases": {
+   "20.1": 30
+  }
+ },
+ "held_out_composition": {
+  "held_out": {
+   "statements": 4340,
+   "occupations": 205,
+   "core_share": 0.7953917050691244,
+   "incumbent_share": 0.6154377880184332,
+   "new_by_similarity_share": 0.020506912442396313,
+   "major_groups": 22
+  },
+  "retained": {
+   "statements": 4993,
+   "occupations": 240,
+   "core_share": 0.783296615261366,
+   "incumbent_share": 0.645103144402163,
+   "new_by_similarity_share": 0.018425796114560383,
+   "major_groups": 22
+  }
+ }
+}
