@@ -55,5 +55,5 @@ Code under the MIT License; paper text, figures, tables and documentation under 
 
 ## AI assistance
 
-The code and drafts were written with the help of AI coding assistants (Anthropic's Claude); the author directed,
-reviewed and is responsible for all content. Reviewer comments obtained with ChatGPT are disclosed in the paper where used.
+AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding and drafting and reviewed all content, for which the author is responsible.
+Some external reviews of drafts were obtained with ChatGPT (OpenAI).
