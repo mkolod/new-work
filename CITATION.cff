@@ -17,4 +17,6 @@ preferred-citation:
     - family-names: Kolodziej
       given-names: Marek
   year: 2026
-  notes: "SSRN working paper; link forthcoming"
+  journal: "SSRN Working Paper"
+  doi: 10.2139/ssrn.7805142
+  url: "https://ssrn.com/abstract=7805142"
